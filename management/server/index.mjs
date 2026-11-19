@@ -9,6 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.ATLAS_DATA_DIR || path.join(root, 'data')
 const dataFile = path.join(dataDir, 'store.json')
 const distDir = path.join(root, 'dist')
+const downloadDir = process.env.ATLAS_DOWNLOAD_DIR || path.join(root, 'downloads')
 const port = Number(process.env.ATLAS_MANAGEMENT_PORT || 8787)
 const host = process.env.ATLAS_MANAGEMENT_HOST || '127.0.0.1'
 const allowedOrigin = process.env.ATLAS_ALLOWED_ORIGIN || ''
@@ -210,6 +211,22 @@ async function serveStatic(res, pathname) {
   }
 }
 
+async function serveDownload(res, pathname) {
+  const name = path.basename(decodeURIComponent(pathname))
+  const filename = path.join(downloadDir, name)
+  try {
+    const content = await readFile(filename)
+    res.writeHead(200, {
+      'Content-Type': name.endsWith('.cer') ? 'application/x-x509-ca-cert' : 'application/octet-stream',
+      'Content-Disposition': `attachment; filename="${name}"`,
+      'Content-Length': content.length,
+    })
+    res.end(content)
+  } catch {
+    json(res, 404, { error: 'download not found' })
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   cors(res)
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return }
@@ -222,7 +239,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (!url.pathname.startsWith('/api/')) {
       if (req.method !== 'GET' && req.method !== 'HEAD') { json(res, 405, { error: 'method not allowed' }); return }
-      await serveStatic(res, url.pathname); return
+      if (url.pathname.startsWith('/downloads/')) await serveDownload(res, url.pathname)
+      else await serveStatic(res, url.pathname)
+      return
     }
     const store = await load()
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }

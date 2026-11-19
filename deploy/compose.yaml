@@ -9,10 +9,12 @@ services:
     environment:
       ATLAS_MANAGEMENT_HOST: 0.0.0.0
       ATLAS_DATA_DIR: /data
+      ATLAS_DOWNLOAD_DIR: /downloads
     ports:
       - "8080:8787"
     volumes:
       - atlas_management_data:/data
+      - ./downloads:/downloads:ro
     restart: unless-stopped
     init: true
     read_only: true

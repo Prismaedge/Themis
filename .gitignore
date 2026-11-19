@@ -7,6 +7,8 @@ management/node_modules/
 # Local management state and secrets
 management/data/
 deploy/.env
+deploy/downloads/*
+!deploy/downloads/.gitkeep
 installer/output/
 .env
 .env.*

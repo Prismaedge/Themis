@@ -29,6 +29,10 @@ curl http://127.0.0.1:9090/health
 
 The dashboard is available at `http://<host>:8080`. The firewall health endpoint is unauthenticated; inspection requires the API token. Restrict both published ports to trusted networks and place TLS termination in front of them before untrusted-network exposure.
 
+## Endpoint package downloads
+
+Place `Atlas-Endpoint-Agent-0.1.0-Windows-x64.exe` and `Atlas-Test-Code-Signing.cer` in `deploy/downloads`. The console's **Endpoint package** button downloads the installer through the authenticated `/downloads/` route. The directory is mounted read-only into Management; installer binaries and deployment credentials are not committed to Git.
+
 ## Endpoint connection
 
 Set the endpoint Management URL to:
