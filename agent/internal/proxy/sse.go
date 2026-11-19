@@ -1,0 +1,224 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+package proxy
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"mime"
+	"net/http"
+	"strings"
+
+	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp"
+	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
+	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+)
+
+// ErrSSEResponseCompressed signals that an SSE response carries a
+// non-identity Content-Encoding. The streaming scanners cannot operate
+// on compressed bytes, so the caller MUST close the upstream and emit a
+// fail-closed block receipt rather than forward the response.
+var ErrSSEResponseCompressed = errors.New("compressed sse response cannot be scanned")
+
+// IsSSEContentType reports whether a single response Content-Type value
+// indicates a Server-Sent Events stream. Parameters are allowed, but the
+// media type itself must be exactly text/event-stream.
+func IsSSEContentType(contentType string) bool {
+	mediaType, _, err := mime.ParseMediaType(strings.TrimSpace(contentType))
+	return err == nil && strings.EqualFold(mediaType, "text/event-stream")
+}
+
+// HasSingleSSEContentType mirrors MCP transport hardening: multiple
+// Content-Type values fail closed for SSE classification because there is no
+// unambiguous single media type to route into the streaming scanner.
+func HasSingleSSEContentType(header http.Header) bool {
+	values := header.Values("Content-Type")
+	return len(values) == 1 && IsSSEContentType(values[0])
+}
+
+// IsSSECompressed mirrors hasNonIdentityEncoding for the SSE path so call
+// sites in forward.go, intercept.go, and reverse.go all reach the same
+// conclusion about what counts as compressed.
+func IsSSECompressed(h http.Header) bool {
+	return responseencoding.HasNonIdentityContentEncoding(h)
+}
+
+// SSEDispatchOptions selects which streaming scanner runs for an SSE
+// response. Exactly one of A2A and Generic is consulted at a time:
+// IsA2A=true picks the A2A field-aware scanner, otherwise the generic
+// LLM SSE scanner runs (still flushing pass-through when GenericSSE
+// is nil or disabled).
+type SSEDispatchOptions struct {
+	IsA2A      bool
+	A2A        *config.A2AScanning
+	GenericSSE *config.GenericSSEScanning
+	Generic    mcp.GenericSSEScanOptions
+}
+
+// sseFindingReceiptConfirmer admits warned events before their wire write.
+// Errors are receipt failures, not content findings: a warn-mode caller must
+// terminate on them rather than treating a failed confirmation as visibility.
+func sseFindingReceiptConfirmer(cfg *config.Config, opts receipt.EmitOpts, emit func(*config.Config, receipt.EmitOpts) error) func(error) error {
+	if cfg == nil || !cfg.FlightRecorder.RequireReceipts {
+		return nil
+	}
+	return func(finding error) error {
+		opts.ActionID = receipt.NewActionID()
+		opts.Verdict = config.ActionWarn
+		opts.Layer = LayerSSEStream
+		opts.Pattern = finding.Error()
+		if err := emit(cfg, opts); err != nil {
+			return fmt.Errorf("%w: confirm SSE response receipt: %w", mcp.ErrReceiptRequired, err)
+		}
+		return nil
+	}
+}
+
+// DispatchSSEScan picks the appropriate streaming scanner and runs it.
+// Returns nil on clean EOF, a wrapped ErrA2AStreamFinding or
+// ErrSSEStreamFinding on detection, a wrapped ErrSSEStreamScanError on an
+// incomplete scan, or a wrapped IO error otherwise.
+//
+// Caller MUST:
+//   - confirm the response is NOT compressed (use IsSSECompressed first);
+//   - copy response headers to w BEFORE calling so flush ordering stays correct;
+//   - inspect the returned error and emit transport-appropriate receipts.
+//
+// The function does not own the response body and does not close it.
+func DispatchSSEScan(
+	ctx context.Context,
+	body io.Reader,
+	w io.Writer,
+	flusher http.Flusher,
+	sc *scanner.Scanner,
+	opts SSEDispatchOptions,
+) error {
+	if opts.IsA2A {
+		return mcp.ScanA2AStreamWithOptions(ctx, body, w, flusher, sc, mcp.A2AStreamOptions{Config: opts.A2A, Warning: opts.Generic})
+	}
+	return mcp.ScanGenericSSEStreamWithOptions(ctx, body, w, flusher, sc, opts.GenericSSE, opts.Generic)
+}
+
+// IsSSEStreamFinding reports whether err originated from a streaming
+// scanner detection (A2A or generic). Use this on the caller side to
+// distinguish content findings from IO/scanner errors so warn-mode and
+// block-mode behave correctly.
+func IsSSEStreamFinding(err error) bool {
+	return errors.Is(err, mcp.ErrA2AStreamFinding) || errors.Is(err, mcp.ErrSSEStreamFinding)
+}
+
+// IsSSEStreamScanError reports whether err represents an incomplete SSE
+// response scan. Unlike a stream finding, this is an enforcement failure and
+// must be recorded as response_scan_error by transport consumers.
+func IsSSEStreamScanError(err error) bool {
+	return errors.Is(err, mcp.ErrSSEStreamScanError)
+}
+
+// LayerA2AStream is the receipt layer label used for A2A streaming
+// findings on the forward proxy. Dashboards and alerts pivot on this
+// label; do not change without coordinating downstream consumers.
+const LayerA2AStream = "a2a_stream"
+
+// LayerSSEStream is the receipt layer label used for generic (non-A2A)
+// SSE streaming findings on every transport.
+const LayerSSEStream = "sse_stream"
+
+// LayerReverseResponseBlocked is the receipt layer label used for
+// reverse-proxy fail-closed response blocks that are not finding-driven:
+// compressed bodies the regex pipeline cannot inspect, oversize bodies
+// that exceed the scanning limit. The Pattern field
+// carries the specific reason. Forward and intercept currently emit the
+// equivalent shape under "tls_response_blocked" / inline pattern strings;
+// "reverse" is split out so dashboards can pivot per transport.
+const LayerReverseResponseBlocked = "reverse_response_blocked"
+
+// SSEStreamLayer returns the layer label to use when emitting receipts
+// for a given dispatch outcome. A2A findings keep the existing
+// LayerA2AStream label so dashboards and alerts stay continuous; generic
+// findings use LayerSSEStream so they can be tracked independently.
+func SSEStreamLayer(opts SSEDispatchOptions) string {
+	if opts.IsA2A {
+		return LayerA2AStream
+	}
+	return LayerSSEStream
+}
+
+// HijackResponseForSSE rewrites resp.Body to a streaming scanner that
+// runs in a background goroutine. Used by reverse.go where there is no
+// directly accessible http.ResponseWriter; httputil.ReverseProxy detects
+// text/event-stream and auto-flushes per write to the client. The pipe
+// here gives the scanner somewhere to write per-event without buffering.
+//
+// The onComplete callback fires after the scanner finishes (clean EOF,
+// finding, or IO error) and is intended for receipt emission. It runs in
+// the streaming goroutine; implementations must be goroutine-safe and
+// must not block the caller's request lifecycle.
+//
+// Returns the new resp.Body so callers can assign it back. The original
+// upstream body is closed by the goroutine when scanning ends.
+//
+// Pre-condition: the response Content-Type is text/event-stream and the
+// response is NOT compressed (callers should check both first).
+func HijackResponseForSSE(
+	ctx context.Context,
+	resp *http.Response,
+	sc *scanner.Scanner,
+	opts SSEDispatchOptions,
+	onComplete func(error),
+) io.ReadCloser {
+	pr, pw := io.Pipe()
+	finish, admitted := httpstream.Begin(ctx)
+	if !admitted {
+		_ = resp.Body.Close()
+		_ = pw.CloseWithError(httpstream.ErrShutdownIncomplete)
+		return pr
+	}
+	upstream := resp.Body
+
+	// Ctx-cancel watcher: DispatchSSEScan only checks ctx.Done() between
+	// SSE events. If the upstream is slow or hung, the scanner sits inside
+	// transport.SSEReader.ReadMessage() (which calls body.Read) until
+	// upstream sends bytes or closes. Without this watcher, ctx
+	// cancellation does not propagate through the blocked read and the
+	// goroutine + connection leak. Closing the upstream body forces the
+	// read to error out promptly so the scanner returns and onComplete
+	// fires. The done channel keeps the watcher from outliving the
+	// streaming goroutine when the stream finishes naturally.
+	done := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			_ = upstream.Close()
+		case <-done:
+		}
+	}()
+
+	go func() {
+		defer finish()
+		defer close(done)
+		// nil flusher: httputil.ReverseProxy detects text/event-stream and
+		// flushes per write to the client, so the per-event flush behavior
+		// happens downstream of this pipe write.
+		scanErr := DispatchSSEScan(ctx, upstream, httpstream.Writer{Writer: pw}, nil, sc, opts)
+		_ = upstream.Close()
+		// Reverse-proxy outcomes are emitted after the body copier observes
+		// the pipe close. Publish the final scan state first so an incomplete
+		// scan can replace the provisional streaming outcome before signing.
+		if onComplete != nil {
+			onComplete(scanErr)
+		}
+		if scanErr != nil {
+			_ = pw.CloseWithError(scanErr)
+		} else {
+			_ = pw.Close()
+		}
+	}()
+
+	return pr
+}

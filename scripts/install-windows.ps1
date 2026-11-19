@@ -1,0 +1,82 @@
+[CmdletBinding()]
+param(
+    [string]$BinaryPath = (Join-Path $PSScriptRoot '..\agent\atlas-agent.exe'),
+    [string]$RulesDir = (Join-Path $PSScriptRoot '..\rules\published'),
+    [string]$ManagementUrl = '',
+    [string]$PresidioUrl = '',
+    [string]$GuardrailUrl = '',
+    [string]$FirewallUrl = '',
+    [string]$ApprovedProviders = '',
+    [string]$ManagementToken = '',
+    [ValidateSet('balanced', 'strict', 'audit')]
+    [string]$Mode = 'balanced',
+    [switch]$FailClosed,
+    [switch]$IncludeRedactedContent,
+    [switch]$Start
+)
+
+$ErrorActionPreference = 'Stop'
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = New-Object Security.Principal.WindowsPrincipal($identity)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'Run this installer from an elevated PowerShell session.'
+}
+
+$BinaryPath = (Resolve-Path -LiteralPath $BinaryPath).Path
+$RulesDir = (Resolve-Path -LiteralPath $RulesDir).Path
+$installRoot = Join-Path $env:ProgramData 'Atlas'
+$installedRules = Join-Path $installRoot 'rules\published'
+$installedBinary = Join-Path $installRoot 'atlas-agent.exe'
+$installedLauncher = Join-Path $installRoot 'start-agent.ps1'
+$configPath = Join-Path $installRoot 'agent.json'
+
+New-Item -ItemType Directory -Path $installRoot, $installedRules -Force | Out-Null
+Copy-Item -LiteralPath $BinaryPath -Destination $installedBinary -Force
+Copy-Item -Path (Join-Path $RulesDir '*') -Destination $installedRules -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'start-agent.ps1') -Destination $installedLauncher -Force
+
+$rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
+$tokenBytes = New-Object byte[] 32
+$rng.GetBytes($tokenBytes)
+$apiToken = ($tokenBytes | ForEach-Object { $_.ToString('x2') }) -join ''
+$rng.Dispose()
+
+$arguments = @('serve', '--listen', '127.0.0.1:8765', '--rules', $installedRules, '--mode', $Mode)
+$urlFlags = [ordered]@{
+    ManagementUrl = '--management-url'
+    PresidioUrl = '--presidio-url'
+    GuardrailUrl = '--guardrail-url'
+    FirewallUrl = '--firewall-url'
+}
+foreach ($entry in $urlFlags.GetEnumerator()) {
+    $value = Get-Variable -Name $entry.Key -ValueOnly
+    if ($value) { $arguments += @($entry.Value, $value) }
+}
+if ($ApprovedProviders) { $arguments += @('--approved-providers', $ApprovedProviders) }
+if ($FailClosed) { $arguments += '--fail-closed' }
+if ($IncludeRedactedContent) { $arguments += '--include-redacted-content' }
+
+$config = [ordered]@{
+    binary_path = $installedBinary
+    api_token = $apiToken
+    management_token = $ManagementToken
+    arguments = $arguments
+}
+$config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encoding UTF8
+
+# Protect the local API token and agent configuration.
+& icacls.exe $installRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Atlas installation directory.' }
+
+$taskName = 'Atlas Agent'
+Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$installedLauncher`""
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$taskPrincipal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+$settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Atlas local AI endpoint inspection API' | Out-Null
+if ($Start) { Start-ScheduledTask -TaskName $taskName }
+
+Write-Host "Atlas installed at $installRoot"
+Write-Host "Local API token and arguments: $configPath"
+Write-Host 'Coverage requires an explicitly configured mediation or inspection path.'

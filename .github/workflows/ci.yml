@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  agent:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+      - name: Test Atlas inspection boundary
+        run: go test -count=1 ./atlas
+      - name: Build Windows agent
+        run: go build -o atlas-agent.exe ./cmd/atlas
+      - name: Check executable
+        run: .\atlas-agent.exe version
+
+  management:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: management
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: management/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

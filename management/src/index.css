@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Segoe UI Variable", "Aptos", "Segoe UI", sans-serif;
+  color: #dce7eb;
+  background: #071018;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --background: 207 50% 6%;
+  --foreground: 192 22% 90%;
+  --card: 204 43% 9%;
+  --card-foreground: 192 22% 90%;
+  --popover: 204 43% 10%;
+  --popover-foreground: 192 22% 90%;
+  --primary: 173 60% 58%;
+  --primary-foreground: 190 60% 8%;
+  --secondary: 202 29% 14%;
+  --secondary-foreground: 192 22% 90%;
+  --muted: 202 29% 14%;
+  --muted-foreground: 200 12% 61%;
+  --accent: 198 32% 16%;
+  --accent-foreground: 173 60% 65%;
+  --destructive: 355 65% 62%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 200 25% 18%;
+  --input: 200 25% 22%;
+  --ring: 173 60% 58%;
+  --radius: 0.5rem;
+}
+
+* { box-sizing: border-box; border-color: hsl(var(--border)); }
+html { background: #071018; }
+body { margin: 0; min-width: 320px; min-height: 100dvh; background: #071018; }
+button, input, select { font: inherit; }
+button, a, select { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #65decf; outline-offset: 3px; }
+::selection { background: #244e50; color: #f2f8f8; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #09131b; }
+::-webkit-scrollbar-thumb { background: #263c47; border-radius: 8px; border: 2px solid #09131b; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

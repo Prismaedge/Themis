@@ -1,0 +1,232 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+package mcp
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"sync"
+	"time"
+
+	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+)
+
+// sseMessageWriter writes each scanned JSON-RPC message as one SSE event.
+// It is used by the HTTP listener when the upstream POST response is
+// text/event-stream so clean messages reach the downstream client as soon as
+// ForwardScanned accepts them, instead of buffering the whole stream to EOF.
+type sseMessageWriter struct {
+	mu             sync.Mutex
+	w              io.Writer
+	responseWriter http.ResponseWriter
+	writeTimeout   time.Duration
+	flusher        http.Flusher
+	wrote          bool
+}
+
+var _ transport.MessageWriter = (*sseMessageWriter)(nil)
+
+// requestDoneReader runs release before reading past the request's own
+// response. ForwardScanned reads the next message only after it has finished
+// the previous one (scan, delivery or denial, and inventory commit), so a
+// stream the upstream keeps open for later events cannot extend a hold that
+// belongs to the request, whether its response was delivered, empty or denied.
+type requestDoneReader struct {
+	transport.MessageReader
+	tracker *RequestTracker
+	release func()
+}
+
+func (r *requestDoneReader) ReadMessage() ([]byte, error) {
+	if !r.tracker.HasPending() {
+		r.release()
+	}
+	return r.MessageReader.ReadMessage()
+}
+
+type listenerStateMessageWriter struct {
+	opts   MCPProxyOpts
+	denied bool
+	state  *mcpListenerClientState
+	writer transport.MessageWriter
+}
+
+func (w *listenerStateMessageWriter) WriteMessage(msg []byte) error {
+	var writeErr error
+	if !w.state.commitIfActive(func() {
+		writeErr = w.writer.WriteMessage(msg)
+	}) {
+		w.denied = true
+		dropMCPDenial(w.opts, mcpListenerAdmissionDenialAudit(), "response")
+		return context.Canceled
+	}
+	return writeErr
+}
+
+func (sw *sseMessageWriter) WriteMessage(msg []byte) error {
+	sw.mu.Lock()
+	defer sw.mu.Unlock()
+	if sw.responseWriter != nil && sw.writeTimeout > 0 {
+		controller := http.NewResponseController(sw.responseWriter)
+		if err := controller.SetWriteDeadline(time.Now().Add(sw.writeTimeout)); err == nil {
+			defer func() { _ = controller.SetWriteDeadline(time.Time{}) }()
+		}
+	}
+	if len(msg) > transport.MaxLineSize {
+		return fmt.Errorf("message too large: %d bytes", len(msg))
+	}
+	// The first write may commit headers even when it fails part way. Wrote
+	// must reflect that attempt so the handler aborts instead of appending a
+	// synthetic 502 response to a partially written event.
+	sw.wrote = true
+	if listener, ok := sw.w.(*mcpListenerDenialWriter); ok && listener.pendingAdaptiveRefusal() {
+		// Before the first event, the listener can still send its fixed HTTP
+		// refusal. Give it the whole message so it retains the JSON-RPC ID;
+		// parsing an SSE prefix would lose it. Started streams keep SSE framing.
+		if _, err := (httpstream.Writer{Writer: sw.w}).Write(msg); err != nil {
+			return fmt.Errorf("writing adaptive refusal: %w", err)
+		}
+	} else {
+		lines := bytes.Split(msg, []byte("\n"))
+		for _, line := range lines {
+			if _, err := (httpstream.Writer{Writer: sw.w}).Write([]byte("data: ")); err != nil {
+				return fmt.Errorf("writing sse data prefix: %w", err)
+			}
+			if _, err := (httpstream.Writer{Writer: sw.w}).Write(line); err != nil {
+				return fmt.Errorf("writing sse data: %w", err)
+			}
+			if _, err := (httpstream.Writer{Writer: sw.w}).Write([]byte("\n")); err != nil {
+				return fmt.Errorf("writing sse line terminator: %w", err)
+			}
+		}
+		if _, err := (httpstream.Writer{Writer: sw.w}).Write([]byte("\n")); err != nil {
+			return fmt.Errorf("writing sse event terminator: %w", err)
+		}
+	}
+	if sw.flusher != nil {
+		if sw.responseWriter != nil {
+			if err := http.NewResponseController(sw.responseWriter).Flush(); err != nil {
+				return fmt.Errorf("flushing sse event: %w", err)
+			}
+		} else {
+			sw.flusher.Flush()
+		}
+	}
+	return nil
+}
+
+func (sw *sseMessageWriter) Wrote() bool {
+	sw.mu.Lock()
+	defer sw.mu.Unlock()
+	return sw.wrote
+}
+
+// startGETStream maintains a background GET SSE connection for server-initiated
+// messages. Called after the initialize handshake establishes a session ID.
+// Reconnects with exponential backoff (1s base, 30s cap) on stream end or
+// transient errors. Exits permanently only on transport.ErrStreamNotSupported (HTTP 405)
+// or context cancellation.
+// opts carries Scanner, Approver, ToolCfg, KillSwitch, Rec, AdaptiveCfg, and
+// Metrics through to ForwardScanned for adaptive enforcement.
+func startGETStream(
+	ctx context.Context,
+	httpClient *transport.HTTPClient,
+	safeClientOut *syncWriter,
+	safeLogW *syncWriter,
+	opts MCPProxyOpts,
+	tracker *RequestTracker,
+	wg *sync.WaitGroup,
+) {
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+
+		backoff := time.Second
+		const maxBackoff = 30 * time.Second
+
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			default:
+			}
+
+			// Kill switch: pause reconnecting while active. Without this,
+			// the retry loop keeps establishing outbound connections even
+			// though ForwardScanned blocks every message. Wait here instead
+			// of returning so the goroutine resumes when the switch clears.
+			if opts.KillSwitch != nil && opts.KillSwitch.IsActive() {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: GET stream paused: kill switch active\n")
+				for opts.KillSwitch.IsActive() {
+					select {
+					case <-ctx.Done():
+						return
+					case <-time.After(time.Second):
+					}
+				}
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: GET stream resuming: kill switch cleared\n")
+			}
+
+			reader, err := httpClient.OpenGETStream(ctx)
+			if err != nil {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: GET stream: %v\n", err)
+				// Permanent error - server does not support GET streams.
+				if errors.Is(err, transport.ErrStreamNotSupported) {
+					return
+				}
+				// Transient error - backoff and retry.
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(backoff):
+				}
+				backoff *= 2
+				if backoff > maxBackoff {
+					backoff = maxBackoff
+				}
+				continue
+			}
+
+			// Reset backoff on successful connection.
+			backoff = time.Second
+
+			_, scanErr := ForwardScanned(reader, safeClientOut, safeLogW, tracker, opts)
+			if scanErr != nil {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: GET stream scan error: %v\n", scanErr)
+				if errors.Is(scanErr, transport.ErrIncompleteResponse) && ctx.Err() == nil {
+					// A subscription has no pending JSON-RPC request identity.
+					// Record its interrupted transport separately from outcomes
+					// for complete messages already delivered on the stream.
+					emitMCPStandaloneStreamReceipt(opts, safeLogW, mcpStreamReceipt(opts, http.MethodGet), "200", httpstream.Incomplete)
+				}
+				logMCPIncompleteResponse(safeLogW, opts, http.MethodGet, scanErr)
+			}
+
+			// Stream ended - reconnect with backoff unless cancelled.
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(backoff):
+			}
+			backoff *= 2
+			if backoff > maxBackoff {
+				backoff = maxBackoff
+			}
+		}
+	}()
+}
+
+func (w *listenerStateMessageWriter) writeDeniedMessage(msg []byte) error {
+	w.denied = true
+	var err error
+	if !w.state.commitIfActive(func() { err = deliverMCPDeniedMessage(w.writer, msg) }) {
+		return context.Canceled
+	}
+	return err
+}

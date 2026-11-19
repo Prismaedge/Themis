@@ -1,0 +1,75 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+//go:build mcp_hardening_test
+
+package runtime
+
+import (
+	"context"
+	"errors"
+	"io"
+	"os"
+
+	"github.com/Prismaedge/Atlas/agent/internal/audit"
+	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision"
+	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp"
+	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+)
+
+type mcpSandboxBridgeStartOptions struct {
+	Context          context.Context
+	Config           *config.Config
+	KillSwitch       *killswitch.Controller
+	AuditLogger      *audit.Logger
+	Metrics          *metrics.Metrics
+	MetricsBoundAddr string
+	ReceiptEmitter   *receipt.Emitter
+	V2ReceiptEmitter *proxydecision.Emitter
+	ReceiptGroup     *mcp.MCPReceiptGroup
+	EnvelopeEmitter  *envelope.Emitter
+}
+
+type startMCPSandboxBridgeFunc func(mcpSandboxBridgeStartOptions) (*mcpSandboxBridge, error)
+
+type mcpSandboxBridgeSetupOptions struct {
+	Context          context.Context
+	Cancel           context.CancelFunc
+	GOOS             string
+	Config           *config.Config
+	KillSwitch       *killswitch.Controller
+	AuditLogger      *audit.Logger
+	Metrics          *metrics.Metrics
+	MetricsBoundAddr string
+	ReceiptEmitter   *receipt.Emitter
+	V2ReceiptEmitter *proxydecision.Emitter
+	ReceiptGroup     *mcp.MCPReceiptGroup
+	EnvelopeEmitter  *envelope.Emitter
+	Stderr           io.Writer
+	LaunchConfig     *sandbox.LaunchConfig
+	StartBridge      startMCPSandboxBridgeFunc
+}
+
+type mcpSandboxBridge struct{}
+
+// setupMCPSandboxBridge deliberately leaves BridgeSocketPath empty in the
+// hardening proof build. sandbox-init then direct-execs the fixture, making
+// the target a direct child of the real Pipelock proxy for the proc check.
+func setupMCPSandboxBridge(opts mcpSandboxBridgeSetupOptions) (func(), error) {
+	if os.Getenv("PIPELOCK_SANDBOX_HARDENING_PROOF_MARKER") == "" {
+		return nil, errors.New("mcp hardening proof build refuses non-test sandbox use")
+	}
+	if opts.LaunchConfig == nil {
+		return nil, errors.New("MCP sandbox hardening proof missing launch config")
+	}
+	return func() {}, nil
+}
+
+func startMCPSandboxBridge(mcpSandboxBridgeStartOptions) (*mcpSandboxBridge, error) {
+	return nil, errors.New("MCP sandbox bridge disabled in hardening proof build")
+}

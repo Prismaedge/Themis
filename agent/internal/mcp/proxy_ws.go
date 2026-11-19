@@ -1,0 +1,376 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+package mcp
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/url"
+	"os"
+	"strings"
+	"sync"
+
+	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
+	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+	session "github.com/Prismaedge/Atlas/agent/internal/session"
+)
+
+// RunWSProxy proxies MCP JSON-RPC between stdin/stdout and a WebSocket upstream.
+// Messages from stdin are scanned and forwarded as WS text frames to the upstream.
+// Messages from the upstream WS connection are scanned and written to stdout.
+// Returns when stdin reaches EOF or the upstream connection closes.
+// When store is non-nil, a per-invocation session recorder is created and used
+// for adaptive enforcement signal recording across both input and response scanning.
+func RunWSProxy(
+	ctx context.Context,
+	clientIn io.Reader,
+	clientOut io.Writer,
+	logW io.Writer,
+	upstreamURL string,
+	opts MCPProxyOpts,
+) error {
+	// Capture before upstream validation and dialing. If the spawning session
+	// exits during either step, the watcher must retain the original parent
+	// rather than observe PID 1 and become inert.
+	startupParentWatch := parentWatchOpts{startPPID: os.Getppid()}
+	safeClientOut := &syncWriter{w: clientOut}
+	safeLogW := &syncWriter{w: logW}
+	ctx, stopSession, sessionExit := newSessionBoundContext(ctx, startupParentWatch, clientIn, safeLogW, opts.sessionExitForTest)
+	defer stopSession()
+
+	if opts.ContractServer == "" {
+		opts.ContractServer = mcpContractServerFromUpstream(upstreamURL)
+	}
+	if opts.AuthorityDestination == "" {
+		opts.AuthorityDestination = upstreamURL
+	}
+	if opts.A2ACardURL == "" {
+		opts.A2ACardURL = upstreamURL
+	}
+	opts.A2ACardURL = a2aCardURLForWSUpstream(opts.A2ACardURL)
+	startupAuditOpts := opts
+	startupAuditOpts.Transport = "mcp_ws"
+	if gate, gateErr := evaluateMCPUpstreamGate(ctx, upstreamURL, opts); gateErr != nil {
+		dropMCPDenial(startupAuditOpts, mcpStartupDenialAudit(mcpListenerContractEvalDenialAudit()), "startup")
+		return fmt.Errorf("contract upstream evaluation: %w", gateErr)
+	} else if gate.Verdict == config.ActionBlock {
+		dropMCPDenial(startupAuditOpts, mcpStartupDenialAudit(mcpUpstreamGateDenialAudit(gate)), "startup")
+		return fmt.Errorf("contract upstream denied: %s", mcpContractBlockReason(gate))
+	}
+
+	// Separate parent and inner context. The parent context comes from
+	// signal handling (SIGINT/SIGTERM). The inner context is cancelled
+	// when either direction finishes (stdin EOF or upstream close).
+	innerCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stopInputClose := context.AfterFunc(innerCtx, func() {
+		if closer, ok := clientIn.(io.Closer); ok {
+			_ = closer.Close()
+		}
+	})
+	defer stopInputClose()
+
+	// Per-invocation adaptive enforcement recorder.
+	var rec session.Recorder
+	if opts.Store != nil {
+		invocationKey := session.NextInvocationKey("mcp-ws")
+		rec = opts.Store.GetOrCreate(invocationKey)
+		if rec == nil {
+			dropMCPDenial(startupAuditOpts, mcpStartupDenialAudit(mcpListenerCapacityDenialAudit()), "startup")
+			return session.ErrCapacity
+		}
+		defer opts.Store.Delete(invocationKey)
+		opts.taskSubject = invocationKey
+		session.BindTaskSubject(rec, opts.taskSubject)
+	}
+	defer recordMCPBaselineSample(opts, rec)
+
+	var wsClient *transport.WSClient
+
+	// Force-close a connection on external cancellation (SIGINT, SIGTERM,
+	// parent timeout). The connection is established lazily when authority
+	// verification is enabled so a rejected first request cannot cause even an
+	// upstream handshake. With no verifier, startUpstream is called immediately
+	// below and preserves the previous eager-connect behavior.
+	done := make(chan struct{})
+	defer close(done)
+
+	// Request tracker for confused deputy protection.
+	tracker := NewRequestTracker()
+
+	// Tool scanning baseline for this session. ToolCfg from the caller
+	// provides the config; each invocation gets its own Baseline so
+	// concurrent WS sessions can't contaminate each other's drift state.
+	toolCfg := opts.toolCfg()
+	var fwdToolCfg *tools.ToolScanConfig
+	if toolCfg != nil {
+		fwdToolCfg = &tools.ToolScanConfig{
+			Baseline:                tools.NewToolBaseline(),
+			Action:                  toolCfg.Action,
+			DetectDrift:             toolCfg.DetectDrift,
+			NewToolAdmission:        toolCfg.NewToolAdmission,
+			BindingUnknownAction:    toolCfg.BindingUnknownAction,
+			BindingNoBaselineAction: toolCfg.BindingNoBaselineAction,
+			ExtraPoison:             toolCfg.ExtraPoison,
+			CredentialAcks:          toolCfg.CredentialAcks,
+			Now:                     toolCfg.Now,
+		}
+	}
+
+	const sessionKey = "ws-stdio"
+
+	// Derive the invocation-scoped opts from the caller's shared opts.
+	// Override transport-specific fields: the per-invocation recorder,
+	// the fwdToolCfg with its private baseline, "mcp_ws" transport, and
+	// the always-external-source flag for response-side taint classification.
+	wsOpts := opts
+	wsOpts.Rec = rec
+	wsOpts.ToolCfg = fwdToolCfg
+	wsOpts.ToolCfgFn = nil
+	wsOpts.Transport = "mcp_ws"
+	wsOpts.TaintExternalSource = true
+	wsOpts.WarnContext = innerCtx
+	wsOpts.sessionExit = sessionExit
+
+	clientReader := transport.NewStdioReader(clientIn)
+
+	var wg sync.WaitGroup
+	var lastScanErr error
+	var upstreamEnded bool // read only after the response goroutine is joined
+	var upstreamBlocked bool
+	defer func() {
+		cancel()
+		if wsClient != nil {
+			_ = wsClient.Close()
+		}
+		wg.Wait()
+		pendingOutcomes := tracker.DrainPendingOutcomes()
+		for _, pending := range pendingOutcomes {
+			reason, status := httpstream.Cancelled, "cancelled"
+			if upstreamEnded && ctx.Err() == nil {
+				reason, status = httpstream.Incomplete, "incomplete"
+				if upstreamBlocked && lastScanErr == nil {
+					reason, status = "policy_blocked", "blocked"
+				}
+			}
+			emitMCPOutcomeReceipt(wsOpts.receiptEmitter(), wsOpts.v2ReceiptEmitter(), wsOpts.ReceiptGroup, safeLogW, pending.Outcome.Receipt, status, -1, reason, wsOpts.requireReceipts())
+		}
+		if len(pendingOutcomes) == 0 && upstreamEnded && ctx.Err() == nil && errors.Is(lastScanErr, transport.ErrIncompleteResponse) {
+			emitMCPStandaloneStreamReceipt(wsOpts, safeLogW, mcpStreamReceipt(wsOpts, "WS"), "incomplete", httpstream.Incomplete)
+		}
+	}()
+
+	startUpstream := func() error {
+		if wsClient != nil {
+			return nil
+		}
+		var err error
+		wsClient, err = transport.NewWSClientWithDialer(innerCtx, upstreamURL, opts.DialContext)
+		if err != nil {
+			return fmt.Errorf("connecting to upstream: %w", err)
+		}
+		go func(client *transport.WSClient) {
+			select {
+			case <-ctx.Done():
+				_ = client.Close()
+			case <-done:
+			}
+		}(wsClient)
+
+		// Upstream -> stdout goroutine: scan responses via ForwardScanned.
+		// WSClient implements MessageReader; ForwardScanned loops until EOF.
+		wg.Add(1)
+		go func(client *transport.WSClient) {
+			defer wg.Done()
+			defer cancel() // Signal main goroutine if upstream closes first.
+			foundInjection, scanErr := ForwardScanned(client, safeClientOut, safeLogW, tracker, wsOpts)
+			upstreamEnded = innerCtx.Err() == nil
+			upstreamBlocked = foundInjection
+			if scanErr != nil {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: upstream scan error: %v\n", scanErr)
+				logMCPIncompleteResponse(safeLogW, wsOpts, "WS", scanErr)
+				lastScanErr = scanErr
+			}
+		}(wsClient)
+		return nil
+	}
+	if opts.AuthorityVerifier == nil {
+		if err := startUpstream(); err != nil {
+			if sessionExit.inProgress() && errors.Is(err, context.Canceled) {
+				return nil
+			}
+			return err
+		}
+	}
+
+	// Stdin -> upstream loop (runs on main goroutine).
+	var stdinErr error
+	for {
+		msg, readErr := readMCPInputMessage(innerCtx, clientIn, clientReader)
+		if readErr != nil {
+			if innerCtx.Err() == nil && !errors.Is(readErr, io.EOF) &&
+				(!sessionExit.inProgress() || !isSessionExitCloseErr(readErr)) {
+				stdinErr = fmt.Errorf("reading stdin: %w", readErr)
+			}
+			break
+		}
+
+		// Parse the inbound frame once per message; every gate below reads
+		// ID / Method / tool fields from this frame instead of re-parsing.
+		frame := ParseMCPFrame(msg)
+
+		select {
+		case <-innerCtx.Done():
+			// Upstream closed or external cancellation.
+			if wsClient != nil {
+				_ = wsClient.Close()
+			}
+			wg.Wait()
+			if stdinErr != nil {
+				return stdinErr
+			}
+			if lastScanErr != nil {
+				return lastScanErr
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			return nil
+		default:
+		}
+
+		// Kill switch: deny all messages when active.
+		if opts.KillSwitch != nil {
+			if d := opts.KillSwitch.IsActiveMCP(msg); d.Active {
+				denialAudit := mcpKillMcpInputDenialAudit()
+				batchResp := refuseKillSwitchRequest(wsOpts, safeLogW, frame, d)
+				if batchResp != nil {
+					if wErr := writeMCPInputDenial(wsOpts, denialAudit, safeClientOut, batchResp); wErr != nil {
+						_, _ = fmt.Fprintf(safeLogW, "pipelock: stdout write error: %v\n", wErr)
+					}
+					continue
+				}
+				if d.IsNotification {
+					dropMCPDenial(wsOpts, denialAudit, "input")
+					_, _ = fmt.Fprintf(safeLogW, "pipelock: kill switch dropped notification (source=%s)\n", d.Source)
+					continue
+				}
+				resp := killswitch.ErrorResponse(frame.ID, d.Message)
+				if wErr := writeMCPInputDenial(wsOpts, denialAudit, safeClientOut, resp); wErr != nil {
+					_, _ = fmt.Fprintf(safeLogW, "pipelock: stdout write error: %v\n", wErr)
+				}
+				continue
+			}
+		}
+
+		// Input scanning: DLP, injection, policy, chain detection.
+		inputOpts := wsOpts
+		if taintCfg := inputOpts.TaintCfg; inputOpts.TaintCfgFn != nil || (taintCfg != nil && taintCfg.Enabled) {
+			inputOpts.deferBestEffortTaskReceipt = true
+		}
+		decision := scanHTTPInputDecision(msg, safeLogW, sessionKey, sessionKey, inputOpts)
+		if decision.Synthetic != nil {
+			if err := deliverMCPSynthetic(decision.Synthetic, safeClientOut); err != nil {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: synthetic response write error: %v\n", err)
+			}
+			continue
+		}
+
+		if decision.Blocked != nil {
+			if wErr := deliverMCPInputResult(wsOpts, *decision.Blocked, safeClientOut); wErr != nil {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: failed to send input result: %v\n", wErr)
+			}
+			continue
+		}
+
+		// With authority enabled, delay the upstream TCP/WebSocket handshake
+		// until the first message has passed every existing gate plus the grant
+		// check in scanHTTPInputDecision.
+		if err := startUpstream(); err != nil {
+			emitPendingMCPInputReceipt(decision.pendingReceipt)
+			if sessionExit.inProgress() && errors.Is(err, context.Canceled) {
+				break
+			}
+			stdinErr = err
+			break
+		}
+
+		// Track request ID before forwarding for confused deputy protection.
+		// Only track requests (have "method"), not client responses to
+		// server-initiated calls, to prevent tracker pollution.
+		if isTrackableRequest(msg, frame.ID) {
+			if decision.Outcome.Receipt.ActionID != "" {
+				tracker.TrackOutcome(frame.ID, decision.Outcome)
+			} else {
+				tracker.TrackRequest(frame.ID, frame.Method)
+			}
+		}
+
+		if refusal := mcpTaskReleaseRefusal(wsOpts, decision.taskFrame, decision.taskTaint, false); refusal != "" {
+			outcome := mcpLocalRefusedOutcome(tracker, frame.ID, decision)
+			block := inputMCPDenial(wsOpts, mcpTaintDenialAudit(), &BlockedRequest{
+				ID: frame.ID, IsNotification: isRPCNotification(frame.ID),
+				ErrorCode: -32002, ErrorMessage: "pipelock: " + refusal,
+			})
+			if wErr := deliverMCPInputResult(wsOpts, *block, safeClientOut); wErr != nil {
+				_, _ = fmt.Fprintf(safeLogW, "pipelock: failed to send task refusal: %v\n", wErr)
+			}
+			intent := outcome.Receipt
+			intent.Layer = mcpReceiptLayerTaint
+			intent.TaintDecision = config.ActionBlock
+			intent.TaintDecisionReason = decision.taskTaint.recordTaskReleaseRefusal(refusal)
+			emitMCPBlockedOutcomeReceipt(wsOpts.receiptEmitter(), wsOpts.v2ReceiptEmitter(), wsOpts.ReceiptGroup, safeLogW, intent, -1, intent.TaintDecisionReason, wsOpts.requireReceipts())
+			continue
+		}
+
+		// Forward to upstream.
+		writeErr := wsClient.WriteMessage(decision.ForwardMessage)
+		emitPendingMCPInputReceipt(decision.pendingReceipt)
+		if writeErr != nil {
+			stdinErr = fmt.Errorf("upstream write: %w", writeErr)
+			break
+		}
+		commitMCPToolCall(baselineMetricsRecorder(wsOpts, rec), mcpFrameBaselineIdentity(frame))
+	}
+
+	// Close the WS connection to unblock ForwardScanned's ReadMessage. The
+	// blocked read returns net.ErrClosed ("use of closed network connection"),
+	// which ForwardScanned treats as a clean stream end via
+	// wsutil.IsExpectedCloseErr, so it exits without a spurious error.
+	cancel()
+	if wsClient != nil {
+		_ = wsClient.Close()
+	}
+	wg.Wait()
+
+	if stdinErr != nil {
+		return stdinErr
+	}
+	if lastScanErr != nil {
+		return lastScanErr
+	}
+	return nil
+}
+
+// a2aCardURLForWSUpstream maps a WebSocket endpoint to the equivalent HTTP
+// origin used by Agent Card signature key scopes. The path remains part of the
+// drift key, while ws and wss carry the same authority as http and https.
+func a2aCardURLForWSUpstream(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return raw
+	}
+	switch strings.ToLower(u.Scheme) {
+	case "ws":
+		u.Scheme = "http"
+	case "wss":
+		u.Scheme = "https"
+	}
+	return u.String()
+}

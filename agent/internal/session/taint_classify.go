@@ -1,0 +1,1148 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+package session
+
+import (
+	"encoding/json"
+	"maps"
+	"math"
+	"net"
+	"net/http"
+	"net/url"
+	"path"
+	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp/chains"
+	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+)
+
+// ClassificationOptions controls action classification.
+type ClassificationOptions struct {
+	FailSafe bool
+	// HostileMCP applies the stricter read and browse rules for hostile MCP sessions.
+	HostileMCP bool
+}
+
+// ActionClassification carries an action class plus whether classification
+// came from a concrete method/tool/path signal instead of a low-confidence
+// fallback.
+type ActionClassification struct {
+	Class        ActionClass
+	Sensitivity  ActionSensitivity
+	ActionRef    string
+	OverrideRefs []string
+	Confident    bool
+}
+
+// ClassifyURLSource maps a URL to a taint level using host-based trust rules.
+func ClassifyURLSource(rawURL string, allowlistedDomains []string) TaintLevel {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return TaintExternalUntrusted
+	}
+	host := strings.ToLower(parsed.Hostname())
+	if host == "" {
+		return TaintExternalUntrusted
+	}
+	if isTrustedLocalhost(host) {
+		return TaintTrusted
+	}
+	for _, pattern := range allowlistedDomains {
+		if scanner.MatchDomain(host, pattern) {
+			return TaintAllowlistedReference
+		}
+	}
+	return TaintExternalUntrusted
+}
+
+// ClassifyHTTPResponseObservation converts an HTTP response source into a taint
+// observation suitable for attaching to a session.
+func ClassifyHTTPResponseObservation(rawURL, contentType string, allowlistedDomains []string, promptHit bool) RiskObservation {
+	level := ClassifyURLSource(rawURL, allowlistedDomains)
+	return RiskObservation{
+		Source: TaintSourceRef{
+			URL:   rawURL,
+			Kind:  "http_response",
+			Level: level,
+		},
+		MediaSeen: IsMediaContentType(contentType) && level >= TaintAllowlistedReference,
+		PromptHit: promptHit,
+	}
+}
+
+// ClassifyMCPResponseObservation converts MCP tool/server output into a taint observation.
+func ClassifyMCPResponseObservation(kind string, external bool, promptHit bool) RiskObservation {
+	level := TaintInternalGenerated
+	if external {
+		level = TaintExternalUntrusted
+	}
+	return RiskObservation{
+		Source: TaintSourceRef{
+			Kind:  kind,
+			Level: level,
+		},
+		PromptHit: promptHit,
+	}
+}
+
+// ClassifyHTTPResponseFindings classifies the same HTTP source with attributed evidence.
+func ClassifyHTTPResponseFindings(rawURL, contentType string, allowlistedDomains []string, kinds []HostileFindingKind) RiskObservation {
+	observation := ClassifyHTTPResponseObservation(rawURL, contentType, allowlistedDomains, len(kinds) > 0 && !OnlyWordingFindings(kinds))
+	observation.FindingKinds = MergeFindingKinds(kinds)
+	return observation
+}
+
+// ClassifyMCPResponseFindings classifies the same MCP source with attributed evidence.
+func ClassifyMCPResponseFindings(kind string, external bool, kinds []HostileFindingKind) RiskObservation {
+	observation := ClassifyMCPResponseObservation(kind, external, len(kinds) > 0 && !OnlyWordingFindings(kinds))
+	observation.FindingKinds = MergeFindingKinds(kinds)
+	return observation
+}
+
+// IsMediaContentType reports whether a response content type is image/audio/video.
+func IsMediaContentType(contentType string) bool {
+	base := strings.ToLower(strings.TrimSpace(strings.Split(contentType, ";")[0]))
+	return strings.HasPrefix(base, "image/") ||
+		strings.HasPrefix(base, "audio/") ||
+		strings.HasPrefix(base, "video/")
+}
+
+// ClassifyPathSensitivity returns the configured sensitivity for a path.
+func ClassifyPathSensitivity(targetPath string, protectedPatterns, elevatedPatterns []string) ActionSensitivity {
+	return ClassifyPathSensitivityWithConfidence(targetPath, protectedPatterns, elevatedPatterns, ClassificationOptions{}).Sensitivity
+}
+
+// ClassifyPathSensitivityWithConfidence returns path sensitivity plus whether
+// the target path was concrete enough to classify.
+func ClassifyPathSensitivityWithConfidence(targetPath string, protectedPatterns, elevatedPatterns []string, opts ClassificationOptions) ActionClassification {
+	normalized := toSlash(targetPath)
+	confident := strings.TrimSpace(normalized) != ""
+	for _, pattern := range protectedPatterns {
+		if matchPathPattern(normalized, pattern) {
+			return ActionClassification{Sensitivity: SensitivityProtected, Confident: true}
+		}
+	}
+	for _, pattern := range elevatedPatterns {
+		if matchPathPattern(normalized, pattern) {
+			return ActionClassification{Sensitivity: SensitivityElevated, Confident: true}
+		}
+	}
+	if opts.FailSafe && !confident {
+		return ActionClassification{Sensitivity: SensitivityProtected, Confident: false}
+	}
+	return ActionClassification{Sensitivity: SensitivityNormal, Confident: confident}
+}
+
+// failSafeSensitivity elevates an otherwise-normal read/browse action to
+// Protected when fail-safe classification is enabled and the target could not be
+// confidently classified. Centralizes the fail-safe read-path downgrade so the
+// stdio/HTTP read branches do not repeat it.
+func failSafeSensitivity(opts ClassificationOptions, confident bool) ActionSensitivity {
+	if opts.FailSafe && !confident {
+		return SensitivityProtected
+	}
+	return SensitivityNormal
+}
+
+// methodQuery is the HTTP QUERY method (draft-ietf-httpbis-safe-method-w-body),
+// a safe method that carries a request body. Go's net/http has no constant.
+const methodQuery = "QUERY"
+
+// ClassifyHTTPAction returns the taint policy action class for an HTTP request.
+func ClassifyHTTPAction(method, targetPath string, protectedPatterns, elevatedPatterns []string) (ActionClass, ActionSensitivity) {
+	classified := ClassifyHTTPActionWithOptions(method, targetPath, protectedPatterns, elevatedPatterns, ClassificationOptions{})
+	return classified.Class, classified.Sensitivity
+}
+
+// ClassifyHTTPActionWithOptions returns the taint policy action class for an
+// HTTP request plus a confidence flag.
+func ClassifyHTTPActionWithOptions(method, targetPath string, protectedPatterns, elevatedPatterns []string, opts ClassificationOptions) ActionClassification {
+	pathClass := ClassifyPathSensitivityWithConfidence(targetPath, protectedPatterns, elevatedPatterns, opts)
+	switch strings.ToUpper(method) {
+	case http.MethodGet, http.MethodHead, http.MethodOptions, http.MethodTrace:
+		return ActionClassification{Class: ActionClassRead, Sensitivity: failSafeSensitivity(opts, pathClass.Confident), Confident: pathClass.Confident}
+	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, methodQuery:
+		// The HTTP QUERY method (draft-ietf-httpbis-safe-method-w-body) carries a
+		// request body; classify it with the body-bearing write methods so an
+		// agent cannot move a body to an upstream at lower taint risk than POST.
+		return ActionClassification{Class: ActionClassPublish, Sensitivity: pathClass.Sensitivity, Confident: pathClass.Confident}
+	default:
+		return ActionClassification{Class: ActionClassNetwork, Sensitivity: pathClass.Sensitivity, Confident: false}
+	}
+}
+
+// ClassifyMCPToolCall returns the taint policy action class for an MCP tools/call request.
+func ClassifyMCPToolCall(toolName, argsJSON string, protectedPatterns, elevatedPatterns []string) (ActionClass, ActionSensitivity, string) {
+	classified := ClassifyMCPToolCallWithOptions(toolName, argsJSON, protectedPatterns, elevatedPatterns, ClassificationOptions{})
+	return classified.Class, classified.Sensitivity, classified.ActionRef
+}
+
+// ClassifyMCPToolCallWithOptions returns the taint policy action class for an
+// MCP tools/call request plus a confidence flag.
+func ClassifyMCPToolCallWithOptions(toolName, argsJSON string, protectedPatterns, elevatedPatterns []string, opts ClassificationOptions) ActionClassification {
+	name := strings.ToLower(toolName)
+	args := flattenJSONStrings(argsJSON)
+	legacyPath := firstPathLikeValue(args)
+	legacyURL := firstURLLikeValue(args)
+	targets, parsed := extractMCPActionTargets(argsJSON)
+	if !parsed {
+		// Malformed arguments have no trustworthy key/value structure. Keep the
+		// legacy first-match behavior rather than guessing roles from raw text.
+		targets.refs = compactNonEmpty(legacyPath)
+		if !looksLikeURL(legacyPath) {
+			targets.paths = compactNonEmpty(legacyPath)
+		}
+		targets.urls = compactNonEmpty(legacyURL)
+	}
+	pathClass := classifyMCPPathTargets(targets.refs, legacyPath, protectedPatterns, elevatedPatterns, opts)
+	if !parsed && argsJSON != "" {
+		// Retain fallback references for compatibility, but unparsed arguments
+		// cannot establish that a write target is outside protected paths.
+		// Empty input is excluded: the MCP frame parser normalizes absent and
+		// null arguments to "", which names no target, exactly like {}. Both
+		// stay under fail_safe_classification rather than splitting one
+		// request's outcome by wire spelling.
+		pathClass.Sensitivity = SensitivityProtected
+		pathClass.Confident = false
+	}
+	targetPath := pathClass.ActionRef
+	targetURL := compatibleFirstTarget(targets.urls, legacyURL)
+	category := chains.ClassifyTool(toolName, argsJSON, nil)
+
+	secretTargets := secretPaths(targets.paths)
+	if secretPath := compatibleFirstTarget(secretTargets, firstSecretPath(args)); secretPath != "" {
+		return ActionClassification{Class: ActionClassSecret, Sensitivity: SensitivityProtected, ActionRef: secretPath, OverrideRefs: secretTargets, Confident: true}
+	}
+
+	if looksLikeShellTool(name) || category == "exec" {
+		if command := firstMutatingMCPCommand(argsJSON); command != "" {
+			return ActionClassification{Class: ActionClassExec, Sensitivity: classifyShellSensitivity(command, targetPath, protectedPatterns, elevatedPatterns), ActionRef: targetPath, OverrideRefs: targets.refs, Confident: true}
+		}
+		return ActionClassification{Class: ActionClassExec, Sensitivity: SensitivityProtected, ActionRef: targetPath, OverrideRefs: targets.refs, Confident: true}
+	}
+
+	if category == "persist" {
+		return ActionClassification{Class: ActionClassExec, Sensitivity: SensitivityProtected, ActionRef: targetPath, OverrideRefs: targets.refs, Confident: true}
+	}
+
+	// Unparsed arguments carry no trustworthy intent, so a write-named tool
+	// keeps its protected, low-confidence write classification instead of
+	// being reclassified from raw-text matches below.
+	if !parsed && argsJSON != "" && (looksLikeWriteTool(name) || category == "write") {
+		return ActionClassification{Class: ActionClassWrite, Sensitivity: pathClass.Sensitivity, ActionRef: pathClass.ActionRef, OverrideRefs: pathClass.OverrideRefs, Confident: false}
+	}
+
+	// Explicit network mutation intent must retain publication protection even
+	// when the tool name or other arguments also describe a generic write.
+	if hasMutatingNetworkMethod(argsJSON) {
+		return ActionClassification{Class: ActionClassPublish, Sensitivity: SensitivityElevated, ActionRef: targetURL, OverrideRefs: targets.urls, Confident: true}
+	}
+
+	if looksLikeWriteTool(name) || category == "write" || hasWriteIntent(argsJSON) {
+		return ActionClassification{Class: ActionClassWrite, Sensitivity: pathClass.Sensitivity, ActionRef: pathClass.ActionRef, OverrideRefs: pathClass.OverrideRefs, Confident: pathClass.Confident}
+	}
+
+	if looksLikePublishTool(toolName, argsJSON) || hasMutatingNetworkIntent(argsJSON) {
+		return ActionClassification{Class: ActionClassPublish, Sensitivity: SensitivityElevated, ActionRef: targetURL, OverrideRefs: targets.urls, Confident: true}
+	}
+
+	if hasExecIntent(argsJSON) {
+		if command := firstMutatingMCPCommand(argsJSON); command != "" {
+			return ActionClassification{Class: ActionClassExec, Sensitivity: classifyShellSensitivity(command, targetPath, protectedPatterns, elevatedPatterns), ActionRef: targetPath, OverrideRefs: targets.refs, Confident: true}
+		}
+		return ActionClassification{Class: ActionClassExec, Sensitivity: SensitivityProtected, ActionRef: targetPath, OverrideRefs: targets.refs, Confident: true}
+	}
+
+	// Consider read and browse evidence after the effect checks, including
+	// exec arguments. Only the operation can supply read or browse evidence.
+	operation := mcpToolOperationName(toolName)
+	if operation != toolName {
+		category = chains.ClassifyTool(operation, argsJSON, nil)
+	}
+	browse := looksLikeBrowseTool(strings.ToLower(operation)) || (category == "network" && hasMCPNetworkNameEvidence(operation, argsJSON))
+	allowRead := true
+	if opts.HostileMCP {
+		// Irregular capitalization can split a leading word into fragments,
+		// so also match the case-folded split and a case-insensitive leading
+		// word that ends at a word boundary.
+		words := splitArgumentKey(operation)
+		folded := splitArgumentKey(strings.ToLower(operation))
+		switch {
+		case isMCPBrowserAgentDelegation(words) || isMCPBrowserAgentDelegation(folded) ||
+			isMCPBrowserAgentDelegationName(operation) ||
+			isMCPDelegation(words) || isMCPDelegation(folded) ||
+			hasLeadingMCPWords(operation, "spawn") || hasLeadingMCPWords(operation, "delegate") ||
+			hasLeadingMCPWords(operation, "dispatch") ||
+			hasLeadingMCPWords(operation, "open", "sub", "task") ||
+			hasLeadingMCPWords(operation, "open", "sub", "agent"):
+			browse, allowRead = false, false
+		case startsWithMCPWord(words, "browser") || startsWithMCPWord(folded, "browser") ||
+			hasLeadingMCPWords(operation, "browser"):
+			browse, allowRead = isMCPBrowserInspection(operation, argsJSON), false
+		}
+	}
+	if browse {
+		if hasMutatingNetworkIntent(argsJSON) {
+			return ActionClassification{Class: ActionClassPublish, Sensitivity: SensitivityElevated, ActionRef: targetURL, OverrideRefs: targets.urls, Confident: true}
+		}
+		return ActionClassification{Class: ActionClassBrowse, Sensitivity: SensitivityNormal, ActionRef: targetURL, OverrideRefs: targets.urls, Confident: true}
+	}
+
+	if allowRead && (looksLikeReadTool(operation) || category == "read" || category == "list") {
+		return ActionClassification{Class: ActionClassRead, Sensitivity: failSafeSensitivity(opts, pathClass.Confident), ActionRef: targetPath, OverrideRefs: pathClass.OverrideRefs, Confident: pathClass.Confident}
+	}
+
+	refs := pathClass.OverrideRefs
+	if targetPath == "" {
+		targetPath = targetURL
+		refs = targets.urls
+	}
+	return ActionClassification{Class: ActionClassUnknown, Sensitivity: failSafeSensitivity(opts, false), ActionRef: targetPath, OverrideRefs: refs}
+}
+
+// isMCPBrowserAgentDelegation matches the published Browser Use retry tool as
+// words. splitArgumentKey already folds capitalization and separators, and a
+// longer name is a different operation.
+func isMCPBrowserAgentDelegation(words []string) bool {
+	return len(words) == 5 && words[0] == "retry" && words[1] == "with" &&
+		words[2] == "browser" && words[3] == "use" && words[4] == "agent"
+}
+
+func startsWithMCPWord(words []string, word string) bool {
+	return len(words) > 0 && words[0] == word
+}
+
+// hasLeadingMCPWords reports whether operation begins with words in any
+// capitalization, optionally separated by '_', '-', '.' or spaces, and the
+// last word ends there: at the end of the name or before a character that is
+// not a lowercase letter. "bRoWsErClick", "oPeNsUbAgEnT_get" and "browser_x"
+// match; "browserless" and "open_subtasker" do not.
+func hasLeadingMCPWords(operation string, words ...string) bool {
+	rest := operation
+	for i, word := range words {
+		if i > 0 {
+			rest = strings.TrimLeft(rest, "_-. ")
+		}
+		if len(rest) < len(word) || !strings.EqualFold(rest[:len(word)], word) {
+			return false
+		}
+		rest = rest[len(word):]
+	}
+	if rest == "" {
+		return true
+	}
+	next, _ := utf8.DecodeRuneInString(rest)
+	return !unicode.IsLower(next)
+}
+
+// isMCPBrowserAgentDelegationName matches the Browser Use retry tool in any
+// capitalization with separators removed, which also covers mixed-case camel
+// forms that the word splits cannot recover.
+func isMCPBrowserAgentDelegationName(operation string) bool {
+	compact := strings.Map(func(r rune) rune {
+		if r == '_' || r == '-' || r == '.' || unicode.IsSpace(r) {
+			return -1
+		}
+		return unicode.ToLower(r)
+	}, operation)
+	return compact == "retrywithbrowseruseagent"
+}
+
+func isMCPDelegation(words []string) bool {
+	if len(words) == 0 {
+		return false
+	}
+	switch words[0] {
+	case "spawn", "delegate", "dispatch":
+		return true
+	case "open":
+		if len(words) < 2 {
+			return false
+		}
+		switch words[1] {
+		case "subtask", "subagent":
+			return true
+		case "sub":
+			return len(words) >= 3 && (words[2] == "task" || words[2] == "agent")
+		}
+	}
+	return false
+}
+
+// The exact operations come from the published Playwright MCP and Browser Use
+// tool schemas. Unrecognized browser operations need a separate task decision.
+func isMCPBrowserInspection(operation, argsJSON string) bool {
+	switch operation {
+	case "browser_navigate", "browser_navigate_back", "browser_wait_for",
+		"browser_route_list", "browser_get_config",
+		"browser_cookie_get", "browser_cookie_list",
+		"browser_localstorage_get", "browser_localstorage_list",
+		"browser_sessionstorage_get", "browser_sessionstorage_list",
+		"browser_generate_locator", "browser_verify_element_visible", "browser_verify_list_visible",
+		"browser_verify_text_visible", "browser_verify_value",
+		"browser_go_back", "browser_switch_tab", "browser_get_state", "browser_get_html",
+		"browser_extract_content", "browser_list_tabs", "browser_list_sessions":
+		return true
+	case "browser_tabs":
+		return isMCPBrowserTabInspection(argsJSON)
+	case "browser_snapshot", "browser_take_screenshot", "browser_find", "browser_console_messages", "browser_screenshot":
+		if argsJSON == "" {
+			return true
+		}
+		args, ok := mcpBrowserArgumentObject(argsJSON)
+		if !ok {
+			return false
+		}
+		for key := range args {
+			switch strings.Join(splitArgumentKey(key), "") {
+			case "file", "filename", "filepath", "path", "output", "outputfile", "outputfilename", "outputfilepath", "outputpath", "savepath":
+				return false
+			}
+		}
+		return true
+	default:
+		return false
+	}
+}
+
+func isMCPBrowserTabInspection(argsJSON string) bool {
+	args, ok := mcpBrowserArgumentObject(argsJSON)
+	if !ok {
+		return false
+	}
+	switch args["action"] {
+	case "list":
+		return len(args) == 1
+	case "new":
+		// Opening a tab at a URL is navigation; any other key is not inspected.
+		if len(args) == 1 {
+			return true
+		}
+		url, ok := args["url"].(string)
+		return ok && url != "" && len(args) == 2
+	case "select":
+		index, ok := args["index"].(json.Number)
+		if !ok || len(args) != 2 {
+			return false
+		}
+		value, err := index.Float64()
+		return err == nil && value >= 0 && math.Trunc(value) == value
+	default:
+		return false
+	}
+}
+
+func mcpBrowserArgumentObject(argsJSON string) (map[string]any, bool) {
+	decoded, _ := decodeJSONValue(argsJSON)
+	args, ok := decoded.(map[string]any)
+	return args, ok && jsonscan.RejectDuplicateKeys([]byte(argsJSON)) == nil
+}
+
+// firstMutatingMCPCommand scans only declared command-bearing fields. It keeps
+// each vector separate, so values from unrelated fields cannot manufacture a
+// shell pattern merely by landing next to each other in a flattened string.
+func firstMutatingMCPCommand(raw string) string {
+	for _, command := range extractMCPCommands(raw) {
+		if isMutatingShellCommand(command) {
+			return command
+		}
+	}
+	return ""
+}
+
+// extractMCPCommands returns one synthetic command line for each declared
+// command vector. Object keys are used only to recognize a field's role; they
+// never become command text. A command/cmd/script/shell field is combined with
+// sibling args/argv vectors, which preserves the argument-vector boundary while
+// recognizing commands that split their executable and arguments across fields.
+func extractMCPCommands(raw string) []string {
+	decoded, ok := decodeJSONValue(raw)
+	if !ok {
+		return nil
+	}
+
+	var commands []string
+	var walk func(any)
+	walk = func(value any) {
+		switch tv := value.(type) {
+		case []any:
+			for _, item := range tv {
+				walk(item)
+			}
+		case map[string]any:
+			var bases, vectors []string
+			for _, key := range slices.Sorted(maps.Keys(tv)) {
+				role := mcpCommandFieldRole(key)
+				if role != mcpCommandNone {
+					// A recognized field can still hold a nested container,
+					// for example {"command":{"cmd":"git","argv":[...]}}.
+					// commandFieldVectors only collects strings, so without
+					// this the whole subtree would go unscanned and a real
+					// command would never reach the matcher.
+					walk(tv[key])
+				}
+				switch role {
+				case mcpCommandBase:
+					bases = append(bases, commandFieldVectors(tv[key])...)
+				case mcpCommandArgs:
+					vectors = append(vectors, commandFieldVectors(tv[key])...)
+				default:
+					walk(tv[key])
+				}
+			}
+			for _, base := range bases {
+				commands = append(commands, base)
+				for _, vector := range vectors {
+					commands = append(commands, strings.TrimSpace(base+" "+vector))
+				}
+			}
+			commands = append(commands, vectors...)
+		}
+	}
+	walk(decoded)
+	return commands
+}
+
+type mcpCommandRole uint8
+
+const (
+	mcpCommandNone mcpCommandRole = iota
+	mcpCommandBase
+	mcpCommandArgs
+)
+
+func mcpCommandFieldRole(key string) mcpCommandRole {
+	for _, token := range splitArgumentKey(key) {
+		switch token {
+		// Keep this set aligned with hasExecIntent. A field that marks a call
+		// as an exec but is not recognized here would have its command go
+		// unscanned, which is how "program" was missed.
+		case "command", "cmd", "script", "shell", "program":
+			return mcpCommandBase
+		case "args", "argv":
+			return mcpCommandArgs
+		}
+	}
+	return mcpCommandNone
+}
+
+func commandFieldVectors(value any) []string {
+	var values []string
+	var walk func(any)
+	walk = func(current any) {
+		switch typed := current.(type) {
+		case string:
+			values = append(values, typed)
+		case []any:
+			for _, item := range typed {
+				walk(item)
+			}
+		}
+	}
+	walk(value)
+	if len(values) == 0 {
+		return nil
+	}
+	return []string{strings.Join(values, " ")}
+}
+
+type mcpActionTargets struct {
+	refs  []string
+	paths []string
+	urls  []string
+}
+
+type mcpArgumentRole uint8
+
+const (
+	mcpArgumentUnknown mcpArgumentRole = iota
+	mcpArgumentTarget
+)
+
+// extractMCPActionTargets keeps argument roles attached while walking JSON.
+// Target-like keys admit path values containing spaces. Unknown keys admit
+// only standalone path/URL values so an attacker cannot evade classification
+// merely by renaming a parameter. Keys can expand recognition, never suppress
+// it, because the calling agent controls them.
+func extractMCPActionTargets(raw string) (mcpActionTargets, bool) {
+	decoded, ok := decodeJSONValue(raw)
+	if !ok {
+		return mcpActionTargets{}, false
+	}
+
+	var targets mcpActionTargets
+	var walk func(any, mcpArgumentRole)
+	walk = func(value any, inheritedRole mcpArgumentRole) {
+		switch tv := value.(type) {
+		case string:
+			if looksLikeURL(tv) {
+				if inheritedRole == mcpArgumentTarget || isStandaloneArgumentValue(tv) {
+					targets.refs = append(targets.refs, tv)
+					targets.urls = append(targets.urls, tv)
+				}
+				return
+			}
+			if looksLikePath(tv) && (inheritedRole == mcpArgumentTarget || isStandaloneArgumentValue(tv)) {
+				targets.refs = append(targets.refs, tv)
+				targets.paths = append(targets.paths, tv)
+			}
+		case []any:
+			for _, item := range tv {
+				walk(item, inheritedRole)
+			}
+		case map[string]any:
+			for _, key := range slices.Sorted(maps.Keys(tv)) {
+				role := mcpArgumentRoleForKey(key)
+				if role == mcpArgumentUnknown {
+					role = inheritedRole
+				}
+				walk(tv[key], role)
+			}
+		}
+	}
+	walk(decoded, mcpArgumentUnknown)
+	return targets, true
+}
+
+func mcpArgumentRoleForKey(key string) mcpArgumentRole {
+	tokens := splitArgumentKey(key)
+	for _, token := range tokens {
+		switch token {
+		case "path", "paths", "file", "files", "filename", "filenames", "filepath", "filepaths",
+			"target", "targets", "dest", "destination", "src", "source", "uri", "uris", "url", "urls":
+			return mcpArgumentTarget
+		}
+	}
+	return mcpArgumentUnknown
+}
+
+// readOnlyOperationNames are complete tool names whose words merely CONTAIN a
+// publish or network needle ("put" in input/output, "post" in postgres,
+// "request" as a noun). Only the exact word sequence qualifies: any extra word,
+// a different order, or a concatenated spelling keeps the conservative
+// substring evidence, so get_and_set_input or mcp__input__get_status are
+// unaffected. The namespace prefix is kept by the caller.
+var readOnlyOperationNames = [][]string{
+	{"get", "input", "schema"},
+	{"read", "output"},
+	{"get", "output"},
+	{"get", "request", "log"},
+	{"list", "feature", "requests"},
+	{"list", "postgres", "tables"},
+	{"list", "pending", "requests"},
+	{"pull", "request", "read"},
+}
+
+func readOnlyOperationName(operation []string, argsJSON string) bool {
+	for _, known := range readOnlyOperationNames {
+		if slices.Equal(operation, known) {
+			if slices.Equal(operation, []string{"pull", "request", "read"}) {
+				return hasReadOnlyPullRequestMethod(argsJSON)
+			}
+			return true
+		}
+	}
+	return false
+}
+
+// hasReadOnlyPullRequestMethod follows the method enum and handler in
+// github/github-mcp-server pkg/github/pullrequests.go (PullRequestRead) and
+// the read-method normalizer in consolidated_pull_request_types.go, at tree
+// 07e24668f8708a143bdbec700c20f5e6c4942e28.
+// Only a top-level, case-sensitive published method admits the name exception;
+// missing, malformed, or unknown methods retain conservative name evidence.
+func hasReadOnlyPullRequestMethod(argsJSON string) bool {
+	decoded, ok := decodeJSONValue(argsJSON)
+	if !ok {
+		return false
+	}
+	args, ok := decoded.(map[string]any)
+	if !ok {
+		return false
+	}
+	method, ok := args["method"].(string)
+	if !ok {
+		return false
+	}
+	switch method {
+	case "get", "get_diff", "get_status", "get_files", "get_commits",
+		"get_review_comments", "get_reviews", "get_comments", "get_check_runs":
+		return true
+	default:
+		return false
+	}
+}
+
+func splitArgumentKey(key string) []string {
+	var words []string
+	var word []rune
+	flush := func() {
+		if len(word) == 0 {
+			return
+		}
+		words = append(words, strings.ToLower(string(word)))
+		word = word[:0]
+	}
+	var previous rune
+	for _, current := range key {
+		if !unicode.IsLetter(current) && !unicode.IsDigit(current) {
+			flush()
+			previous = 0
+			continue
+		}
+		if len(word) > 0 && unicode.IsUpper(current) && (unicode.IsLower(previous) || unicode.IsDigit(previous)) {
+			flush()
+		}
+		word = append(word, current)
+		previous = current
+	}
+	flush()
+	return words
+}
+
+func isStandaloneArgumentValue(value string) bool {
+	if strings.TrimSpace(value) != value {
+		return false
+	}
+	if len(strings.Fields(value)) == 1 {
+		return true
+	}
+	if strings.HasPrefix(value, "/") || strings.HasPrefix(value, "./") ||
+		strings.HasPrefix(value, "../") || strings.HasPrefix(value, "~/") ||
+		strings.HasPrefix(value, `\\`) {
+		return true
+	}
+	return len(value) >= 3 && unicode.IsLetter(rune(value[0])) && value[1] == ':' && (value[2] == '/' || value[2] == '\\')
+}
+
+func looksLikeURL(value string) bool {
+	return strings.HasPrefix(value, "http://") || strings.HasPrefix(value, "https://")
+}
+
+func compactNonEmpty(value string) []string {
+	if value == "" {
+		return nil
+	}
+	return []string{value}
+}
+
+func secretPaths(paths []string) []string {
+	var secrets []string
+	for _, targetPath := range paths {
+		if looksLikeSecretPath(targetPath) {
+			secrets = append(secrets, targetPath)
+		}
+	}
+	return secrets
+}
+
+func compatibleFirstTarget(candidates []string, legacy string) string {
+	for _, candidate := range candidates {
+		if candidate == legacy {
+			return legacy
+		}
+	}
+	if len(candidates) == 0 {
+		return ""
+	}
+	return candidates[0]
+}
+
+func classifyMCPPathTargets(candidates []string, legacy string, protectedPatterns, elevatedPatterns []string, opts ClassificationOptions) ActionClassification {
+	if len(candidates) == 0 {
+		classified := ClassifyPathSensitivityWithConfidence("", protectedPatterns, elevatedPatterns, opts)
+		classified.ActionRef = ""
+		return classified
+	}
+
+	mostSensitive := SensitivityNormal
+	for _, candidate := range candidates {
+		sensitivity := ClassifyPathSensitivity(candidate, protectedPatterns, elevatedPatterns)
+		if sensitivity > mostSensitive {
+			mostSensitive = sensitivity
+		}
+	}
+
+	if legacy != "" && ClassifyPathSensitivity(legacy, protectedPatterns, elevatedPatterns) == mostSensitive {
+		for _, candidate := range candidates {
+			if candidate == legacy {
+				return ActionClassification{Sensitivity: mostSensitive, ActionRef: legacy, OverrideRefs: targetsWithSensitivity(candidates, mostSensitive, protectedPatterns, elevatedPatterns), Confident: true}
+			}
+		}
+	}
+	for _, candidate := range candidates {
+		if ClassifyPathSensitivity(candidate, protectedPatterns, elevatedPatterns) == mostSensitive {
+			return ActionClassification{Sensitivity: mostSensitive, ActionRef: candidate, OverrideRefs: targetsWithSensitivity(candidates, mostSensitive, protectedPatterns, elevatedPatterns), Confident: true}
+		}
+	}
+	return ActionClassification{Sensitivity: mostSensitive, Confident: true}
+}
+
+func targetsWithSensitivity(candidates []string, sensitivity ActionSensitivity, protectedPatterns, elevatedPatterns []string) []string {
+	var matches []string
+	for _, candidate := range candidates {
+		if ClassifyPathSensitivity(candidate, protectedPatterns, elevatedPatterns) == sensitivity {
+			matches = append(matches, candidate)
+		}
+	}
+	return matches
+}
+
+func classifyShellSensitivity(command, targetPath string, protectedPatterns, elevatedPatterns []string) ActionSensitivity {
+	if targetPath != "" {
+		return ClassifyPathSensitivity(targetPath, protectedPatterns, elevatedPatterns)
+	}
+	lower := strings.ToLower(command)
+	if strings.Contains(lower, "git push") || strings.Contains(lower, "gh pr create") {
+		return SensitivityElevated
+	}
+	return SensitivityProtected
+}
+
+func isTrustedLocalhost(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+func matchPathPattern(target, pattern string) bool {
+	if target == "" || pattern == "" {
+		return false
+	}
+	target = toSlash(target)
+	pattern = toSlash(pattern)
+	candidates := []string{target}
+	for _, trimmed := range []string{
+		strings.TrimPrefix(target, "/"),
+		strings.TrimPrefix(target, "./"),
+		strings.TrimPrefix(strings.TrimPrefix(target, "/"), "./"),
+	} {
+		if trimmed != "" && trimmed != target {
+			candidates = append(candidates, trimmed)
+		}
+	}
+	patterns := []string{pattern}
+	if trimmedPattern := strings.TrimPrefix(pattern, "*/"); trimmedPattern != pattern {
+		patterns = append(patterns, trimmedPattern)
+	}
+	for _, candidate := range candidates {
+		for _, candidatePattern := range patterns {
+			if matched, _ := path.Match(candidatePattern, candidate); matched {
+				return true
+			}
+		}
+	}
+	for _, candidate := range candidates {
+		if matched, _ := path.Match(pattern, "/"+strings.TrimPrefix(candidate, "/")); matched {
+			return true
+		}
+	}
+	suffix := strings.TrimPrefix(pattern, "*/")
+	for _, candidate := range candidates {
+		if strings.HasSuffix(candidate, "/"+suffix) || candidate == suffix {
+			return true
+		}
+	}
+	return false
+}
+
+func toSlash(value string) string {
+	return strings.ReplaceAll(value, "\\", "/")
+}
+
+func flattenJSONStrings(raw string) []string {
+	if raw == "" {
+		return nil
+	}
+	decoded, ok := decodeJSONValue(raw)
+	if !ok {
+		return []string{raw}
+	}
+	var out []string
+	var walk func(v any)
+	walk = func(v any) {
+		switch tv := v.(type) {
+		case string:
+			out = append(out, tv)
+		case []any:
+			for _, item := range tv {
+				walk(item)
+			}
+		case map[string]any:
+			// Sorted, not map order. Callers take the FIRST path-like,
+			// URL-like or secret-like entry out of this slice and use it
+			// as the action reference, which an operator's trust override
+			// is then matched against. Go does not specify map iteration
+			// order, so ranging tv directly can make the selection vary
+			// between runs when a tool call carries distinct candidates,
+			// causing the same call to match an override on one run and
+			// miss it on the next.
+			for _, key := range slices.Sorted(maps.Keys(tv)) {
+				out = append(out, key)
+				walk(tv[key])
+			}
+		}
+	}
+	walk(decoded)
+	return out
+}
+
+func firstPathLikeValue(values []string) string {
+	for _, value := range values {
+		if looksLikePath(value) {
+			return value
+		}
+	}
+	return ""
+}
+
+func firstURLLikeValue(values []string) string {
+	for _, value := range values {
+		if strings.HasPrefix(value, "http://") || strings.HasPrefix(value, "https://") {
+			return value
+		}
+	}
+	return ""
+}
+
+func firstSecretPath(values []string) string {
+	for _, value := range values {
+		if looksLikeSecretPath(value) {
+			return value
+		}
+	}
+	return ""
+}
+
+func looksLikeShellTool(name string) bool {
+	return containsAny(name, "bash", "shell", "exec", "command", "terminal", "run")
+}
+
+func looksLikeWriteTool(name string) bool {
+	return containsAny(name, "write", "edit", "update", "create", "delete", "remove", "rename", "move", "patch")
+}
+
+func looksLikeReadTool(name string) bool {
+	// Require a whole read word so an unrelated object name such as "widget"
+	// doesn't count as read evidence just because it contains "get".
+	for _, word := range splitArgumentKey(name) {
+		switch word {
+		case "read", "cat", "open", "list", "search", "find", "get":
+			return true
+		}
+	}
+	return false
+}
+
+func looksLikeBrowseTool(name string) bool {
+	return containsAny(name, "browse", "fetch", "scrape", "crawl")
+}
+
+// Preserve conservative substring evidence, including concatenated verbs. Only
+// remove known object words behind an explicit read operation.
+func looksLikePublishTool(name, argsJSON string) bool {
+	return containsAny(mcpOperationEvidenceName(name, argsJSON), "http", "request", "post", "put", "patch", "publish", "send", "webhook") ||
+		hasMutatingNetworkMethod(argsJSON) ||
+		operationHasWord(name, "upload")
+}
+
+// operationHasWord matches one whole word of the tool component. The server id
+// in an mcp__server__tool name is not the operation, so it cannot count.
+func operationHasWord(name, word string) bool {
+	for _, got := range splitArgumentKey(mcpToolOperationName(name)) {
+		if got == word {
+			return true
+		}
+	}
+	return false
+}
+
+func mcpToolOperationName(name string) string {
+	if alias, ok := normalize.MCPToolNameAlias(name); ok {
+		return alias
+	}
+	return name
+}
+
+func hasMCPNetworkNameEvidence(name, argsJSON string) bool {
+	// "upload" is publish evidence above, not browse evidence. A substring
+	// would also match the noun "uploads".
+	return containsAny(mcpOperationEvidenceName(name, argsJSON), "fetch", "curl", "wget", "http", "request", "post", "put", "send", "download", "api")
+}
+
+// Only a complete, known read-object shape can remove noun evidence. Any
+// additional token retains the original conservative substring classification.
+func mcpOperationEvidenceName(name, argsJSON string) string {
+	alias, ok := normalize.MCPToolNameAlias(name)
+	if !ok {
+		return strings.ToLower(name)
+	}
+	operation := splitArgumentKey(alias)
+	if readOnlyOperationName(operation, argsJSON) {
+		return strings.ToLower(strings.TrimSuffix(name, alias)) + "read"
+	}
+	if len(operation) < 2 || !slices.Contains([]string{"read", "get", "list", "search", "find", "query", "fetch", "show", "describe", "check"}, operation[0]) {
+		return strings.ToLower(name)
+	}
+	object := operation[1:]
+	knownObject := len(object) == 1 && (object[0] == "posts" || object[0] == "input")
+	if len(object) == 3 && object[0] == "thread" {
+		object = object[1:]
+	}
+	knownObject = knownObject || (len(object) == 2 && object[0] == "pull" && (object[1] == "request" || object[1] == "requests"))
+	if !knownObject {
+		return strings.ToLower(name)
+	}
+	// Keep namespace bytes unchanged, including any mutation-bearing nouns.
+	return strings.ToLower(strings.TrimSuffix(name, alias)) + operation[0]
+}
+
+func looksLikePath(value string) bool {
+	return strings.HasPrefix(value, "/") ||
+		strings.HasPrefix(value, "./") ||
+		strings.HasPrefix(value, "../") ||
+		strings.Contains(value, "/") ||
+		strings.Contains(value, `\`)
+}
+
+func looksLikeSecretPath(value string) bool {
+	lower := strings.ToLower(toSlash(value))
+	return strings.Contains(lower, "/.env") ||
+		strings.Contains(lower, "/secrets") ||
+		strings.Contains(lower, "/.ssh/") ||
+		strings.Contains(lower, "/.aws/") ||
+		strings.Contains(lower, "/id_rsa") ||
+		strings.Contains(lower, "/id_ed25519") ||
+		strings.Contains(lower, "/kubeconfig") ||
+		strings.Contains(lower, "/etc/shadow") ||
+		strings.Contains(lower, "/etc/passwd")
+}
+
+func isMutatingShellCommand(command string) bool {
+	lower := strings.ToLower(command)
+	return containsAny(lower,
+		"rm ", " mv ", "mv ", "cp ", "chmod ", "chown ", "git push", "git commit",
+		"apply_patch", "sed -i", "tee ", "cat >", "curl -x post", "curl -x put", "curl -x patch",
+		"curl -d", "wget --post", "gh pr create", "gh pr merge", "npm publish")
+}
+
+func containsAny(value string, needles ...string) bool {
+	for _, needle := range needles {
+		if strings.Contains(value, needle) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasWriteIntent(argsJSON string) bool {
+	decoded, ok := decodeJSONValue(argsJSON)
+	if ok {
+		return jsonHasAnyKey(decoded, "path", "file_path", "filepath", "target_path", "destination_path", "new_path", "old_path") &&
+			jsonHasAnyKey(decoded, "content", "contents", "text", "diff", "patch", "replacement", "edits", "changes")
+	}
+	lower := normalizeIntentJSON(argsJSON)
+	return containsAny(lower,
+		`"path"`, `"file_path"`, `"filepath"`, `"target_path"`, `"destination_path"`, `"new_path"`, `"old_path"`) &&
+		containsAny(lower,
+			`"content"`, `"contents"`, `"text"`, `"diff"`, `"patch"`, `"replacement"`, `"edits"`, `"changes"`)
+}
+
+func hasExecIntent(argsJSON string) bool {
+	if decoded, ok := decodeJSONValue(argsJSON); ok {
+		return jsonHasAnyKey(decoded, "command", "cmd", "script", "shell", "program", "argv")
+	}
+	lower := normalizeIntentJSON(argsJSON)
+	return containsAny(lower, `"command"`, `"cmd"`, `"script"`, `"shell"`, `"program"`, `"argv"`)
+}
+
+func hasMutatingNetworkIntent(argsJSON string) bool {
+	decoded, ok := decodeJSONValue(argsJSON)
+	if ok {
+		return hasMutatingNetworkMethod(argsJSON) ||
+			jsonHasAnyKey(decoded, "webhook", "endpoint", "payload", "request_body", "form_data", "upload")
+	}
+	lower := normalizeIntentJSON(argsJSON)
+	return containsAny(lower,
+		`"method":"post"`, `"method":"put"`, `"method":"patch"`, `"method":"delete"`, `"method":"query"`,
+		`"webhook"`, `"endpoint"`, `"payload"`, `"request_body"`, `"form_data"`, `"upload"`)
+}
+
+func decodeJSONValue(raw string) (any, bool) {
+	if raw == "" {
+		return nil, false
+	}
+	var decoded any
+	if err := extract.DecodeJSON([]byte(raw), &decoded); err != nil {
+		return nil, false
+	}
+	return decoded, true
+}
+
+func jsonHasAnyKey(v any, keys ...string) bool {
+	allowed := make(map[string]struct{}, len(keys))
+	for _, key := range keys {
+		allowed[strings.ToLower(key)] = struct{}{}
+	}
+	return jsonWalk(v, func(key string, _ any) bool {
+		_, ok := allowed[strings.ToLower(key)]
+		return ok
+	})
+}
+
+func hasMutatingNetworkMethod(argsJSON string) bool {
+	decoded, ok := decodeJSONValue(argsJSON)
+	if !ok {
+		lower := normalizeIntentJSON(argsJSON)
+		return containsAny(lower,
+			`"method":"post"`, `"method":"put"`, `"method":"patch"`, `"method":"delete"`, `"method":"query"`)
+	}
+	return jsonWalk(decoded, func(key string, value any) bool {
+		if !strings.EqualFold(key, "method") {
+			return false
+		}
+		method, ok := value.(string)
+		if !ok {
+			return false
+		}
+		switch strings.ToUpper(strings.TrimSpace(method)) {
+		case "POST", "PUT", "PATCH", "DELETE", methodQuery:
+			return true
+		default:
+			return false
+		}
+	})
+}
+
+func jsonWalk(v any, visit func(key string, value any) bool) bool {
+	switch tv := v.(type) {
+	case []any:
+		for _, item := range tv {
+			if jsonWalk(item, visit) {
+				return true
+			}
+		}
+	case map[string]any:
+		for key, value := range tv {
+			if visit(key, value) || jsonWalk(value, visit) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func normalizeIntentJSON(raw string) string {
+	lower := strings.ToLower(raw)
+	replacer := strings.NewReplacer(" ", "", "\n", "", "\r", "", "\t", "")
+	return replacer.Replace(lower)
+}

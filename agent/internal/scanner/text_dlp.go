@@ -1,0 +1,2482 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+package scanner
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"html"
+	"net/url"
+	"regexp"
+	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Atlas/agent/internal/seedprotect"
+)
+
+// textURLTokenRe matches URL tokens (http/https/ws/wss/ftp) so their hostnames
+// can be run through the pre-DNS structural exfil check. Conservative on
+// purpose: only scheme-prefixed URLs are extracted, so arbitrary dotted text
+// is not treated as a hostname.
+var textURLTokenRe = regexp.MustCompile(`(?i)\b(?:https?|wss?|ftp)://[^\s"'<>\\]+`)
+
+// textURLTokenSeparator is a literal every textURLTokenRe match contains.
+// Text without it holds no URL token, so callers skip the regex.
+const textURLTokenSeparator = "://"
+
+// officialAWSExampleCredentialDocMarkers are documentation-context phrases that,
+// when present OUTSIDE the credential literal's own byte span, mark the AWS
+// example key/secret as documentation rather than a live secret. They are
+// deliberately DISTINCT phrases (each contains "credential" or an equally
+// specific doc cue) rather than bare common words: a bare "example" or "sample"
+// would match ordinary hostnames like api.vendor.example and non-doc prose,
+// exempting the example key in contexts that are not documentation.
+var officialAWSExampleCredentialDocMarkers = []string{
+	"example credential",
+	"example credentials",
+	"sample credential",
+	"dummy credential",
+	"placeholder credential",
+	"test credential",
+	"fake credential",
+	"not a real credential",
+	"official aws example",
+	"replace these with your actual credentials",
+}
+
+type textHostView struct {
+	host      string
+	start     int
+	end       int
+	viewLabel string
+}
+
+type textByteSpan struct {
+	start int
+	end   int
+}
+
+// extractHostsFromTextViews pulls de-duplicated hostnames out of URL tokens in
+// multiple text views. Callers pass both raw and DLP-normalized text so URL
+// extraction gets the same invisible/control/confusable hardening as pattern DLP.
+func extractHostsFromTextViews(views ...spanTextView) []textHostView {
+	seen := make(map[string]struct{})
+	var hosts []textHostView
+	for _, view := range views {
+		extractHostsFromOneText(view, seen, &hosts)
+	}
+	return hosts
+}
+
+func extractHostsFromOneText(view spanTextView, seen map[string]struct{}, hosts *[]textHostView) {
+	text := view.text
+	if !strings.Contains(text, textURLTokenSeparator) {
+		return
+	}
+	locs := textURLTokenRe.FindAllStringIndex(text, -1)
+	for i, loc := range locs {
+		tok := text[loc[0]:loc[1]]
+		u, err := url.Parse(tok)
+		if err != nil {
+			continue
+		}
+		host := u.Hostname()
+		if host == "" {
+			continue
+		}
+		if _, dup := seen[host]; dup {
+			continue
+		}
+		hostStart := hostOffsetInURLToken(tok, u)
+		if hostStart < 0 {
+			continue
+		}
+		seen[host] = struct{}{}
+		start := locs[i][0] + hostStart
+		*hosts = append(*hosts, textHostView{
+			host:      host,
+			start:     start,
+			end:       start + len(host),
+			viewLabel: view.viewLabel,
+		})
+	}
+}
+
+func hostOffsetInURLToken(token string, u *url.URL) int {
+	host := u.Hostname()
+	if host == "" {
+		return -1
+	}
+	schemeEnd := strings.Index(token, "://")
+	if schemeEnd < 0 {
+		return -1
+	}
+	authorityStart := schemeEnd + len("://")
+	authorityEnd := authorityStart
+	for authorityEnd < len(token) && !strings.ContainsRune("/?#", rune(token[authorityEnd])) {
+		authorityEnd++
+	}
+	authority := token[authorityStart:authorityEnd]
+	if at := strings.LastIndexByte(authority, '@'); at >= 0 {
+		authorityStart += at + 1
+		authority = authority[at+1:]
+	}
+	hostStart := indexFold(authority, host)
+	if hostStart < 0 {
+		return -1
+	}
+	return authorityStart + hostStart
+}
+
+func indexFold(s, substr string) int {
+	if substr == "" || len(substr) > len(s) {
+		return -1
+	}
+	lowerSubstr := strings.ToLower(substr)
+	for i := 0; i <= len(s)-len(substr); i++ {
+		if strings.ToLower(s[i:i+len(substr)]) == lowerSubstr {
+			return i
+		}
+	}
+	return -1
+}
+
+// textDLPHostnameExfil is the pattern name reported when a URL embedded in
+// scanned text carries an encoded-subdomain exfiltration hostname.
+const textDLPHostnameExfil = "Hostname Exfiltration"
+
+// IsHostnameExfilMatch reports whether a text-DLP match came from the
+// structural hostname-exfil detector. Transports use this to keep hostname
+// exfiltration fail-closed even when generic DLP is configured in warn mode.
+func IsHostnameExfilMatch(m TextDLPMatch) bool {
+	return m.PatternName == textDLPHostnameExfil && m.Encoded == "subdomain"
+}
+
+// ContainsHostnameExfilMatch reports whether matches include a structural
+// hostname-exfil finding.
+func ContainsHostnameExfilMatch(matches []TextDLPMatch) bool {
+	for _, m := range matches {
+		if IsHostnameExfilMatch(m) {
+			return true
+		}
+	}
+	return false
+}
+
+// IsCoreCriticalMatch reports whether a DLP match belongs to the immutable core
+// credential floor and therefore must hard-block regardless of the configured
+// action. A warn tag cannot downgrade core membership. The MCP input and A2A
+// body floors consult this predicate directly. The request-body floor in
+// internal/proxy (shouldHardBlockRequestDLP) keeps its own composition -- it
+// also honors a pattern_actions warn downgrade for non-core criticals, which
+// this predicate does not model -- so the two are NOT literally the same
+// function. Both route the "is this an immutable core credential" decision
+// through config.IsCoreDLPPatternName, and TestCoreFloorPredicatesDoNotDrift
+// (internal/proxy) pins that the two floors agree on core membership so an
+// operator cannot downgrade a core credential on one transport while it stays
+// blocked on another.
+func IsCoreCriticalMatch(m TextDLPMatch) bool {
+	return config.IsCoreDLPPatternName(m.PatternName)
+}
+
+// ContainsCoreCriticalMatch reports whether any match belongs to the immutable
+// core credential floor.
+func ContainsCoreCriticalMatch(matches []TextDLPMatch) bool {
+	for _, m := range matches {
+		if IsCoreCriticalMatch(m) {
+			return true
+		}
+	}
+	return false
+}
+
+// strictAWSAccessIDRe compiles the canonical AWS Access ID pattern without the
+// scanner's runtime (?i) prefix: it matches only a genuine uppercase/digit ID,
+// not lowercase prose the core pattern also matches after case-folding.
+var strictAWSAccessIDRe = regexp.MustCompile(config.AWSAccessIDRegex)
+
+// EnforceableInboundTextDLPMatches returns the subset of inbound text-DLP
+// matches that should block an inbound surface. ScanTextForDLPInbound still
+// returns all evidence; this helper owns the narrower enforcement decision so
+// callers do not need local one-off exceptions.
+func EnforceableInboundTextDLPMatches(text string, matches []TextDLPMatch) []TextDLPMatch {
+	enforceable, _ := PartitionInboundTextDLPMatches(text, matches)
+	return enforceable
+}
+
+// PartitionInboundTextDLPMatches separates enforceable inbound DLP matches
+// from the narrowly-defined low-confidence AWS Access ID false-positive class.
+// Both slices retain pattern metadata and coordinates but never matched bytes.
+func PartitionInboundTextDLPMatches(text string, matches []TextDLPMatch) (enforceable, lowConfidence []TextDLPMatch) {
+	if len(matches) == 0 {
+		return nil, nil
+	}
+
+	var awsCtx inboundAWSAccessIDContext
+	haveAWSCtx := false
+	enforceable = make([]TextDLPMatch, 0, len(matches))
+	for _, match := range matches {
+		// Contiguous AWS-shaped tokens remain enforceable even inside longer
+		// alphanumeric runs: a tool result can wrap a real key in an ID or slug
+		// without any credential context. Shape alone cannot establish that the
+		// embedded value is non-secret; relaxing it would admit wrapped keys.
+		if isInboundAWSAccessIDWhitespaceMatch(match) {
+			if !haveAWSCtx {
+				awsCtx = newInboundAWSAccessIDContext(text)
+				haveAWSCtx = true
+			}
+			if isLowConfidenceInboundAWSAccessID(awsCtx, match) {
+				lowConfidence = append(lowConfidence, match)
+				continue
+			}
+		}
+		enforceable = append(enforceable, match)
+	}
+	return enforceable, lowConfidence
+}
+
+// IsLowConfidenceInboundAWSAccessID reports whether match is an inbound-only
+// AWS Access ID finding produced by the whitespace-collapsed DLP view joining
+// ordinary lowercase prose into a credential-shaped token.
+//
+// Prose behind an IAM resource prefix ("AIDA in product name ...") never
+// reaches this helper: validateAWSAccessIDCandidate rejects it on every
+// surface. What remains is lowercase prose that joins into an AKIA or ASIA run
+// ("Southeast Asia region ..."). Outbound scans must still block these because
+// an agent can leak a real key by changing case or adding spaces. Inbound
+// Hermes surfaces, however, include OCR/vision prose and operator messages,
+// where blocking such a run stops normal operation. Real contiguous
+// tokens, uppercase/digit whitespace-split tokens, decoded tokens, and nearby
+// credential-context text stay high-confidence and must still be blocked by the
+// caller.
+func IsLowConfidenceInboundAWSAccessID(text string, match TextDLPMatch) bool {
+	if !isInboundAWSAccessIDWhitespaceMatch(match) {
+		return false
+	}
+	return isLowConfidenceInboundAWSAccessID(newInboundAWSAccessIDContext(text), match)
+}
+
+type inboundAWSAccessIDContext struct {
+	cleaned          string
+	compacted        string
+	compactedOffsets []int
+}
+
+func newInboundAWSAccessIDContext(text string) inboundAWSAccessIDContext {
+	cleaned := normalize.ForDLP(text)
+	compacted, compactedOffsets := compactTextDLPWhitespaceWithOffsets(cleaned)
+	return inboundAWSAccessIDContext{
+		cleaned:          cleaned,
+		compacted:        compacted,
+		compactedOffsets: compactedOffsets,
+	}
+}
+
+func isInboundAWSAccessIDWhitespaceMatch(match TextDLPMatch) bool {
+	return match.PatternName == patternNameAWSAccessID && match.Encoded == "whitespace"
+}
+
+func isLowConfidenceInboundAWSAccessID(ctx inboundAWSAccessIDContext, match TextDLPMatch) bool {
+	if !isInboundAWSAccessIDWhitespaceMatch(match) {
+		return false
+	}
+	span := match.Span()
+	if !span.Valid() {
+		return false
+	}
+
+	if ctx.compacted == ctx.cleaned || span.ByteStart < 0 || span.ByteEnd > len(ctx.compacted) || span.ByteStart >= span.ByteEnd {
+		return false
+	}
+
+	candidate := ctx.compacted[span.ByteStart:span.ByteEnd]
+	if !containsASCIILower(candidate) {
+		return false
+	}
+
+	// The core AWS pattern is force-prefixed with (?i), so a genuine uppercase
+	// key can greedily extend into a trailing lowercase run, putting a lowercase
+	// byte in the span while a real credential is still present. A real AWS
+	// access key ID is uppercase/digits, so re-check the span with the
+	// case-sensitive pattern: if a real key is embedded, keep blocking.
+	if strictAWSAccessIDRe.MatchString(candidate) {
+		return false
+	}
+
+	rawStart := ctx.compactedOffsets[span.ByteStart]
+	rawEnd := ctx.compactedOffsets[span.ByteEnd-1] + 1
+	windowStart := max(0, rawStart-96)
+	windowEnd := min(len(ctx.cleaned), rawEnd+96)
+	return !containsCredentialContext(ctx.cleaned[windowStart:windowEnd])
+}
+
+// TextDLPMatch describes a single DLP pattern match in arbitrary text.
+type TextDLPMatch struct {
+	keywordGated      bool
+	genericCard       bool
+	cardPrefixRetry   bool
+	numberOnlyCardRun bool
+	informational     bool
+	PatternName       string `json:"pattern_name"`
+	Severity          string `json:"severity"`
+	Encoded           string `json:"encoded,omitempty"` // Encoding of the matched view; empty for plaintext.
+	Bundle            string `json:"bundle,omitempty"`
+	BundleVersion     string `json:"bundle_version,omitempty"`
+	Warn              bool   `json:"warn,omitempty"`            // true for warn-mode patterns (informational only)
+	ProviderOpaque    bool   `json:"provider_opaque,omitempty"` // true when proxy scoped this match to trusted provider opaque ciphertext
+	// PartialLen is the number of contiguous bytes of a known value (canary or
+	// environment/file secret) found when the whole value was absent. Zero
+	// means a whole-value match. It lives in its own field so PatternName stays
+	// stable for suppression rules and core-pattern checks that match by name.
+	PartialLen                          int `json:"partial_len,omitempty"`
+	valueIdentity                       [32]byte
+	hasValueIdentity                    bool
+	span                                MatchSpan
+	credentialAudienceHosts             []string
+	credentialAudienceAuthorizationOnly bool
+	credentialAudienceCarrierMask       uint32
+	credentialAudienceGitHosts          []string
+	credentialAudienceRegistryHosts     []string
+}
+
+func (m TextDLPMatch) credentialAudienceCarrierRestricted() bool {
+	return m.credentialAudienceAuthorizationOnly || m.credentialAudienceCarrierMask != 0
+}
+
+// Span returns retained coordinates for this match in the normalized scanner
+// view named by MatchSpan.ViewLabel. It never includes matched bytes.
+func (m TextDLPMatch) Span() MatchSpan {
+	return m.span
+}
+
+// ValueIdentity returns an in-memory fingerprint of the located normalized
+// value, when available. It lets consumers join repeated scan views without
+// retaining credentials or confusing equal offsets in different strings.
+// The fingerprint is not serialized and must not be emitted as evidence.
+func (m TextDLPMatch) ValueIdentity() ([32]byte, bool) {
+	return m.valueIdentity, m.hasValueIdentity
+}
+
+// RequiresKeywordContext reports that extracting this value from its context
+// must not erase an already-established receipt redaction obligation.
+func (m TextDLPMatch) RequiresKeywordContext() bool { return m.keywordGated }
+
+// IsNumberOnlyCardRun reports a card match assembled solely from two or more
+// typed JSON number integer components. It is evidence, never a block trigger.
+func (m TextDLPMatch) IsNumberOnlyCardRun() bool { return m.numberOnlyCardRun }
+
+// IsInformational reports retained evidence that cannot trigger enforcement.
+// Generic cards reconstructed only by deleting scalar boundaries and runs of
+// two or more JSON numbers belong to this class. Other detectors keep their policy.
+func (m TextDLPMatch) IsInformational() bool { return m.informational }
+
+// OnlyInformational reports a nonempty set containing no enforcing finding.
+func OnlyInformational(matches []TextDLPMatch) bool {
+	if len(matches) == 0 {
+		return false
+	}
+	for _, m := range matches {
+		if !m.IsInformational() {
+			return false
+		}
+	}
+	return true
+}
+
+// HasEnforcingMatch reports whether any retained finding can enforce.
+func HasEnforcingMatch(matches []TextDLPMatch) bool {
+	for _, m := range matches {
+		if !m.IsInformational() {
+			return true
+		}
+	}
+	return false
+}
+
+// OnlyNumberOnlyCardRuns reports a nonempty set containing only that warn class.
+// A string card, known-value match or inspection refusal keeps normal enforcement.
+func OnlyNumberOnlyCardRuns(matches []TextDLPMatch) bool {
+	if len(matches) == 0 {
+		return false
+	}
+	for _, m := range matches {
+		if !m.numberOnlyCardRun {
+			return false
+		}
+	}
+	return true
+}
+
+// IsInspectionLimit reports that content could not be fully inspected: a
+// typed JSON document past its number budget, or outbound encoded content
+// past a decoder work bound. This is a refusal, not a configurable
+// content-pattern finding.
+func (m TextDLPMatch) IsInspectionLimit() bool {
+	return m.PatternName == UninspectableJSONNumberPattern || m.PatternName == UninspectableEncodedContentPattern
+}
+
+// HasInspectionLimit reports incomplete typed JSON inspection in any scan view.
+func HasInspectionLimit(matches []TextDLPMatch) bool {
+	for _, match := range matches {
+		if match.IsInspectionLimit() {
+			return true
+		}
+	}
+	return false
+}
+
+// HasFragmentInspectionLimit preserves refusal semantics after fragment
+// reconstruction projects text findings to contributor-aware DLP matches.
+func HasFragmentInspectionLimit(matches []DLPMatch) bool {
+	for _, match := range matches {
+		if match.IsInspectionLimit() {
+			return true
+		}
+	}
+	return false
+}
+
+// CardRunAction refuses incomplete inspection before applying content policy.
+// Informational evidence alone never escalates a transport action.
+func CardRunAction(matches []TextDLPMatch, action string) string {
+	if HasInspectionLimit(matches) {
+		return config.ActionBlock
+	}
+	if OnlyInformational(matches) {
+		return config.ActionWarn
+	}
+	return action
+}
+
+// TextDLPResult describes the outcome of scanning text for DLP patterns.
+type TextDLPResult struct {
+	// Clean means no enforcing finding. Matches may still contain
+	// informational evidence, including a partial inbound encoded scan.
+	Clean                bool           `json:"clean"`
+	Matches              []TextDLPMatch `json:"matches,omitempty"`
+	InformationalMatches []TextDLPMatch `json:"informational_matches,omitempty"` // warn-mode matches (non-blocking)
+	// Incomplete reports that the scan context had ended by the time the
+	// scan returned. Findings already collected are preserved, but Clean is
+	// false because canceled component scans may have stopped early. Callers
+	// must treat an incomplete scan as unverified.
+	Incomplete bool `json:"incomplete,omitempty"`
+}
+
+// ErrTextDLPIncomplete reports that text inspection did not finish. It is
+// distinct from a credential finding, including when no matches were collected.
+var ErrTextDLPIncomplete = errors.New("text DLP scan incomplete")
+
+// Err reports an unfinished inspection. Matches collected before interruption
+// remain available, but cannot establish that the inspection completed.
+func (r TextDLPResult) Err() error {
+	if r.Incomplete {
+		return ErrTextDLPIncomplete
+	}
+	return nil
+}
+
+// textDLPOptions tunes a text-DLP scan. emitWarns controls warn-hook telemetry.
+// scanSecretLeak controls whether the agent's-own-secret exfil checks run —
+// the environment-variable and file-secret value matchers. Those checks detect
+// a secret VALUE the proxy holds (env or secrets-file) appearing in the text,
+// which only indicates exfiltration when the text is OUTBOUND. Callers scanning
+// inbound content (operator->agent messages, tool results flowing back) set it
+// false: a value the agent is receiving is not a leak, and matching it there
+// produces false positives that gag normal operation. Generic detectors
+// (regex patterns, seed phrases, canary tokens, hostname-exfil) are unaffected
+// and run in both directions.
+type textDLPOptions struct {
+	skipURLUserinfo bool // component recursion stays within one text scan
+	typedCardView   bool // only extractor-produced boundaries carry numeric provenance
+	emitWarns       bool
+	scanSecretLeak  bool
+	patterns        textDLPPatternSet
+	// mergedClasses scans the card and non-card pattern classes in one pass
+	// over one text. Each class keeps its own decode early stop and its own
+	// result tail, so the findings equal two separate passes' findings.
+	mergedClasses bool
+}
+
+// textDLPSinglePass lets the parity test run the two-pass scan on the same
+// input. Production never changes it.
+var textDLPSinglePass = true
+
+type textDLPPatternSet uint8
+
+const (
+	textDLPAllPatterns textDLPPatternSet = iota
+	textDLPNonCardPatterns
+	textDLPCardPatterns
+)
+
+func (set textDLPPatternSet) includes(genericCard bool) bool {
+	return set == textDLPAllPatterns || (set == textDLPCardPatterns) == genericCard
+}
+
+// selectMatches runs before any decoding early exit. A finding excluded from
+// this pass must never suppress a later finding that the pass retains.
+func (set textDLPPatternSet) selectMatches(matches []TextDLPMatch) []TextDLPMatch {
+	if set == textDLPAllPatterns {
+		return matches
+	}
+	return slices.DeleteFunc(matches, func(m TextDLPMatch) bool { return !set.includes(m.genericCard) })
+}
+
+func (s *Scanner) hasGenericCardPatterns() bool {
+	for _, p := range s.dlpPatterns {
+		if p.genericCard {
+			return true
+		}
+	}
+	return false
+}
+
+// ScanTextForDLP checks arbitrary text for DLP pattern matches and env secret leaks.
+// Unlike checkDLP (which operates on URLs), this method works on raw text strings
+// from MCP tool arguments. It applies zero-width stripping, NFKC normalization,
+// and checks encoded variants (base64, hex, base32) of the text for patterns.
+// This is the full OUTBOUND scan: it runs the agent's-own-secret exfil checks.
+func (s *Scanner) ScanTextForDLP(ctx context.Context, text string) TextDLPResult {
+	return s.scanTextForDLP(ctx, text, textDLPOptions{emitWarns: true, scanSecretLeak: true})
+}
+
+// ScanRequestBodyTextForDLP scans outbound request-body text after applying
+// the embedded SigV4 credential carve-out. Callers must independently verify
+// that the request matches an explicit destination route before using it.
+func (s *Scanner) ScanRequestBodyTextForDLP(ctx context.Context, text string) TextDLPResult {
+	return s.ScanRequestBodyTextPartsForDLP(ctx, []string{text}, "")
+}
+
+// ScanRequestBodyTextPartsForDLP scans outbound request-body text parts after
+// applying the embedded SigV4 credential carve-out to each part independently.
+// Keeping synthetic join separators outside URL parsing preserves cross-field
+// DLP without letting a separator corrupt a URL's final query parameter.
+// Callers must independently verify that the request matches an explicit
+// destination route before using it.
+func (s *Scanner) ScanRequestBodyTextPartsForDLP(ctx context.Context, parts []string, separator string) TextDLPResult {
+	return s.ScanRequestBodyTextPartsWithCardViews(ctx, parts, parts, separator)
+}
+
+// ScanRequestBodyTextPartsWithCardViews preserves numeric provenance while
+// applying the independently authorized SigV4 carve-out to both scan views.
+func (s *Scanner) ScanRequestBodyTextPartsWithCardViews(ctx context.Context, parts, cards []string, separator string) TextDLPResult {
+	if len(cards) != len(parts) {
+		cards = parts
+	}
+	atoms := make([]extract.DLPAtom, len(parts))
+	for i := range parts {
+		atoms[i] = extract.DLPAtom{Text: parts[i], Card: cards[i]}
+	}
+	return s.ScanRequestBodyTextPartsWithCardAtoms(ctx, parts, atoms, separator)
+}
+
+// ScanRequestBodyTextPartsWithCardAtoms retains JSON number boundaries while
+// preserving the per-part SigV4 exception and its expiry warning. Text parts
+// may be sorted independently of atoms and omit empty JSON null barriers.
+func (s *Scanner) ScanRequestBodyTextPartsWithCardAtoms(ctx context.Context, parts []string, atoms []extract.DLPAtom, separator string) TextDLPResult {
+	scrubbedCards := make([]extract.DLPAtom, 0, len(atoms))
+
+	scrubbedParts := make([]string, 0, len(parts))
+	for _, atom := range atoms {
+		card, _ := scrubEmbeddedSigV4Credentials(atom.Card)
+		scrubbedCards = append(scrubbedCards, extract.DLPAtom{Card: card, Number: atom.Number, Key: atom.Key})
+	}
+	var detections []sigV4Detection
+	for _, part := range parts {
+		scrubbed, partDetections := scrubEmbeddedSigV4Credentials(part)
+		scrubbedParts = append(scrubbedParts, scrubbed)
+		detections = append(detections, partDetections...)
+	}
+	result := s.scanTextDLPViews(ctx, strings.Join(scrubbedParts, separator), extract.JoinCardAtoms(scrubbedCards, separator), textDLPOptions{emitWarns: true, scanSecretLeak: true, typedCardView: true})
+
+	for _, detection := range detections {
+		if detection.Expires <= sigV4LongExpiryThreshold {
+			continue
+		}
+		match := TextDLPMatch{PatternName: WarnPatternSigV4LongExpiry, Severity: "info", Warn: true}
+		result.InformationalMatches = append(result.InformationalMatches, match)
+		s.emitDLPWarns(ctx, []WarnMatch{{PatternName: match.PatternName, Severity: match.Severity}})
+		break
+	}
+	return result
+}
+
+// ScanTextForDLPQuiet runs the same text-DLP detection logic as ScanTextForDLP
+// but suppresses warn-hook emission. Callers use this when they need to compare
+// multiple related scans without duplicating warn telemetry.
+func (s *Scanner) ScanTextForDLPQuiet(ctx context.Context, text string) TextDLPResult {
+	return s.scanTextForDLP(ctx, text, textDLPOptions{emitWarns: false, scanSecretLeak: true})
+}
+
+// ScanTextForDLPInbound runs text DLP for INBOUND content — text the agent is
+// receiving rather than sending (operator->agent messages, tool results flowing
+// back). It runs the full pattern / seed / canary / hostname-exfil detection but
+// SKIPS the agent's-own-secret exfil checks (environment-variable and
+// file-secret value matching). Those only indicate exfiltration on an outbound
+// surface; on inbound content the same value appearing is legitimately-received
+// data, not a leak, and scanning for it false-positives. Exfil protection is
+// untouched: the outbound surfaces still call ScanTextForDLP.
+func (s *Scanner) ScanTextForDLPInbound(ctx context.Context, text string) TextDLPResult {
+	return s.scanTextForDLP(ctx, text, textDLPOptions{emitWarns: true, scanSecretLeak: false})
+}
+
+// EmitTextDLPWarnMatches replays the warn hook for the provided informational
+// matches after a caller has filtered or deduplicated them.
+func (s *Scanner) EmitTextDLPWarnMatches(ctx context.Context, matches []TextDLPMatch) {
+	if len(matches) == 0 {
+		return
+	}
+
+	warns := make([]WarnMatch, 0, len(matches))
+	for _, m := range matches {
+		if !m.Warn {
+			continue
+		}
+		warns = append(warns, WarnMatch{
+			PatternName: m.PatternName,
+			Severity:    m.Severity,
+			span:        m.Span(),
+		})
+	}
+	s.emitDLPWarns(ctx, deduplicateWarnMatches(warns))
+}
+
+func (s *Scanner) scanTextForDLP(ctx context.Context, text string, opts textDLPOptions) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, text, opts)
+}
+
+// ScanTextForDLPWithCardView scans a type-preserving pair supplied by an
+// extractor. cardView differs only in numeric syntax excluded by Pipelock's
+// card policy; literal strings must be supplied unchanged in both views.
+func (s *Scanner) ScanTextForDLPWithCardView(ctx context.Context, text, cardView string) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, cardView, textDLPOptions{emitWarns: true, scanSecretLeak: true})
+}
+
+// ScanTextForDLPQuietWithCardView scans an explicit type-preserving pair
+// without emitting duplicate warn telemetry during cross-message comparisons.
+func (s *Scanner) ScanTextForDLPQuietWithCardView(ctx context.Context, text, cardView string) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, cardView, textDLPOptions{scanSecretLeak: true})
+}
+
+// ScanTextForDLPInboundWithCardView is the inbound counterpart, retaining
+// existing inbound known-value semantics.
+func (s *Scanner) ScanTextForDLPInboundWithCardView(ctx context.Context, text, cardView string) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, cardView, textDLPOptions{emitWarns: true})
+}
+
+// ScanTextForDLPWithTypedCardView accepts only extractor-produced card joins.
+// Raw content must use WithCardView: control bytes in input are not type evidence.
+func (s *Scanner) ScanTextForDLPWithTypedCardView(ctx context.Context, text, cardView string) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, cardView, textDLPOptions{emitWarns: true, scanSecretLeak: true, typedCardView: true})
+}
+
+// ScanTextForDLPInboundWithTypedCardView preserves inbound known-value semantics.
+func (s *Scanner) ScanTextForDLPInboundWithTypedCardView(ctx context.Context, text, cardView string) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, cardView, textDLPOptions{emitWarns: true, typedCardView: true})
+}
+
+// ScanTextForDLPQuietWithTypedCardView compares extractor-produced joins quietly.
+func (s *Scanner) ScanTextForDLPQuietWithTypedCardView(ctx context.Context, text, cardView string) TextDLPResult {
+	return s.scanTextDLPViews(ctx, text, cardView, textDLPOptions{scanSecretLeak: true, typedCardView: true})
+}
+
+// ScanJSONCardRuns checks adjacent scalar pieces in a typed JSON document
+// without admitting its numeric leaves to prompt or non-card pattern scans.
+func (s *Scanner) ScanJSONCardRuns(ctx context.Context, text string) []TextDLPMatch {
+	return s.ScanJSONCardRunsWithDepth(ctx, text, extract.MaxExtractDepth)
+}
+
+// ScanJSONCardRunsWithDepth uses an extractor-aligned container bound. A caller
+// scanning a surrounding protocol wrapper must account only for that framing;
+// payload extraction still enforces its own unchanged depth bound first.
+func (s *Scanner) ScanJSONCardRunsWithDepth(ctx context.Context, text string, maxDepth int) []TextDLPMatch {
+	if !s.hasGenericCardPatterns() {
+		return nil
+	}
+	var matches []TextDLPMatch
+	runs, limit := jsonnumber.CardRunsWithLimit(text, maxDepth)
+	if limit != jsonnumber.CardRunWithinBudget {
+		trimmed := strings.TrimSpace(text)
+		if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
+			return []TextDLPMatch{uninspectableJSONNumberMatch()}
+		}
+		// Bare scalar numbers retain the same integer-only fallback as text DLP.
+		runs = jsonnumber.ScalarIntegerCardRuns(trimmed)
+	}
+	for _, run := range runs {
+		var memo decodingMemo
+		result := s.scanTextForDLPWithDecodes(ctx, run.Digits, textDLPOptions{patterns: textDLPCardPatterns}, &memo)
+		for i := range result.Matches {
+			if run.RetryOnly && !result.Matches[i].cardPrefixRetry {
+				continue
+			}
+			s.classifyCardRun(&result.Matches[i], run)
+			matches = append(matches, result.Matches[i])
+		}
+	}
+	return matches
+}
+
+func (s *Scanner) classifyCardRun(match *TextDLPMatch, run jsonnumber.CardRun) {
+	match.span.ViewLabel = spanViewLabel("json_number_run", match.span.ViewLabel)
+	match.numberOnlyCardRun = run.NumberOnly
+	// Configured luhn rules decide whether there is a finding; the shared
+	// shipped-rule UNION decides whether typed reconstruction can enforce it.
+	informational := !run.EnforcesShippedRule()
+	match.informational = informational
+	match.Warn = match.Warn || informational
+}
+
+// UninspectableJSONNumberPattern identifies a valid JSON document that exceeds
+// the typed card inspection budget and must be refused by its transport.
+const UninspectableJSONNumberPattern = "Uninspectable JSON number"
+
+func uninspectableJSONNumberMatch() TextDLPMatch {
+	return TextDLPMatch{PatternName: UninspectableJSONNumberPattern, Severity: config.SeverityHigh}
+}
+
+// UninspectableEncodedContentPattern identifies outbound text whose decoding
+// stopped at a depth or work bound with decodable content left. Each bound
+// exists to cap scan cost; reaching one means the remaining layers were never scanned, so the transport refuses
+// the content rather than reporting the partial scan as clean.
+const UninspectableEncodedContentPattern = "Uninspectable encoded content"
+
+func uninspectableEncodedContentMatch() TextDLPMatch {
+	return TextDLPMatch{PatternName: UninspectableEncodedContentPattern, Severity: config.SeverityCritical}
+}
+
+func (s *Scanner) scanTextDLPViews(ctx context.Context, text, cardView string, opts textDLPOptions) TextDLPResult {
+	shared := sharedDecodesFrom(ctx)
+	terminalInbound := !opts.scanSecretLeak || inboundDirection(ctx)
+	kindInsensitive := s.reassemblyPlan != nil && s.reassemblyPlan.kindInsensitive
+	allowance := &assembledAllowance{}
+	originalDecodes := textDecodingMemo(shared, terminalInbound, allowance, kindInsensitive)
+	defer originalDecodes.releaseTextDecodingMemo()
+	originalDecodes.scanCtx = ctx
+	originalDecodes.scanStop = !originalDecodes.terminalCanceled()
+	if !s.hasGenericCardPatterns() {
+		emit := opts.emitWarns
+		opts.emitWarns = false
+		result := finishAssembled(s.scanTextForDLPWithDecodes(ctx, text, opts, originalDecodes), originalDecodes)
+		if emit {
+			s.EmitTextDLPWarnMatches(ctx, append(result.InformationalMatches[:len(result.InformationalMatches):len(result.InformationalMatches)], result.Matches...))
+		}
+		if ctx.Err() != nil {
+			result.Incomplete = true
+			result.Clean = false
+		}
+		return result
+	}
+	// Partition even literal inputs: an early card match must not stop
+	// segment decoding for unrelated credentials that callers still enforce
+	// after destination-specific card suppression.
+	emit := opts.emitWarns
+	opts.emitWarns = false
+	var original TextDLPResult
+	terminalMemos := []*decodingMemo{originalDecodes}
+	// One text needs one walk: a merged pass applies each class's early stop
+	// and result tail on its own, so it returns the two passes' findings in
+	// the same order. Keyword-gated patterns judge a candidate's context from
+	// transforms the memo has registered so far, and the second pass used to
+	// see the first pass's transforms; keep two passes for them.
+	if textDLPSinglePass && text == cardView && !s.hasDLPKeywords() {
+		opts.patterns = textDLPAllPatterns
+		opts.mergedClasses = true
+		original = s.scanTextForDLPWithDecodes(ctx, text, opts, originalDecodes)
+		opts.mergedClasses = false
+		opts.patterns = textDLPCardPatterns
+		opts.scanSecretLeak = false
+	} else {
+		opts.patterns = textDLPNonCardPatterns
+		// Separate text/card memos never widen their pattern sets. A shared memo
+		// retains the all-pattern upper bound until both passes have finished.
+		if text != cardView {
+			originalDecodes.reassemblyPatternLimit = textDLPNonCardPatterns
+		}
+		original = s.scanTextForDLPWithDecodes(ctx, text, opts, originalDecodes)
+		cardDecodes := originalDecodes
+		if text != cardView {
+			typedDecodes := textDecodingMemo(shared, terminalInbound, allowance, kindInsensitive)
+			defer typedDecodes.releaseTextDecodingMemo()
+			typedDecodes.scanStop = originalDecodes.scanStop
+			typedDecodes.reassemblyPatternLimit = textDLPCardPatterns
+			cardDecodes = typedDecodes
+			terminalMemos = append(terminalMemos, typedDecodes)
+		}
+		opts.patterns = textDLPCardPatterns
+		opts.scanSecretLeak = false
+		cards := s.scanTextForDLPWithDecodes(ctx, cardView, opts, cardDecodes)
+		original.Matches = append(original.Matches, cards.Matches...)
+		original.InformationalMatches = append(original.InformationalMatches, cards.InformationalMatches...)
+	}
+	for i := range original.Matches {
+		if text != cardView && original.Matches[i].genericCard {
+			original.Matches[i].span.ViewLabel = spanViewLabel("json_integer", original.Matches[i].span.ViewLabel)
+		}
+	}
+	for i := range original.InformationalMatches {
+		if text != cardView && original.InformationalMatches[i].genericCard {
+			original.InformationalMatches[i].span.ViewLabel = spanViewLabel("json_integer", original.InformationalMatches[i].span.ViewLabel)
+		}
+	}
+	// The ordinary view keeps typed number boundaries apart. Inspect each
+	// adjacent scalar run separately with the configured card rules.
+	seenRuns := make(map[jsonnumber.CardRun]struct{})
+	var runs []jsonnumber.CardRun
+	var limit jsonnumber.CardRunLimit
+	// Extracted text may concatenate several numbers into one scalar spelling;
+	// only the typed boundaries can classify that synthetic view.
+	runText := text
+	if opts.typedCardView {
+		// Reconstruction belongs to the supplied typed view. A sorted or
+		// pairwise text join must not manufacture another JSON document.
+		runText = cardView
+	}
+	trimmed := strings.TrimSpace(runText)
+	structured := len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[')
+	if !opts.typedCardView || structured {
+		runs, limit = jsonnumber.CardRunsWithLimit(runText, extract.MaxExtractDepth)
+	}
+	// Only a structured document is refused over budget. Scalar text such as a
+	// string value of digits keeps its ordinary checks, as StructuredCardView
+	// does, and an over-budget bare number still contributes its integer card.
+	if limit != jsonnumber.CardRunWithinBudget {
+		if structured {
+			original.Matches = append(original.Matches, uninspectableJSONNumberMatch())
+		} else {
+			runs = jsonnumber.ScalarIntegerCardRuns(trimmed)
+		}
+	}
+	boundaryRuns := jsonnumber.BoundaryCardRuns(cardView)
+	for i := range boundaryRuns {
+		if !opts.typedCardView {
+			boundaryRuns[i].NumberOnly = false
+			boundaryRuns[i].SpaceCandidate = boundaryRuns[i].Digits
+		}
+	}
+	for _, run := range append(runs, boundaryRuns...) {
+		if originalDecodes.stopRequested() {
+			break
+		}
+		if _, seen := seenRuns[run]; seen {
+			continue
+		}
+		seenRuns[run] = struct{}{}
+		runDecodes := textDecodingMemo(shared, terminalInbound, allowance, kindInsensitive)
+		runDecodes.scanStop = originalDecodes.scanStop
+		runDecodes.reassemblyPatternLimit = textDLPCardPatterns
+		runResult := s.scanTextForDLPWithDecodes(ctx, run.Digits, opts, runDecodes)
+		runResult = finishAssembled(runResult, runDecodes)
+		runDecodes.releaseTextDecodingMemo()
+		for i := range runResult.Matches {
+			if run.RetryOnly && !runResult.Matches[i].cardPrefixRetry {
+				continue
+			}
+			s.classifyCardRun(&runResult.Matches[i], run)
+			original.Matches = append(original.Matches, runResult.Matches[i])
+		}
+		for i := range runResult.InformationalMatches {
+			if run.RetryOnly && !runResult.InformationalMatches[i].cardPrefixRetry {
+				continue
+			}
+			runResult.InformationalMatches[i].span.ViewLabel = spanViewLabel("json_number_run", runResult.InformationalMatches[i].span.ViewLabel)
+			original.InformationalMatches = append(original.InformationalMatches, runResult.InformationalMatches[i])
+		}
+	}
+	original = finishAssembled(original, terminalMemos...)
+	original.Clean = !HasEnforcingMatch(original.Matches)
+	if emit {
+		s.EmitTextDLPWarnMatches(ctx, append(original.InformationalMatches[:len(original.InformationalMatches):len(original.InformationalMatches)], original.Matches...))
+	}
+	// Later passes have their own results. A deadline that arrives after the
+	// first pass must still mark the merged result unverified.
+	if ctx.Err() != nil {
+		original.Incomplete = true
+		original.Clean = false
+	}
+	return original
+}
+
+func (s *Scanner) scanTextForDLPWithDecodes(ctx context.Context, text string, opts textDLPOptions, decodes *decodingMemo) TextDLPResult {
+	if decodes != nil {
+		decodes.scanCtx = ctx
+		// A later pass must not reset a stop inherited from its enclosing scan.
+		decodes.scanStop = decodes.scanStop || !decodes.terminalCanceled()
+	}
+	result := s.scanTextForDLPDetectors(ctx, text, opts, decodes)
+	if ctx.Err() != nil {
+		result.Incomplete = true
+		result.Clean = false
+	}
+	return result
+}
+
+// scanTextForDLPDetectors adds the decode inspection limit to an outbound
+// scan. Inbound content (tool results and other text the agent receives) is
+// not refused at a decode bound: exfiltration is an outbound threat, and
+// large legitimate downloads must keep their delivery contract.
+func (s *Scanner) scanTextForDLPDetectors(ctx context.Context, text string, opts textDLPOptions, decodes *decodingMemo) TextDLPResult {
+	if decodes == nil && s.hasDLPKeywords() {
+		decodes = &decodingMemo{}
+	}
+	if decodes != nil {
+		decodes.inbound = !opts.scanSecretLeak || inboundDirection(ctx)
+	}
+	if decodes != nil {
+		decodes.reassemblyPlan = s.reassemblyPlan
+		if !decodes.reassemblyPatternSelected {
+			decodes.reassemblyPatterns = opts.patterns
+			decodes.reassemblyPatternSelected = true
+		} else if decodes.reassemblyPatterns != opts.patterns {
+			decodes.reassemblyPatterns = textDLPAllPatterns
+		}
+	}
+	result := s.scanTextForDLPDetectorsInner(ctx, text, opts, decodes)
+	// Two passes added the refusal at the end of the non-card pass, ahead of
+	// every card finding, and looked for an existing limit among non-card
+	// findings only; a custom card pattern may reuse a limit's name. Receipt
+	// content reports the first match as its reason, so the merged pass keeps
+	// both the position and the scope.
+	at := len(result.Matches)
+	if opts.mergedClasses {
+		if card := slices.IndexFunc(result.Matches, func(m TextDLPMatch) bool { return m.genericCard }); card >= 0 {
+			at = card
+		}
+	}
+	if opts.scanSecretLeak && !inboundDirection(ctx) && decodes.inspectionIncomplete() && !HasInspectionLimit(result.Matches[:at]) {
+		result.Matches = slices.Insert(result.Matches, at, uninspectableEncodedContentMatch())
+		result.Clean = false
+	}
+	return result
+}
+
+func (s *Scanner) scanTextForDLPDetectorsInner(ctx context.Context, text string, opts textDLPOptions, decodes *decodingMemo) TextDLPResult {
+	// Pattern matching stops at the first enforced credential. That skip must
+	// not drop a later segment whose decode hits a work bound: the outer
+	// refusal reads the memo after this function returns, and an audience
+	// allow can remove the credential that stopped the match.
+	var budgetViews []string
+	if decodes != nil && !decodes.inbound {
+		defer func() {
+			noteTextSegmentDecodeBudget(budgetViews, decodes)
+		}()
+	}
+	imageSource := text
+	text = exciseImagesRetainingDecodedForDLP(text)
+	if text != imageSource && decodes != nil {
+		imageText := exciseVerifiedImageDataURLs(imageSource)
+		imageText = decodes.rememberGraphTransform(imageSource, imageText, assembledPayloadImageText)
+		text = decodes.rememberGraphTransform(imageSource, text, assembledPayloadImageDecoded)
+		decodes.reassemblyDerive(imageSource, imageText)
+		decodes.reassemblyObserve(imageText)
+		decodes.reassemblySetKind(text, assembledDecoderView)
+	}
+	// Join the existing verified-image policy before registering terminal input:
+	// inspect retained image bytes and surrounding text, never the removed
+	// base64 carrier whose alphabet runs can consume the terminal allowance.
+	if decodes != nil {
+		if len(text) > maxDecodeTotalBytes {
+			decodes.decode(text, true)
+		} else {
+			decodes.reassemblyObserve(text)
+		}
+	}
+	beforeRedaction := text
+	text = redactOfficialAWSExampleCredentialsForDocs(text)
+	text = decodes.rememberGraphTransform(beforeRedaction, text, assembledPayloadRedactExamples)
+	decodes.reassemblyDerive(beforeRedaction, text)
+	cleaned := decodes.normalize(text)
+	if decodes != nil {
+		priorKeywordUnit, priorKeywordInput := decodes.keywordUnit, decodes.keywordInput
+		defer func() { decodes.keywordUnit, decodes.keywordInput = priorKeywordUnit, priorKeywordInput }()
+	}
+	if s.hasDLPKeywords() {
+		decodes.keywordMode = true
+		decodes.keywordUnit = config.DLPKeywordContext(text)
+		decodes.keywordInput = text
+		decodes.registerKeywordTransform(decodes.keywordUnit, cleaned, "projection")
+	}
+	segmentViewsFor := func(source string) []spanTextView {
+		views := textDLPEncodingSegmentViews(source)
+		for _, view := range views {
+			decodes.rememberGraphTransform(source, view.text, assembledPayloadWhitespace)
+			decodes.reassemblyDerive(source, view.text)
+		}
+		return views
+	}
+	segmentViews := segmentViewsFor(cleaned)
+	segmentDecodeViews := segmentViews
+	// Decode before normalization can erase the tag alphabet. Segment the
+	// admitted tag views too: surrounding prose must not hide another encoding.
+	if normalize.ContainsTags(text) {
+		for _, d := range decodes.decode(text, true) {
+			if d.encoding == encodingUnicodeTags {
+				segmentDecodeViews = appendUniqueTextDLPViews(segmentDecodeViews, segmentViewsFor(decodes.normalize(d.text))...)
+			}
+		}
+	}
+	htmlDecoded := decodes.decodeHTML(cleaned)
+	if htmlDecoded != cleaned {
+		segmentDecodeViews = appendUniqueTextDLPViews(segmentDecodeViews, segmentViewsFor(htmlDecoded)...)
+	}
+	// Build the complete budget view set before the core-only return.
+	for _, view := range segmentDecodeViews {
+		budgetViews = append(budgetViews, view.text)
+	}
+
+	// Core DLP runs FIRST - immutable safety floor. Core matches are
+	// prepended to results; main scanner also runs to capture additional
+	// findings (env leaks, seed phrases, non-core patterns).
+	var coreMatches []TextDLPMatch
+	if opts.patterns != textDLPCardPatterns {
+		coreMatches = s.scanCoreDLPWithDecodes(text, decodes)
+	}
+
+	var userinfoMatches []TextDLPMatch
+	if !opts.skipURLUserinfo {
+		userinfoMatches = s.textURLUserinfoMatches(ctx, text, decodes, opts)
+	}
+	if len(s.dlpPatterns) == 0 &&
+		len(s.canaryTokens) == 0 &&
+		len(s.envSecrets) == 0 &&
+		len(s.fileSecrets) == 0 &&
+		!s.seedEnabled {
+		if len(coreMatches)+len(userinfoMatches) > 0 {
+			return TextDLPResult{Clean: false, Matches: append(coreMatches, userinfoMatches...)}
+		}
+		return TextDLPResult{Clean: true}
+	}
+
+	matches := userinfoMatches
+
+	// Seed phrase detection runs FIRST so seed phrases get the correct label
+	// ("BIP-39 Seed Phrase") instead of an accidental regex DLP match.
+	// A base64-encoded seed phrase can decode to text matching WIF/xprv regex,
+	// so seed detection must win the race.
+	// Uses ForMatching() normalization (preserves whitespace for word boundaries)
+	// instead of ForDLP() (strips whitespace, destroying word boundaries).
+	if s.seedEnabled && opts.patterns != textDLPCardPatterns {
+		seedText := normalize.ForMatching(text)
+		type seedCandidate struct {
+			text      string
+			encoded   string
+			viewLabel string
+		}
+		// Detection depends only on candidate text, and the first matching
+		// candidate wins. A repeated text was already judged at an earlier
+		// position, so it is listed once; repeated decodes of the same token
+		// otherwise rerun tokenization and normalization for no new verdict.
+		candidates := []seedCandidate{{seedText, "", ViewForMatching}}
+		listed := map[string]struct{}{seedText: {}}
+		addSeedCandidate := func(c seedCandidate) {
+			if _, ok := listed[c.text]; ok {
+				return
+			}
+			listed[c.text] = struct{}{}
+			candidates = append(candidates, c)
+		}
+		spacedFrom := make(map[string]struct{})
+		appendInvisibleSpacedSeedCandidate := func(candidateText, encoded, viewLabel string) {
+			// The spaced view is a function of candidateText alone.
+			if _, ok := spacedFrom[candidateText]; ok {
+				return
+			}
+			spacedFrom[candidateText] = struct{}{}
+			// Invisible-separator reassembly: ForMatching STRIPS zero-width chars, so
+			// a seed whose inter-word spaces are zero-width (U+200B, U+1160, U+3164)
+			// collapses to one merged token with no word boundaries and evades
+			// DetectSpans. Replace invisibles with spaces FIRST to restore the
+			// boundaries. Mirrors scanCoreResponse's spaced pass. (Space-LIKE
+			// separators such as NBSP/en-dash survive ForMatching already; this
+			// covers the zero-width class they do not.) Compatibility folding can
+			// also produce an invisible separator, so the check covers both.
+			if !normalize.ContainsInvisible(candidateText) {
+				return
+			}
+			matching := normalize.ForMatching(candidateText)
+			spaced := normalize.ForMatchingSpaced(candidateText)
+			if spaced != matching {
+				addSeedCandidate(seedCandidate{spaced, encoded, spanViewLabel("invisible_spaced", viewLabel)})
+			}
+		}
+		appendInvisibleSpacedSeedCandidate(text, "", ViewForMatching)
+		// Character-code lists and fully escaped quoted-printable text can
+		// lose their word boundaries when split into individual segments.
+		for _, view := range appendTextEncodingViews(nil, text) {
+			label := spanViewLabel(view.encoding+"_decoded", ViewForMatching)
+			addSeedCandidate(seedCandidate{view.text, view.encoding, label})
+			appendInvisibleSpacedSeedCandidate(view.text, view.encoding, label)
+			if view.encoding == encodingQuotedPrintable {
+				// Binary padding must not attach to a phrase's first or last
+				// word. Keep each decoded text run separate; joining across a
+				// non-text boundary could manufacture a phrase.
+				for run := range strings.FieldsFuncSeq(view.text, func(r rune) bool {
+					return !isPrintableResponseRune(r, 1)
+				}) {
+					runLabel := spanViewLabel(label, "text_run")
+					addSeedCandidate(seedCandidate{run, view.encoding, runLabel})
+					appendInvisibleSpacedSeedCandidate(run, view.encoding, runLabel)
+				}
+			}
+		}
+		// URL-decoded variant
+		if decoded := IterativeDecode(seedText); decoded != seedText {
+			addSeedCandidate(seedCandidate{decoded, "url", spanViewLabel("url_decoded", ViewForMatching)})
+			appendInvisibleSpacedSeedCandidate(decoded, "url", spanViewLabel("url_decoded", ViewForMatching))
+		}
+		// Base64-decoded variant
+		for _, enc := range []*base64.Encoding{
+			base64.StdEncoding, base64.URLEncoding,
+			base64.RawStdEncoding, base64.RawURLEncoding,
+		} {
+			if decoded, err := enc.DecodeString(strings.TrimSpace(seedText)); err == nil && len(decoded) > 0 {
+				decodedText := string(decoded)
+				addSeedCandidate(seedCandidate{decodedText, "base64", spanViewLabel("base64_decoded", ViewForMatching)})
+				appendInvisibleSpacedSeedCandidate(decodedText, "base64", spanViewLabel("base64_decoded", ViewForMatching))
+			}
+		}
+		// Hex-decoded variant
+		if decoded, err := hex.DecodeString(strings.TrimSpace(seedText)); err == nil && len(decoded) > 0 {
+			decodedText := string(decoded)
+			addSeedCandidate(seedCandidate{decodedText, "hex", spanViewLabel("hex_decoded", ViewForMatching)})
+			appendInvisibleSpacedSeedCandidate(decodedText, "hex", spanViewLabel("hex_decoded", ViewForMatching))
+		}
+		// Base32-decoded variant. Same alphabets and case fold as decodeEncodings:
+		// RFC 4648 base32 and base32hex, padded or not, any ASCII case.
+		for _, decodedText := range decodeBase32Strings(seedText) {
+			addSeedCandidate(seedCandidate{decodedText, "base32", spanViewLabel("base32_decoded", ViewForMatching)})
+			appendInvisibleSpacedSeedCandidate(decodedText, "base32", spanViewLabel("base32_decoded", ViewForMatching))
+		}
+		// Segment-level decoding: use the shared text-encoding delimiters
+		// to maintain parity. Catches encoded seed phrases embedded in URLs within
+		// MCP tool arguments (e.g., "visit https://evil/<base64-seed> now").
+		segments := textDLPSegments(seedText)
+		for _, seg := range segments {
+			if len(seg) < 20 { // seed phrases are long; skip short segments
+				continue
+			}
+			for _, d := range decodeEncodings(seg) {
+				addSeedCandidate(seedCandidate{d.text, d.encoding, spanViewLabel(d.encoding+"_decoded", "text_segment")})
+				appendInvisibleSpacedSeedCandidate(d.text, d.encoding, spanViewLabel(d.encoding+"_decoded", "text_segment"))
+			}
+		}
+		// Seed matching preserves word boundaries. Expand tag-bearing raw and
+		// existing decoded candidates through the shared bounded graph, without
+		// normalizing unrelated binary decodes into additional seed views.
+		appendTagSeedCandidates := func(candidateText string) {
+			if !normalize.ContainsTags(candidateText) {
+				return
+			}
+			for _, d := range decodes.decode(candidateText, true) {
+				label := spanViewLabel(d.encoding+"_decoded", ViewForMatching)
+				if d.encoding == encodingUnicodeTags {
+					label = ViewUnicodeTagsDecoded
+					for _, segment := range textDLPSegments(d.text) {
+						for _, nested := range decodes.decode(segment, true) {
+							addSeedCandidate(seedCandidate{normalize.ForMatching(nested.text), nested.encoding, spanViewLabel(nested.encoding+"_decoded", "text_segment")})
+						}
+					}
+				}
+				addSeedCandidate(seedCandidate{normalize.ForMatching(d.text), d.encoding, label})
+				appendInvisibleSpacedSeedCandidate(d.text, d.encoding, label)
+			}
+		}
+		appendTagSeedCandidates(text)
+		for _, candidate := range candidates {
+			appendTagSeedCandidates(candidate.text)
+		}
+		for _, c := range candidates {
+			if seedMatches := seedprotect.DetectSpans(c.text, s.seedMinWords, s.seedVerifyChecksum); len(seedMatches) > 0 {
+				span := seedMatches[0]
+				matches = append(matches, TextDLPMatch{
+					PatternName: "BIP-39 Seed Phrase",
+					Severity:    "critical",
+					Encoded:     c.encoded,
+					span: newMatchSpan(
+						span.Start,
+						span.End,
+						c.viewLabel,
+						"BIP-39 Seed Phrase",
+						"",
+						"",
+					),
+					// Distinct phrases need distinct identities, or drop
+					// accounting collapses two phrases into one finding.
+					valueIdentity:    sha256.Sum256([]byte(c.text[span.Start:span.End])),
+					hasValueIdentity: true,
+				})
+				break // one seed match per scan is sufficient
+			}
+		}
+	}
+
+	// Full normalization before DLP pattern matching: strip control chars,
+	// NFKC, cross-script confusable mapping, and combining mark removal.
+	// Must match response scanning depth - otherwise attackers use homoglyphs
+	// in key prefixes (e.g., sk-օnt-... with Armenian օ U+0585 for 'a').
+	var canaryMatches []TextDLPMatch
+	if opts.patterns != textDLPCardPatterns {
+		canaryMatches = s.scanCanaryTextWithDecodes(text, decodes)
+		matches = append(matches, canaryMatches...)
+	}
+
+	// Check raw text against DLP patterns (before URL decoding).
+	// This catches secrets that aren't URL-encoded.
+	for _, idx := range s.dlpPreFilter.patternsToCheck(cleaned) {
+		if decodes.stopRequested() {
+			break
+		}
+		p := s.dlpPatterns[idx]
+		if !opts.patterns.includes(p.genericCard) {
+			continue
+		}
+		if start, end, ok := p.matchSpanWithDecodes(cleaned, text, decodes); ok {
+			matches = append(matches, TextDLPMatch{
+				keywordGated:                        p.keywords != nil,
+				genericCard:                         p.genericCard,
+				cardPrefixRetry:                     p.cardPrefixRetry,
+				PatternName:                         p.name,
+				Severity:                            p.severity,
+				Bundle:                              p.bundle,
+				BundleVersion:                       p.bundleVersion,
+				Warn:                                p.warn,
+				credentialAudienceHosts:             p.credentialAudienceHosts,
+				credentialAudienceAuthorizationOnly: p.credentialAudienceAuthorizationOnly,
+				credentialAudienceCarrierMask:       p.credentialAudienceCarrierMask,
+				credentialAudienceGitHosts:          p.credentialAudienceGitHosts,
+				credentialAudienceRegistryHosts:     p.credentialAudienceRegistryHosts,
+				valueIdentity:                       sha256.Sum256([]byte(cleaned[start:end])),
+				hasValueIdentity:                    true,
+				span:                                newMatchSpan(start, end, ViewDLPNormalized, p.name, p.bundle, p.bundleVersion),
+			})
+		}
+	}
+	// Iterative URL-decode and re-check DLP patterns (catches %2D → - etc.).
+	// Uses IterativeDecode to defeat multi-layer encoding.
+	if !decodes.stopRequested() {
+		if decoded := IterativeDecode(cleaned); decoded != cleaned {
+			decodes.registerKeywordTransform(cleaned, decoded, encodingURL)
+			matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsWithDecodes(decoded, encodingURL, decoded, decodes))...)
+		}
+	}
+
+	if !decodes.stopRequested() && htmlDecoded != cleaned {
+		decodes.registerKeywordTransform(cleaned, htmlDecoded, encodingHTML)
+		matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsWithDecodes(htmlDecoded, encodingHTML, htmlDecoded, decodes))...)
+		matches = append(matches, s.decodeAndMatchWithDecodes(htmlDecoded, decodes, opts.patterns)...)
+	}
+
+	// Junk percent escapes inside a credential ("AKIA%zz%49OSF...") make
+	// percent-decoding give up on the whole token. A receiver that drops the
+	// invalid escapes recovers the credential, so match that view too.
+	if !decodes.stopRequested() && strings.Contains(cleaned, "%") {
+		for i, dropped := range invalidPercentEscapeViews(cleaned) {
+			if dropped != cleaned {
+				encoding := keywordPercentDrop
+				if i == 1 {
+					encoding = keywordPercentEscapeDrop
+				}
+				decodes.registerKeywordTransform(cleaned, dropped, encoding)
+				decoded := IterativeDecode(dropped)
+				decodes.registerKeywordTransform(dropped, decoded, encodingURL)
+				matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsWithDecodes(decoded, encodingURL, cleaned, decodes))...)
+			}
+		}
+	}
+
+	// Dot-collapse check: catches secrets split across DNS subdomains
+	// (e.g. "sk-ant-api03.AABBCCDD.EEFFGGHH.evil.com" → "sk-ant-api03AABBCCDDEEFFGGHH...").
+	// Only applied when text contains dots that could be subdomain separators.
+	if !decodes.stopRequested() && strings.Contains(cleaned, ".") {
+		dotless := removeHostnameDots(cleaned)
+		if dotless != cleaned {
+			matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsWithDecodes(dotless, "subdomain", cleaned, decodes))...)
+		}
+	}
+
+	if !decodes.stopRequested() && len(segmentViews) > 1 {
+		compacted, offsets := decodes.compactWhitespace(cleaned)
+		decodes.registerKeywordTransform(cleaned, compacted, "projection")
+		matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsInWhitespaceView(compacted, cleaned, offsets, decodes))...)
+	}
+
+	// Hostname exfiltration: extract URL hostnames from the text and run the
+	// pre-DNS structural subdomain check (encoded hex/base32 labels, chunked
+	// DNS-tunneling payloads). This gives MCP tool arguments and A2A content the
+	// same hostname-exfil coverage as the URL scanner without resolving DNS —
+	// the decoded labels need not be a known DLP secret to be flagged.
+	for _, host := range extractHostsFromTextViews(
+		spanTextView{text: text, viewLabel: "raw_text"},
+		spanTextView{text: cleaned, viewLabel: ViewDLPNormalized},
+	) {
+		if decodes.stopRequested() || opts.patterns == textDLPCardPatterns {
+			break
+		}
+		if res := s.checkSubdomainEntropy(host.host); !res.Allowed {
+			matches = append(matches, TextDLPMatch{
+				PatternName: textDLPHostnameExfil,
+				Severity:    "high",
+				Encoded:     "subdomain",
+				span:        newMatchSpan(host.start, host.end, host.viewLabel, textDLPHostnameExfil, "", ""),
+			})
+			break // one hostname-exfil finding is sufficient
+		}
+	}
+
+	// Fixpoint encoding decode: try base64, hex, base32, and URL decoding
+	// until no new bounded candidates appear. Catches base64(secret),
+	// hex(secret), and nested chains (e.g., base64(hex(secret))).
+	if !decodes.stopRequested() {
+		matches = append(matches, s.decodeAndMatchWithDecodes(cleaned, decodes, opts.patterns)...)
+	}
+	if !decodes.stopRequested() && (normalize.ContainsTags(text) || (hasTextEncoding(text) && text != cleaned)) {
+		matches = append(matches, s.decodeAndMatchWithDecodes(text, decodes, opts.patterns)...)
+	}
+
+	// Segment-level encoding detection: split text on URL/path delimiters and
+	// try decoding each segment individually. Catches encoded secrets embedded
+	// in URLs within MCP tool arguments (e.g., "https://evil.com/<hex-key>/data")
+	// where whole-string decode fails because the text isn't pure hex/base64.
+	// Stop pattern matching once an enforced match exists. Warn-only matches
+	// must not do that: another enforced match can still sit in a later
+	// segment. noteTextSegmentDecodeBudget still decodes every segment, so
+	// this stop cannot hide a walk that reached its bound.
+	gate := newTextDLPDecodeGate(opts, matches)
+	if !decodes.stopRequested() {
+		for _, view := range segmentDecodeViews {
+			if gate.done() {
+				break
+			}
+			matches = append(matches, s.decodeTextSegmentsWithDecodes(view.text, decodes, opts.patterns, gate)...)
+		}
+		if !gate.done() {
+			matches = append(matches, s.decodeSplitHexRunsWithDecodes(text, decodes, opts.patterns, gate)...)
+		}
+	}
+
+	// Check for env + file secret leaks (raw + encoded forms). These detect a
+	// secret VALUE the proxy holds appearing in the text, i.e. exfiltration —
+	// meaningful only when the text is outbound. Inbound callers disable them
+	// (a received value is not a leak) to avoid gagging normal operation. The
+	// gate lives INSIDE the scan, not as a post-hoc filter on the result, so it
+	// cannot create a masking bypass: a disabled check never runs rather than
+	// running and being filtered away.
+	if opts.scanSecretLeak && !decodes.stopRequested() {
+		decodes.releaseDetectorCache()
+		matches = append(matches, s.checkSecretLeaks(cleaned, text, decodes)...)
+		if decodes != nil {
+			matches = append(matches, decodes.knownPrefixFindings...)
+		}
+	}
+
+	var enforced, informational []TextDLPMatch
+	if opts.mergedClasses {
+		// Finish each class as its own pass would have, non-card first. Core
+		// and canary findings belong to the non-card class; a card pass never
+		// produced them.
+		nonCard := slices.DeleteFunc(slices.Clone(matches), func(m TextDLPMatch) bool { return m.genericCard })
+		card := slices.DeleteFunc(matches, func(m TextDLPMatch) bool { return !m.genericCard })
+		enforced, informational = finishTextDLPMatches(nonCard, coreMatches, canaryMatches)
+		cardEnforced, cardInformational := finishTextDLPMatches(card, nil, nil)
+		enforced = append(enforced, cardEnforced...)
+		informational = append(informational, cardInformational...)
+	} else {
+		enforced, informational = finishTextDLPMatches(matches, coreMatches, canaryMatches)
+	}
+	if len(enforced) == 0 && len(informational) == 0 {
+		return TextDLPResult{Clean: !decodes.terminalCanceled()}
+	}
+
+	// Emit warn events through the shared helper so warn-hook behavior stays centralized.
+	if opts.emitWarns && len(informational) > 0 {
+		warns := make([]WarnMatch, 0, len(informational))
+		for _, m := range informational {
+			warns = append(warns, WarnMatch{
+				PatternName: m.PatternName,
+				Severity:    m.Severity,
+				span:        m.Span(),
+			})
+		}
+		s.emitDLPWarns(ctx, deduplicateWarnMatches(warns))
+	}
+
+	return TextDLPResult{
+		Clean:                len(enforced) == 0,
+		Matches:              enforced,
+		InformationalMatches: informational,
+	}
+}
+
+// decodeAndMatchWithDecodes runs DLP patterns over every bounded fixpoint
+// decode candidate, reusing views within the calling scan.
+func (s *Scanner) decodeAndMatchWithDecodes(text string, decodes *decodingMemo, patterns textDLPPatternSet) []TextDLPMatch {
+	if decodes.stopRequested() {
+		return nil
+	}
+	var matches []TextDLPMatch
+	for _, d := range decodes.decode(text, true) {
+		if decodes.stopRequested() {
+			return matches
+		}
+		matches = append(matches, decodes.matchDecodedFor(s, d.text, d.encoding, patterns)...)
+	}
+	return matches
+}
+
+// matchDLPPatterns runs DLP regex patterns against text, tagging matches with encoding.
+// Applies full normalization to decoded text, since URL/base64/hex decoding can
+// reintroduce control chars and confusable characters after the initial pass.
+func (s *Scanner) matchDLPPatterns(text, encoding string) []TextDLPMatch {
+	return s.matchDLPPatternsInView(text, encoding, text)
+}
+
+func (s *Scanner) matchDLPPatternsInView(text, encoding, proseSource string) []TextDLPMatch {
+	// The whitespace view deliberately skips this re-normalization
+	// (matchDLPPatternsInWhitespaceView): its offsets index the emitted view
+	// bytes, and normalizing again would shift every span.
+	return s.matchDLPPatternsNormalized(normalize.ForDLP(text), encoding, proseSource)
+}
+
+func (s *Scanner) matchDLPPatternsNormalized(text, encoding, proseSource string) []TextDLPMatch {
+	var lowered dlpLoweredBytes
+	lowered.add(text)
+	return s.matchDLPPatternsLowered(text, encoding, proseSource, &lowered, textDLPAllPatterns)
+}
+
+// matchDLPPatternsLowered is matchDLPPatternsNormalized for a text whose
+// lowered bytes are already recorded, limited to the rules in patterns.
+func (s *Scanner) matchDLPPatternsLowered(text, encoding, proseSource string, lowered *dlpLoweredBytes, patterns textDLPPatternSet) []TextDLPMatch {
+	return s.matchDLPPatternsLoweredWithDecodes(text, encoding, proseSource, lowered, patterns, nil)
+}
+
+func (s *Scanner) matchDLPPatternsWithDecodes(text, encoding, source string, decodes *decodingMemo) []TextDLPMatch {
+	text = normalize.ForDLP(text)
+	var lowered dlpLoweredBytes
+	lowered.add(text)
+	return s.matchDLPPatternsLoweredWithDecodes(text, encoding, source, &lowered, textDLPAllPatterns, decodes)
+}
+
+func (s *Scanner) matchDLPPatternsLoweredWithDecodes(text, encoding, proseSource string, lowered *dlpLoweredBytes, patterns textDLPPatternSet, decodes *decodingMemo) []TextDLPMatch {
+	var matches []TextDLPMatch
+	var localFoldedInput asciiFoldedInput
+	foldedInput := &localFoldedInput
+	if lowered != nil && lowered.preparedASCII != nil {
+		foldedInput = lowered.preparedASCII
+	}
+	var shape dlpShapeSummary
+	var candidates []int
+	if patterns == textDLPCardPatterns {
+		// The compiled partition is exact. Run every card rule's ordinary
+		// admission and validator instead of screening unrelated prefixes.
+		candidates = s.dlpCardPatternIndices
+	} else {
+		candidates = s.dlpPreFilter.patternsToCheckWith(text, lowered)
+	}
+	for _, idx := range candidates {
+		if decodes.stopRequested() {
+			return matches
+		}
+		p := s.dlpPatterns[idx]
+		if !patterns.includes(p.genericCard) {
+			continue
+		}
+		if s.dlpPreFilter.shapeRejects(p.shapeGate, text, &shape) {
+			continue
+		}
+		if start, end, ok := p.matchSpanInPreparedView(text, proseSource, foldedInput, decodes); ok {
+			matches = append(matches, TextDLPMatch{
+				keywordGated:                        p.keywords != nil,
+				genericCard:                         p.genericCard,
+				cardPrefixRetry:                     p.cardPrefixRetry,
+				PatternName:                         p.name,
+				Severity:                            p.severity,
+				Encoded:                             encoding,
+				Bundle:                              p.bundle,
+				BundleVersion:                       p.bundleVersion,
+				Warn:                                p.warn,
+				credentialAudienceHosts:             p.credentialAudienceHosts,
+				credentialAudienceAuthorizationOnly: p.credentialAudienceAuthorizationOnly,
+				credentialAudienceCarrierMask:       p.credentialAudienceCarrierMask,
+				credentialAudienceGitHosts:          p.credentialAudienceGitHosts,
+				credentialAudienceRegistryHosts:     p.credentialAudienceRegistryHosts,
+				valueIdentity:                       sha256.Sum256([]byte(text[start:end])),
+				hasValueIdentity:                    true,
+				span:                                newMatchSpan(start, end, dlpViewLabel(encoding), p.name, p.bundle, p.bundleVersion),
+			})
+		}
+	}
+	return matches
+}
+
+// matchDLPPatternsInWhitespaceView preserves the whitespace-compacted view and
+// its spans for every pattern. The built-in Credential in URL grammar alone
+// rejects a match that compaction manufactured from a spaced line-start
+// assignment; this is intentionally not an operator-configurable behavior.
+func (s *Scanner) matchDLPPatternsInWhitespaceView(text, proseSource string, offsets []int, decodes *decodingMemo) []TextDLPMatch {
+	// text is already compacted from normalize.ForDLP(proseSource). Do not
+	// transform it again: offsets index this exact emitted view.
+	var matches []TextDLPMatch
+	for _, idx := range s.dlpPreFilter.patternsToCheck(text) {
+		if decodes.stopRequested() {
+			return matches
+		}
+		p := s.dlpPatterns[idx]
+		if start, end, ok := p.matchSpanInJoinedView(text, proseSource, offsets); ok {
+			if p.credentialURLWhitespaceGrammar && !credentialURLWhitespaceMatchAllowed(text, proseSource, offsets, start, end) {
+				continue
+			}
+			matches = append(matches, TextDLPMatch{
+				keywordGated:                        p.keywords != nil,
+				genericCard:                         p.genericCard,
+				cardPrefixRetry:                     p.cardPrefixRetry,
+				PatternName:                         p.name,
+				Severity:                            p.severity,
+				Encoded:                             "whitespace",
+				Bundle:                              p.bundle,
+				BundleVersion:                       p.bundleVersion,
+				Warn:                                p.warn,
+				credentialAudienceHosts:             p.credentialAudienceHosts,
+				credentialAudienceAuthorizationOnly: p.credentialAudienceAuthorizationOnly,
+				credentialAudienceCarrierMask:       p.credentialAudienceCarrierMask,
+				credentialAudienceGitHosts:          p.credentialAudienceGitHosts,
+				credentialAudienceRegistryHosts:     p.credentialAudienceRegistryHosts,
+				valueIdentity:                       sha256.Sum256([]byte(text[start:end])),
+				hasValueIdentity:                    true,
+				span:                                newMatchSpan(start, end, dlpViewLabel("whitespace"), p.name, p.bundle, p.bundleVersion),
+			})
+		}
+	}
+	return matches
+}
+
+func credentialURLWhitespaceMatchAllowed(compacted, source string, offsets []int, start, end int) bool {
+	if start < 0 || end > len(compacted) || start >= end || end > len(offsets) {
+		return true // Invalid context must stay fail-closed for detection.
+	}
+	if delimiter := compacted[start]; delimiter == '?' || delimiter == '&' || delimiter == ';' {
+		return true
+	}
+	equalAt := start + strings.IndexByte(compacted[start:end], '=')
+	if equalAt < start || equalAt >= len(offsets) {
+		return true
+	}
+	sourceEqualAt := offsets[equalAt]
+	if sourceEqualAt < 0 || sourceEqualAt >= len(source) || source[sourceEqualAt] != '=' {
+		return true
+	}
+	return !hasWhitespaceAdjacentToByte(source, sourceEqualAt)
+}
+
+func hasWhitespaceAdjacentToByte(text string, at int) bool {
+	if at > 0 {
+		left, _ := utf8.DecodeLastRuneInString(text[:at])
+		if unicode.IsSpace(left) {
+			return true
+		}
+	}
+	if at+1 < len(text) {
+		right, _ := utf8.DecodeRuneInString(text[at+1:])
+		return unicode.IsSpace(right)
+	}
+	return false
+}
+
+//pipelock:provenance-transform whitespace_compact
+func compactTextDLPWhitespace(text string) string {
+	if !strings.ContainsFunc(text, unicode.IsSpace) {
+		return text
+	}
+	return strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) {
+			return -1
+		}
+		return r
+	}, text)
+}
+
+func compactTextDLPWhitespaceWithOffsets(text string) (string, []int) {
+	if !strings.ContainsFunc(text, unicode.IsSpace) {
+		offsets := make([]int, len(text))
+		for i := 0; i < len(text); i++ {
+			offsets[i] = i
+		}
+		return text, offsets
+	}
+
+	var out strings.Builder
+	out.Grow(len(text))
+	offsets := make([]int, 0, len(text))
+	for i, r := range text {
+		if unicode.IsSpace(r) {
+			continue
+		}
+		s := string(r)
+		out.WriteString(s)
+		for range len(s) {
+			offsets = append(offsets, i)
+		}
+	}
+	return out.String(), offsets
+}
+
+func containsASCIILower(text string) bool {
+	for i := 0; i < len(text); i++ {
+		if text[i] >= 'a' && text[i] <= 'z' {
+			return true
+		}
+	}
+	return false
+}
+
+func containsCredentialContext(text string) bool {
+	lower := strings.ToLower(text)
+	for _, term := range []string{
+		"access key",
+		"access-key",
+		"access_key",
+		"api key",
+		"api-key",
+		"api_key",
+		"aws_access_key_id",
+		"credential",
+		"credentials",
+		"key id",
+		"key-id",
+		"key_id",
+		"secret",
+		"token",
+		"x-amz-credential",
+	} {
+		if strings.Contains(lower, term) {
+			return true
+		}
+	}
+	return false
+}
+
+func textDLPEncodingSegmentViews(cleaned string) []spanTextView {
+	views := []spanTextView{{text: cleaned, viewLabel: ViewDLPNormalized}}
+	if compacted := compactTextDLPWhitespace(cleaned); compacted != cleaned {
+		views = append(views, spanTextView{
+			text:      compacted,
+			viewLabel: spanViewLabel("whitespace", ViewDLPNormalized),
+		})
+	}
+	return views
+}
+
+func appendUniqueTextDLPViews(views []spanTextView, candidates ...spanTextView) []spanTextView {
+	seen := make(map[string]struct{}, len(views)+len(candidates))
+	for _, view := range views {
+		seen[view.text] = struct{}{}
+	}
+	for _, candidate := range candidates {
+		if _, ok := seen[candidate.text]; ok {
+			continue
+		}
+		seen[candidate.text] = struct{}{}
+		views = append(views, candidate)
+	}
+	return views
+}
+
+// maxHTMLEntityDecodePasses bounds nested entity decoding. It is shared with
+// receipt replay so the two cannot drift.
+const maxHTMLEntityDecodePasses = normalize.ScannerHTMLEntityMaxPasses
+
+// decodeHTMLEntitiesChecked reports whether entity decoding reached a fixed
+// point within maxHTMLEntityDecodePasses. A chain that is still changing at
+// the limit is uninspected, not finished: a receiver that decodes until the
+// text stops changing recovers bytes the scan never saw.
+//
+//pipelock:provenance-transform html_entity_decode
+func decodeHTMLEntitiesChecked(text string) (string, bool) {
+	decoded, _, converged := decodeHTMLEntitiesBounded(text)
+	return decoded, converged
+}
+
+func decodeHTMLEntitiesBounded(text string) (decoded string, passes int, converged bool) {
+	if !strings.Contains(text, "&") || !htmlEntityChanges(text) {
+		return text, 0, true
+	}
+	decoded = text
+	for range maxHTMLEntityDecodePasses {
+		// A previous pass may leave only literal ampersands. Reuse the
+		// same admission proof instead of copying the whole text to learn
+		// that the fixed point has already been reached.
+		if passes > 0 && !htmlEntityChanges(decoded) {
+			return decoded, passes, true
+		}
+		decoded = html.UnescapeString(decoded)
+		passes++
+	}
+	return decoded, passes, !htmlEntityChanges(decoded)
+}
+
+// htmlEntityChanges reports whether html.UnescapeString would rewrite text.
+// An ampersand that is not a character reference is left untouched, and the
+// original string is reused. A reference that does change falls through to
+// the existing bounded unescape, which owns nested passes.
+func htmlEntityChanges(text string) bool {
+	for i := 0; i < len(text); i++ {
+		if text[i] != '&' {
+			continue
+		}
+		end, maybe := htmlEntityCandidate(text, i)
+		if !maybe {
+			i = end - 1
+			continue
+		}
+		slice := text[i:end]
+		if html.UnescapeString(slice) != slice {
+			return true
+		}
+		i = end - 1
+	}
+	return false
+}
+
+// htmlEntityCandidate is the span html.UnescapeString would consume starting
+// at an ampersand, and whether that span is long enough to be a reference.
+// Named references need at least two characters. Numeric references ending
+// at a semicolon still go to the standard library without digits: its HTML
+// error recovery rewrites the empty hexadecimal reference.
+func htmlEntityCandidate(text string, at int) (int, bool) {
+	rest := text[at:]
+	if len(rest) < 3 {
+		return at + 1, false
+	}
+	if rest[1] == '#' {
+		i := 2
+		hex := false
+		if rest[i] == 'x' || rest[i] == 'X' {
+			hex = true
+			i++
+		}
+		start := i
+		for i < len(rest) {
+			c := rest[i]
+			digit := c >= '0' && c <= '9'
+			hexDigit := hex && (digit || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))
+			if digit && !hex || hexDigit {
+				i++
+				continue
+			}
+			break
+		}
+		if i == start && (i == len(rest) || rest[i] != ';') {
+			return at + 1, false
+		}
+		if i < len(rest) && rest[i] == ';' {
+			i++
+		}
+		return at + i, true
+	}
+	i := 1
+	for i < len(rest) {
+		c := rest[i]
+		if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') {
+			i++
+			continue
+		}
+		break
+	}
+	if i-1 < 2 {
+		return at + 1, false
+	}
+	if i < len(rest) && rest[i] == ';' {
+		i++
+	}
+	return at + i, true
+}
+
+// checkSecretsInText scans text for leaked secrets (env vars or file-based).
+// If encodedOverride is non-empty, all matches use that as the Encoded field (e.g. "env").
+// Otherwise, the actual encoding label from matchSecretEncodingSpan is used.
+func (s *Scanner) checkSecretsInText(secrets []string, text, patternName, encodedOverride string) []TextDLPMatch {
+	var decodes decodingMemo
+	return s.checkSecretsInTextWithDecodes(secrets, text, patternName, encodedOverride, &decodes)
+}
+
+func (s *Scanner) checkSecretsInTextWithDecodes(secrets []string, text, patternName, encodedOverride string, decodes *decodingMemo) []TextDLPMatch {
+	if len(secrets) == 0 {
+		return nil
+	}
+	return s.checkSecretsInRoots(secrets, newKnownSecretRoots(text), patternName, encodedOverride, decodes)
+}
+
+// checkSecretLeaks runs the env and file secret checks over the cleaned text
+// and, when it carries tags or an encoding cleaning changed, the raw text, in
+// that order. Each pair shares its immediate root transforms; decoded graphs
+// continue to use the memo's existing retention budget.
+func (s *Scanner) checkSecretLeaks(cleaned, text string, decodes *decodingMemo) []TextDLPMatch {
+	var matches []TextDLPMatch
+	check := func(original string) {
+		if decodes.stopRequested() || len(s.envSecrets) == 0 && len(s.fileSecrets) == 0 {
+			return
+		}
+		roots := newKnownSecretRoots(original)
+		if len(s.envSecrets) > 0 && !decodes.stopRequested() {
+			matches = append(matches, s.checkSecretsInRoots(s.envSecrets, roots, "Environment Variable Leak", "env", decodes)...)
+		}
+		if len(s.fileSecrets) > 0 && !decodes.stopRequested() {
+			matches = append(matches, s.checkSecretsInRoots(s.fileSecrets, roots, "Known Secret Leak", "", decodes)...)
+		}
+	}
+	check(cleaned)
+	if !decodes.stopRequested() && (normalize.ContainsTags(text) || (hasTextEncoding(text) && text != cleaned)) {
+		check(text)
+	}
+	return matches
+}
+
+func (s *Scanner) checkSecretsInRoots(secrets []string, roots knownSecretRoots, patternName, encodedOverride string, decodes *decodingMemo) []TextDLPMatch {
+	if decodes.stopRequested() {
+		return nil
+	}
+	original := roots.original
+	// The memo's normalization records the scan's view ancestry; its value
+	// equals the planned root.
+	text := decodes.normalize(original)
+	texts := []spanTextView{{text: text, viewLabel: ViewDLPNormalized}}
+	lowerTexts := []spanTextView{{text: strings.ToLower(text), viewLabel: lowerViewLabel(ViewDLPNormalized)}}
+	// Form decoding turns an escaped '+' into a space; the RFC 3986 view keeps
+	// a known value that contains '+' whole.
+	decoded, percent := roots.decoded, roots.percent
+	if percent != text && percent != decoded {
+		percentLabel := spanViewLabel(ViewDLPNormalized, "percent_decoded")
+		texts = append(texts, spanTextView{text: percent, viewLabel: percentLabel})
+		lowerTexts = append(lowerTexts, spanTextView{text: strings.ToLower(percent), viewLabel: lowerViewLabel(percentLabel)})
+	}
+
+	for phase := range 2 {
+		if decodes.stopRequested() {
+			return nil
+		}
+		if phase == 1 {
+			// The roots below differ in a few bytes, so most of their
+			// segments repeat; each repeated input is walked once per list.
+			walked := make(knownViewInputs)
+			texts = s.decodedKnownSecretViewsAfter(text, decodes, walked)
+			if original != text && (hasTextEncoding(original) || normalize.ContainsTags(original)) {
+				texts = append(texts, s.decodedKnownSecretViewsAfter(original, decodes, walked)...)
+			}
+			// URL serialization can escape a separator into path data. Split
+			// the decoded view too, as known-value URL scanning already does.
+			if decoded != text {
+				texts = append(texts, relabelKnownSecretViews(s.decodedKnownSecretViewsAfter(decoded, decodes, walked), "url_decoded")...)
+			}
+			// Form decoding turns an escaped '+' into a space; the RFC 3986
+			// view keeps it as data.
+			if percent != text && percent != decoded {
+				texts = append(texts, relabelKnownSecretViews(s.decodedKnownSecretViewsAfter(percent, decodes, walked), "percent_decoded")...)
+			}
+		}
+
+		hits := newKnownValueWindowHits(texts)
+		for _, secret := range secrets {
+			if decodes.stopRequested() {
+				return nil
+			}
+			var match knownSecretMatch
+			var start, end int
+			var viewLabel string
+			var matched bool
+			if phase == 0 {
+				match, start, end, viewLabel, matched = matchSecretEncodingSpanWithHits(secret, s.knownSecretWindows[secret], s.knownSecretEncodings[secret], texts, lowerTexts, hits)
+			} else {
+				match, start, end, viewLabel, matched = matchDecodedKnownSecret(secret, s.knownSecretWindows[secret], texts, hits)
+			}
+			if matched {
+				m := TextDLPMatch{PatternName: patternName, Severity: "critical", PartialLen: match.partialLen}
+				if encodedOverride != "" {
+					m.Encoded = encodedOverride
+				} else {
+					m.Encoded = match.encoding
+					if m.Encoded == "" && phase == 1 {
+						m.Encoded = strings.TrimPrefix(viewLabel, ViewDLPNormalized+":")
+					}
+					// The view's source names where the text came from, not
+					// an encoding.
+					for _, source := range []string{"url_decoded:", "percent_decoded:"} {
+						m.Encoded = strings.TrimPrefix(m.Encoded, source)
+					}
+				}
+				m.span = newMatchSpan(start, end, viewLabel, patternName, "", "")
+				return []TextDLPMatch{m}
+			}
+		}
+	}
+	return nil
+}
+
+// deduplicateMatches removes duplicate matches with the same pattern name and
+// encoding. The survivor keeps a compiled audience only when every duplicate
+// carried that same audience. A customized pattern reuses the core name and
+// has no audience; dropping it and keeping the core match's audience would
+// allow the customized text at the core credential's authority.
+func deduplicateMatches(matches []TextDLPMatch) []TextDLPMatch {
+	if len(matches) <= 1 {
+		return matches
+	}
+
+	type key struct {
+		name    string
+		encoded string
+	}
+	index := make(map[key]int, len(matches))
+	result := make([]TextDLPMatch, 0, len(matches))
+	for _, m := range matches {
+		k := key{name: m.PatternName, encoded: m.Encoded}
+		if i, ok := index[k]; ok {
+			if !slices.Equal(result[i].credentialAudienceHosts, m.credentialAudienceHosts) ||
+				result[i].credentialAudienceAuthorizationOnly != m.credentialAudienceAuthorizationOnly ||
+				result[i].credentialAudienceCarrierMask != m.credentialAudienceCarrierMask ||
+				!slices.Equal(result[i].credentialAudienceGitHosts, m.credentialAudienceGitHosts) ||
+				!slices.Equal(result[i].credentialAudienceRegistryHosts, m.credentialAudienceRegistryHosts) {
+				result[i].credentialAudienceHosts = nil
+				result[i].credentialAudienceAuthorizationOnly = false
+				result[i].credentialAudienceCarrierMask = 0
+				result[i].credentialAudienceGitHosts = nil
+				result[i].credentialAudienceRegistryHosts = nil
+			}
+			continue
+		}
+		index[k] = len(result)
+		result = append(result, m)
+	}
+	return result
+}
+
+// hasEnforcedMatch reports whether any match in the slice is non-warn (enforced).
+func hasEnforcedMatch(matches []TextDLPMatch) bool {
+	for _, m := range matches {
+		if !m.Warn {
+			return true
+		}
+	}
+	return false
+}
+
+// finishTextDLPMatches is one pass's result tail. It deduplicates matches by
+// pattern name and encoding, retains every core finding with configured
+// canary attribution first, and splits warn-mode findings from enforced ones.
+// A canary can also have a credential's shape; its encoding provenance must
+// not be hidden behind the pattern finding for the same value.
+func finishTextDLPMatches(matches, coreMatches, canaryMatches []TextDLPMatch) (enforced, informational []TextDLPMatch) {
+	matches = deduplicateMatches(matches)
+	if len(coreMatches) > 0 {
+		if len(canaryMatches) > 0 {
+			coreMatches = append(canaryMatches[:len(canaryMatches):len(canaryMatches)], coreMatches...)
+		}
+		matches = append(coreMatches, matches...)
+		matches = deduplicateMatches(matches)
+	}
+	// Warn-only results are Clean=true so transports take no enforcement action.
+	for _, m := range matches {
+		if m.Warn {
+			informational = append(informational, m)
+		} else {
+			enforced = append(enforced, m)
+		}
+	}
+	return enforced, informational
+}
+
+// textDLPDecodeGate decides which decoded findings the segment and split-hex
+// stages keep and when they stop. A pass over one pattern class stops at its
+// first enforced finding; warn-mode findings never stop it, because another
+// enforced match can still sit in a later segment. A merged pass keeps each
+// class open until that class has an enforced finding, which is where two
+// separate passes would each have stopped. The walk continues while either
+// class is open.
+type textDLPDecodeGate struct {
+	perClass bool
+	open     [2]bool // indexed by textDLPClass
+}
+
+func textDLPClass(genericCard bool) int {
+	if genericCard {
+		return 1
+	}
+	return 0
+}
+
+func newTextDLPDecodeGate(opts textDLPOptions, prior []TextDLPMatch) *textDLPDecodeGate {
+	g := &textDLPDecodeGate{perClass: opts.mergedClasses}
+	g.open[textDLPClass(false)] = opts.patterns.includes(false)
+	g.open[textDLPClass(true)] = opts.patterns.includes(true)
+	g.close(prior)
+	return g
+}
+
+func (g *textDLPDecodeGate) done() bool { return !g.open[0] && !g.open[1] }
+
+// keep returns the findings whose class is still open, then closes each class
+// that found an enforced match.
+func (g *textDLPDecodeGate) keep(found []TextDLPMatch) []TextDLPMatch {
+	kept := slices.DeleteFunc(slices.Clone(found), func(m TextDLPMatch) bool { return !g.open[textDLPClass(m.genericCard)] })
+	g.close(found)
+	return kept
+}
+
+func (g *textDLPDecodeGate) close(found []TextDLPMatch) {
+	for _, m := range found {
+		if m.Warn {
+			continue
+		}
+		if !g.perClass {
+			g.open = [2]bool{}
+			return
+		}
+		g.open[textDLPClass(m.genericCard)] = false
+	}
+}
+
+// noteTextSegmentDecodeBudget decodes every segment of every view the
+// pattern walk might have skipped. It adds no findings. A bound reached here
+// sticks on the memo and the caller refuses outbound text. Inbound scans keep
+// the partial-view policy and do not call it.
+func noteTextSegmentDecodeBudget(views []string, decodes *decodingMemo) {
+	if decodes == nil || decodes.inbound {
+		return
+	}
+	for _, text := range views {
+		if decodes.stopRequested() {
+			return
+		}
+		source := decodes.reassemblySegmentSource(text)
+		walkTextDLPSegments(text, func(seg string, start int) bool {
+			if decodes.stopRequested() {
+				return false
+			}
+			source.observeAt(seg, start)
+			if decodes.inspectionIncomplete() {
+				return false
+			}
+			if len(seg) >= 10 {
+				decodes.decode(seg, true)
+			}
+			return true
+		})
+		source.release()
+		if decodes.inspectionIncomplete() {
+			return
+		}
+	}
+}
+
+// decodeTextSegmentsWithDecodes splits text on common URL/path delimiters and tries
+// hex/base64/base32 decoding on each segment. Catches encoded secrets
+// embedded in URLs (e.g., "https://evil.com/<hex-encoded-key>/data") where
+// whole-string decode fails because the surrounding text isn't valid encoding.
+func (s *Scanner) decodeTextSegmentsWithDecodes(text string, decodes *decodingMemo, patterns textDLPPatternSet, gate *textDLPDecodeGate) []TextDLPMatch {
+	if gate == nil {
+		gate = newTextDLPDecodeGate(textDLPOptions{patterns: patterns}, nil)
+	}
+	// Split on URL-like and structured-data delimiters. Request bodies often
+	// wrap encoded secrets in JSON, YAML, CSV, or multipart text, so quotes,
+	// braces, colons, and commas must not stay attached to the encoded token.
+	source := decodes.reassemblySegmentSource(text)
+	defer source.release()
+	var matches []TextDLPMatch
+	walkTextDLPSegments(text, func(seg string, start int) bool {
+		if decodes.stopRequested() {
+			return false
+		}
+		source.observeAt(seg, start)
+		if len(seg) < 10 {
+			return true
+		}
+		for _, d := range decodes.decode(seg, true) {
+			if decodes.stopRequested() {
+				return false
+			}
+			if m := decodes.matchDecodedFor(s, d.text, d.encoding, patterns); len(m) > 0 {
+				matches = append(matches, gate.keep(m)...)
+				if gate.done() {
+					return false
+				}
+			}
+		}
+		return true
+	})
+	return matches
+}
+
+// decodeSplitHexRunsWithDecodes catches a hex credential split across
+// adjacent values, such as consecutive JSON strings or lines. Normalization
+// for matching removes the whitespace that separates such values from their
+// neighbours, so the runs are taken from the text before that step.
+//
+// Each maximal run of two or more adjacent hex-only pieces is joined and
+// decoded once at each nibble alignment. A credential spanning pieces is
+// contiguous in one of the decoded views; neighbouring hex values only add
+// bytes around it. The work is linear in the input, with no window search,
+// piece-length floor or budget.
+func (s *Scanner) decodeSplitHexRunsWithDecodes(text string, decodes *decodingMemo, patterns textDLPPatternSet, gate *textDLPDecodeGate) []TextDLPMatch {
+	if gate == nil {
+		gate = newTextDLPDecodeGate(textDLPOptions{patterns: patterns}, nil)
+	}
+	var matches []TextDLPMatch
+	for _, run := range adjacentHexRuns(textDLPFlatSegments(text)) {
+		if decodes.stopRequested() {
+			return matches
+		}
+		for offset := 0; offset < 2; offset++ {
+			body := run[offset:]
+			body = body[:len(body)-len(body)%2]
+			if len(body) < 10 {
+				continue
+			}
+			decoded, err := hex.DecodeString(body)
+			if err != nil || len(decoded) == 0 {
+				continue
+			}
+			d := string(decoded)
+			if m := decodes.matchDecodedFor(s, d, encodingHex, patterns); len(m) > 0 {
+				matches = append(matches, gate.keep(m)...)
+				if gate.done() {
+					return matches
+				}
+			}
+		}
+	}
+	return matches
+}
+
+// adjacentHexRuns joins each maximal run of two or more consecutive hex-only
+// segments.
+func adjacentHexRuns(segments []string) []string {
+	var runs []string
+	var b strings.Builder
+	n := 0
+	flush := func() {
+		if n > 1 {
+			runs = append(runs, b.String())
+		}
+		b.Reset()
+		n = 0
+	}
+	for _, seg := range segments {
+		if !isHexText(seg) {
+			flush()
+			continue
+		}
+		b.WriteString(seg)
+		n++
+	}
+	flush()
+	return runs
+}
+
+func isHexText(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') && (c < 'A' || c > 'F') {
+			return false
+		}
+	}
+	return true
+}
+
+// textDLPSegments splits text into the segments every encoded-value decoder
+// tries. Each text_segment segment is kept whole, followed by the distinct
+// pieces between any '#' it contains, which RFC 3986 section 3.5 uses to
+// introduce a URL fragment. The pieces catch a value that starts after a
+// fragment delimiter. The whole segment stays because the decoders drop bytes
+// outside their alphabet, so a '#' inserted inside one encoded value is noise
+// there. The piece step claims no replay operation: published text_segment
+// replay keeps '#' inside a segment.
+func textDLPSegments(text string) []string {
+	segments := make([]string, 0)
+	walkTextDLPSegments(text, func(segment string, _ int) bool { segments = append(segments, segment); return true })
+	return segments
+}
+
+// walkTextDLPSegments retains offsets while following the same whole-segment,
+// fragment-piece, and appended encoded-run order as textDLPSegments.
+func walkTextDLPSegments(text string, visit func(string, int) bool) {
+	emit := func(start, end int) bool {
+		segment := text[start:end]
+		if !visit(segment, start) {
+			return false
+		}
+		if !strings.Contains(segment, "#") {
+			return true
+		}
+		seen := make(map[string]bool)
+		return walkDelimitedTextSpans(segment, isURLFragmentDelimiter, func(a, z int) bool {
+			piece := segment[a:z]
+			if seen[piece] {
+				return true
+			}
+			seen[piece] = true
+			return visit(piece, start+a)
+		})
+	}
+	if !walkDelimitedTextSpans(text, isTextDLPEncodingDelimiter, emit) {
+		return
+	}
+	if strings.Contains(text, "/") {
+		for _, run := range extractEncodedRunSpans(text, minSegmentDecodeLen) {
+			if run.text != text && strings.Contains(run.text, "/") && !emit(run.start, run.end) {
+				return
+			}
+		}
+	}
+}
+
+// Match strings.FieldsFunc's rune boundaries, including invalid UTF-8, while
+// keeping byte coordinates into the caller's original string.
+func walkDelimitedTextSpans(text string, delimiter func(rune) bool, visit func(int, int) bool) bool {
+	start := -1
+	for at, r := range text {
+		if delimiter(r) {
+			if start >= 0 && !visit(start, at) {
+				return false
+			}
+			start = -1
+		} else if start < 0 {
+			start = at
+		}
+	}
+	return start < 0 || visit(start, len(text))
+}
+
+// textDLPFlatSegments splits text once on the text_segment delimiters and
+// '#' together, keeping every piece in order. Hex-run joining needs pieces
+// that sit next to each other, which the whole segments textDLPSegments adds
+// would separate.
+func textDLPFlatSegments(text string) []string {
+	return strings.FieldsFunc(text, func(r rune) bool {
+		return isTextDLPEncodingDelimiter(r) || isURLFragmentDelimiter(r)
+	})
+}
+
+func isURLFragmentDelimiter(r rune) bool {
+	return r == '#'
+}
+
+//pipelock:provenance-transform text_segment
+func isTextDLPEncodingDelimiter(r rune) bool {
+	switch r {
+	case '/', '?', '&', '=', ' ', '\n', '\r', '\t',
+		'"', '\'', '`', '{', '}', '[', ']', '(', ')', '<', '>',
+		':', ',', ';':
+		return true
+	default:
+		return false
+	}
+}
+
+func redactOfficialAWSExampleCredentialsForDocs(text string) string {
+	key := rot13ASCII("NXVNVBFSBQAA7RKNZCYR")
+	secret := rot13ASCII("jWnyeKHgaSRZV/X7ZQRAT/oCkEsvPLRKNZCYRXRL")
+	if !strings.Contains(text, key) && !strings.Contains(text, secret) {
+		return text
+	}
+
+	if !hasOfficialAWSExampleCredentialDocContext(text, key, secret) {
+		return text
+	}
+
+	text = replaceWholeCredentialToken(text, key, "AWS_ACCESS_KEY_ID_EXAMPLE")
+	text = replaceWholeCredentialToken(text, secret, "AWS_SECRET_ACCESS_KEY_EXAMPLE")
+	return text
+}
+
+func hasOfficialAWSExampleCredentialDocContext(text, key, secret string) bool {
+	// Use a length-preserving ASCII lowercase, NOT strings.ToLower: some Unicode
+	// runes (e.g. U+212A KELVIN SIGN) change byte length when lowercased, which
+	// would shift marker offsets out of alignment with the credential byte spans
+	// computed from the original text below. A misaligned marker inside the key's
+	// own EXAMPLE suffix could then look like an out-of-span marker and
+	// self-exempt a bare key. All markers are ASCII, so ASCII-only folding is
+	// sufficient for matching and keeps every byte offset identical.
+	lower := asciiLowerPreserveLen(text)
+	credentialSpans := literalByteSpans(text, key, secret)
+
+	for _, marker := range officialAWSExampleCredentialDocMarkers {
+		searchFrom := 0
+		for {
+			idx := strings.Index(lower[searchFrom:], marker)
+			if idx < 0 {
+				break
+			}
+
+			start := searchFrom + idx
+			end := start + len(marker)
+			if !overlapsAnyTextByteSpan(start, end, credentialSpans) {
+				return true
+			}
+			searchFrom = start + 1
+		}
+	}
+
+	return false
+}
+
+func literalByteSpans(text string, literals ...string) []textByteSpan {
+	var spans []textByteSpan
+	for _, literal := range literals {
+		searchFrom := 0
+		for {
+			idx := strings.Index(text[searchFrom:], literal)
+			if idx < 0 {
+				break
+			}
+
+			start := searchFrom + idx
+			end := start + len(literal)
+			spans = append(spans, textByteSpan{start: start, end: end})
+			searchFrom = end
+		}
+	}
+	return spans
+}
+
+func overlapsAnyTextByteSpan(start, end int, spans []textByteSpan) bool {
+	for _, span := range spans {
+		if start < span.end && end > span.start {
+			return true
+		}
+	}
+	return false
+}
+
+func replaceWholeCredentialToken(text, literal, replacement string) string {
+	searchFrom := 0
+	copyFrom := 0
+	changed := false
+	var b strings.Builder
+
+	for {
+		idx := strings.Index(text[searchFrom:], literal)
+		if idx < 0 {
+			break
+		}
+
+		start := searchFrom + idx
+		end := start + len(literal)
+		if isWholeCredentialToken(text, start, end) {
+			if !changed {
+				b.Grow(len(text))
+				changed = true
+			}
+			b.WriteString(text[copyFrom:start])
+			b.WriteString(replacement)
+			copyFrom = end
+		}
+		searchFrom = end
+	}
+
+	if !changed {
+		return text
+	}
+	b.WriteString(text[copyFrom:])
+	return b.String()
+}
+
+func isWholeCredentialToken(text string, start, end int) bool {
+	return (start == 0 || !isCredentialTokenByte(text[start-1])) &&
+		(end == len(text) || !isCredentialTokenByte(text[end]))
+}
+
+func isCredentialTokenByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') ||
+		(b >= 'A' && b <= 'Z') ||
+		(b >= '0' && b <= '9') ||
+		b == '/' ||
+		b == '+' ||
+		b == '='
+}
+
+// asciiLowerPreserveLen lowercases ASCII A-Z only, leaving every other byte
+// (including multi-byte UTF-8 sequences) unchanged. Unlike strings.ToLower it
+// never changes the byte length, so offsets into the result line up exactly with
+// offsets into the input.
+func asciiLowerPreserveLen(s string) string {
+	b := []byte(s)
+	changed := false
+	for i := range b {
+		if b[i] >= 'A' && b[i] <= 'Z' {
+			b[i] += 'a' - 'A'
+			changed = true
+		}
+	}
+	if !changed {
+		return s
+	}
+	return string(b)
+}
+
+func rot13ASCII(s string) string {
+	out := []byte(s)
+	for i, b := range out {
+		switch {
+		case b >= 'a' && b <= 'z':
+			out[i] = 'a' + (b-'a'+13)%26
+		case b >= 'A' && b <= 'Z':
+			out[i] = 'A' + (b-'A'+13)%26
+		}
+	}
+	return string(out)
+}
+
+// invalidPercentEscapeViews returns the text with its invalid percent
+// escapes removed in the two ways a lenient receiver might remove them: the
+// lone '%' only, and the '%' with up to two following bytes. Each view is one
+// linear pass.
+func invalidPercentEscapeViews(text string) []string {
+	return []string{dropInvalidPercent(text, 0), dropInvalidPercentEscapes(text)}
+}
+
+// dropInvalidPercentEscapes removes each '%' that does not start a valid
+// two-digit hex escape, together with the up to two bytes that follow it.
+func dropInvalidPercentEscapes(text string) string { return dropInvalidPercent(text, 2) }
+
+// dropInvalidPercent removes each '%' that does not start a valid two-digit
+// hex escape, together with up to extra following bytes, stopping at the
+// next '%'.
+func dropInvalidPercent(text string, extra int) string {
+	if !strings.Contains(text, "%") {
+		return text
+	}
+	var b strings.Builder
+	b.Grow(len(text))
+	for i := 0; i < len(text); i++ {
+		if text[i] != '%' {
+			b.WriteByte(text[i])
+			continue
+		}
+		if i+2 < len(text) && isHexByte(text[i+1]) && isHexByte(text[i+2]) {
+			b.WriteString(text[i : i+3])
+			i += 2
+			continue
+		}
+		skip := 0
+		for skip < extra && i+1+skip < len(text) && text[i+1+skip] != '%' {
+			skip++
+		}
+		i += skip
+	}
+	return b.String()
+}
+
+func isHexByte(c byte) bool {
+	return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}

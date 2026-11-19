@@ -1,0 +1,88 @@
+# Atlas local API contracts
+
+## Agent inspection API
+
+Default address: `127.0.0.1:8765`. Set `ATLAS_API_TOKEN` to require `Authorization: Bearer <token>` on inspection requests.
+
+### `GET /health`
+
+Returns agent service and version metadata. No content is accepted.
+
+### `POST /v1/inspect`
+
+Content-Type: `application/json`. Maximum request body: 1 MiB. Unknown JSON fields are rejected.
+
+```json
+{
+  "id": "optional-flow-id",
+  "session_id": "optional-stable-session-id",
+  "transport": "http",
+  "direction": "outbound",
+  "url": "https://api.deepseek.com/v1/chat/completions",
+  "text": "content submitted for inspection",
+  "peer": {
+    "process_id": 1234,
+    "process_name": "deepseek.exe"
+  },
+  "tool_method": "tools/list"
+}
+```
+
+`transport` is `http`, `mcp`, or `websocket`; `direction` is `outbound` or `inbound`. At least one of `url`, `host`, or `text` is required. `tool_method` is used for MCP tool-list recognition.
+
+The response is a `Decision` with a final `allow`, `block`, or `redact` verdict, attribution, findings, coverage, and optional redacted text. A blocked decision never returns `redacted_text`.
+
+```json
+{
+  "id": "demo-1",
+  "session_id": "demo-session",
+  "verdict": "block",
+  "transport": "http",
+  "direction": "outbound",
+  "attribution": {
+    "provider": "DeepSeek",
+    "channel": "desktop_or_browser",
+    "evidence": "process+destination",
+    "confidence": 0.98,
+    "shadow_ai": true
+  },
+  "findings": [
+    {
+      "source": "pipelock",
+      "kind": "secret_or_dlp",
+      "rule_id": "AWS Access ID",
+      "severity": "critical",
+      "action": "block",
+      "description": "Sensitive data detected; matched content withheld",
+      "confidence": 1
+    }
+  ],
+  "coverage": {
+    "mediated": true,
+    "content_inspected": true,
+    "note": "Only content submitted through this inspection boundary is covered."
+  },
+  "created_at": "2026-11-20T00:00:00Z"
+}
+```
+
+## Management ingestion API
+
+Default address: `127.0.0.1:8787`.
+
+### `POST /api/events`
+
+Accepts one Atlas `Event`. Required fields are `event_id`, `endpoint_id`, `decision.verdict`, and `decision.attribution.provider`. Duplicate event IDs are acknowledged without being appended.
+
+The agent always clears `decision.redacted_text` in exported evidence. Top-level `redacted_text` is omitted unless the agent was started with `--include-redacted-content`.
+
+Optional bearer authentication can be supplied by the agent through `ATLAS_MANAGEMENT_TOKEN`, but the included localhost management server does not yet validate it. Add authentication before exposing this endpoint beyond localhost.
+
+### Other local endpoints
+
+- `GET /api/health` — management health.
+- `GET /api/bootstrap` — metrics, events, incidents, policies, endpoints, conversations, and integrations.
+- `PATCH /api/policies/:id` — accepts a boolean `enabled` and/or `block`, `redact`, or `observe` action.
+- `POST /api/incidents/:id/resolve` — marks an incident resolved.
+
+These endpoints currently use a local JSON store. They are not a multi-tenant or internet-facing API.

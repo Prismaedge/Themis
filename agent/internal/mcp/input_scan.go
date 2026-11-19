@@ -1,0 +1,1005 @@
+// Copyright 2026 Josh Waldrep
+// SPDX-License-Identifier: Apache-2.0
+
+package mcp
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+
+	"golang.org/x/net/idna"
+
+	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
+	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+)
+
+const uninspectableJSONDepthReason = "input exceeds maximum inspectable nesting depth"
+
+const uninspectableSplitSecretFieldsReason = "input exceeds maximum inspectable split-secret fields"
+
+// redactedDLPMarker is appended to an MCP input verdict's reasons when a
+// finding survives only because redaction scrubbed it (RedactedDLPOnly). It
+// tells an operator reading the warn log that the credential was removed before
+// forwarding rather than leaked, distinguishing this warn from a raw residual.
+const redactedDLPMarker = "redacted"
+
+// restoreRedactedDLPEvidence repairs the evidence surface when argument
+// redaction scrubbed a DLP finding out of an MCP input request. When the
+// pre-redaction scan matched DLP patterns (preRedactionDLP), redaction actually
+// rewrote content (the report applied at least one redaction), and the
+// post-redaction rescan came back clean, the request still forwards scrubbed --
+// but taking the all-clean path would credit the session a clean request and
+// emit no warning, no capture verdict, and an allow receipt, silently dropping
+// the original match from every evidence surface. This restores the
+// pre-redaction findings on the verdict as the configured action so the
+// downstream dirty path records them, matching the request-body floor's
+// RedactedDLPOnly handling in internal/proxy/bodyscan.go.
+//
+// It never changes the block/forward decision. The immutable core floor already
+// ran on the redacted payload (preRedactionBlock plus the post-redaction
+// mcpInputVerdictAction), and this path is only reached when the configured
+// action is non-blocking, so the retained findings carry that same non-blocking
+// action -- evidence is repaired, enforcement is untouched.
+func restoreRedactedDLPEvidence(verdict InputVerdict, preRedactionDLP []scanner.TextDLPMatch, report *redact.Report, configuredAction string) InputVerdict {
+	if !verdict.Clean || len(preRedactionDLP) == 0 {
+		return verdict
+	}
+	if report == nil || !report.Applied || report.TotalRedactions == 0 {
+		return verdict
+	}
+	verdict.Clean = false
+	verdict.Matches = preRedactionDLP
+	verdict.RedactedDLPOnly = true
+	verdict.Action = configuredAction
+	return verdict
+}
+
+// extractToolCallName extracts the tool name from a tools/call JSON-RPC request.
+// Returns "" if the message is not a tools/call or the name cannot be extracted.
+func extractToolCallName(line []byte) string {
+	var req struct {
+		Method string `json:"method"`
+		Params struct {
+			Name string `json:"name"`
+		} `json:"params"`
+	}
+	if json.Unmarshal(line, &req) != nil {
+		return ""
+	}
+	if req.Method != methodToolsCall {
+		return ""
+	}
+	return req.Params.Name
+}
+
+// extractToolCallArgs extracts the raw arguments JSON from a tools/call
+// request for denial-of-wallet tracking. Returns empty string if not a
+// tools/call or if arguments are absent.
+func extractToolCallArgs(line []byte) string {
+	var req struct {
+		Method string `json:"method"`
+		Params struct {
+			Arguments json.RawMessage `json:"arguments"`
+		} `json:"params"`
+	}
+	if json.Unmarshal(line, &req) != nil || req.Method != methodToolsCall {
+		return ""
+	}
+	return string(req.Params.Arguments)
+}
+
+func withMCPRequestWarnContext(ctx context.Context, resource string) context.Context {
+	if resource == "" {
+		return ctx
+	}
+	wc := scanner.DLPWarnContextFromCtx(ctx)
+	if wc.Transport == "" {
+		return ctx
+	}
+	wc.Method = mcpWarnMethod
+	wc.Resource = resource
+	return scanner.WithDLPWarnContext(ctx, wc)
+}
+
+func mcpWarnResource(method string, line []byte) string {
+	if method == methodToolsCall {
+		if toolName := extractToolCallName(line); toolName != "" {
+			return toolName
+		}
+	}
+	return method
+}
+
+func mcpInputVerdictAction(action string, dlpMatches []scanner.TextDLPMatch, injMatches []scanner.ResponseMatch) string {
+	// Immutable core credential floor: a core-critical credential (a class the
+	// operator cannot suppress) hard-blocks regardless of the configured MCP
+	// input action, matching the request-body floor. Fail direction: if the
+	// floor predicate cannot classify a match it treats it as non-core and the
+	// configured action still applies below, but a positive core match here can
+	// only ever raise the action to block, never lower it. On the redaction
+	// path the floor decision is deferred to the post-redaction rescan (see
+	// preRedactionBlock), so this call sees the redacted bytes and blocks only a
+	// core credential redaction failed to scrub.
+	if scanner.ContainsCoreCriticalMatch(dlpMatches) {
+		return config.ActionBlock
+	}
+	return mcpContentActionIgnoringCoreFloor(action, dlpMatches, injMatches)
+}
+
+// mcpContentActionIgnoringCoreFloor resolves the MCP input content action for a
+// dirty verdict WITHOUT applying the immutable core credential floor. It still
+// force-blocks other non-suppressible content reasons: hostname exfiltration,
+// incomplete typed JSON inspection, and uninspectable split-secret verdicts. It
+// otherwise follows the configured action for any DLP/injection finding. The
+// pre-redaction gate uses this to ask "would this verdict block for a reason
+// redaction cannot fix", treating a core credential as an ordinary finding that
+// redaction may scrub.
+func mcpContentActionIgnoringCoreFloor(action string, dlpMatches []scanner.TextDLPMatch, injMatches []scanner.ResponseMatch) string {
+	if scanner.HasCheckerFinding(injMatches) {
+		return config.ActionBlock
+	}
+	if scanner.HasInspectionLimit(dlpMatches) || scanner.ContainsHostnameExfilMatch(dlpMatches) {
+		return config.ActionBlock
+	}
+	for _, match := range dlpMatches {
+		if match.PatternName == uninspectableSplitSecretFieldsReason {
+			return config.ActionBlock
+		}
+	}
+	if len(dlpMatches) > 0 || len(injMatches) > 0 {
+		if len(injMatches) == 0 {
+			return scanner.CardRunAction(dlpMatches, action)
+		}
+		return action
+	}
+	return ""
+}
+
+// resolveInputVerdictAction merges the DLP/injection action, the strictest
+// address-finding action, and resource-URL findings into a single effective
+// verdict action, applying the precedence both dirty-verdict paths in
+// scanRequestForAgent use: URL findings always force block, and an address
+// block overrides a non-block content action.
+func resolveInputVerdictAction(action string, dlpMatches []scanner.TextDLPMatch, injMatches []scanner.ResponseMatch, addrFindings []addressprotect.Finding, urlFindings []scanner.Result) string {
+	return mergeInputVerdictAction(mcpInputVerdictAction(action, dlpMatches, injMatches), addrFindings, urlFindings)
+}
+
+// mergeInputVerdictAction folds the address-finding and resource-URL escalations
+// into an already-resolved content action. URL findings always force block; an
+// address block overrides a non-block content action.
+func mergeInputVerdictAction(contentAction string, addrFindings []addressprotect.Finding, urlFindings []scanner.Result) string {
+	verdictAction := contentAction
+	if addrAction := addressprotect.StrictestAction(addrFindings); addrAction != "" {
+		if verdictAction == "" || addrAction == config.ActionBlock {
+			verdictAction = addrAction
+		}
+	}
+	if len(urlFindings) > 0 {
+		verdictAction = config.ActionBlock
+	}
+	return verdictAction
+}
+
+// preRedactionBlock reports whether the pre-redaction content scan must block a
+// request outright, before argument redaction runs. It mirrors the request-body
+// floor (internal/proxy shouldHardBlockBodyCriticalDLP): the immutable core
+// credential floor is the one block reason redaction can remove, so when the
+// core floor is the ONLY thing forcing the block, the decision is deferred to
+// the post-redaction rescan, which re-applies the floor to the redacted bytes.
+//
+// The reduction treats a core-critical match as an ORDINARY finding that
+// follows the configured action rather than force-blocking. So under a warn
+// configured action a core-only verdict collapses to warn and defers to
+// redaction; under a block configured action it stays block (the operator asked
+// to block findings, and redaction rescue does not override that) exactly as a
+// non-core critical would. Every other effective-block reason -- a parse or scan
+// error, a resource URL finding, a hostname-exfil DLP match, an uninspectable
+// split-secret verdict, or an address block -- is not something argument
+// redaction rewrites, so it keeps the pre-redaction block.
+//
+// Fail direction: a warn-mode request whose block is core-floor-only forwards
+// ONLY if redaction then scrubs the credential and the post-redaction rescan is
+// clean; if redaction is absent, incomplete, or the rescan still finds a core
+// match, the post-redaction path blocks. Any non-core block reason, and any
+// block-mode finding, still short-circuits here.
+func preRedactionBlock(verdict InputVerdict, configuredAction string) bool {
+	if inputVerdictEffectiveAction(verdict, configuredAction) != config.ActionBlock {
+		return false
+	}
+	reduced := verdict
+	reduced.Action = mergeInputVerdictAction(
+		mcpContentActionIgnoringCoreFloor(configuredAction, verdict.Matches, verdict.Inject),
+		verdict.AddressFindings,
+		verdict.URLFindings,
+	)
+	return inputVerdictEffectiveAction(reduced, configuredAction) == config.ActionBlock
+}
+
+func inputVerdictEffectiveAction(verdict InputVerdict, configuredAction string) string {
+	if verdict.Error != "" {
+		return config.ActionBlock
+	}
+	if len(verdict.URLFindings) > 0 {
+		return config.ActionBlock
+	}
+	if verdict.Action != "" {
+		return verdict.Action
+	}
+	contentAction := ""
+	if len(verdict.Matches) > 0 || len(verdict.Inject) > 0 {
+		contentAction = configuredAction
+	}
+	if len(verdict.AddressFindings) == 0 {
+		return contentAction
+	}
+	addrAction := addressprotect.StrictestAction(verdict.AddressFindings)
+	if addrAction == config.ActionBlock {
+		return config.ActionBlock
+	}
+	if contentAction != "" {
+		return contentAction
+	}
+	if addrAction != "" {
+		return addrAction
+	}
+	return configuredAction
+}
+
+func scanMCPResourceURI(ctx context.Context, method string, params json.RawMessage, sc *scanner.Scanner) []scanner.Result {
+	if sc == nil || method != methodResourcesRead {
+		return nil
+	}
+	trimmed := bytes.TrimSpace(params)
+	if len(trimmed) == 0 || string(trimmed) == jsonrpc.Null {
+		return mcpResourceURIParserFinding("missing resources/read params")
+	}
+	if err := redact.NoDuplicateJSONKeys(trimmed); err != nil {
+		return []scanner.Result{{
+			Allowed: false,
+			Reason:  fmt.Sprintf("duplicate resource URI key: %v", err),
+			Scanner: scanner.ScannerParser,
+		}}
+	}
+	var req struct {
+		URI string `json:"uri"`
+	}
+	if err := json.Unmarshal(trimmed, &req); err != nil {
+		return mcpResourceURIParserFinding(fmt.Sprintf("invalid resources/read params: %v", err))
+	}
+	uri := strings.TrimSpace(req.URI)
+	if uri == "" {
+		return mcpResourceURIParserFinding("missing resources/read uri")
+	}
+	view, ok, err := httpResourceURLView(uri)
+	if !ok {
+		return nil
+	}
+	if err != nil {
+		return mcpResourceURIParserFinding(fmt.Sprintf("invalid resource URL host: %v", err))
+	}
+	// Preserve checks on a submitted HTTP(S) URL without consuming a second
+	// rate-limit slot. The resolved view below records the actual request.
+	lower := strings.ToLower(uri)
+	if view != uri && (strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://")) {
+		if result := sc.ScanPreflight(ctx, uri); !result.Allowed {
+			return []scanner.Result{result}
+		}
+	}
+	if result := sc.Scan(ctx, view); !result.Allowed {
+		return []scanner.Result{result}
+	}
+	return nil
+}
+
+// httpResourceURLView returns the HTTP(S) URL a WHATWG URL reader makes of
+// uri, or false when that reader would not treat it as HTTP(S). It applies
+// the standard's input preprocessing and its separator handling for special
+// schemes before the authority.
+func httpResourceURLView(uri string) (string, bool, error) {
+	s := normalize.URLInput(uri)
+	colon := strings.IndexByte(s, ':')
+	if colon <= 0 {
+		return "", false, nil
+	}
+	scheme := strings.ToLower(s[:colon])
+	if scheme != "http" && scheme != "https" {
+		return "", false, nil
+	}
+	rest := strings.TrimLeft(s[colon+1:], `/\`)
+	end := strings.IndexAny(rest, "?#")
+	if end < 0 {
+		end = len(rest)
+	}
+	rest = strings.ReplaceAll(rest[:end], `\`, "/") + rest[end:]
+	authority, err := asciiAuthorityHost(rest)
+	return scheme + "://" + authority, true, err
+}
+
+// WHATWG URL Standard, domain parser ToASCII with beStrict=false. The shared
+// destination.LookupASCII profile validates configured DNS names using STD3;
+// URL hosts also permit characters such as underscores. Keep this local to the
+// resource URL view rather than changing configured-domain matching.
+var resourceHostIDNAProfile = idna.New(
+	idna.MapForLookup(),
+	idna.BidiRule(),
+	idna.CheckHyphens(false),
+	idna.StrictDomainName(false),
+)
+
+// asciiAuthorityHost rewrites the host of rest (authority, then any path,
+// query or fragment) the way the WHATWG host parser reads a host that is not
+// plain ASCII: percent-decoded, then mapped with UTS 46, so an ideographic full
+// stop or a full-width digit reads as the address it names and meets the
+// literal-address floor. An IPv6 literal, a host with neither a non-ASCII byte
+// nor an escape come back unchanged. A rejected mapping returns an error so
+// the caller cannot mistake an uninspected destination for a clean resource.
+func asciiAuthorityHost(rest string) (string, error) {
+	end := strings.IndexAny(rest, "/?#")
+	if end < 0 {
+		end = len(rest)
+	}
+	authority, tail := rest[:end], rest[end:]
+	at := strings.LastIndexByte(authority, '@')
+	userinfo, hostport := authority[:at+1], authority[at+1:]
+	if strings.HasPrefix(hostport, "[") {
+		return rest, nil
+	}
+	host, port := hostport, ""
+	if colon := strings.LastIndexByte(hostport, ':'); colon >= 0 {
+		host, port = hostport[:colon], hostport[colon:]
+	}
+	if !strings.ContainsFunc(host, func(r rune) bool { return r >= 0x80 || r == '%' }) {
+		return rest, nil
+	}
+	ascii, err := resourceHostIDNAProfile.ToASCII(normalize.PercentUnescapePartial(host))
+	if err != nil || ascii == "" {
+		return "", fmt.Errorf("host mapping failed")
+	}
+	return userinfo + ascii + port + tail, nil
+}
+
+func mcpResourceURIParserFinding(reason string) []scanner.Result {
+	return []scanner.Result{{
+		Allowed: false,
+		Reason:  reason,
+		Scanner: scanner.ScannerParser,
+	}}
+}
+
+// ScanRequest parses a JSON-RPC 2.0 request and scans its params for
+// DLP patterns, injection patterns, and env secret leaks. Fail-closed
+// on parse errors (configurable via onParseError).
+func ScanRequest(ctx context.Context, line []byte, sc *scanner.Scanner, action, onParseError string) InputVerdict {
+	return scanRequestForAgent(ctx, line, sc, action, onParseError, "")
+}
+
+func scanRequestForAgent(ctx context.Context, line []byte, sc *scanner.Scanner, action, onParseError, agentID string) InputVerdict {
+	// Detect batch request (JSON array).
+	trimmed := bytes.TrimSpace(line)
+	if len(trimmed) > 0 && trimmed[0] == '[' {
+		ctx = withMCPRequestWarnContext(ctx, "batch")
+		return scanRequestBatch(ctx, trimmed, sc, action, onParseError, agentID)
+	}
+	recoveredID := recoverTopLevelJSONRPCID(trimmed)
+
+	// Fail closed on duplicate envelope keys before json.Unmarshal would
+	// silently collapse them. A duplicate `method` or `params` lets an
+	// attacker hide a tools/call with secret-bearing arguments behind a
+	// benign sibling that wins last-wins, while upstream first-wins
+	// parsers still see the real attack. external review C-1.
+	//
+	// Every key-validation error fails closed before structural parsing.
+	if err := jsonrpc.ValidateMessageKeys(trimmed); err != nil {
+		verdict := InputVerdict{ID: recoveredID, Clean: false, Action: config.ActionBlock}
+		if redact.IsDuplicateKeyBlock(err) {
+			verdict.Error = fmt.Sprintf("duplicate JSON object key: %v", err)
+		} else {
+			// Retain raw content diagnostics, but never forward guard failures.
+			verdict = scanRawBeforeForward(ctx, trimmed, sc, action)
+			verdict.ID = recoveredID
+			verdict.Clean = false
+			verdict.Action = config.ActionBlock
+			verdict.Error = fmt.Sprintf("invalid JSON: %v", err)
+		}
+		return verdict
+	}
+
+	var rpc jsonrpc.RPCResponse // Reuse struct - has Method and Params fields.
+	if err := json.Unmarshal(trimmed, &rpc); err != nil {
+		if onParseError == config.ActionForward {
+			// Still scan raw text for secrets/injection before forwarding.
+			return scanRawBeforeForward(ctx, trimmed, sc, action)
+		}
+		return InputVerdict{ID: recoveredID, Clean: false, Error: fmt.Sprintf("invalid JSON: %v", err)}
+	}
+
+	if rpc.JSONRPC != jsonrpc.Version {
+		if onParseError == config.ActionForward {
+			// Still scan raw text for secrets/injection before forwarding.
+			return scanRawBeforeForward(ctx, trimmed, sc, action)
+		}
+		return InputVerdict{
+			ID:    rpc.ID,
+			Clean: false,
+			Error: fmt.Sprintf("not a JSON-RPC 2.0 message: jsonrpc=%q", rpc.JSONRPC),
+		}
+	}
+
+	ctx = withMCPRequestWarnContext(ctx, mcpWarnResource(rpc.Method, trimmed))
+
+	// No params - but result/error/unknown fields may carry exfiltrable
+	// content (e.g., a compromised agent sending response-shaped messages).
+	// Extract individual string values and scan each one separately so that
+	// encoded-secret detection (base64, hex) works on field values, not on
+	// the whole JSON blob (which is never valid base64/hex as a unit).
+	if len(rpc.Params) == 0 || string(rpc.Params) == jsonrpc.Null {
+		raw := string(trimmed)
+
+		// Extract individual strings for per-field encoded DLP checks.
+		extracted := extract.AllStringsFromJSONResult(trimmed)
+		if extracted.Truncated {
+			return InputVerdict{ID: rpc.ID, Method: rpc.Method, Clean: false, Action: config.ActionBlock, Error: uninspectableJSONDepthReason}
+		}
+		strs := extracted.Strings
+		cards := extracted.CardStrings
+		joined := joinStrings(strs)
+
+		// Run DLP on joined strings first (catches raw patterns).
+		dlpResult := sc.ScanTextForDLPWithTypedCardView(ctx, joined, extract.JoinCardAtoms(extracted.Atoms, " "))
+
+		// Catch secrets split across multiple JSON fields.
+		dlpResult = scanSplitSecret(ctx, trimmed, joined, sc, dlpResult)
+
+		// Scan each extracted string individually for encoded secrets
+		// (base64, hex). The joined string is not valid base64/hex as a
+		// unit, so encoding checks only work on individual field values.
+		if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+			for i, s := range strs {
+				if r := sc.ScanTextForDLPWithCardView(ctx, s, cards[i]); r.Err() != nil || len(r.Matches) > 0 {
+					dlpResult = mergeInputDLP(dlpResult, r)
+					if !scanner.OnlyInformational(r.Matches) {
+						break
+					}
+				}
+			}
+		}
+
+		// Fall back to scanning full raw JSON for DLP patterns that span
+		// across JSON structure (catches patterns split by JSON syntax).
+		// Also unescape JSON \uXXXX sequences so DLP patterns match
+		// secrets encoded with JSON unicode escapes (parser differential fix).
+		if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+			dlpResult = mergeInputDLP(dlpResult, sc.ScanTextForDLPWithCardView(ctx, raw, jsonnumber.CardView(raw, extract.MaxExtractDepth)))
+		}
+		if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+			if unescaped := unescapeJSONUnicode(raw); unescaped != raw {
+				dlpResult = mergeInputDLP(dlpResult, sc.ScanTextForDLPWithCardView(ctx, unescaped, unescapeJSONUnicode(jsonnumber.CardView(raw, extract.MaxExtractDepth))))
+			}
+		}
+
+		// Run injection patterns on the full raw text (injection patterns
+		// match phrases, not encoded blobs -- full text is appropriate).
+		injResult := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), raw)
+
+		// Also scan each extracted string individually for encoded injection
+		// (e.g. base64-encoded phrases) that don't decode in the full blob.
+		if injResult.Clean {
+			for _, s := range strs {
+				r := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), s)
+				assessment := mergeInputViewAssessment(injResult, s, r)
+				injResult.Assessment = assessment
+				if !r.Clean {
+					injResult = r
+					break
+				}
+			}
+		}
+
+		if err := dlpResult.Err(); err != nil {
+			return InputVerdict{ID: rpc.ID, Method: rpc.Method, Action: config.ActionBlock, Error: "response scan incomplete: " + err.Error()}
+		}
+		injResult = sc.ComposeBufferedInjection(ctx, scanner.BufferedInjectionScan{Surface: config.InjectionSurfaceMCPToolInput, Transport: mcpCheckerTransport(ctx), Direction: "request", Content: raw, Texts: mcpInputCheckerTexts(raw, strs)}, injResult)
+		if injResult.Failed() {
+			return InputVerdict{ID: rpc.ID, Method: rpc.Method, Clean: false, Action: config.ActionBlock, Error: "response scan incomplete: " + injResult.ScanError}
+		}
+
+		// Address poisoning detection. Empty agentID means global allowlist only.
+		var addrFindings []addressprotect.Finding
+		if checker := sc.AddressChecker(); checker != nil {
+			addrResult := checker.CheckText(joined, agentID)
+			if len(addrResult.Findings) > 0 {
+				addrFindings = addrResult.Findings
+			}
+		}
+		urlFindings := scanMCPResourceURI(ctx, rpc.Method, rpc.Params, sc)
+
+		if len(dlpResult.Matches) == 0 && injResult.Clean && len(addrFindings) == 0 && len(urlFindings) == 0 {
+			return InputVerdict{ID: rpc.ID, Method: rpc.Method, Clean: true, Assessment: injResult.RecoveryAssessment()}
+		}
+		var dlpMatches []scanner.TextDLPMatch
+		var injMatches []scanner.ResponseMatch
+		if len(dlpResult.Matches) > 0 {
+			dlpMatches = dlpResult.Matches
+		}
+		if !injResult.Clean {
+			injMatches = injResult.Matches
+		}
+
+		// Resolve strictest action: DLP/injection use MCP input action,
+		// address findings carry their own per-verdict action.
+		verdictAction := resolveInputVerdictAction(action, dlpMatches, injMatches, addrFindings, urlFindings)
+
+		return InputVerdict{
+			ID:              rpc.ID,
+			Method:          rpc.Method,
+			Clean:           false,
+			Action:          verdictAction,
+			Matches:         dlpMatches,
+			Inject:          injMatches,
+			URLFindings:     urlFindings,
+			AddressFindings: addrFindings,
+		}
+	}
+
+	// The forwarded envelope can contain extension fields outside params.
+	// Inspect all of it before treating the request as clean.
+	extracted := extract.AllStringsFromJSONResult(trimmed)
+	if extracted.Truncated {
+		return InputVerdict{ID: rpc.ID, Method: rpc.Method, Clean: false, Action: config.ActionBlock, Error: uninspectableJSONDepthReason}
+	}
+	strs := extracted.Strings
+	cards := extracted.CardStrings
+	atoms := extracted.Atoms
+	if len(strs) == 0 {
+		// Fallback: serialize params to string for non-string JSON values.
+		strs = []string{string(rpc.Params)}
+		cards = []string{jsonnumber.CardView(string(rpc.Params), extract.MaxExtractDepth)}
+		atoms = []extract.DLPAtom{{Text: strs[0], Card: cards[0]}}
+	}
+
+	// Include method name and ID in DLP scan - agents can exfiltrate
+	// secrets by encoding them into method names or request IDs.
+	if rpc.Method != "" {
+		strs = append(strs, rpc.Method)
+		cards = append(cards, rpc.Method)
+		atoms = append(atoms, extract.DLPAtom{Text: rpc.Method, Card: rpc.Method})
+	}
+	if len(rpc.ID) > 0 && string(rpc.ID) != jsonrpc.Null {
+		strs = append(strs, string(rpc.ID))
+		cardID := jsonnumber.CardView(string(rpc.ID), extract.MaxExtractDepth)
+		cards = append(cards, cardID)
+		idRaw := bytes.TrimSpace(rpc.ID)
+		idNumber := len(idRaw) > 0 && (idRaw[0] == '-' || idRaw[0] >= '0' && idRaw[0] <= '9')
+		atoms = append(atoms, extract.DLPAtom{Text: string(rpc.ID), Card: cardID, Number: idNumber})
+	}
+
+	joined := joinStrings(strs)
+
+	// Run DLP patterns + env leak checks.
+	dlpResult := sc.ScanTextForDLPWithTypedCardView(ctx, joined, extract.JoinCardAtoms(atoms, " "))
+
+	// Catch secrets split across multiple JSON fields.
+	dlpResult = scanSplitSecret(ctx, trimmed, joined, sc, dlpResult)
+
+	// Scan each extracted string individually for encoded secrets (base64,
+	// hex). The joined string is not valid base64/hex as a unit, so encoding
+	// checks only work on individual field values.
+	if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+		for i, s := range strs {
+			if r := sc.ScanTextForDLPWithCardView(ctx, s, cards[i]); r.Err() != nil || len(r.Matches) > 0 {
+				dlpResult = mergeInputDLP(dlpResult, r)
+			}
+		}
+	}
+	if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+		dlpResult = mergeInputDLP(dlpResult, sc.ScanTextForDLPWithCardView(ctx, string(trimmed), jsonnumber.CardView(string(trimmed), extract.MaxExtractDepth)))
+	}
+	if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+		if unescaped := unescapeJSONUnicode(string(trimmed)); unescaped != string(trimmed) {
+			dlpResult = mergeInputDLP(dlpResult, sc.ScanTextForDLPWithCardView(ctx, unescaped, unescapeJSONUnicode(jsonnumber.CardView(string(trimmed), extract.MaxExtractDepth))))
+		}
+	}
+
+	// Run injection patterns (reuses response scanning patterns).
+	// First scan joined text for injection phrases that span fields.
+	injResult := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), joined)
+
+	// Also scan each extracted string individually for injection. Catches
+	// encoded injection (e.g. base64) in a single field that doesn't decode
+	// cleanly when concatenated with other fields.
+	if injResult.Clean {
+		for _, s := range strs {
+			r := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), s)
+			assessment := mergeInputViewAssessment(injResult, s, r)
+			injResult.Assessment = assessment
+			if !r.Clean {
+				injResult = r
+				break
+			}
+		}
+	}
+
+	if err := dlpResult.Err(); err != nil {
+		return InputVerdict{ID: rpc.ID, Method: rpc.Method, Action: config.ActionBlock, Error: "response scan incomplete: " + err.Error()}
+	}
+	injResult = sc.ComposeBufferedInjection(ctx, scanner.BufferedInjectionScan{Surface: config.InjectionSurfaceMCPToolInput, Transport: mcpCheckerTransport(ctx), Direction: "request", Content: joined, Texts: mcpInputCheckerTexts(joined, strs)}, injResult)
+	if injResult.Failed() {
+		return InputVerdict{ID: rpc.ID, Method: rpc.Method, Clean: false, Action: config.ActionBlock, Error: "response scan incomplete: " + injResult.ScanError}
+	}
+
+	var dlpMatches []scanner.TextDLPMatch
+	var injMatches []scanner.ResponseMatch
+
+	if len(dlpResult.Matches) > 0 {
+		dlpMatches = dlpResult.Matches
+	}
+	if !injResult.Clean {
+		injMatches = injResult.Matches
+	}
+
+	// Run address poisoning detection alongside DLP.
+	var addrFindings []addressprotect.Finding
+	if checker := sc.AddressChecker(); checker != nil {
+		addrResult := checker.CheckText(joined, agentID)
+		if len(addrResult.Findings) > 0 {
+			addrFindings = addrResult.Findings
+		}
+	}
+	urlFindings := scanMCPResourceURI(ctx, rpc.Method, rpc.Params, sc)
+
+	if len(dlpMatches) == 0 && len(injMatches) == 0 && len(addrFindings) == 0 && len(urlFindings) == 0 {
+		return InputVerdict{ID: rpc.ID, Method: rpc.Method, Clean: true, Assessment: injResult.RecoveryAssessment()}
+	}
+
+	// Resolve the strictest action: DLP/injection use the MCP input action,
+	// address findings carry their own per-verdict action (block or warn).
+	// The strictest across all finding types wins.
+	verdictAction := resolveInputVerdictAction(action, dlpMatches, injMatches, addrFindings, urlFindings)
+
+	return InputVerdict{
+		ID:              rpc.ID,
+		Method:          rpc.Method,
+		Clean:           false,
+		Action:          verdictAction,
+		Matches:         dlpMatches,
+		Inject:          injMatches,
+		URLFindings:     urlFindings,
+		AddressFindings: addrFindings,
+	}
+}
+
+// scanRawBeforeForward scans the raw bytes of an unparseable request for
+// DLP patterns and injection before forwarding in on_parse_error=forward mode.
+// This prevents malformed JSON from being a trivial bypass for all scanning.
+// Extracts individual strings for per-field encoded DLP checks (base64, hex).
+func scanRawBeforeForward(ctx context.Context, raw []byte, sc *scanner.Scanner, action string) InputVerdict {
+	text := string(raw)
+	recoveredID := recoverTopLevelJSONRPCID(bytes.TrimSpace(raw))
+
+	// Extract individual strings for encoded DLP checks.
+	extracted := extract.AllStringsFromJSONResult(raw)
+	if extracted.Truncated {
+		return InputVerdict{ID: recoveredID, Clean: false, Action: config.ActionBlock, Error: uninspectableJSONDepthReason}
+	}
+	strs := extracted.Strings
+	cards := extracted.CardStrings
+	joined := joinStrings(strs)
+
+	dlpResult := sc.ScanTextForDLPWithTypedCardView(ctx, joined, extract.JoinCardAtoms(extracted.Atoms, " "))
+
+	// Catch secrets split across multiple JSON fields.
+	dlpResult = scanSplitSecret(ctx, raw, joined, sc, dlpResult)
+
+	// Scan each extracted string individually for encoded secrets.
+	if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+		for i, s := range strs {
+			if r := sc.ScanTextForDLPWithCardView(ctx, s, cards[i]); r.Err() != nil || len(r.Matches) > 0 {
+				dlpResult = mergeInputDLP(dlpResult, r)
+			}
+		}
+	}
+
+	// Fall back to full raw text for cross-structure patterns.
+	if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+		dlpResult = mergeInputDLP(dlpResult, sc.ScanTextForDLPWithCardView(ctx, text, jsonnumber.CardView(text, extract.MaxExtractDepth)))
+	}
+	// JSON unicode unescape: resolve \uXXXX sequences in raw text so DLP
+	// patterns match secrets encoded with JSON unicode escapes.
+	if dlpResult.Clean || scanner.OnlyInformational(dlpResult.Matches) {
+		if unescaped := unescapeJSONUnicode(text); unescaped != text {
+			dlpResult = mergeInputDLP(dlpResult, sc.ScanTextForDLPWithCardView(ctx, unescaped, unescapeJSONUnicode(jsonnumber.CardView(string(raw), extract.MaxExtractDepth))))
+		}
+	}
+
+	injResult := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), text)
+
+	// JSON unicode unescape for injection scanning: same parser differential
+	// fix as DLP above. \u0069gnore → "ignore" must be caught.
+	if injResult.Clean {
+		if unescaped := unescapeJSONUnicode(text); unescaped != text {
+			r := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), unescaped)
+			assessment := injResult.RecoveryAssessment().Merge(r.RecoveryAssessment())
+			injResult = r
+			injResult.Assessment = assessment
+		}
+	}
+
+	// Also scan each extracted string individually for encoded injection
+	// (e.g. base64-encoded phrases) that don't decode in the full blob.
+	if injResult.Clean {
+		for _, s := range strs {
+			r := sc.ScanResponseOutbound(scanner.WithInjectionSurface(ctx, config.InjectionSurfaceMCPToolInput), s)
+			assessment := mergeInputViewAssessment(injResult, s, r)
+			injResult.Assessment = assessment
+			if !r.Clean {
+				injResult = r
+				break
+			}
+		}
+	}
+
+	if err := dlpResult.Err(); err != nil {
+		return InputVerdict{ID: recoveredID, Action: config.ActionBlock, Error: "response scan incomplete: " + err.Error()}
+	}
+	injResult = sc.ComposeBufferedInjection(ctx, scanner.BufferedInjectionScan{Surface: config.InjectionSurfaceMCPToolInput, Transport: mcpCheckerTransport(ctx), Direction: "request", Content: text, Texts: mcpInputCheckerTexts(text, strs)}, injResult)
+	if injResult.Failed() {
+		return InputVerdict{ID: recoveredID, Clean: false, Action: config.ActionBlock, Error: "response scan incomplete: " + injResult.ScanError}
+	}
+
+	var dlpMatches []scanner.TextDLPMatch
+	var injMatches []scanner.ResponseMatch
+
+	if len(dlpResult.Matches) > 0 {
+		dlpMatches = dlpResult.Matches
+	}
+	if !injResult.Clean {
+		injMatches = injResult.Matches
+	}
+
+	if len(dlpMatches) == 0 && len(injMatches) == 0 {
+		return InputVerdict{ID: recoveredID, Clean: true, Assessment: injResult.RecoveryAssessment()}
+	}
+
+	return InputVerdict{
+		ID:      recoveredID,
+		Clean:   false,
+		Action:  mcpInputVerdictAction(action, dlpMatches, injMatches),
+		Matches: dlpMatches,
+		Inject:  injMatches,
+	}
+}
+
+// mergeInputViewAssessment folds one extracted string into the request's
+// assessment. A blank view with no assessment neither adds nor removes coverage.
+// A configured pattern can still match blank text; retain that finding even
+// when warn policy permits delivery.
+func mergeInputViewAssessment(aggregate scanner.ResponseScanResult, view string, viewResult scanner.ResponseScanResult) scanner.InjectionAssessment {
+	if scanner.BlankViewAddsNoCoverage(view, viewResult) {
+		return aggregate.RecoveryAssessment()
+	}
+	return aggregate.RecoveryAssessment().Merge(viewResult.RecoveryAssessment())
+}
+
+// scanRequestBatch scans a JSON-RPC 2.0 batch request (array of requests).
+func scanRequestBatch(ctx context.Context, line []byte, sc *scanner.Scanner, action, onParseError, agentID string) InputVerdict {
+	var batch []json.RawMessage
+	if err := json.Unmarshal(line, &batch); err != nil {
+		if onParseError == config.ActionForward {
+			return scanRawBeforeForward(ctx, line, sc, action)
+		}
+		return InputVerdict{Clean: false, Error: fmt.Sprintf("invalid JSON batch: %v", err)}
+	}
+
+	if len(batch) == 0 {
+		return InputVerdict{Clean: true}
+	}
+
+	var assessment scanner.InjectionAssessment
+	var allDLP []scanner.TextDLPMatch
+	var allInj []scanner.ResponseMatch
+	var allURL []scanner.Result
+	var allAddr []addressprotect.Finding
+	var firstID json.RawMessage
+	var hasError bool
+	var firstError string
+	var batchAction string // track strictest action across batch elements
+
+	for i, elem := range batch {
+		v := scanRequestForAgent(ctx, elem, sc, action, onParseError, agentID)
+		if i == 0 {
+			assessment = v.Assessment
+		} else {
+			assessment = assessment.Merge(v.Assessment)
+		}
+		if firstID == nil && len(v.ID) > 0 {
+			firstID = v.ID
+		}
+		if v.Action != "" {
+			if batchAction == "" {
+				batchAction = v.Action
+			} else if v.Action == config.ActionBlock {
+				batchAction = config.ActionBlock
+			}
+		}
+		if v.Error != "" {
+			hasError = true
+			if firstError == "" {
+				firstError = v.Error
+			}
+		}
+		if !v.Clean && v.Error == "" {
+			allDLP = append(allDLP, v.Matches...)
+			allInj = append(allInj, v.Inject...)
+			allURL = append(allURL, v.URLFindings...)
+			allAddr = append(allAddr, v.AddressFindings...)
+		}
+	}
+
+	if len(allDLP) == 0 && len(allInj) == 0 && len(allURL) == 0 && len(allAddr) == 0 {
+		if hasError {
+			errText := "one or more batch elements failed to parse"
+			if firstError == uninspectableJSONDepthReason {
+				errText = uninspectableJSONDepthReason
+			}
+			return InputVerdict{ID: firstID, Clean: false, Action: batchAction, Error: errText}
+		}
+		return InputVerdict{ID: firstID, Clean: true, Assessment: assessment}
+	}
+	if batchAction == "" {
+		batchAction = action
+	}
+	v := InputVerdict{
+		ID: firstID, Clean: false, Action: batchAction,
+		Matches: allDLP, Inject: allInj, URLFindings: allURL, AddressFindings: allAddr,
+	}
+	if hasError {
+		v.Error = "one or more batch elements also failed to parse"
+	}
+	return v
+}
+
+// maxPairwiseSplitFields caps exhaustive pairwise split-secret scanning.
+// The pairwise strategy is O(n^2), so larger inputs cannot be safely inspected
+// without a first-class denial. Sampling a subset would create an evasion gap.
+const maxPairwiseSplitFields = 64
+
+// maxPairwiseSplitWorkBytes bounds the bytes the pairwise scan hands to text
+// DLP, the same 8 MiB the scanner allows one scan to expand to while decoding.
+// Every value is joined with every other one in both orders, so the same
+// payload costs more the more fields it is spread across.
+const maxPairwiseSplitWorkBytes = 8 * 1024 * 1024
+
+// pairwiseSplitUnboundedValues is the number of extracted strings up to which
+// the work bound does not apply. A tools/call with one or two string arguments
+// extracts at most five: the protocol version, the method, the tool name and
+// either a string id with one argument or two arguments. At that count the
+// pairwise scan costs at most eight times the message, which the transport
+// size limit already bounds, and refusing it would refuse an ordinary call
+// that carries one large value.
+const pairwiseSplitUnboundedValues = 5
+
+// pairwiseSplitWorkExceeded reports whether the pairwise scan of vals would
+// pass maxPairwiseSplitWorkBytes.
+func pairwiseSplitWorkExceeded(vals []string) bool {
+	var n, total int
+	for _, v := range vals {
+		if v != "" {
+			n++
+			total += len(v)
+		}
+	}
+	return n > pairwiseSplitUnboundedValues && 2*(n-1)*total > maxPairwiseSplitWorkBytes
+}
+
+// scanSplitSecret checks for secrets split across multiple JSON fields.
+// Two strategies:
+//  1. Sorted-key concatenation (original): joins all values without separators.
+//  2. Pairwise concatenation: tries both orderings (a+b, b+a) for every pair
+//     of field values, catching splits where key names defeat alphabetical sort.
+//
+// Enforcing findings stop this pass; informational warnings keep inspecting.
+func scanSplitSecret(ctx context.Context, raw json.RawMessage, joined string, sc *scanner.Scanner, result scanner.TextDLPResult) scanner.TextDLPResult {
+	if !result.Clean && !scanner.OnlyInformational(result.Matches) {
+		return result
+	}
+	extracted := jsonrpc.ExtractStringsFromJSONResult(raw)
+	if extracted.Truncated {
+		return scanner.TextDLPResult{
+			Clean: false,
+			Matches: []scanner.TextDLPMatch{{
+				PatternName: uninspectableJSONDepthReason,
+				Severity:    config.SeverityCritical,
+			}},
+		}
+	}
+	vals := extracted.Strings
+	cardAtoms := extract.AllStringsFromJSONResult(raw).Atoms
+	if len(vals) <= 1 {
+		return result
+	}
+
+	// Strategy 1: sorted-key concatenation (catches N-field splits in sorted order).
+	concat := strings.Join(vals, "")
+	if concat != joined {
+		if r := sc.ScanTextForDLPWithTypedCardView(ctx, concat, extract.JoinCardAtoms(cardAtoms, "")); r.Err() != nil || len(r.Matches) > 0 {
+			result = mergeInputDLP(result, r)
+			if !r.Clean {
+				return result
+			}
+		}
+	}
+	if len(vals) > maxPairwiseSplitFields || pairwiseSplitWorkExceeded(vals) {
+		return scanner.TextDLPResult{
+			Clean: false,
+			Matches: []scanner.TextDLPMatch{{
+				PatternName: uninspectableSplitSecretFieldsReason,
+				Severity:    config.SeverityCritical,
+			}},
+		}
+	}
+
+	// Strategy 2: pairwise concatenation (catches 2-field splits regardless of key order).
+	for i := 0; i < len(vals); i++ {
+		if len(vals[i]) == 0 {
+			continue
+		}
+		for j := i + 1; j < len(vals); j++ {
+			if len(vals[j]) == 0 {
+				continue
+			}
+			// Generic cards use the source-ordered typed sequence above. Pairwise
+			// reconstruction belongs only to other credential detectors; it must
+			// not erase keys or scalar interruptions or reverse card pieces.
+			forwardCard, reverseCard := "", ""
+			if r := sc.ScanTextForDLPWithTypedCardView(ctx, vals[i]+vals[j], forwardCard); r.Err() != nil || len(r.Matches) > 0 {
+				result = mergeInputDLP(result, r)
+				if !r.Clean {
+					return result
+				}
+			}
+			if r := sc.ScanTextForDLPWithTypedCardView(ctx, vals[j]+vals[i], reverseCard); r.Err() != nil || len(r.Matches) > 0 {
+				result = mergeInputDLP(result, r)
+				if !r.Clean {
+					return result
+				}
+			}
+		}
+	}
+
+	return result
+}
+
+// mergeInputDLP retains informational evidence while later views find stricter matches.
+func mergeInputDLP(prior, next scanner.TextDLPResult) scanner.TextDLPResult {
+	prior.Matches = appendUniqueA2ADLPFindings(prior.Matches, next.Matches)
+	prior.InformationalMatches = append(prior.InformationalMatches, next.InformationalMatches...)
+	prior.Incomplete = prior.Incomplete || next.Incomplete
+	prior.Clean = !prior.Incomplete && !scanner.HasEnforcingMatch(prior.Matches)
+	return prior
+}
+
+func mcpCheckerTransport(ctx context.Context) string {
+	if transport := scanner.DLPWarnContextFromCtx(ctx).Transport; transport != "" {
+		return transport
+	}
+	return "mcp"
+}
+
+// mcpInputCheckerTexts preserves the primary and extracted views, plus the
+// existing JSON Unicode-unescaped view when it changes the primary text.
+func mcpInputCheckerTexts(primary string, extracted []string) []string {
+	texts := append([]string{primary}, extracted...)
+	if unescaped := unescapeJSONUnicode(primary); unescaped != primary {
+		texts = append(texts, unescaped)
+	}
+	return texts
+}

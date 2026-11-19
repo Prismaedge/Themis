@@ -1,0 +1,97 @@
+# Atlas
+
+Atlas is a Windows 11-first AI endpoint security foundation. It inspects **mediated** HTTP, MCP, and WebSocket content for secret leakage, prompt injection, and MCP tool poisoning; attributes traffic to common AI providers; and exports privacy-safe evidence to an AI Firewall or the included management console.
+
+## Included
+
+- A single Go inspection boundary, `atlas.Engine.Inspect`, covering validation, provider/process attribution, Pipelock detection, bounded WebSocket session context, external analyzers, redaction, verdict composition, and evidence delivery.
+- Pipelock HTTP/WebSocket and MCP mediation commands, plus signed community and healthcare/PHI rule bundles.
+- Gemini, Microsoft Copilot, DeepSeek, Kimi, OpenAI, and Anthropic host/process attribution. Browser and installed-application attribution depends on the destination and peer evidence supplied to the agent.
+- Optional Microsoft Presidio PII analysis and local offset-based redaction.
+- An AI Guardrail verdict adapter and HTTP evidence adapters for AI Firewall and Atlas Management.
+- A local management console with Shadow AI, throughput, incidents, endpoint coverage, firewall/DLP policy settings, and provider-filtered conversation history/export.
+- Windows 11 build and startup-task installation scripts.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `agent/atlas` | Deep inspection module and boundary tests |
+| `agent/cmd/atlas` | Windows agent CLI and local HTTP API |
+| `agent/internal` | Apache-2.0 Pipelock core |
+| `agent/configs` | Pipelock policy presets |
+| `rules/published` | Signed Pipelock rule bundles |
+| `management` | React console and local Node.js API |
+| `scripts` | Windows installation and startup scripts |
+| `docs` | Architecture, API, deployment, and rulebase evaluation |
+
+## Build the Windows agent
+
+Requires Go 1.26 or newer on Windows 11.
+
+```powershell
+cd agent
+go test ./atlas
+go build -o atlas-agent.exe ./cmd/atlas
+.\atlas-agent.exe version
+```
+
+Run the unified local inspection API:
+
+```powershell
+.\atlas-agent.exe serve --listen 127.0.0.1:8765 --rules ..\rules\published
+```
+
+Inspect one synthetic outbound flow:
+
+```powershell
+'{"id":"demo-1","transport":"http","direction":"outbound","url":"https://api.deepseek.com/v1/chat/completions","text":"Synthetic credential AKIAIOSFODNN7EXAMPLE","peer":{"process_name":"deepseek.exe"}}' | .\atlas-agent.exe inspect
+```
+
+The expected verdict is `block`; the response and exported evidence do not contain the matched credential.
+
+### Optional analyzers and evidence destinations
+
+```powershell
+$env:ATLAS_API_TOKEN = "replace-with-a-local-api-token"
+$env:ATLAS_MANAGEMENT_TOKEN = "replace-if-the-ingestion-endpoint-requires-auth"
+.\atlas-agent.exe serve `
+  --listen 127.0.0.1:8765 `
+  --rules ..\rules\published `
+  --presidio-url http://127.0.0.1:5002 `
+  --guardrail-url http://127.0.0.1:9080/evaluate `
+  --firewall-url http://127.0.0.1:9090/events `
+  --management-url http://127.0.0.1:8787/api/events `
+  --approved-providers "Gemini,Microsoft Copilot"
+```
+
+Presidio and AI Guardrail receive submitted flow text for analysis. Run Presidio locally when content must remain on the endpoint. External analyzer failures are fail-open with a warning finding by default; use `--fail-closed` when policy requires blocking on analyzer failure.
+
+## Run Atlas Management
+
+Requires Node.js 22 or newer.
+
+```powershell
+cd management
+npm ci
+npm run dev -- --host 127.0.0.1 --port 3000
+```
+
+Open `http://127.0.0.1:3000`. The API listens on `127.0.0.1:8787` and stores data in `management/data/store.json`. The initial dashboard uses synthetic demonstration events; live agent events are appended through `POST /api/events`.
+
+```powershell
+npm run lint
+npm run build
+```
+
+## Coverage boundary
+
+Atlas can inspect only traffic submitted to its inspection API or handled by a configured Pipelock mediation path. This repository does **not** automatically intercept all Windows applications, bypass TLS, inspect process memory, or claim coverage for direct/unmediated connections. TLS passthrough is not content inspection.
+
+The unified `serve` API and the Pipelock `run`/`mcp` proxy commands are present, but automatic forwarding from every Pipelock proxy path into `Engine.Inspect` is not yet complete. Console policy changes currently persist in the local management store; signed policy compilation and endpoint rollout remain implementation work. The management server is localhost-only and has no production identity, tenant, or remote-deployment layer.
+
+See [Windows deployment](docs/windows-deployment.md), [architecture](docs/architecture.md), [API](docs/api.md), and the [rulebase/Guardrail/Presidio evaluation](docs/rulebase-evaluation.md).
+
+## License and provenance
+
+The extracted Pipelock core and published rules are Apache-2.0. The ELv2 `enterprise/` tree and enterprise build-tagged files were deliberately excluded. See `LICENSE`, `NOTICE`, `agent/LICENSE`, and `rules/LICENSE`.

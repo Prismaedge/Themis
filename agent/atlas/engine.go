@@ -1,0 +1,403 @@
+// Copyright 2026 Prismaedge
+// SPDX-License-Identifier: Apache-2.0
+
+package atlas
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Atlas/agent/internal/mcp"
+	mcptools "github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+)
+
+const (
+	maxSessionCount = 10000
+	maxWSRunes      = 65536
+	retainedWSRunes = 4096
+)
+
+type Options struct {
+	Mode                   string
+	RulesDir               string
+	EndpointID             string
+	ApprovedProviders      []string
+	Analyzers              []Analyzer
+	Sinks                  []EvidenceSink
+	AnalyzerTimeout        time.Duration
+	FailClosed             bool
+	IncludeRedactedContent bool
+}
+
+type sessionState struct {
+	provider   string
+	lastSeen   time.Time
+	wsPrevious map[Direction][]rune
+}
+
+type Engine struct {
+	scanner                *scanner.Scanner
+	toolConfig             *mcptools.ToolScanConfig
+	analyzers              []Analyzer
+	sinks                  []EvidenceSink
+	approved               map[string]bool
+	endpointID             string
+	policyHash             string
+	analyzerTimeout        time.Duration
+	failClosed             bool
+	includeRedactedContent bool
+	now                    func() time.Time
+	mu                     sync.Mutex
+	sessions               map[string]*sessionState
+}
+
+func NewEngine(opts Options) (*Engine, error) {
+	cfg := config.Defaults()
+	if opts.Mode != "" {
+		cfg.Mode = opts.Mode
+	}
+	var toolResult *rules.LoadResult
+	if opts.RulesDir != "" {
+		cfg.Rules.RulesDir = opts.RulesDir
+		toolResult = rules.MergeIntoConfig(cfg, cliutil.Version)
+		if len(toolResult.Errors) > 0 {
+			return nil, fmt.Errorf("load signed Atlas rules: %s", toolResult.Errors[0].Reason)
+		}
+	}
+	if err := cfg.Validate(); err != nil {
+		return nil, fmt.Errorf("validate Atlas policy: %w", err)
+	}
+	core, err := scanner.New(cfg)
+	if err != nil {
+		return nil, fmt.Errorf("create Atlas scanner: %w", err)
+	}
+	approved := make(map[string]bool, len(opts.ApprovedProviders))
+	for _, provider := range opts.ApprovedProviders {
+		approved[provider] = true
+	}
+	toolConfig := &mcptools.ToolScanConfig{Action: config.ActionBlock}
+	if toolResult != nil {
+		for _, rule := range toolResult.ToolPoison {
+			toolConfig.ExtraPoison = append(toolConfig.ExtraPoison, &mcptools.ExtraPoisonPattern{
+				Name: rule.Name, RuleID: rule.RuleID, Re: rule.Re, ScanField: rule.ScanField,
+				Bundle: rule.Bundle, BundleVersion: rule.BundleVersion,
+			})
+		}
+	}
+	timeout := opts.AnalyzerTimeout
+	if timeout <= 0 {
+		timeout = 5 * time.Second
+	}
+	return &Engine{
+		scanner: core, toolConfig: toolConfig, analyzers: opts.Analyzers, sinks: opts.Sinks,
+		approved: approved, endpointID: opts.EndpointID, policyHash: cfg.CanonicalPolicyHash(),
+		analyzerTimeout: timeout, failClosed: opts.FailClosed,
+		includeRedactedContent: opts.IncludeRedactedContent, now: time.Now,
+		sessions: make(map[string]*sessionState),
+	}, nil
+}
+
+func (e *Engine) Close() { e.scanner.Close() }
+
+// Inspect evaluates one mediated flow. Session state, provider attribution,
+// protocol-specific scanning, external analysis, redaction, and evidence export
+// stay behind this boundary.
+func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := validateFlow(flow); err != nil {
+		return Decision{}, err
+	}
+	if flow.ID == "" {
+		flow.ID = randomID("flow")
+	}
+	if flow.SessionID == "" {
+		flow.SessionID = randomID("session")
+	}
+	decision := Decision{
+		ID: flow.ID, SessionID: flow.SessionID, Verdict: VerdictAllow,
+		Transport: flow.Transport, Direction: flow.Direction,
+		Attribution: attributeFlow(flow, e.approved), Findings: make([]Finding, 0),
+		Coverage: Coverage{Mediated: true, ContentInspected: true,
+			Note: "Only content submitted through this inspection boundary is covered."},
+		CreatedAt: e.now().UTC(), RedactedText: flow.Text,
+	}
+	e.trackSession(flow.SessionID, decision.Attribution.Provider)
+
+	scanText := flow.Text
+	if flow.Transport == TransportWebSocket && flow.Text != "" {
+		scanText = e.websocketScanText(flow)
+	}
+	if flow.URL != "" {
+		result := e.scanner.Scan(ctx, flow.URL)
+		if !result.Allowed {
+			decision.Findings = append(decision.Findings, Finding{
+				Source: "pipelock", Kind: "url", RuleID: result.Scanner,
+				Severity: "critical", Action: "block", Description: result.Reason, Confidence: 1,
+			})
+			decision.Verdict = VerdictBlock
+		}
+	}
+	if decision.Verdict != VerdictBlock && scanText != "" {
+		e.scanPayload(ctx, flow, scanText, &decision)
+	}
+	if decision.Verdict != VerdictBlock {
+		e.runAnalyzers(ctx, flow, decision.Attribution, &decision)
+	}
+	if decision.Verdict != VerdictBlock {
+		redacted, changed, err := applyRedactions(flow.Text, collectRedactions(&decision))
+		if err != nil {
+			decision.Verdict = VerdictBlock
+			decision.Findings = append(decision.Findings, Finding{Source: "atlas", Kind: "redaction", Severity: "high", Action: "block", Description: err.Error()})
+		} else {
+			decision.RedactedText = redacted
+			if changed {
+				decision.Verdict = VerdictRedact
+			}
+		}
+	}
+	decision.Findings = uniqueFindings(decision.Findings)
+	if decision.Verdict == VerdictBlock {
+		decision.RedactedText = ""
+	}
+	e.deliver(ctx, flow, &decision)
+	return decision, nil
+}
+
+func uniqueFindings(findings []Finding) []Finding {
+	seen := make(map[string]bool, len(findings))
+	unique := findings[:0]
+	for _, finding := range findings {
+		key := finding.Source + "\x00" + finding.Kind + "\x00" + finding.RuleID + "\x00" + finding.Action
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		unique = append(unique, finding)
+	}
+	return unique
+}
+
+func validateFlow(flow Flow) error {
+	switch flow.Transport {
+	case TransportHTTP, TransportMCP, TransportWebSocket:
+	default:
+		return fmt.Errorf("unsupported transport %q", flow.Transport)
+	}
+	switch flow.Direction {
+	case DirectionOutbound, DirectionInbound:
+	default:
+		return fmt.Errorf("unsupported direction %q", flow.Direction)
+	}
+	if flow.URL == "" && flow.Host == "" && flow.Text == "" {
+		return errors.New("flow requires a URL, host, or text payload")
+	}
+	return nil
+}
+
+func (e *Engine) scanPayload(ctx context.Context, flow Flow, text string, decision *Decision) {
+	if flow.Transport == TransportMCP && flow.Direction == DirectionInbound {
+		toolResult := mcptools.ScanToolsForMethodContext(ctx, []byte(text), e.scanner, e.toolConfig, flow.ToolMethod)
+		if toolResult.IsToolsList {
+			for _, match := range toolResult.Matches {
+				for _, name := range match.ToolPoison {
+					decision.Findings = append(decision.Findings, Finding{Source: "pipelock-rules", Kind: "tool_poison", RuleID: name, Severity: "high", Action: "block", Description: "MCP tool definition poisoning detected"})
+				}
+				for _, match := range match.Injection {
+					decision.Findings = append(decision.Findings, Finding{Source: "pipelock", Kind: "prompt_injection", RuleID: match.PatternName, Severity: "high", Action: "block", Description: "MCP tool description injection detected"})
+				}
+			}
+			if !toolResult.Clean || toolResult.ResourceLimit != "" {
+				decision.Verdict = VerdictBlock
+			}
+		}
+		verdict := mcp.ScanResponseDispatch([]byte(text), e.scanner, true, mcp.ResponseScanOptions{})
+		for _, match := range verdict.Matches {
+			decision.Findings = append(decision.Findings, Finding{Source: "pipelock", Kind: "prompt_injection", RuleID: match.PatternName, Severity: "high", Action: verdict.Action, Description: "MCP response injection detected"})
+		}
+		if !verdict.Clean && verdict.Action == config.ActionBlock {
+			decision.Verdict = VerdictBlock
+		}
+		return
+	}
+
+	var dlp scanner.TextDLPResult
+	if flow.Direction == DirectionInbound {
+		dlp = e.scanner.ScanTextForDLPInbound(ctx, text)
+	} else {
+		dlp = e.scanner.ScanTextForDLP(ctx, text)
+	}
+	for _, match := range dlp.Matches {
+		decision.Findings = append(decision.Findings, Finding{Source: "pipelock", Kind: "secret_or_dlp", RuleID: match.PatternName, Severity: match.Severity, Action: "block", Description: "Sensitive data detected; matched content withheld", Confidence: 1})
+	}
+	if !dlp.Clean || dlp.Incomplete {
+		decision.Verdict = VerdictBlock
+	}
+	response := e.scanner.ScanResponse(ctx, text)
+	if flow.Direction == DirectionOutbound {
+		response = e.scanner.ScanResponseOutbound(ctx, text)
+	}
+	for _, match := range response.Matches {
+		decision.Findings = append(decision.Findings, Finding{Source: "pipelock", Kind: "prompt_injection", RuleID: match.PatternName, Severity: "high", Action: "block", Description: "Prompt injection detected; matched content withheld"})
+	}
+	if !response.Clean || response.Failed() {
+		decision.Verdict = VerdictBlock
+	}
+}
+
+func (e *Engine) runAnalyzers(ctx context.Context, flow Flow, attribution Attribution, decision *Decision) {
+	for _, analyzer := range e.analyzers {
+		analyzerCtx, cancel := context.WithTimeout(ctx, e.analyzerTimeout)
+		analysis, err := analyzer.Analyze(analyzerCtx, flow, attribution)
+		cancel()
+		if err != nil {
+			action := "warn"
+			severity := "low"
+			if e.failClosed {
+				action = "block"
+				severity = "high"
+				decision.Verdict = VerdictBlock
+			}
+			decision.Findings = append(decision.Findings, Finding{Source: analyzer.Name(), Kind: "analyzer_unavailable", Severity: severity, Action: action, Description: "External analyzer did not complete"})
+			continue
+		}
+		decision.Findings = append(decision.Findings, analysis.Findings...)
+		appendRedactions(decision, analysis.Redactions)
+		for _, finding := range analysis.Findings {
+			if finding.Action == string(VerdictBlock) {
+				decision.Verdict = VerdictBlock
+			}
+		}
+	}
+}
+
+func (e *Engine) deliver(ctx context.Context, flow Flow, decision *Decision) {
+	evidenceDecision := *decision
+	evidenceDecision.RedactedText = ""
+	event := Event{EventID: randomID("evt"), EndpointID: e.endpointID, OccurredAt: decision.CreatedAt, Decision: evidenceDecision, PolicyHash: e.policyHash}
+	if e.includeRedactedContent {
+		event.RedactedText = decision.RedactedText
+	}
+	for _, sink := range e.sinks {
+		sinkCtx, cancel := context.WithTimeout(ctx, e.analyzerTimeout)
+		err := sink.Record(sinkCtx, event)
+		cancel()
+		if err != nil {
+			decision.DeliveryErrors = append(decision.DeliveryErrors, sink.Name()+": delivery failed")
+		}
+	}
+}
+
+func (e *Engine) trackSession(id, provider string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if len(e.sessions) >= maxSessionCount {
+		var oldest string
+		var oldestTime time.Time
+		for key, session := range e.sessions {
+			if oldest == "" || session.lastSeen.Before(oldestTime) {
+				oldest, oldestTime = key, session.lastSeen
+			}
+		}
+		delete(e.sessions, oldest)
+	}
+	session := e.sessions[id]
+	if session == nil {
+		session = &sessionState{wsPrevious: make(map[Direction][]rune)}
+		e.sessions[id] = session
+	}
+	session.lastSeen = e.now()
+	if session.provider == "" {
+		session.provider = provider
+	}
+}
+
+func (e *Engine) websocketScanText(flow Flow) string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	session := e.sessions[flow.SessionID]
+	previous := session.wsPrevious[flow.Direction]
+	combined := append(append([]rune(nil), previous...), []rune(flow.Text)...)
+	if len(combined) > maxWSRunes {
+		combined = combined[len(combined)-maxWSRunes:]
+	}
+	retained := combined
+	if len(retained) > retainedWSRunes {
+		retained = retained[len(retained)-retainedWSRunes:]
+	}
+	session.wsPrevious[flow.Direction] = append([]rune(nil), retained...)
+	return string(combined)
+}
+
+func randomID(prefix string) string {
+	data := make([]byte, 12)
+	if _, err := rand.Read(data); err != nil {
+		return prefix + "-" + hex.EncodeToString([]byte(time.Now().UTC().Format(time.RFC3339Nano)))
+	}
+	return prefix + "-" + hex.EncodeToString(data)
+}
+
+// Redaction offsets stay outside the serialized audit contract.
+func appendRedactions(decision *Decision, values []Redaction) {
+	decision.redactions = append(decision.redactions, values...)
+}
+
+func collectRedactions(decision *Decision) []Redaction {
+	values := decision.redactions
+	decision.redactions = nil
+	return values
+}
+
+func applyRedactions(text string, redactions []Redaction) (string, bool, error) {
+	if len(redactions) == 0 {
+		return text, false, nil
+	}
+	runes := []rune(text)
+	type replacement struct {
+		start, end int
+		entity     string
+	}
+	replacements := make([]replacement, 0, len(redactions))
+	for _, redaction := range redactions {
+		if redaction.Start < 0 || redaction.End <= redaction.Start || redaction.End > len(runes) {
+			return "", false, fmt.Errorf("invalid redaction range")
+		}
+		replacements = append(replacements, replacement{start: redaction.Start, end: redaction.End, entity: redaction.Entity})
+	}
+	for i := 0; i < len(replacements); i++ {
+		for j := i + 1; j < len(replacements); j++ {
+			if replacements[i].start < replacements[j].end && replacements[j].start < replacements[i].end {
+				return "", false, fmt.Errorf("overlapping redaction ranges")
+			}
+		}
+	}
+	for i := 0; i < len(replacements); i++ {
+		for j := i + 1; j < len(replacements); j++ {
+			if replacements[j].start > replacements[i].start {
+				replacements[i], replacements[j] = replacements[j], replacements[i]
+			}
+		}
+	}
+	changed := false
+	for _, replacement := range replacements {
+		label := replacement.entity
+		if strings.TrimSpace(label) == "" {
+			label = "SENSITIVE"
+		}
+		tail := append([]rune("["+label+"]"), runes[replacement.end:]...)
+		runes = append(runes[:replacement.start], tail...)
+		changed = true
+	}
+	return string(runes), changed, nil
+}

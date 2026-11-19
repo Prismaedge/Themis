@@ -1,0 +1,18 @@
+# Windows binaries and local build output
+agent/*.exe
+agent/*.dll
+management/dist/
+management/node_modules/
+
+# Local management state and secrets
+management/data/
+.env
+.env.*
+*.local
+*.log
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
