@@ -8,6 +8,7 @@ param(
     [string]$FirewallUrl = '',
     [string]$ApprovedProviders = '',
     [string]$ManagementToken = '',
+    [string]$ManagementTokenFile = '',
     [ValidateSet('balanced', 'strict', 'audit')]
     [string]$Mode = 'balanced',
     [switch]$FailClosed,
@@ -20,6 +21,14 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = New-Object Security.Principal.WindowsPrincipal($identity)
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Run this installer from an elevated PowerShell session.'
+}
+
+if ($ManagementTokenFile) {
+    try {
+        $ManagementToken = (Get-Content -LiteralPath $ManagementTokenFile -Raw).Trim()
+    } finally {
+        Remove-Item -LiteralPath $ManagementTokenFile -Force -ErrorAction SilentlyContinue
+    }
 }
 
 $BinaryPath = (Resolve-Path -LiteralPath $BinaryPath).Path

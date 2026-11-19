@@ -92,11 +92,24 @@ npm run lint
 npm run build
 ```
 
+For production-style local serving, set `ATLAS_MANAGEMENT_TOKEN` and run `npm run server` after the build. The server then protects the UI and API with Bearer authentication or browser Basic authentication (username `atlas`); `/api/health` remains public.
+
+## Docker deployment
+
+`deploy/compose.yaml` builds Atlas Management on port `8080` and the AI Firewall inspection gateway on port `9090`. Copy `deploy/.env.example` to `deploy/.env`, replace both tokens with independent random values, then run:
+
+```sh
+cd deploy
+docker compose up -d --build
+```
+
+See [Docker deployment](deploy/README.md) for authentication, endpoint configuration, and network-security requirements.
+
 ## Coverage boundary
 
 Atlas can inspect only traffic submitted to its inspection API or handled by a configured Pipelock mediation path. This repository does **not** automatically intercept all Windows applications, bypass TLS, inspect process memory, or claim coverage for direct/unmediated connections. TLS passthrough is not content inspection.
 
-The unified `serve` API and the Pipelock `run`/`mcp` proxy commands are present, but automatic forwarding from every Pipelock proxy path into `Engine.Inspect` is not yet complete. Console policy changes currently persist in the local management store; signed policy compilation and endpoint rollout remain implementation work. The management server is localhost-only and has no production identity, tenant, or remote-deployment layer.
+The unified `serve` API and the Pipelock `run`/`mcp` proxy commands are present, but automatic forwarding from every Pipelock proxy path into `Engine.Inspect` is not yet complete. Console policy changes currently persist in the management store; signed policy compilation and endpoint rollout remain implementation work. The Docker deployment provides token authentication but not tenant isolation, high availability, or TLS termination.
 
 See [Windows deployment](docs/windows-deployment.md), [architecture](docs/architecture.md), [API](docs/api.md), and the [rulebase/Guardrail/Presidio evaluation](docs/rulebase-evaluation.md).
 

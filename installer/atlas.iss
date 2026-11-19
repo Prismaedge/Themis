@@ -1,0 +1,79 @@
+#ifndef AtlasDefaultManagementUrl
+#define AtlasDefaultManagementUrl "http://127.0.0.1:8787/api/events"
+#endif
+
+[Setup]
+AppId={{6F7B76D3-54AC-4EB6-AB06-77C0E7798E4D}
+AppName=Atlas Endpoint Agent
+AppVersion=0.1.0
+AppPublisher=Prismaedge
+AppPublisherURL=https://github.com/Prismaedge/Atlas
+DefaultDirName={commonappdata}\Atlas\Setup
+DisableProgramGroupPage=yes
+PrivilegesRequired=admin
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.22000
+OutputDir=output
+OutputBaseFilename=Atlas-Endpoint-Agent-0.1.0-Windows-x64
+SetupIconFile=..\agent\cmd\atlas\assets\atlas.ico
+UninstallDisplayIcon={app}\agent\atlas-agent.exe
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Files]
+Source: "..\agent\atlas-agent.exe"; DestDir: "{app}\agent"; Flags: ignoreversion signcheck
+Source: "..\scripts\install-windows.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\scripts\start-agent.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\scripts\uninstall-windows.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\rules\published\*"; DestDir: "{app}\rules\published"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Run]
+Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""{app}\scripts\install-windows.ps1"" -ManagementUrl ""{code:GetManagementUrl}"" -ManagementTokenFile ""{tmp}\atlas-management-token"" -Start"; Flags: runhidden waituntilterminated; StatusMsg: "Configuring the Atlas tray agent..."
+
+[UninstallRun]
+Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""{app}\scripts\uninstall-windows.ps1"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAtlasAgentTask"
+
+[UninstallDelete]
+Type: files; Name: "{commonappdata}\Atlas\agent.json"
+Type: files; Name: "{commonappdata}\Atlas\atlas-agent.exe"
+Type: files; Name: "{commonappdata}\Atlas\start-agent.ps1"
+Type: filesandordirs; Name: "{commonappdata}\Atlas\rules"
+Type: dirifempty; Name: "{commonappdata}\Atlas"
+
+[Code]
+var
+  ManagementPage: TInputQueryWizardPage;
+
+procedure InitializeWizard;
+begin
+  ManagementPage := CreateInputQueryPage(wpSelectDir, 'Atlas Management', 'Connect this endpoint to its management server.', 'Enter the events API URL and access token supplied by your administrator.');
+  ManagementPage.Add('Management events URL:', False);
+  ManagementPage.Add('Management access token:', True);
+  ManagementPage.Values[0] := '{#AtlasDefaultManagementUrl}';
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if CurPageID = ManagementPage.ID then
+  begin
+    if (Trim(ManagementPage.Values[0]) = '') or (Trim(ManagementPage.Values[1]) = '') then
+    begin
+      MsgBox('Both the Management URL and access token are required.', mbError, MB_OK);
+      Result := False;
+    end;
+  end;
+end;
+
+function GetManagementUrl(Param: String): String;
+begin
+  Result := ManagementPage.Values[0];
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    SaveStringToFile(ExpandConstant('{tmp}\atlas-management-token'), ManagementPage.Values[1], False);
+end;

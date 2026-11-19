@@ -18,6 +18,21 @@ go test ./atlas
 go build -o atlas-agent.exe ./cmd/atlas
 ```
 
+## Build the Windows installer
+
+The Inno Setup package includes the signed agent, published rules, tray launcher, and uninstall hooks. It prompts for the Management events URL and access token, then starts the interactive tray agent.
+
+```powershell
+.\scripts\build-windows-installer.ps1 `
+  -ISCC C:\Tools\InnoSetup\ISCC.exe `
+  -SignTool C:\Tools\WindowsSDK\x64\signtool.exe `
+  -CreateTestCertificate
+```
+
+`-CreateTestCertificate` uses a self-signed certificate named `Atlas Test Code Signing`. The package is signed, but Windows reports its publisher as untrusted until the exported test certificate is explicitly trusted. Use an organization OV/EV certificate for production instead; do not distribute the test private key.
+
+The output is `installer/output/Atlas-Endpoint-Agent-0.1.0-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
+
 ## Install the local inspection agent
 
 The installation script copies the binary and signed rules to `C:\ProgramData\Atlas`, generates a random local API token, restricts the installation directory to SYSTEM and Administrators, and registers an interactive at-logon scheduled task for the installing user. The task starts the Windows tray application, which also runs the local inspection API. A SYSTEM startup task cannot display a tray icon in the user's desktop session.

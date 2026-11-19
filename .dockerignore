@@ -1,0 +1,11 @@
+.git
+.gitignore
+.github
+**/node_modules
+**/dist
+**/data
+**/*.exe
+**/*.dll
+deploy/.env
+installer/output
+.tools

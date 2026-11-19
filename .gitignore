@@ -6,8 +6,11 @@ management/node_modules/
 
 # Local management state and secrets
 management/data/
+deploy/.env
+installer/output/
 .env
 .env.*
+!deploy/.env.example
 *.local
 *.log
 

@@ -2,13 +2,17 @@ import http from 'node:http'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
+import { timingSafeEqual } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dataDir = path.join(root, 'data')
+const dataDir = process.env.ATLAS_DATA_DIR || path.join(root, 'data')
 const dataFile = path.join(dataDir, 'store.json')
+const distDir = path.join(root, 'dist')
 const port = Number(process.env.ATLAS_MANAGEMENT_PORT || 8787)
-const allowedOrigin = process.env.ATLAS_ALLOWED_ORIGIN || '*'
+const host = process.env.ATLAS_MANAGEMENT_HOST || '127.0.0.1'
+const allowedOrigin = process.env.ATLAS_ALLOWED_ORIGIN || ''
+const managementToken = process.env.ATLAS_MANAGEMENT_TOKEN || ''
 let writeChain = Promise.resolve()
 
 const now = Date.now()
@@ -147,15 +151,35 @@ function bootstrap(store) {
 }
 
 function cors(res) {
-  res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
+  if (allowedOrigin) res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
   res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization')
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS')
   res.setHeader('Cache-Control', 'no-store')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Referrer-Policy', 'no-referrer')
 }
 
 function json(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json' })
   res.end(JSON.stringify(value))
+}
+
+function sameSecret(actual) {
+  const expectedBytes = Buffer.from(managementToken)
+  const actualBytes = Buffer.from(actual)
+  return expectedBytes.length === actualBytes.length && timingSafeEqual(expectedBytes, actualBytes)
+}
+
+function authorized(req) {
+  if (!managementToken) return true
+  const authorization = req.headers.authorization || ''
+  if (authorization.startsWith('Bearer ')) return sameSecret(authorization.slice(7))
+  if (authorization.startsWith('Basic ')) {
+    const decoded = Buffer.from(authorization.slice(6), 'base64').toString('utf8')
+    const separator = decoded.indexOf(':')
+    return separator >= 0 && decoded.slice(0, separator) === 'atlas' && sameSecret(decoded.slice(separator + 1))
+  }
+  return false
 }
 
 async function body(req) {
@@ -169,14 +193,38 @@ async function body(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
 }
 
+async function serveStatic(res, pathname) {
+  const requested = decodeURIComponent(pathname)
+  const relative = requested === '/' ? 'index.html' : requested.replace(/^\/+/, '')
+  let filename = path.resolve(distDir, relative)
+  if (filename !== distDir && !filename.startsWith(`${distDir}${path.sep}`)) { json(res, 403, { error: 'forbidden' }); return }
+  if (!path.extname(filename)) filename = path.join(distDir, 'index.html')
+  try {
+    const content = await readFile(filename)
+    const extension = path.extname(filename)
+    const contentTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' }
+    res.writeHead(200, { 'Content-Type': contentTypes[extension] || 'application/octet-stream' })
+    res.end(content)
+  } catch {
+    json(res, 404, { error: 'not found' })
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   cors(res)
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return }
   const url = new URL(req.url, `http://${req.headers.host}`)
-  if (!url.pathname.startsWith('/api/')) { json(res, 404, { error: 'not found' }); return }
   try {
-    const store = await load()
     if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'atlas-management' }); return }
+    if (!authorized(req)) {
+      res.setHeader('WWW-Authenticate', 'Basic realm="Atlas Management", charset="UTF-8"')
+      json(res, 401, { error: 'unauthorized' }); return
+    }
+    if (!url.pathname.startsWith('/api/')) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { json(res, 405, { error: 'method not allowed' }); return }
+      await serveStatic(res, url.pathname); return
+    }
+    const store = await load()
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }
     if (req.method === 'POST' && url.pathname === '/api/events') {
       const event = await body(req)
@@ -213,4 +261,4 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-server.listen(port, '127.0.0.1', () => console.log(`Atlas Management API listening on http://127.0.0.1:${port}`))
+server.listen(port, host, () => console.log(`Atlas Management listening on http://${host}:${port}`))
