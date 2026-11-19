@@ -6,7 +6,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -21,7 +20,10 @@ import (
 	"github.com/Prismaedge/Atlas/agent/internal/cli"
 )
 
-const maxRequestBody = 1 << 20
+const (
+	agentVersion   = "0.1.0"
+	maxRequestBody = 1 << 20
+)
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -40,11 +42,13 @@ func run(args []string) error {
 		return inspect(args[1:])
 	case "serve":
 		return serve(args[1:])
+	case "tray":
+		return tray(args[1:])
 	case "run", "mcp":
 		os.Args = append([]string{"pipelock"}, args...)
 		return cli.Execute()
 	case "version":
-		_, _ = fmt.Fprintln(os.Stdout, "Atlas endpoint agent v0.1.0")
+		_, _ = fmt.Fprintf(os.Stdout, "Atlas endpoint agent v%s\n", agentVersion)
 		return nil
 	case "help", "--help", "-h":
 		usage()
@@ -58,6 +62,7 @@ func usage() {
 	_, _ = fmt.Fprintln(os.Stdout, `Atlas Windows endpoint agent
 
   atlas serve   Start the local inspection API
+  atlas tray    Start the inspection API with Windows tray controls
   atlas inspect Read one Flow JSON object from stdin
   atlas run     Start mediated HTTP/WebSocket proxy (Pipelock core)
   atlas mcp     Start mediated MCP proxy (Pipelock core)
@@ -154,45 +159,21 @@ func serve(args []string) error {
 		return err
 	}
 	defer engine.Close()
-	apiToken := os.Getenv("ATLAS_API_TOKEN")
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "atlas-agent", "version": "0.1.0"})
-	})
-	mux.HandleFunc("POST /v1/inspect", func(w http.ResponseWriter, r *http.Request) {
-		if apiToken != "" && r.Header.Get("Authorization") != "Bearer "+apiToken {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-			return
-		}
-		defer r.Body.Close()
-		var flow atlas.Flow
-		decoder := json.NewDecoder(io.LimitReader(r.Body, maxRequestBody))
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&flow); err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid flow JSON"})
-			return
-		}
-		decision, err := engine.Inspect(r.Context(), flow)
-		if err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
-			return
-		}
-		writeJSON(w, http.StatusOK, decision)
-	})
-	server := &http.Server{Addr: *listen, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	local := newLocalInspectionServer(*listen, engine, opts)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		_ = server.Shutdown(shutdownCtx)
+		_ = local.Shutdown(shutdownCtx)
 	}()
 	_, _ = fmt.Fprintf(os.Stdout, "Atlas inspection API listening on http://%s\n", *listen)
-	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-	return nil
+	return local.Start()
+}
+
+func apiTokenFromEnvironment() string {
+	return os.Getenv("ATLAS_API_TOKEN")
 }
 
 func writeJSON(w http.ResponseWriter, status int, value any) {

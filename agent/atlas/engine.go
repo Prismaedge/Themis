@@ -109,6 +109,9 @@ func NewEngine(opts Options) (*Engine, error) {
 
 func (e *Engine) Close() { e.scanner.Close() }
 
+// PolicyHash identifies the canonical active policy without exposing rule content.
+func (e *Engine) PolicyHash() string { return e.policyHash }
+
 // Inspect evaluates one mediated flow. Session state, provider attribution,
 // protocol-specific scanning, external analysis, redaction, and evidence export
 // stay behind this boundary.

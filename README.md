@@ -42,6 +42,14 @@ Run the unified local inspection API:
 .\atlas-agent.exe serve --listen 127.0.0.1:8765 --rules ..\rules\published
 ```
 
+For the Windows tray icon and the same local API, use `tray` instead of `serve`:
+
+```powershell
+.\atlas-agent.exe tray --listen 127.0.0.1:8765 --rules ..\rules\published --management-url http://127.0.0.1:8787/api/events
+```
+
+The tray menu shows the agent version, running/paused status, live Atlas Management connectivity, and canonical policy hash. **Pause inspection** returns HTTP 503 for new inspection requests; it does not stop or reconfigure a separately running Pipelock proxy. **Resume inspection** restores the API, and **Quit Atlas** stops the API and removes the icon.
+
 Inspect one synthetic outbound flow:
 
 ```powershell

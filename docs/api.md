@@ -6,11 +6,11 @@ Default address: `127.0.0.1:8765`. Set `ATLAS_API_TOKEN` to require `Authorizati
 
 ### `GET /health`
 
-Returns agent service and version metadata. No content is accepted.
+Returns agent service, version, canonical policy hash, configured management server, and `ok` or `paused` status. No content is accepted.
 
 ### `POST /v1/inspect`
 
-Content-Type: `application/json`. Maximum request body: 1 MiB. Unknown JSON fields are rejected.
+Content-Type: `application/json`. Maximum request body: 1 MiB. Unknown JSON fields are rejected. When paused from the Windows tray, the endpoint returns HTTP 503 with `{"error":"agent paused","code":"agent_paused"}`; paused requests are not silently allowed.
 
 ```json
 {

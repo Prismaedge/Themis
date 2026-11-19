@@ -20,7 +20,7 @@ go build -o atlas-agent.exe ./cmd/atlas
 
 ## Install the local inspection agent
 
-The installation script copies the binary and signed rules to `C:\ProgramData\Atlas`, generates a random local API token, restricts the installation directory to SYSTEM and Administrators, and registers an at-startup scheduled task. A scheduled task is used because the current agent is a console executable, not yet a native Windows Service Control Manager service.
+The installation script copies the binary and signed rules to `C:\ProgramData\Atlas`, generates a random local API token, restricts the installation directory to SYSTEM and Administrators, and registers an interactive at-logon scheduled task for the installing user. The task starts the Windows tray application, which also runs the local inspection API. A SYSTEM startup task cannot display a tray icon in the user's desktop session.
 
 Run an elevated PowerShell from the repository root:
 
@@ -34,7 +34,17 @@ Run an elevated PowerShell from the repository root:
 
 Optional parameters include `-PresidioUrl`, `-GuardrailUrl`, `-FirewallUrl`, `-Mode strict`, and `-FailClosed`. Do not add `-IncludeRedactedContent` unless the audit workflow explicitly permits redacted conversation export.
 
-The generated `C:\ProgramData\Atlas\agent.json` contains the local API token and arguments. It is not committed to Git. The scheduled task runs `scripts/start-agent.ps1` as SYSTEM and restarts on failure.
+The generated `C:\ProgramData\Atlas\agent.json` contains the local API token and arguments. It is not committed to Git. The scheduled task runs `scripts/start-agent.ps1` in the installing user's interactive session and restarts on failure. For a headless API without a tray icon, run `atlas-agent.exe serve` instead.
+
+The tray menu displays:
+
+- Installed agent version.
+- Running or paused inspection status.
+- Configured Atlas Management host and live health-check result.
+- Canonical active policy hash as the policy version identifier.
+- Pause/resume and quit controls.
+
+Pausing returns HTTP 503 with code `agent_paused` for new inspection calls. It does not silently allow requests and does not pause a separately running Pipelock proxy.
 
 Check health from an elevated local session:
 
@@ -52,7 +62,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:8765/v1/inspect -Method Post -Headers $h
 
 ## Configure mediation separately
 
-The installed startup task runs the unified `serve` API. Applications or connectors must submit traffic to it, or a Pipelock proxy integration must forward mediated flows into it. This installation does not set system proxy settings, install a TLS certificate, or intercept all processes.
+The installed logon task runs the unified inspection API with tray controls. Applications or connectors must submit traffic to it, or a Pipelock proxy integration must forward mediated flows into it. This installation does not set system proxy settings, install a TLS certificate, or intercept all processes.
 
 Pipelock's standalone mediation commands remain available:
 

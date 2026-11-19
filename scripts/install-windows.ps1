@@ -41,7 +41,7 @@ $rng.GetBytes($tokenBytes)
 $apiToken = ($tokenBytes | ForEach-Object { $_.ToString('x2') }) -join ''
 $rng.Dispose()
 
-$arguments = @('serve', '--listen', '127.0.0.1:8765', '--rules', $installedRules, '--mode', $Mode)
+$arguments = @('tray', '--listen', '127.0.0.1:8765', '--rules', $installedRules, '--mode', $Mode)
 $urlFlags = [ordered]@{
     ManagementUrl = '--management-url'
     PresidioUrl = '--presidio-url'
@@ -68,13 +68,14 @@ $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encodi
 & icacls.exe $installRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Atlas installation directory.' }
 
+# Tray icons require an interactive desktop, not a SYSTEM startup session.
 $taskName = 'Atlas Agent'
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$installedLauncher`""
-$trigger = New-ScheduledTaskTrigger -AtStartup
-$taskPrincipal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$installedLauncher`""
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $identity.Name
+$taskPrincipal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Atlas local AI endpoint inspection API' | Out-Null
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Atlas tray icon and local AI endpoint inspection API' | Out-Null
 if ($Start) { Start-ScheduledTask -TaskName $taskName }
 
 Write-Host "Atlas installed at $installRoot"

@@ -18,7 +18,7 @@ jobs:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.sum
       - name: Test Atlas inspection boundary
-        run: go test -count=1 ./atlas
+        run: go test -count=1 ./atlas ./cmd/atlas
       - name: Build Windows agent
         run: go build -o atlas-agent.exe ./cmd/atlas
       - name: Check executable

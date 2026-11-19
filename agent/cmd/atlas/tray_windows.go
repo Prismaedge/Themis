@@ -1,0 +1,181 @@
+// Copyright 2026 Prismaedge
+// SPDX-License-Identifier: Apache-2.0
+
+//go:build windows
+
+package main
+
+import (
+	"context"
+	_ "embed"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/getlantern/systray"
+)
+
+//go:embed assets/atlas.ico
+var atlasTrayIcon []byte
+
+func tray(args []string) error {
+	fs := flag.NewFlagSet("tray", flag.ContinueOnError)
+	opts := addAgentFlags(fs)
+	listen := fs.String("listen", "127.0.0.1:8765", "Local inspection API listen address")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	engine, err := newEngine(opts)
+	if err != nil {
+		return err
+	}
+	defer engine.Close()
+	local := newLocalInspectionServer(*listen, engine, opts)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	defer func() {
+		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer shutdownCancel()
+		_ = local.Shutdown(shutdownCtx)
+	}()
+	var runErr error
+	systray.Run(func() {
+		runErr = runTrayMenu(ctx, local, opts.managementURL)
+	}, func() {})
+	return runErr
+}
+
+func runTrayMenu(ctx context.Context, local *localInspectionServer, managementURL string) error {
+	systray.SetIcon(atlasTrayIcon)
+	systray.SetTooltip("Atlas Agent v" + agentVersion + " — Running")
+	versionItem := systray.AddMenuItem("Atlas Agent v"+agentVersion, "Installed Atlas endpoint agent version")
+	versionItem.Disable()
+	statusItem := systray.AddMenuItem("Status: Running", "Local inspection API state")
+	statusItem.Disable()
+	policyItem := systray.AddMenuItem("Policy: "+shortPolicyHash(local.engine.PolicyHash()), "Canonical active policy hash: "+local.engine.PolicyHash())
+	policyItem.Disable()
+	serverItem := systray.AddMenuItem("Server: not configured", "Atlas Management connection")
+	serverItem.Disable()
+	systray.AddSeparator()
+	pauseItem := systray.AddMenuItem("Pause inspection", "Reject new inspection requests until resumed")
+	quitItem := systray.AddMenuItem("Quit Atlas", "Stop the local inspection API and remove the tray icon")
+
+	probeResults := make(chan bool, 1)
+	if managementURL == "" {
+		serverItem.SetTitle("Server: not configured")
+	} else {
+		serverItem.SetTitle("Server: checking " + managementHost(managementURL))
+		go probeManagement(ctx, managementURL, os.Getenv("ATLAS_MANAGEMENT_TOKEN"), probeResults)
+	}
+	serverErrors := make(chan error, 1)
+	go func() { serverErrors <- local.Start() }()
+
+	setStatus := func() {
+		if local.Paused() {
+			statusItem.SetTitle("Status: Paused")
+			pauseItem.SetTitle("Resume inspection")
+			systray.SetTooltip("Atlas Agent v" + agentVersion + " — Paused")
+			return
+		}
+		statusItem.SetTitle("Status: Running")
+		pauseItem.SetTitle("Pause inspection")
+		systray.SetTooltip("Atlas Agent v" + agentVersion + " — Running")
+	}
+
+	for {
+		select {
+		case <-pauseItem.ClickedCh:
+			local.SetPaused(!local.Paused())
+			setStatus()
+		case connected := <-probeResults:
+			state := "unavailable"
+			if connected {
+				state = "connected"
+			}
+			serverItem.SetTitle("Server: " + state + " " + managementHost(managementURL))
+		case <-quitItem.ClickedCh:
+			systray.Quit()
+			return nil
+		case err := <-serverErrors:
+			if err != nil {
+				statusItem.SetTitle("Status: API error")
+				systray.SetTooltip("Atlas Agent — inspection API error")
+				systray.Quit()
+				return fmt.Errorf("inspection API: %w", err)
+			}
+			return nil
+		case <-ctx.Done():
+			return nil
+		}
+	}
+}
+
+func probeManagement(ctx context.Context, rawURL, token string, results chan<- bool) {
+	client := &http.Client{Timeout: 3 * time.Second}
+	for {
+		connected := false
+		requestCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		req, err := http.NewRequestWithContext(requestCtx, http.MethodGet, managementHealthURL(rawURL), nil)
+		if err == nil {
+			if token != "" {
+				req.Header.Set("Authorization", "Bearer "+token)
+			}
+			resp, requestErr := client.Do(req)
+			if requestErr == nil {
+				connected = resp.StatusCode >= 200 && resp.StatusCode < 300
+				_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+				_ = resp.Body.Close()
+			}
+		}
+		cancel()
+		select {
+		case results <- connected:
+		case <-ctx.Done():
+			return
+		}
+		timer := time.NewTimer(10 * time.Second)
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			timer.Stop()
+			return
+		}
+	}
+}
+
+func managementHealthURL(rawURL string) string {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return rawURL
+	}
+	path := strings.TrimSuffix(parsed.Path, "/")
+	if strings.HasSuffix(path, "/api/events") {
+		path = strings.TrimSuffix(path, "/api/events") + "/api/health"
+	} else {
+		path = "/api/health"
+	}
+	parsed.Path = path
+	parsed.RawQuery = ""
+	parsed.Fragment = ""
+	return parsed.String()
+}
+
+func managementHost(rawURL string) string {
+	parsed, err := url.Parse(rawURL)
+	if err != nil || parsed.Host == "" {
+		return rawURL
+	}
+	return parsed.Host
+}
+
+func shortPolicyHash(hash string) string {
+	if len(hash) <= 23 {
+		return hash
+	}
+	return hash[:23] + "…"
+}
