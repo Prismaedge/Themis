@@ -84,7 +84,9 @@ begin
   begin
     WizardForm.StatusLabel.Caption := 'Configuring and starting the Atlas tray agent...';
     Params := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
-      ExpandConstant('{app}\scripts\install-windows.ps1') + '" -ManagementUrl "' +
+      ExpandConstant('{app}\scripts\install-windows.ps1') + '" -BinaryPath "' +
+      ExpandConstant('{app}\agent\atlas-agent.exe') + '" -RulesDir "' +
+      ExpandConstant('{app}\rules\published') + '" -ManagementUrl "' +
       ManagementPage.Values[0] + '" -ManagementTokenFile "' +
       ExpandConstant('{tmp}\atlas-management-token') + '" -Start';
     if not ExecAndCaptureOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),

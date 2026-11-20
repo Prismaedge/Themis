@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$BinaryPath = (Join-Path $PSScriptRoot '..\agent\atlas-agent.exe'),
-    [string]$RulesDir = (Join-Path $PSScriptRoot '..\rules\published'),
+    [string]$BinaryPath = '',
+    [string]$RulesDir = '',
     [string]$ManagementUrl = '',
     [string]$PresidioUrl = '',
     [string]$GuardrailUrl = '',
@@ -21,6 +21,17 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = New-Object Security.Principal.WindowsPrincipal($identity)
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Run this installer from an elevated PowerShell session.'
+}
+
+$scriptRoot = $PSScriptRoot
+if (-not $scriptRoot) { $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition }
+if (-not $BinaryPath) {
+    if (-not $scriptRoot) { throw 'Unable to resolve the Atlas installer script directory.' }
+    $BinaryPath = Join-Path $scriptRoot '..\agent\atlas-agent.exe'
+}
+if (-not $RulesDir) {
+    if (-not $scriptRoot) { throw 'Unable to resolve the Atlas installer script directory.' }
+    $RulesDir = Join-Path $scriptRoot '..\rules\published'
 }
 
 $setupLogDir = Join-Path $env:ProgramData 'Atlas\logs'
