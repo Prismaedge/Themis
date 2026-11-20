@@ -39,6 +39,11 @@ func tray(args []string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	startManagementHeartbeat(ctx, opts, engine)
+	browser, err := startBrowserMediator(ctx, engine, opts)
+	if err != nil {
+		return err
+	}
+	defer browser.Close()
 	defer func() {
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer shutdownCancel()
@@ -46,12 +51,12 @@ func tray(args []string) error {
 	}()
 	var runErr error
 	systray.Run(func() {
-		runErr = runTrayMenu(ctx, local, opts.managementURL)
+		runErr = runTrayMenu(ctx, local, opts.managementURL, browser)
 	}, func() {})
 	return runErr
 }
 
-func runTrayMenu(ctx context.Context, local *localInspectionServer, managementURL string) error {
+func runTrayMenu(ctx context.Context, local *localInspectionServer, managementURL string, browser *browserMediator) error {
 	systray.SetIcon(atlasTrayIcon)
 	systray.SetTooltip("Atlas Agent v" + agentVersion + " — Running")
 	versionItem := systray.AddMenuItem("Atlas Agent v"+agentVersion, "Installed Atlas endpoint agent version")
@@ -93,6 +98,7 @@ func runTrayMenu(ctx context.Context, local *localInspectionServer, managementUR
 		select {
 		case <-pauseItem.ClickedCh:
 			local.SetPaused(!local.Paused())
+			browser.SetPaused(local.Paused())
 			setStatus()
 		case connected := <-probeResults:
 			state := "unavailable"
@@ -103,6 +109,14 @@ func runTrayMenu(ctx context.Context, local *localInspectionServer, managementUR
 		case <-quitItem.ClickedCh:
 			systray.Quit()
 			return nil
+		case err := <-browser.errors:
+			if err == nil {
+				err = fmt.Errorf("browser mediation stopped")
+			}
+			statusItem.SetTitle("Status: Browser mediation error")
+			systray.SetTooltip("Atlas Agent — browser mediation error")
+			systray.Quit()
+			return fmt.Errorf("browser mediation: %w", err)
 		case err := <-serverErrors:
 			if err != nil {
 				statusItem.SetTitle("Status: API error")

@@ -112,6 +112,31 @@ func (e *Engine) Close() { e.scanner.Close() }
 // PolicyHash identifies the canonical active policy without exposing rule content.
 func (e *Engine) PolicyHash() string { return e.policyHash }
 
+// ExportMediated publishes a decision produced by Pipelock's native mediation
+// path through Atlas evidence sinks without rescanning or retaining raw content.
+func (e *Engine) ExportMediated(ctx context.Context, event Event) error {
+	if event.EndpointID == "" {
+		event.EndpointID = e.endpointID
+	}
+	if event.PolicyHash == "" {
+		event.PolicyHash = e.policyHash
+	}
+	if event.OccurredAt.IsZero() {
+		event.OccurredAt = time.Now().UTC()
+	}
+	event.Decision.RedactedText = ""
+	var errs []error
+	for _, sink := range e.sinks {
+		sinkCtx, cancel := context.WithTimeout(ctx, e.analyzerTimeout)
+		err := sink.Record(sinkCtx, event)
+		cancel()
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", sink.Name(), err))
+		}
+	}
+	return errors.Join(errs...)
+}
+
 // Inspect evaluates one mediated flow. Session state, provider attribution,
 // protocol-specific scanning, external analysis, redaction, and evidence export
 // stay behind this boundary.

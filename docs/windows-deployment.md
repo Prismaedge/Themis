@@ -85,9 +85,11 @@ $headers = @{ Authorization = "Bearer $($config.api_token)" }
 Invoke-RestMethod -Uri http://127.0.0.1:8765/v1/inspect -Method Post -Headers $headers -ContentType application/json -Body '{"transport":"http","direction":"outbound","host":"gemini.google.com","text":"benign test"}'
 ```
 
-## Configure mediation separately
+## Browser mediation
 
-The installed logon task runs the unified inspection API with tray controls. Applications or connectors must submit traffic to it, or a Pipelock proxy integration must forward mediated flows into it. This installation does not set system proxy settings, install a TLS certificate, or intercept all processes.
+By default, setup provisions a per-device Pipelock CA, adds its public certificate to the Windows root trust store, and sets the current user's Windows proxy to `127.0.0.1:8888`. The tray process starts Pipelock's forward proxy with TLS interception and exports privacy-safe decisions to Atlas Engine's evidence sinks. Pause inspection activates Pipelock's deny-all control for browser traffic.
+
+Use `-DisableBrowserMediation` for API-only installation. Uninstall restores the previous Windows proxy settings. Restart Chrome or Edge after installation if it has an existing direct connection. Direct/unmediated connections and configured TLS passthrough domains remain outside content-inspection coverage.
 
 Pipelock's standalone mediation commands remain available:
 
@@ -96,7 +98,7 @@ atlas-agent.exe run --help
 atlas-agent.exe mcp --help
 ```
 
-Review the selected Pipelock preset and TLS behavior before enforcement. Direct connections, TLS passthrough, and traffic outside the configured mediation path are not content-inspected. Automatic proxy-to-Engine forwarding is a documented remaining integration step.
+Review the selected Pipelock preset and TLS behavior before enforcement. Direct connections, TLS passthrough, and traffic outside the configured mediation path are not content-inspected. The capture observer exports supported Pipelock proxy decisions through Atlas Engine without rescanning raw content.
 
 ## Update and remove
 
@@ -117,6 +119,6 @@ Configuration and rules are retained by default. To remove the entire local inst
 - Add signed releases and verify the agent binary before installation.
 - Add native SCM support or use a managed service wrapper if required by fleet tooling.
 - Add endpoint enrollment, mutual TLS, remote management authentication, and tenant-aware authorization.
-- Complete proxy-to-Engine forwarding and test each approved browser/application path.
+- Test each approved browser and installed-application mediation path.
 - Deploy Presidio locally or in a trusted private boundary.
 - Test fail-open/fail-closed behavior, evidence retention, policy rollout, and incident response before fleet-wide blocking.

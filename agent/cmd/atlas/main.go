@@ -63,7 +63,7 @@ func run(args []string) error {
 		return serve(args[1:])
 	case "tray":
 		return tray(args[1:])
-	case "run", "mcp":
+	case "run", "mcp", "tls":
 		os.Args = append([]string{"pipelock"}, args...)
 		return cli.Execute()
 	case "version":
@@ -95,6 +95,9 @@ type agentFlags struct {
 	guardrailURL   string
 	firewallURL    string
 	managementURL  string
+	browserListen  string
+	tlsCACert      string
+	tlsCAKey       string
 	failClosed     bool
 	includeContent bool
 	approved       string
@@ -108,6 +111,9 @@ func addAgentFlags(fs *flag.FlagSet) *agentFlags {
 	fs.StringVar(&opts.guardrailURL, "guardrail-url", "", "AI Guardrail evaluation endpoint")
 	fs.StringVar(&opts.firewallURL, "firewall-url", "", "AI Firewall event ingestion endpoint")
 	fs.StringVar(&opts.managementURL, "management-url", "", "Atlas Management event ingestion endpoint")
+	fs.StringVar(&opts.browserListen, "browser-listen", "", "Loopback Pipelock browser mediation listen address")
+	fs.StringVar(&opts.tlsCACert, "tls-ca-cert", "", "TLS interception CA certificate path")
+	fs.StringVar(&opts.tlsCAKey, "tls-ca-key", "", "TLS interception CA private key path")
 	fs.BoolVar(&opts.failClosed, "fail-closed", false, "Block when an external analyzer is unavailable")
 	fs.BoolVar(&opts.includeContent, "include-redacted-content", false, "Export redacted conversation content")
 	fs.StringVar(&opts.approved, "approved-providers", "", "Comma-separated approved AI providers")
@@ -182,6 +188,16 @@ func serve(args []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	startManagementHeartbeat(ctx, opts, engine)
+	browser, err := startBrowserMediator(ctx, engine, opts)
+	if err != nil {
+		return err
+	}
+	defer browser.Close()
+	go func() {
+		if browserErr := <-browser.errors; browserErr != nil {
+			agentLog.Error("browser_mediation_exit", browserErr.Error(), map[string]any{"component": "browser_mediation"})
+		}
+	}()
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

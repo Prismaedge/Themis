@@ -13,6 +13,7 @@ param(
     [string]$Mode = 'balanced',
     [switch]$FailClosed,
     [switch]$IncludeRedactedContent,
+    [switch]$DisableBrowserMediation,
     [switch]$Start
 )
 
@@ -73,6 +74,34 @@ $apiToken = ($tokenBytes | ForEach-Object { $_.ToString('x2') }) -join ''
 $rng.Dispose()
 
 $arguments = @('tray', '--listen', '127.0.0.1:8765', '--rules', $installedRules, '--mode', $Mode)
+$proxyBackup = $null
+if (-not $DisableBrowserMediation) {
+    $tlsDir = Join-Path $installRoot 'tls'
+    $caCert = Join-Path $tlsDir 'ca.pem'
+    $caKey = Join-Path $tlsDir 'ca-key.pem'
+    New-Item -ItemType Directory -Path $tlsDir -Force | Out-Null
+    if (-not (Test-Path $caCert) -or -not (Test-Path $caKey)) {
+        & $installedBinary tls init --out $tlsDir --org 'Atlas Endpoint'
+        if ($LASTEXITCODE -ne 0) { throw 'Unable to generate the Atlas TLS interception CA.' }
+    }
+    & certutil.exe -addstore -f ROOT $caCert | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to trust the Atlas TLS interception CA.' }
+    $arguments += @('--browser-listen', '127.0.0.1:8888', '--tls-ca-cert', $caCert, '--tls-ca-key', $caKey)
+
+    $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    $currentProxy = Get-ItemProperty -Path $internetSettings
+    $proxyBackup = [ordered]@{
+        ProxyEnable = [int]$currentProxy.ProxyEnable
+        ProxyServer = [string]$currentProxy.ProxyServer
+        ProxyOverride = [string]$currentProxy.ProxyOverride
+    }
+    $overrides = @('localhost', '127.0.0.1', '<local>')
+    if ($ManagementUrl) { $overrides = @(([Uri]$ManagementUrl).Host) + $overrides }
+    Set-ItemProperty -Path $internetSettings -Name ProxyEnable -Value 1
+    Set-ItemProperty -Path $internetSettings -Name ProxyServer -Value '127.0.0.1:8888'
+    Set-ItemProperty -Path $internetSettings -Name ProxyOverride -Value (($overrides | Select-Object -Unique) -join ';')
+    Write-Output 'Pipelock TLS browser mediation enabled on 127.0.0.1:8888.'
+}
 $urlFlags = [ordered]@{
     ManagementUrl = '--management-url'
     PresidioUrl = '--presidio-url'
@@ -91,6 +120,7 @@ $config = [ordered]@{
     binary_path = $installedBinary
     api_token = $apiToken
     management_token = $ManagementToken
+    proxy_backup = $proxyBackup
     arguments = $arguments
 }
 $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encoding UTF8

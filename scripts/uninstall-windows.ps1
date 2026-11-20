@@ -15,6 +15,18 @@ Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
 Write-Host 'Atlas startup task removed.'
 
+$configPath = Join-Path $env:ProgramData 'Atlas\agent.json'
+if (Test-Path $configPath) {
+    $config = Get-Content $configPath -Raw | ConvertFrom-Json
+    if ($null -ne $config.proxy_backup) {
+        $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+        Set-ItemProperty -Path $internetSettings -Name ProxyEnable -Value ([int]$config.proxy_backup.ProxyEnable)
+        Set-ItemProperty -Path $internetSettings -Name ProxyServer -Value ([string]$config.proxy_backup.ProxyServer)
+        Set-ItemProperty -Path $internetSettings -Name ProxyOverride -Value ([string]$config.proxy_backup.ProxyOverride)
+        Write-Host 'Previous Windows proxy settings restored.'
+    }
+}
+
 if ($RemoveData) {
     $installRoot = Join-Path $env:ProgramData 'Atlas'
     if (Test-Path -LiteralPath $installRoot) {

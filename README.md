@@ -109,7 +109,7 @@ See [Docker deployment](deploy/README.md) for authentication, endpoint configura
 
 Atlas can inspect only traffic submitted to its inspection API or handled by a configured Pipelock mediation path. This repository does **not** automatically intercept all Windows applications, bypass TLS, inspect process memory, or claim coverage for direct/unmediated connections. TLS passthrough is not content inspection.
 
-The unified `serve` API and the Pipelock `run`/`mcp` proxy commands are present, but automatic forwarding from every Pipelock proxy path into `Engine.Inspect` is not yet complete. Console policy changes currently persist in the management store; signed policy compilation and endpoint rollout remain implementation work. The Docker deployment provides token authentication but not tenant isolation, high availability, or TLS termination.
+The unified `serve` API and Pipelock browser mediator export supported capture decisions through Atlas Engine without rescanning them. Setup enables loopback TLS browser mediation by default; `-DisableBrowserMediation` selects API-only mode. Console policy changes currently persist in the management store; signed policy compilation and endpoint rollout remain implementation work. The Docker deployment provides token authentication but not tenant isolation, high availability, or TLS termination.
 
 See [Windows deployment](docs/windows-deployment.md), [architecture](docs/architecture.md), [API](docs/api.md), and the [rulebase/Guardrail/Presidio evaluation](docs/rulebase-evaluation.md).
 
