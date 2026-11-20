@@ -67,6 +67,16 @@ Check health from an elevated local session:
 Invoke-RestMethod http://127.0.0.1:8765/health
 ```
 
+## Diagnostic logs
+
+Setup and runtime diagnostics are written automatically to `C:\ProgramData\Atlas\logs`:
+
+- `setup.log`: endpoint configuration, scheduled-task creation, and startup errors.
+- `launcher.log`: hidden PowerShell launcher and agent exit errors.
+- `agent.jsonl`: structured component lifecycle events, including tray initialization and API listen state.
+
+The agent rotates `agent.jsonl` to one `.1` archive at 10 MB. Set `ATLAS_DISABLE_LOGS=1` for a diagnostic-disabled process or `ATLAS_LOG_FILE` to redirect the structured log during testing. Logs contain component metadata but intentionally exclude access tokens, matched secrets, prompts, and inspected content.
+
 Use the token from the protected configuration for inspection calls:
 
 ```powershell

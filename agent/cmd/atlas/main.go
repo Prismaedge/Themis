@@ -26,10 +26,29 @@ const (
 )
 
 func main() {
+	logger, loggerErr := openDiagnosticLogger()
+	agentLog = logger
+	if loggerErr == nil {
+		defer logger.Close()
+		logger.Info("agent_start", "Atlas endpoint agent starting", map[string]any{"component": commandName(os.Args[1:])})
+	}
 	if err := run(os.Args[1:]); err != nil {
+		if loggerErr == nil {
+			logger.Error("agent_exit", err.Error(), map[string]any{"component": commandName(os.Args[1:])})
+		}
 		_, _ = fmt.Fprintln(os.Stderr, "atlas:", err)
 		os.Exit(1)
 	}
+	if loggerErr == nil {
+		logger.Info("agent_exit", "Atlas endpoint agent stopped", map[string]any{"component": commandName(os.Args[1:])})
+	}
+}
+
+func commandName(args []string) string {
+	if len(args) == 0 {
+		return "help"
+	}
+	return args[0]
 }
 
 func run(args []string) error {

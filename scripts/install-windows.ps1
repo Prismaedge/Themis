@@ -23,6 +23,17 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw 'Run this installer from an elevated PowerShell session.'
 }
 
+$setupLogDir = Join-Path $env:ProgramData 'Atlas\logs'
+New-Item -ItemType Directory -Path $setupLogDir -Force | Out-Null
+$transcriptStarted = $false
+try {
+    Start-Transcript -Path (Join-Path $setupLogDir 'setup.log') -Append | Out-Null
+    $transcriptStarted = $true
+    Write-Output 'Atlas endpoint configuration started.'
+} catch {
+    Write-Warning "Unable to start setup transcript: $($_.Exception.Message)"
+}
+
 if ($ManagementTokenFile) {
     try {
         $ManagementToken = (Get-Content -LiteralPath $ManagementTokenFile -Raw).Trim()
@@ -90,3 +101,5 @@ if ($Start) { Start-ScheduledTask -TaskName $taskName }
 Write-Host "Atlas installed at $installRoot"
 Write-Host "Local API token and arguments: $configPath"
 Write-Host 'Coverage requires an explicitly configured mediation or inspection path.'
+Write-Host "Setup log: $setupLogDir\setup.log"
+if ($transcriptStarted) { Stop-Transcript | Out-Null }

@@ -64,6 +64,7 @@ func runTrayMenu(ctx context.Context, local *localInspectionServer, managementUR
 	systray.AddSeparator()
 	pauseItem := systray.AddMenuItem("Pause inspection", "Reject new inspection requests until resumed")
 	quitItem := systray.AddMenuItem("Quit Atlas", "Stop the local inspection API and remove the tray icon")
+	agentLog.Info("tray_ready", "Windows tray icon initialized", map[string]any{"component": "tray", "listen": local.server.Addr, "management_host": managementHost(managementURL)})
 
 	probeResults := make(chan bool, 1)
 	if managementURL == "" {
