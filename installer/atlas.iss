@@ -29,9 +29,6 @@ Source: "..\scripts\start-agent.ps1"; DestDir: "{app}\scripts"; Flags: ignorever
 Source: "..\scripts\uninstall-windows.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\rules\published\*"; DestDir: "{app}\rules\published"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-[Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""{app}\scripts\install-windows.ps1"" -ManagementUrl ""{code:GetManagementUrl}"" -ManagementTokenFile ""{tmp}\atlas-management-token"" -Start"; Flags: runhidden waituntilterminated; StatusMsg: "Configuring the Atlas tray agent..."
-
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""{app}\scripts\uninstall-windows.ps1"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveAtlasAgentTask"
 
@@ -67,13 +64,39 @@ begin
   end;
 end;
 
-function GetManagementUrl(Param: String): String;
+function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  Result := ManagementPage.Values[0];
+  if SaveStringToFile(ExpandConstant('{tmp}\atlas-management-token'), ManagementPage.Values[1], False) then
+    Result := ''
+  else
+    Result := 'Unable to prepare secure endpoint configuration.';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+  Output: TExecOutput;
+  Params: String;
+  ErrorText: String;
+  I: Integer;
 begin
   if CurStep = ssPostInstall then
-    SaveStringToFile(ExpandConstant('{tmp}\atlas-management-token'), ManagementPage.Values[1], False);
+  begin
+    WizardForm.StatusLabel.Caption := 'Configuring and starting the Atlas tray agent...';
+    Params := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
+      ExpandConstant('{app}\scripts\install-windows.ps1') + '" -ManagementUrl "' +
+      ManagementPage.Values[0] + '" -ManagementTokenFile "' +
+      ExpandConstant('{tmp}\atlas-management-token') + '" -Start';
+    if not ExecAndCaptureOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+      Params, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode, Output) or (ResultCode <> 0) then
+    begin
+      ErrorText := 'Atlas agent configuration failed.';
+      for I := 0 to GetArrayLength(Output.StdErr) - 1 do
+        ErrorText := ErrorText + #13#10 + Output.StdErr[I];
+      MsgBox(ErrorText, mbCriticalError, MB_OK);
+      RaiseException('Atlas agent configuration failed.');
+    end;
+  end;
+  if CurStep = ssDone then
+    DeleteFile(ExpandConstant('{tmp}\atlas-management-token'));
 end;
