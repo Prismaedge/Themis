@@ -76,7 +76,11 @@ Accepts one Atlas `Event`. Required fields are `event_id`, `endpoint_id`, `decis
 
 The agent always clears `decision.redacted_text` in exported evidence. Top-level `redacted_text` is omitted unless the agent was started with `--include-redacted-content`.
 
-Optional bearer authentication can be supplied by the agent through `ATLAS_MANAGEMENT_TOKEN`, but the included localhost management server does not yet validate it. Add authentication before exposing this endpoint beyond localhost.
+The agent supplies `ATLAS_MANAGEMENT_TOKEN` as a bearer token. Management enforces this token when configured; the Docker deployment requires it. Events also create or update the corresponding endpoint record.
+
+### `POST /api/endpoints/heartbeat`
+
+Accepts endpoint metadata including `endpoint_id`, `hostname`, `version`, `os`, `status`, `policy_hash`, and `last_seen`. The tray and headless server send an authenticated heartbeat immediately after engine startup and then every 60 seconds, allowing enrollment before the first inspection event.
 
 ### Other local endpoints
 

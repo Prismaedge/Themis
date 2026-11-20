@@ -132,6 +132,22 @@ function metrics(store) {
   }
 }
 
+function registerEndpoint(store, enrollment) {
+  store.endpoints ||= []
+  const existing = store.endpoints.find((endpoint) => endpoint.id === enrollment.endpoint_id)
+  const endpoint = existing || { id: enrollment.endpoint_id }
+  endpoint.hostname = enrollment.hostname || endpoint.hostname || enrollment.endpoint_id
+  endpoint.user = enrollment.user || endpoint.user || 'Unassigned'
+  endpoint.os = enrollment.os || endpoint.os || 'Windows'
+  endpoint.version = enrollment.version || endpoint.version || 'unknown'
+  endpoint.status = enrollment.status === 'ok' ? 'online' : (enrollment.status || 'online')
+  endpoint.coverage = enrollment.coverage || endpoint.coverage || 'Inspection API connected'
+  endpoint.last_seen = enrollment.last_seen || new Date().toISOString()
+  endpoint.policy = enrollment.policy_hash ? `sha256:${enrollment.policy_hash.slice(0, 12)}` : (endpoint.policy || 'Unknown')
+  if (!existing) store.endpoints.push(endpoint)
+  return endpoint
+}
+
 function bootstrap(store) {
   const resolved = new Map((store.resolved_incidents || []).map((i) => [i.event_id, i]))
   return {
@@ -245,11 +261,19 @@ const server = http.createServer(async (req, res) => {
     }
     const store = await load()
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }
+    if (req.method === 'POST' && url.pathname === '/api/endpoints/heartbeat') {
+      const heartbeat = await body(req)
+      if (!heartbeat.endpoint_id) { json(res, 400, { error: 'endpoint_id is required' }); return }
+      const endpoint = registerEndpoint(store, heartbeat)
+      await persist(store)
+      json(res, 202, { accepted: true, endpoint_id: endpoint.id }); return
+    }
     if (req.method === 'POST' && url.pathname === '/api/events') {
       const event = await body(req)
       if (!event.event_id || !event.endpoint_id || !event.decision?.verdict || !event.decision?.attribution?.provider) { json(res, 400, { error: 'event_id, endpoint_id, decision.verdict and provider are required' }); return }
       if (store.events.some((item) => item.event_id === event.event_id)) { json(res, 200, { accepted: true, duplicate: true }); return }
       store.events.push(event)
+      registerEndpoint(store, { endpoint_id: event.endpoint_id, last_seen: event.occurred_at, policy_hash: event.policy_hash, coverage: `${String(event.decision.transport).toUpperCase()} mediated inspection` })
       await persist(store)
       json(res, 202, { accepted: true, event_id: event.event_id }); return
     }

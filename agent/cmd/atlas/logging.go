@@ -35,7 +35,11 @@ func openDiagnosticLogger() (*diagnosticLogger, error) {
 	}
 	path := os.Getenv("ATLAS_LOG_FILE")
 	if path == "" {
-		path = filepath.Join(os.Getenv("ProgramData"), "Atlas", "logs", "agent.jsonl")
+		logRoot := os.Getenv("ProgramData")
+		if logRoot == "" {
+			logRoot = os.TempDir()
+		}
+		path = filepath.Join(logRoot, "Atlas", "logs", "agent.jsonl")
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return disabledDiagnosticLogger(), fmt.Errorf("create diagnostic log directory: %w", err)

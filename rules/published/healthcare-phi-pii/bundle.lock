@@ -1,0 +1,7 @@
+installed_version: 2026.05.1
+installed_at: "2026-11-20T14:34:08Z"
+source: https://pipelab.org/rules/healthcare-phi-pii/bundle.yaml
+last_check: "2026-11-20T14:34:08Z"
+bundle_sha256: 74cc0cb579795c7d2cdff523170aaf3874c47dbc70f349673cf504dee11c639c
+signer_fingerprint: 7051d8082f3a369886d25e847e3827b4b4263f9d28cb070104b606c9fb07ae82
+unsigned: false

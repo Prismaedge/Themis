@@ -38,6 +38,7 @@ func tray(args []string) error {
 	local := newLocalInspectionServer(*listen, engine, opts)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	startManagementHeartbeat(ctx, opts, engine)
 	defer func() {
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer shutdownCancel()

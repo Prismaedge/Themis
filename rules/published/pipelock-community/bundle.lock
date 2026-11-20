@@ -1,0 +1,7 @@
+installed_version: 2026.10.0
+installed_at: "2026-11-20T14:34:09Z"
+source: https://pipelab.org/rules/pipelock-community/bundle.yaml
+last_check: "2026-11-20T14:34:09Z"
+bundle_sha256: 8becd2727bf9e620ab2f8231b74d4b7eb1b5630360456d2949e922b9a2f9807d
+signer_fingerprint: 7051d8082f3a369886d25e847e3827b4b4263f9d28cb070104b606c9fb07ae82
+unsigned: false

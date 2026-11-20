@@ -181,6 +181,7 @@ func serve(args []string) error {
 	local := newLocalInspectionServer(*listen, engine, opts)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	startManagementHeartbeat(ctx, opts, engine)
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
