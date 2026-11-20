@@ -18,8 +18,9 @@ type providerSignature struct {
 
 var providerCatalog = []providerSignature{
 	{provider: "Gemini", hosts: []string{"gemini.google.com", "aistudio.google.com", "generativelanguage.googleapis.com"}, processes: []string{"gemini.exe"}},
-	{provider: "Microsoft Copilot", hosts: []string{"copilot.microsoft.com", "copilot.cloud.microsoft", "api.githubcopilot.com"}, processes: []string{"copilot.exe"}},
+	{provider: "Microsoft Copilot", hosts: []string{"copilot.com", "copilot.microsoft.com", "copilot.cloud.microsoft", "api.githubcopilot.com", "copilot.github.com"}, processes: []string{"copilot.exe"}},
 	{provider: "DeepSeek", hosts: []string{"chat.deepseek.com", "api.deepseek.com"}, processes: []string{"deepseek.exe"}},
+	{provider: "Grok", hosts: []string{"grok.com", "x.ai", "api.x.ai"}, processes: []string{"grok.exe"}},
 	{provider: "Kimi", hosts: []string{"kimi.com", "kimi.moonshot.cn", "api.moonshot.cn", "api.moonshot.ai"}, processes: []string{"kimi.exe", "kimi-desktop.exe"}},
 	{provider: "OpenAI", hosts: []string{"chatgpt.com", "api.openai.com"}, processes: []string{"chatgpt.exe"}},
 	{provider: "Anthropic", hosts: []string{"claude.ai", "api.anthropic.com"}, processes: []string{"claude.exe"}},

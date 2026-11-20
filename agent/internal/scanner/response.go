@@ -191,8 +191,23 @@ func (s *Scanner) scanResponseBodyWithSuppress(ctx context.Context, body []byte,
 	return result
 }
 
+const browserShieldHTMLThreshold = 256 << 10
+
+func (s *Scanner) delegateHTMLToBrowserShield(body []byte) bool {
+	if !s.browserShieldHTML || len(body) <= browserShieldHTMLThreshold {
+		return false
+	}
+	prefix := strings.ToLower(string(body[:min(len(body), 4096)]))
+	return strings.Contains(prefix, "<!doctype html") || strings.Contains(prefix, "<html")
+}
+
 func (s *Scanner) scanResponseBodyUncached(ctx context.Context, body []byte, suppressTarget string, suppress []config.SuppressEntry) (out ResponseScanResult) {
 	defer func() { s.setInjectionAssessment(ctx, &out, false) }()
+	// Browser Shield owns large HTML document inspection. Avoid repeating the
+	// expensive generic multi-view regex pipeline over the complete document.
+	if s.delegateHTMLToBrowserShield(body) {
+		return ResponseScanResult{Clean: true}
+	}
 	metadata, image, err := responseImageMetadata(body)
 	if !image {
 		if hasResponseImageSignature(body) {

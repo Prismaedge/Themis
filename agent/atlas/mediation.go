@@ -6,6 +6,7 @@ package atlas
 import (
 	"context"
 	"crypto/sha256"
+	"net/http"
 	"net/url"
 	"strings"
 	"sync"
@@ -85,8 +86,8 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 		Findings: mediatedFindings(record.findings), CreatedAt: time.Now().UTC(),
 		Coverage: Coverage{Mediated: true, ContentInspected: record.surface != capture.SurfaceURL, Note: "Pipelock native mediation with redacted conversation export"},
 	}
-	aiProvider := attribution.Provider != "Unclassified"
-	if aiProvider && record.text != "" && len(record.text) <= 1<<20 && len(o.Engine.analyzers) > 0 {
+	deepAnalysis := analysisEligible(record, attribution)
+	if deepAnalysis && len(o.Engine.analyzers) > 0 {
 		o.Engine.runAnalyzers(ctx, flow, attribution, &decision)
 	}
 	if o.Engine.observeOnly {
@@ -96,7 +97,7 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 		}
 	}
 	event := Event{EventID: randomID("evt"), Decision: decision}
-	if o.Engine.includeRedactedContent && aiProvider && record.text != "" {
+	if o.Engine.includeRedactedContent && deepAnalysis {
 		redactionFindings := append(append([]capture.Finding(nil), record.rawFindings...), record.findings...)
 		redactedSource := redactMatchedContent(record.text, redactionFindings)
 		redacted, _, err := applyRedactions(redactedSource, collectRedactions(&decision))
@@ -108,6 +109,22 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 	}
 	if err := o.Engine.ExportMediated(ctx, event); err != nil && o.OnError != nil {
 		o.OnError(err)
+	}
+}
+
+func analysisEligible(record observedRecord, attribution Attribution) bool {
+	if attribution.Provider == "Unclassified" || record.text == "" || len(record.text) > 256<<10 {
+		return false
+	}
+	transport := mediatedTransport(record.transport, record.subsurface)
+	if transport == TransportMCP || transport == TransportWebSocket {
+		return true
+	}
+	switch strings.ToUpper(record.request.Method) {
+	case http.MethodPost, http.MethodPut, http.MethodPatch:
+		return true
+	default:
+		return false
 	}
 }
 

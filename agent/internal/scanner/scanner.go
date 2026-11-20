@@ -368,6 +368,7 @@ type Scanner struct {
 	injectionWarnHook          atomic.Pointer[InjectionWarnHook]
 	responseAction             string
 	responseEnabled            bool
+	browserShieldHTML          bool
 	// coreObserveExceptions are the operator's declared, expiring per-host
 	// observe entries for a single immutable core response pattern. They are
 	// populated regardless of response_scanning.enabled, because the core
@@ -894,6 +895,7 @@ func newWithOptionsAndWindowBudget(cfg *config.Config, opts Options, windowBudge
 
 	s.injectionMode = cfg.PromptInjectionMode()
 	s.injectionPolicy = cfg.InjectionPolicy()
+	s.browserShieldHTML = cfg.BrowserShield.Enabled
 	checkers, err := selection.New(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("build prompt_injection_detection checkers: %w", err)
