@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowRight, CheckCircle2, Download, Eye, FileKey2, Filter, LockKeyhole, Network, ShieldAlert, ShieldCheck, Siren, Sparkles } from 'lucide-react'
-import type { AtlasEvent, Bootstrap, Conversation, Endpoint, Incident, Policy, View } from './types'
+import type { AtlasEvent, BehaviorRisk, Bootstrap, Conversation, Endpoint, Incident, Policy, View } from './types'
 import { Empty, Panel, StatusDot, Time, VerdictBadge } from './components/UI'
 
 const matches = (value: unknown, query: string) => !query || JSON.stringify(value).toLowerCase().includes(query.toLowerCase())
@@ -85,6 +85,15 @@ export function Conversations({ conversations, query }: { conversations: Convers
       {selected ? <div className="space-y-4 p-5">{selected.messages.map((message) => <div key={message.id} className="rounded-lg border border-slate-800 bg-[#0d1b25] p-4"><div className="mb-3 flex items-center justify-between"><span className="text-xs uppercase tracking-wider text-slate-500">{message.direction} · <Time value={message.occurred_at}/></span><VerdictBadge verdict={message.verdict}/></div><p className="text-sm leading-6 text-slate-300">{message.content}</p></div>)}</div> : <Empty>Select a conversation to inspect retained evidence.</Empty>}
     </Panel>
   </div>
+}
+
+export function Behavior({ risks, query }: { risks: BehaviorRisk[]; query: string }) {
+  const visible = risks.filter((risk) => matches(risk, query))
+  return <Panel title="User and endpoint behavior" detail="Explainable 24-hour risk signals from event metadata; no prompt content is scored"><div className="divide-y divide-slate-800">{visible.map((risk) => <div key={`${risk.endpoint_id}-${risk.provider}`} className="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_120px_180px] lg:items-center">
+    <div><div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-medium text-slate-100">{risk.endpoint_id} · {risk.provider}</h3><span className={`rounded px-2 py-1 text-[10px] uppercase ${risk.risk === 'high' ? 'bg-red-400/15 text-red-300' : risk.risk === 'medium' ? 'bg-amber-400/15 text-amber-300' : 'bg-teal-300/10 text-teal-300'}`}>{risk.risk} risk</span></div><p className="mt-2 text-sm leading-6 text-slate-400">{risk.reasons.length ? risk.reasons.join(' · ') : 'No elevated behavior signals'}</p><p className="mt-1 text-xs text-slate-500">Last activity: <Time value={risk.last_seen}/></p></div>
+    <div><div className="text-2xl font-semibold text-slate-100">{risk.score}</div><div className="text-xs text-slate-500">Risk score / 100</div></div>
+    <div className="text-sm leading-6 text-slate-400">{risk.events} events<br/>{risk.blocked} blocked · {risk.redactions} redacted<br/>{risk.sessions} sessions</div>
+  </div>)}{!visible.length && <Empty>No behavior signals match this view.</Empty>}</div></Panel>
 }
 
 export function Integrations({ integrations }: { integrations: Bootstrap['integrations'] }) {

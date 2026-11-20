@@ -148,11 +148,43 @@ function registerEndpoint(store, enrollment) {
   return endpoint
 }
 
+function behaviorAnalytics(store) {
+  const recent = store.events.filter((event) => Date.parse(event.occurred_at) >= Date.now() - 24 * 3600_000)
+  const groups = new Map()
+  for (const event of recent) {
+    const provider = event.decision.attribution.provider
+    const key = `${event.endpoint_id}:${provider}`
+    const group = groups.get(key) || { endpoint_id: event.endpoint_id, provider, events: 0, blocked: 0, redactions: 0, sessions: new Set(), shadow_ai: false, last_seen: event.occurred_at }
+    group.events += 1
+    if (event.decision.verdict === 'block') group.blocked += 1
+    if (event.decision.verdict === 'redact') group.redactions += 1
+    group.sessions.add(event.decision.session_id)
+    group.shadow_ai ||= event.decision.attribution.shadow_ai
+    if (event.occurred_at > group.last_seen) group.last_seen = event.occurred_at
+    groups.set(key, group)
+  }
+  return [...groups.values()].map((group) => {
+    const reasons = []
+    let score = 0
+    if (group.blocked) { score += Math.min(50, group.blocked * 15); reasons.push(`${group.blocked} blocked flow(s)`) }
+    if (group.redactions) { score += Math.min(25, group.redactions * 8); reasons.push(`${group.redactions} redaction(s)`) }
+    if (group.shadow_ai) { score += 10; reasons.push('Shadow AI provider') }
+    if (group.sessions.size >= 10) { score += 10; reasons.push('Elevated session volume') }
+    return {
+      endpoint_id: group.endpoint_id, provider: group.provider, score: Math.min(100, score),
+      risk: score >= 50 ? 'high' : score >= 20 ? 'medium' : 'low', reasons,
+      events: group.events, blocked: group.blocked, redactions: group.redactions,
+      sessions: group.sessions.size, last_seen: group.last_seen,
+    }
+  }).sort((a, b) => b.score - a.score || b.last_seen.localeCompare(a.last_seen))
+}
+
 function bootstrap(store) {
   const resolved = new Map((store.resolved_incidents || []).map((i) => [i.event_id, i]))
   return {
     updated_at: store.updated_at,
     metrics: metrics(store),
+    behavior: behaviorAnalytics(store),
     events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)),
     incidents: store.events.filter((e) => e.decision.verdict === 'block' || e.decision.verdict === 'redact').map(incidentView).map((i) => resolved.get(i.event_id) || i),
     policies: store.policies,

@@ -77,6 +77,8 @@ Setup and runtime diagnostics are written automatically to `C:\ProgramData\Atlas
 
 The agent rotates `agent.jsonl` to one `.1` archive at 10 MB. Set `ATLAS_DISABLE_LOGS=1` for a diagnostic-disabled process or `ATLAS_LOG_FILE` to redirect the structured log during testing. Logs contain component metadata but intentionally exclude access tokens, matched secrets, prompts, and inspected content.
 
+Failed evidence deliveries are queued as redacted JSON events under `C:\ProgramData\Atlas\queue`, with a 250 MB per-destination limit and retry every 30 seconds. Set `ATLAS_QUEUE_DIR` to override the queue location or `ATLAS_DISABLE_QUEUE=1` for a process that must not retain offline evidence.
+
 Use the token from the protected configuration for inspection calls:
 
 ```powershell

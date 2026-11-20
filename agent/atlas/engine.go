@@ -107,7 +107,14 @@ func NewEngine(opts Options) (*Engine, error) {
 	}, nil
 }
 
-func (e *Engine) Close() { e.scanner.Close() }
+func (e *Engine) Close() {
+	e.scanner.Close()
+	for _, sink := range e.sinks {
+		if closer, ok := sink.(interface{ Close() error }); ok {
+			_ = closer.Close()
+		}
+	}
+}
 
 // PolicyHash identifies the canonical active policy without exposing rule content.
 func (e *Engine) PolicyHash() string { return e.policyHash }

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, BellRing, Cable, Download, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, X } from 'lucide-react'
+import { Activity, BellRing, Cable, Download, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, UsersRound, X } from 'lucide-react'
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
 import type { AtlasEvent, Bootstrap, Incident, Policy, View } from './types'
-import { Conversations, Endpoints, Incidents, Integrations, Overview, Policies } from './views'
+import { Behavior, Conversations, Endpoints, Incidents, Integrations, Overview, Policies } from './views'
 
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -12,6 +12,7 @@ const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = 
   { id: 'policies', label: 'Firewall policies', icon: Settings2 },
   { id: 'endpoints', label: 'Endpoints', icon: Server },
   { id: 'conversations', label: 'Conversations', icon: History },
+  { id: 'behavior', label: 'Behavior analytics', icon: UsersRound },
   { id: 'integrations', label: 'Integrations', icon: Cable },
 ]
 
@@ -21,6 +22,7 @@ const viewCopy: Record<View, { title: string; subtitle: string }> = {
   policies: { title: 'Firewall policies', subtitle: 'Configure DLP, guardrail, MCP, and discovery controls' },
   endpoints: { title: 'Endpoints', subtitle: 'Windows 11 coverage and agent health' },
   conversations: { title: 'AI conversations', subtitle: 'Provider-attributed, privacy-safe session history' },
+  behavior: { title: 'Behavior analytics', subtitle: 'Explainable user, endpoint, and provider risk signals' },
   integrations: { title: 'Security integrations', subtitle: 'Pipelock, AI Firewall, Guardrail, and Presidio' },
 }
 
@@ -98,6 +100,7 @@ export default function App() {
           {activeView === 'policies' && <Policies policies={data.policies} onUpdate={(id, patch) => void updatePolicy(id, patch)}/>} 
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>} 
           {activeView === 'conversations' && <Conversations conversations={data.conversations} query={query}/>} 
+          {activeView === 'behavior' && <Behavior risks={data.behavior} query={query}/>}
           {activeView === 'integrations' && <Integrations integrations={data.integrations}/>} 
         </> : <div className="rounded-xl border border-slate-700 p-8 text-center"><p className="text-slate-300">Atlas Management is unavailable.</p><button onClick={() => void refresh()} className="mt-4 min-h-11 rounded-lg bg-teal-300 px-5 text-sm font-semibold text-[#082023]">Retry connection</button></div>}
       </main>

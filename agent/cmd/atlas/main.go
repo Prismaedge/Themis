@@ -143,6 +143,13 @@ func newEngine(opts *agentFlags) (*atlas.Engine, error) {
 	if opts.managementURL != "" {
 		engineOpts.Sinks = append(engineOpts.Sinks, &atlas.HTTPEvidenceSink{SinkName: "atlas_management", URL: opts.managementURL, BearerToken: os.Getenv("ATLAS_MANAGEMENT_TOKEN")})
 	}
+	for index, sink := range engineOpts.Sinks {
+		buffered, err := atlas.WithOfflineQueue(sink)
+		if err != nil {
+			return nil, err
+		}
+		engineOpts.Sinks[index] = buffered
+	}
 	return atlas.NewEngine(engineOpts)
 }
 
