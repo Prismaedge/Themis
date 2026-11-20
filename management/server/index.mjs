@@ -46,10 +46,10 @@ const seed = () => ({
     decision(13, 'Gemini', 'allow', '', 240), decision(14, 'Microsoft Copilot', 'allow', '', 320),
   ],
   policies: [
-    { id: 'secret-egress', name: 'Secret egress protection', category: 'DLP', enabled: true, action: 'block', scope: 'All endpoints', description: 'Pipelock core and signed secret-detection rules', updated_at: iso(12) },
-    { id: 'prompt-injection', name: 'Prompt injection defense', category: 'AI Guardrail', enabled: true, action: 'block', scope: 'All AI traffic', description: 'Inbound and outbound injection inspection', updated_at: iso(18) },
-    { id: 'tool-poisoning', name: 'MCP tool poisoning', category: 'Firewall', enabled: true, action: 'block', scope: 'MCP sessions', description: 'Tool description, drift, and provenance controls', updated_at: iso(24) },
-    { id: 'pii-redaction', name: 'PII redaction', category: 'Presidio', enabled: true, action: 'redact', scope: 'Outbound prompts', description: 'Redact detected PII before external delivery', updated_at: iso(35) },
+    { id: 'secret-egress', name: 'Secret egress protection', category: 'DLP', enabled: true, action: 'observe', scope: 'All endpoints', description: 'Pipelock core and signed secret-detection rules', updated_at: iso(12) },
+    { id: 'prompt-injection', name: 'Prompt injection defense', category: 'AI Guardrail', enabled: true, action: 'observe', scope: 'All AI traffic', description: 'Inbound and outbound injection inspection', updated_at: iso(18) },
+    { id: 'tool-poisoning', name: 'MCP tool poisoning', category: 'Firewall', enabled: true, action: 'observe', scope: 'MCP sessions', description: 'Tool description, drift, and provenance controls', updated_at: iso(24) },
+    { id: 'pii-redaction', name: 'PII redaction', category: 'Presidio', enabled: true, action: 'observe', scope: 'Outbound prompts', description: 'Redact detected PII before external delivery', updated_at: iso(35) },
     { id: 'shadow-ai', name: 'Shadow AI discovery', category: 'Visibility', enabled: true, action: 'observe', scope: 'Unapproved providers', description: 'Attribute browser and installed AI application usage', updated_at: iso(60) },
   ],
   endpoints: [
@@ -100,7 +100,9 @@ function conversations(store) {
       id: d.session_id, provider: d.attribution.provider, endpoint_id: event.endpoint_id,
       started_at: event.occurred_at, last_seen: event.occurred_at, messages: [], verdicts: [],
     }
-    existing.messages.push({ id: event.event_id, direction: d.direction, occurred_at: event.occurred_at, verdict: d.verdict, content: event.redacted_text || '[Metadata retained; conversation content export disabled]' })
+    if (!existing.messages.some((message) => message.source_id === d.id && message.direction === d.direction)) {
+      existing.messages.push({ id: event.event_id, source_id: d.id, direction: d.direction, occurred_at: event.occurred_at, verdict: d.verdict, content: event.redacted_text || '[Metadata retained; conversation content export disabled]' })
+    }
     existing.verdicts.push(d.verdict)
     if (event.occurred_at < existing.started_at) existing.started_at = event.occurred_at
     if (event.occurred_at > existing.last_seen) existing.last_seen = event.occurred_at

@@ -5,6 +5,8 @@ param(
     [string]$Go = 'go',
     [string]$CertificateSubject = 'Atlas Test Code Signing',
     [string]$ManagementUrl = 'http://10.128.1.93:8080/api/events',
+    [string]$PresidioUrl = 'http://10.128.1.93:5002',
+    [string]$GuardrailUrl = 'http://10.128.1.93:9081/evaluate',
     [switch]$CreateTestCertificate,
     [switch]$SkipSigning
 )
@@ -36,7 +38,7 @@ if (-not $SkipSigning) {
 }
 
 $script = Join-Path $repo 'installer\atlas.iss'
-& $ISCC "/DAtlasDefaultManagementUrl=$ManagementUrl" $script
+& $ISCC "/DAtlasDefaultManagementUrl=$ManagementUrl" "/DAtlasDefaultPresidioUrl=$PresidioUrl" "/DAtlasDefaultGuardrailUrl=$GuardrailUrl" $script
 if ($LASTEXITCODE -ne 0) { throw 'Atlas installer compilation failed.' }
 
 $setup = Join-Path $outputDir 'Atlas-Endpoint-Agent-0.1.0-Windows-x64.exe'

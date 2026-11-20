@@ -1,6 +1,12 @@
 #ifndef AtlasDefaultManagementUrl
 #define AtlasDefaultManagementUrl "http://127.0.0.1:8787/api/events"
 #endif
+#ifndef AtlasDefaultPresidioUrl
+#define AtlasDefaultPresidioUrl "http://10.128.1.93:5002"
+#endif
+#ifndef AtlasDefaultGuardrailUrl
+#define AtlasDefaultGuardrailUrl "http://10.128.1.93:9081/evaluate"
+#endif
 
 [Setup]
 AppId={{6F7B76D3-54AC-4EB6-AB06-77C0E7798E4D}
@@ -87,7 +93,8 @@ begin
       ExpandConstant('{app}\scripts\install-windows.ps1') + '" -BinaryPath "' +
       ExpandConstant('{app}\agent\atlas-agent.exe') + '" -RulesDir "' +
       ExpandConstant('{app}\rules\published') + '" -ManagementUrl "' +
-      ManagementPage.Values[0] + '" -ManagementTokenFile "' +
+      ManagementPage.Values[0] + '" -PresidioUrl "{#AtlasDefaultPresidioUrl}"' +
+      ' -GuardrailUrl "{#AtlasDefaultGuardrailUrl}" -ManagementTokenFile "' +
       ExpandConstant('{tmp}\atlas-management-token') + '" -Start';
     if not ExecAndCaptureOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
       Params, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode, Output) or (ResultCode <> 0) then

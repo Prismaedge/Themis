@@ -43,6 +43,9 @@ func startBrowserMediator(ctx context.Context, engine *atlas.Engine, opts *agent
 	}
 	cfg := config.Defaults()
 	cfg.Mode = opts.mode
+	if opts.mode == "audit" {
+		cfg.Enforce = new(bool)
+	}
 	cfg.FetchProxy.Listen = opts.browserListen
 	cfg.ForwardProxy.Enabled = true
 	cfg.TLSInterception.Enabled = true

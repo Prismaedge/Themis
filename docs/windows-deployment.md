@@ -47,7 +47,9 @@ Run an elevated PowerShell from the repository root:
   -Start
 ```
 
-Optional parameters include `-PresidioUrl`, `-GuardrailUrl`, `-FirewallUrl`, `-Mode strict`, and `-FailClosed`. Do not add `-IncludeRedactedContent` unless the audit workflow explicitly permits redacted conversation export.
+The default mode is `audit` with Pipelock `enforce=false`: findings are observed without blocking or modifying traffic. Use `-Mode balanced` or `-Mode strict` only after validation. Optional parameters include `-PresidioUrl`, `-GuardrailUrl`, `-FirewallUrl`, and `-FailClosed`.
+
+Redacted conversation export is enabled by default for the console. Pipelock matched text and analyzer offsets are redacted before export. Use `-DisableConversationContent` for metadata-only evidence.
 
 The generated `C:\ProgramData\Atlas\agent.json` contains the local API token and arguments. It is not committed to Git. The scheduled task runs `scripts/start-agent.ps1` in the installing user's interactive session and restarts on failure. For a headless API without a tray icon, run `atlas-agent.exe serve` instead.
 

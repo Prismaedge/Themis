@@ -55,6 +55,7 @@ type Engine struct {
 	policyHash             string
 	analyzerTimeout        time.Duration
 	failClosed             bool
+	observeOnly            bool
 	includeRedactedContent bool
 	now                    func() time.Time
 	mu                     sync.Mutex
@@ -65,6 +66,10 @@ func NewEngine(opts Options) (*Engine, error) {
 	cfg := config.Defaults()
 	if opts.Mode != "" {
 		cfg.Mode = opts.Mode
+	}
+	observeOnly := opts.Mode == "audit"
+	if observeOnly {
+		cfg.Enforce = new(bool)
 	}
 	var toolResult *rules.LoadResult
 	if opts.RulesDir != "" {
@@ -101,7 +106,7 @@ func NewEngine(opts Options) (*Engine, error) {
 	return &Engine{
 		scanner: core, toolConfig: toolConfig, analyzers: opts.Analyzers, sinks: opts.Sinks,
 		approved: approved, endpointID: opts.EndpointID, policyHash: cfg.CanonicalPolicyHash(),
-		analyzerTimeout: timeout, failClosed: opts.FailClosed,
+		analyzerTimeout: timeout, failClosed: opts.FailClosed, observeOnly: observeOnly,
 		includeRedactedContent: opts.IncludeRedactedContent, now: time.Now,
 		sessions: make(map[string]*sessionState),
 	}, nil
@@ -190,7 +195,7 @@ func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
 	if decision.Verdict != VerdictBlock {
 		e.runAnalyzers(ctx, flow, decision.Attribution, &decision)
 	}
-	if decision.Verdict != VerdictBlock {
+	if decision.Verdict != VerdictBlock && !e.observeOnly {
 		redacted, changed, err := applyRedactions(flow.Text, collectRedactions(&decision))
 		if err != nil {
 			decision.Verdict = VerdictBlock
@@ -200,6 +205,13 @@ func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
 			if changed {
 				decision.Verdict = VerdictRedact
 			}
+		}
+	}
+	if e.observeOnly {
+		decision.Verdict = VerdictAllow
+		decision.RedactedText = flow.Text
+		for index := range decision.Findings {
+			decision.Findings[index].Action = "observe"
 		}
 	}
 	decision.Findings = uniqueFindings(decision.Findings)

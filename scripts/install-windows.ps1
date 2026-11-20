@@ -10,9 +10,10 @@ param(
     [string]$ManagementToken = '',
     [string]$ManagementTokenFile = '',
     [ValidateSet('balanced', 'strict', 'audit')]
-    [string]$Mode = 'balanced',
+    [string]$Mode = 'audit',
     [switch]$FailClosed,
     [switch]$IncludeRedactedContent,
+    [switch]$DisableConversationContent,
     [switch]$DisableBrowserMediation,
     [switch]$Start
 )
@@ -114,12 +115,13 @@ foreach ($entry in $urlFlags.GetEnumerator()) {
 }
 if ($ApprovedProviders) { $arguments += @('--approved-providers', $ApprovedProviders) }
 if ($FailClosed) { $arguments += '--fail-closed' }
-if ($IncludeRedactedContent) { $arguments += '--include-redacted-content' }
+if ($IncludeRedactedContent -or -not $DisableConversationContent) { $arguments += '--include-redacted-content' }
 
 $config = [ordered]@{
     binary_path = $installedBinary
     api_token = $apiToken
     management_token = $ManagementToken
+    guardrail_token = $ManagementToken
     proxy_backup = $proxyBackup
     arguments = $arguments
 }

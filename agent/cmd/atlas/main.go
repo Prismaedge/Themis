@@ -105,7 +105,7 @@ type agentFlags struct {
 
 func addAgentFlags(fs *flag.FlagSet) *agentFlags {
 	opts := &agentFlags{}
-	fs.StringVar(&opts.mode, "mode", "balanced", "Policy mode: balanced, strict, or audit")
+	fs.StringVar(&opts.mode, "mode", "audit", "Policy mode: balanced, strict, or audit (observe-only)")
 	fs.StringVar(&opts.rulesDir, "rules", "", "Directory containing signed Pipelock rule bundles")
 	fs.StringVar(&opts.presidioURL, "presidio-url", "", "Presidio Analyzer base URL")
 	fs.StringVar(&opts.guardrailURL, "guardrail-url", "", "AI Guardrail evaluation endpoint")
