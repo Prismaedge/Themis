@@ -5,8 +5,10 @@ package atlas
 
 import (
 	"context"
+	"crypto/sha256"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Prismaedge/Atlas/agent/internal/capture"
@@ -18,6 +20,8 @@ import (
 type MediationObserver struct {
 	Engine  *Engine
 	OnError func(error)
+	mu      sync.Mutex
+	seen    map[string]struct{}
 }
 
 type observedRecord struct {
@@ -57,6 +61,9 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 	if o.Engine == nil {
 		return
 	}
+	if o.duplicate(record) {
+		return
+	}
 	flow := Flow{ID: record.requestID, SessionID: record.sessionID, URL: record.request.URL, Transport: mediatedTransport(record.transport, record.subsurface), Direction: DirectionOutbound, Text: record.text}
 	if record.surface == capture.SurfaceResponse {
 		flow.Direction = DirectionInbound
@@ -78,7 +85,8 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 		Findings: mediatedFindings(record.findings), CreatedAt: time.Now().UTC(),
 		Coverage: Coverage{Mediated: true, ContentInspected: record.surface != capture.SurfaceURL, Note: "Pipelock native mediation with redacted conversation export"},
 	}
-	if record.text != "" && len(o.Engine.analyzers) > 0 {
+	aiProvider := attribution.Provider != "Unclassified"
+	if aiProvider && record.text != "" && len(record.text) <= 1<<20 && len(o.Engine.analyzers) > 0 {
 		o.Engine.runAnalyzers(ctx, flow, attribution, &decision)
 	}
 	if o.Engine.observeOnly {
@@ -88,7 +96,7 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 		}
 	}
 	event := Event{EventID: randomID("evt"), Decision: decision}
-	if o.Engine.includeRedactedContent && record.text != "" {
+	if o.Engine.includeRedactedContent && aiProvider && record.text != "" {
 		redactionFindings := append(append([]capture.Finding(nil), record.rawFindings...), record.findings...)
 		redactedSource := redactMatchedContent(record.text, redactionFindings)
 		redacted, _, err := applyRedactions(redactedSource, collectRedactions(&decision))
@@ -101,6 +109,31 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 	if err := o.Engine.ExportMediated(ctx, event); err != nil && o.OnError != nil {
 		o.OnError(err)
 	}
+}
+
+func (o *MediationObserver) duplicate(record observedRecord) bool {
+	if record.requestID == "" {
+		return false
+	}
+	digest := sha256.Sum256([]byte(record.text))
+	direction := "outbound"
+	if record.surface == capture.SurfaceResponse {
+		direction = "inbound"
+	}
+	key := record.requestID + "\x00" + direction + "\x00" + string(digest[:])
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if len(o.seen) >= 10000 {
+		o.seen = make(map[string]struct{})
+	}
+	if o.seen == nil {
+		o.seen = make(map[string]struct{})
+	}
+	if _, exists := o.seen[key]; exists {
+		return true
+	}
+	o.seen[key] = struct{}{}
+	return false
 }
 
 func redactMatchedContent(text string, findings []capture.Finding) string {

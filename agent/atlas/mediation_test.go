@@ -63,3 +63,30 @@ func TestMediationObserverRedactsExportedConversation(t *testing.T) {
 		t.Fatalf("conversation redaction failed: %q", event.RedactedText)
 	}
 }
+
+func TestMediationObserverDeduplicatesCaptureSurfaces(t *testing.T) {
+	sink := &memorySink{}
+	engine := testEngine(t, Options{Sinks: []EvidenceSink{sink}})
+	observer := &MediationObserver{Engine: engine}
+	record := &capture.DLPVerdictRecord{Subsurface: "forward", RequestID: "request-1", ScannerInput: "same-content"}
+	observer.ObserveDLPVerdict(context.Background(), record)
+	observer.ObserveDLPVerdict(context.Background(), record)
+	if len(sink.events) != 1 {
+		t.Fatalf("events = %d, want 1", len(sink.events))
+	}
+}
+
+func TestMediationObserverSkipsAnalyzerForUnclassifiedTraffic(t *testing.T) {
+	calls := 0
+	analyzer := analyzerFunc(func(context.Context, Flow, Attribution) (Analysis, error) { calls++; return Analysis{}, nil })
+	sink := &memorySink{}
+	engine := testEngine(t, Options{Analyzers: []Analyzer{analyzer}, Sinks: []EvidenceSink{sink}})
+	observer := &MediationObserver{Engine: engine}
+	observer.ObserveDLPVerdict(context.Background(), &capture.DLPVerdictRecord{
+		RequestID: "request-1", ScannerInput: "ordinary content",
+		Request: capture.CaptureRequest{URL: "https://example.com/data"},
+	})
+	if calls != 0 {
+		t.Fatalf("analyzer calls = %d, want 0", calls)
+	}
+}
