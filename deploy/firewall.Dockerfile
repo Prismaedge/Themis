@@ -9,7 +9,8 @@ FROM alpine:3.22
 RUN addgroup -S atlas && adduser -S -G atlas atlas
 COPY --from=build /out/atlas-agent /usr/local/bin/atlas-agent
 COPY --chown=atlas:atlas rules/published /app/rules/published
+COPY --chmod=755 deploy/firewall-entrypoint.sh /usr/local/bin/atlas-firewall-start
 USER atlas
 EXPOSE 8765
-ENTRYPOINT ["/usr/local/bin/atlas-agent"]
-CMD ["serve", "--listen", "0.0.0.0:8765", "--rules", "/app/rules/published", "--management-url", "http://management:8787/api/events"]
+ENTRYPOINT ["/usr/local/bin/atlas-firewall-start"]
+CMD ["serve", "--listen", "0.0.0.0:8765", "--rules", "/tmp/atlas-rules", "--management-url", "http://management:8787/api/events"]
