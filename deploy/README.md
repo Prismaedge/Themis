@@ -1,9 +1,11 @@
 # Docker deployment
 
-This deployment runs two services on one private host:
+This deployment runs four services on one private host:
 
 - **Atlas Management**: dashboard and API on host port `8080`.
 - **Atlas AI Firewall gateway**: flow inspection API on host port `9090`.
+- **Microsoft Presidio Analyzer**: PII detection API on host port `5002`.
+- **Atlas AI Guardrail**: authenticated evaluation and metrics on host port `9081`.
 
 Both containers run without Linux capabilities or root privileges. Management state is stored in the `atlas_management_data` named volume. The firewall submits privacy-safe evidence to Management over the internal Compose network.
 

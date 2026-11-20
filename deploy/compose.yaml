@@ -53,5 +53,45 @@ services:
       retries: 5
       start_period: 15s
 
+  presidio:
+    image: mcr.microsoft.com/presidio-analyzer:latest
+    ports:
+      - "5002:3000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  guardrail:
+    build:
+      context: ..
+      dockerfile: deploy/guardrail.Dockerfile
+    environment:
+      ATLAS_GUARDRAIL_TOKEN: ${ATLAS_MANAGEMENT_TOKEN}
+    ports:
+      - "9081:9080"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
 volumes:
   atlas_management_data:
