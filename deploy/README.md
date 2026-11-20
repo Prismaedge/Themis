@@ -20,12 +20,24 @@ Do not commit `.env`. Management uses the same token for endpoint ingestion and 
 
 ## Start and verify
 
+The active server source directory is `/home/tsupport/Atlas`. Use the installed service-control script:
+
 ```sh
-docker compose up -d --build
-docker compose ps
+/home/tsupport/Atlas/atlas-service.sh start
+/home/tsupport/Atlas/atlas-service.sh status
 curl http://127.0.0.1:8080/api/health
 curl http://127.0.0.1:9090/health
 ```
+
+Additional controls:
+
+```sh
+/home/tsupport/Atlas/atlas-service.sh stop
+/home/tsupport/Atlas/atlas-service.sh restart
+/home/tsupport/Atlas/atlas-service.sh logs 100
+```
+
+`stop` and `restart` preserve containers, images, credentials, and named volumes. Run `docker compose up -d --build` from `/home/tsupport/Atlas/deploy` only when rebuilding changed source.
 
 The dashboard is available at `http://<host>:8080`. The firewall health endpoint is unauthenticated; inspection requires the API token. Restrict both published ports to trusted networks and place TLS termination in front of them before untrusted-network exposure.
 
