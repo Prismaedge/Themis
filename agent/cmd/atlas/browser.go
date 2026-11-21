@@ -51,6 +51,7 @@ func startBrowserMediator(ctx context.Context, engine *atlas.Engine, opts *agent
 	cfg.FetchProxy.Listen = opts.browserListen
 	cfg.ForwardProxy.Enabled = true
 	cfg.BrowserShield.Enabled = true
+	cfg.ResponseScanning.ExemptDomains = append(cfg.ResponseScanning.ExemptDomains, "gemini.gstatic.com", "www.googletagmanager.com")
 	cfg.TLSInterception.Enabled = true
 	cfg.TLSInterception.CACertPath = opts.tlsCACert
 	cfg.TLSInterception.CAKeyPath = opts.tlsCAKey
@@ -143,6 +144,7 @@ func (m *browserMediator) ApplyPolicies(policies []signedPolicyItem) error {
 	cfg.FetchProxy.Listen = m.opts.browserListen
 	cfg.ForwardProxy.Enabled = true
 	cfg.BrowserShield.Enabled = true
+	cfg.ResponseScanning.ExemptDomains = append(cfg.ResponseScanning.ExemptDomains, "gemini.gstatic.com", "www.googletagmanager.com")
 	cfg.TLSInterception.Enabled = true
 	cfg.TLSInterception.CACertPath = m.opts.tlsCACert
 	cfg.TLSInterception.CAKeyPath = m.opts.tlsCAKey
