@@ -2774,6 +2774,13 @@ func newInterceptHandler(
 			}
 		}
 		if int64(len(respBody)) > maxResp && structured == nil {
+			if !ic.Config.EnforceEnabled() {
+				written, copyErr := httpstream.Copy(w, io.MultiReader(bytes.NewReader(respBody), resp.Body))
+				ic.Scanner.RecordRequest(strings.ToLower(ic.TargetHost), int(written))
+				ic.Logger.LogAnomaly(actx, "response_size", "oversize response passed in observe mode without content inspection", 0)
+				emitOutcome(allowReceipt, config.ActionAllow, resp.StatusCode, written, streamCloseReason(copyErr, written, maxResp, "observe_oversize"))
+				return
+			}
 			if isResponseSizeExempt(ic.TargetHost, ic.Config.ResponseScanning.SizeExemptDomains) {
 				if match, ok := matchUnscannablePassthrough(unscannablePassthroughRequest{
 					Host:              ic.TargetHost,
