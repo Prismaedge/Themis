@@ -117,6 +117,14 @@ if ($ApprovedProviders) { $arguments += @('--approved-providers', $ApprovedProvi
 if ($FailClosed) { $arguments += '--fail-closed' }
 if ($IncludeRedactedContent -or -not $DisableConversationContent) { $arguments += '--include-redacted-content' }
 
+$updateKeyPath = Join-Path $installRoot 'update-public.pem'
+if ($ManagementUrl) {
+    $updateKeyUri = ([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority) + '/api/agent/update-key'
+    Invoke-WebRequest -Uri $updateKeyUri -Headers @{ Authorization = "Bearer $ManagementToken" } -OutFile $updateKeyPath
+    if (-not (Test-Path $updateKeyPath)) { throw 'Unable to provision the signed agent update key.' }
+    $arguments += @('--update-public-key', $updateKeyPath)
+}
+
 $config = [ordered]@{
     binary_path = $installedBinary
     api_token = $apiToken

@@ -53,6 +53,7 @@ type Engine struct {
 	approved               map[string]bool
 	endpointID             string
 	policyHash             string
+	policyMu               sync.RWMutex
 	analyzerTimeout        time.Duration
 	failClosed             bool
 	observeOnly            bool
@@ -122,7 +123,18 @@ func (e *Engine) Close() {
 }
 
 // PolicyHash identifies the canonical active policy without exposing rule content.
-func (e *Engine) PolicyHash() string { return e.policyHash }
+func (e *Engine) PolicyHash() string {
+	e.policyMu.RLock()
+	defer e.policyMu.RUnlock()
+	return e.policyHash
+}
+
+// SetPolicyHash records the version of a successfully applied signed policy.
+func (e *Engine) SetPolicyHash(hash string) {
+	e.policyMu.Lock()
+	defer e.policyMu.Unlock()
+	e.policyHash = hash
+}
 
 // ExportMediated publishes a decision produced by Pipelock's native mediation
 // path through Atlas evidence sinks without rescanning or retaining raw content.

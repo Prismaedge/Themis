@@ -1,8 +1,8 @@
 import http from 'node:http'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs'
 import path from 'node:path'
-import { timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual, generateKeyPairSync, sign as signPayload, createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -15,6 +15,43 @@ const host = process.env.ATLAS_MANAGEMENT_HOST || '127.0.0.1'
 const allowedOrigin = process.env.ATLAS_ALLOWED_ORIGIN || ''
 const managementToken = process.env.ATLAS_MANAGEMENT_TOKEN || ''
 let writeChain = Promise.resolve()
+
+function ensureUpdateKeys() {
+  mkdirSync(dataDir, { recursive: true })
+  const privatePath = path.join(dataDir, 'agent-update-private.pem')
+  const publicPath = path.join(dataDir, 'agent-update-public.pem')
+  if (!existsSync(privatePath) || !existsSync(publicPath)) {
+    const pair = generateKeyPairSync('ed25519')
+    writeFileSync(privatePath, pair.privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 })
+    writeFileSync(publicPath, pair.publicKey.export({ type: 'spki', format: 'pem' }), { mode: 0o644 })
+  }
+  return { privateKeyPem: readFileSync(privatePath, 'utf8'), publicKeyPem: readFileSync(publicPath, 'utf8') }
+}
+const updateKeys = ensureUpdateKeys()
+
+function agentUpdateManifest() {
+  const relativeUrl = '/downloads/agent/atlas-agent.exe'
+  const binaryPath = path.join(downloadDir, 'agent', 'atlas-agent.exe')
+  const version = process.env.ATLAS_AGENT_VERSION || '0.1.1'
+  const sha256 = createHash('sha256').update(readFileSync(binaryPath)).digest('hex')
+  const payload = `${version}\n${relativeUrl}\n${sha256}`
+  return {
+    version, url: relativeUrl, sha256,
+    signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+    signature_algorithm: 'ed25519', payload,
+  }
+}
+
+function signedPolicyManifest(store) {
+  const policies = store.policies.map((policy) => ({ id: policy.id, enabled: policy.enabled, action: policy.action }))
+  const version = store.policies.reduce((latest, policy) => policy.updated_at > latest ? policy.updated_at : latest, '')
+  const payload = `${version}\n${JSON.stringify(policies)}`
+  return {
+    version, policies, payload,
+    signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+    signature_algorithm: 'ed25519',
+  }
+}
 
 const now = Date.now()
 const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString()
@@ -293,7 +330,13 @@ const server = http.createServer(async (req, res) => {
       else await serveStatic(res, url.pathname)
       return
     }
+    if (req.method === 'GET' && url.pathname === '/api/agent/update-key') {
+      res.writeHead(200, { 'Content-Type': 'application/x-pem-file' })
+      res.end(updateKeys.publicKeyPem); return
+    }
+    if (req.method === 'GET' && url.pathname === '/api/agent/manifest') { json(res, 200, agentUpdateManifest()); return }
     const store = await load()
+    if (req.method === 'GET' && url.pathname === '/api/policies/signed') { json(res, 200, signedPolicyManifest(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }
     if (req.method === 'POST' && url.pathname === '/api/endpoints/heartbeat') {
       const heartbeat = await body(req)

@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	agentVersion   = "0.1.0"
+	agentVersion   = "0.1.1"
 	maxRequestBody = 1 << 20
 )
 
@@ -89,18 +89,19 @@ func usage() {
 }
 
 type agentFlags struct {
-	mode           string
-	rulesDir       string
-	presidioURL    string
-	guardrailURL   string
-	firewallURL    string
-	managementURL  string
-	browserListen  string
-	tlsCACert      string
-	tlsCAKey       string
-	failClosed     bool
-	includeContent bool
-	approved       string
+	mode            string
+	rulesDir        string
+	presidioURL     string
+	guardrailURL    string
+	firewallURL     string
+	managementURL   string
+	browserListen   string
+	tlsCACert       string
+	tlsCAKey        string
+	updatePublicKey string
+	failClosed      bool
+	includeContent  bool
+	approved        string
 }
 
 func addAgentFlags(fs *flag.FlagSet) *agentFlags {
@@ -114,6 +115,7 @@ func addAgentFlags(fs *flag.FlagSet) *agentFlags {
 	fs.StringVar(&opts.browserListen, "browser-listen", "", "Loopback Pipelock browser mediation listen address")
 	fs.StringVar(&opts.tlsCACert, "tls-ca-cert", "", "TLS interception CA certificate path")
 	fs.StringVar(&opts.tlsCAKey, "tls-ca-key", "", "TLS interception CA private key path")
+	fs.StringVar(&opts.updatePublicKey, "update-public-key", "", "Pinned Ed25519 public key for signed agent updates")
 	fs.BoolVar(&opts.failClosed, "fail-closed", false, "Block when an external analyzer is unavailable")
 	fs.BoolVar(&opts.includeContent, "include-redacted-content", false, "Export redacted conversation content")
 	fs.StringVar(&opts.approved, "approved-providers", "", "Comma-separated approved AI providers")

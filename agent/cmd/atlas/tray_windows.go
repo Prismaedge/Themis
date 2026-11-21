@@ -39,11 +39,13 @@ func tray(args []string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	startManagementHeartbeat(ctx, opts, engine)
+	startAgentUpdater(ctx, opts)
 	browser, err := startBrowserMediator(ctx, engine, opts)
 	if err != nil {
 		return err
 	}
 	defer browser.Close()
+	startPolicySync(ctx, engine, browser, opts)
 	defer func() {
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer shutdownCancel()

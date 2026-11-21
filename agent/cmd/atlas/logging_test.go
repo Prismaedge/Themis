@@ -23,7 +23,7 @@ func TestDiagnosticLoggerWritesStructuredMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, expected := range []string{`"event":"test_event"`, `"component":"tray"`, `"version":"0.1.0"`} {
+	for _, expected := range []string{`"event":"test_event"`, `"component":"tray"`, `"version":"` + agentVersion + `"`} {
 		if !strings.Contains(string(content), expected) {
 			t.Fatalf("log missing %s: %s", expected, content)
 		}

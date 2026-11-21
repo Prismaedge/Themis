@@ -31,7 +31,7 @@ The Inno Setup package includes the signed agent, published rules, tray launcher
 
 `-CreateTestCertificate` uses a self-signed certificate named `Atlas Test Code Signing`. The package is signed, but Windows reports its publisher as untrusted until the exported test certificate is explicitly trusted. Use an organization OV/EV certificate for production instead; do not distribute the test private key.
 
-The output is `installer/output/Atlas-Endpoint-Agent-0.1.0-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
+The output is `installer/output/Atlas-Endpoint-Agent-0.1.1-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
 
 ## Install the local inspection agent
 
@@ -103,6 +103,12 @@ atlas-agent.exe mcp --help
 ```
 
 Review the selected Pipelock preset and TLS behavior before enforcement. Direct connections, TLS passthrough, and traffic outside the configured mediation path are not content-inspected. The capture observer exports supported Pipelock proxy decisions through Atlas Engine without rescanning raw content.
+
+## Signed updates and policy rollout
+
+The bootstrap installer downloads Management's pinned Ed25519 update public key and stores it at `C:\ProgramData\Atlas\update-public.pem`. The tray checks the signed agent manifest every 5 minutes. Updates are accepted only after payload signature and binary SHA-256 verification. A hidden helper stages the replacement, restarts the Atlas task, checks `/health`, and restores `atlas-agent.backup.exe` if validation fails. Update diagnostics are written to `C:\ProgramData\Atlas\logs\update.log`.
+
+Signed console policies are checked every 30 seconds. Accepted changes use Pipelock hot reload without reinstalling the agent. The engine's policy hash and evidence records show the applied version. `update-public.pem` is provisioned only during initial installation; subsequent releases cannot change the pinned key without a new trusted provisioning step.
 
 ## Update and remove
 

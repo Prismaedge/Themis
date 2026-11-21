@@ -2,7 +2,9 @@
 agent/*.exe
 agent/*.dll
 management/dist/
+management/downloads/
 management/node_modules/
+remote-deploy/
 
 # Local management state and secrets
 management/data/

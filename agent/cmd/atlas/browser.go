@@ -24,6 +24,7 @@ type browserMediator struct {
 	proxy      *proxy.Proxy
 	killSwitch *killswitch.Controller
 	logger     *audit.Logger
+	opts       agentFlags
 	errors     chan error
 }
 
@@ -85,7 +86,7 @@ func startBrowserMediator(ctx context.Context, engine *atlas.Engine, opts *agent
 		scannerCore.Close()
 		return nil, fmt.Errorf("initialize browser TLS certificates: %w", err)
 	}
-	mediator := &browserMediator{proxy: mediated, killSwitch: ks, logger: auditLogger, errors: make(chan error, 1)}
+	mediator := &browserMediator{proxy: mediated, killSwitch: ks, logger: auditLogger, opts: *opts, errors: make(chan error, 1)}
 	go func() {
 		err := mediated.Start(ctx)
 		scannerCore.Close()
@@ -104,5 +105,72 @@ func (m *browserMediator) Close() {
 func (m *browserMediator) SetPaused(paused bool) {
 	if m != nil && m.killSwitch != nil {
 		m.killSwitch.SetAPI(paused)
+	}
+}
+
+func (m *browserMediator) ApplyPolicies(policies []signedPolicyItem) error {
+	if m == nil || m.proxy == nil {
+		return nil
+	}
+	cfg := config.Defaults()
+	allObserve := true
+	for _, policy := range policies {
+		if policy.Action != "observe" {
+			allObserve = false
+		}
+		switch policy.ID {
+		case "secret-egress":
+			cfg.RequestBodyScanning.Enabled = policy.Enabled
+			cfg.RequestBodyScanning.Action = policyPipelockAction(policy.Action)
+			cfg.Redaction.Enabled = policy.Enabled && policy.Action == "redact"
+		case "prompt-injection":
+			cfg.ResponseScanning.Enabled = policy.Enabled
+			cfg.ResponseScanning.Action = policyPipelockAction(policy.Action)
+		case "tool-poisoning":
+			cfg.MCPToolScanning.Enabled = policy.Enabled
+			cfg.MCPToolScanning.Action = policyPipelockAction(policy.Action)
+		case "pii-redaction":
+			cfg.Redaction.Enabled = policy.Enabled && policy.Action == "redact"
+		}
+	}
+	if allObserve {
+		cfg.Mode = "audit"
+		cfg.Enforce = new(bool)
+		cfg.MediaPolicy.Enabled = new(bool)
+	} else {
+		cfg.Mode = "balanced"
+	}
+	cfg.FetchProxy.Listen = m.opts.browserListen
+	cfg.ForwardProxy.Enabled = true
+	cfg.BrowserShield.Enabled = true
+	cfg.TLSInterception.Enabled = true
+	cfg.TLSInterception.CACertPath = m.opts.tlsCACert
+	cfg.TLSInterception.CAKeyPath = m.opts.tlsCAKey
+	cfg.Rules.RulesDir = m.opts.rulesDir
+	loaded := rules.MergeIntoConfig(cfg, cliutil.Version)
+	if len(loaded.Errors) > 0 {
+		return fmt.Errorf("load signed policy rules: %s", loaded.Errors[0].Reason)
+	}
+	if err := cfg.Validate(); err != nil {
+		return err
+	}
+	core, err := scanner.New(cfg)
+	if err != nil {
+		return err
+	}
+	if !m.proxy.Reload(cfg, core) {
+		return fmt.Errorf("Pipelock rejected policy hot reload")
+	}
+	return nil
+}
+
+func policyPipelockAction(action string) string {
+	switch action {
+	case "observe":
+		return "warn"
+	case "redact":
+		return "strip"
+	default:
+		return "block"
 	}
 }

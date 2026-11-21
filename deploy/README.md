@@ -45,7 +45,7 @@ The dashboard is available at `http://<host>:8080`. The firewall health endpoint
 
 ## Endpoint package downloads
 
-Place `Atlas-Endpoint-Agent-0.1.0-Windows-x64.exe` and `Atlas-Test-Code-Signing.cer` in `deploy/downloads`. The console's **Endpoint package** button downloads the installer through the authenticated `/downloads/` route. The directory is mounted read-only into Management; installer binaries and deployment credentials are not committed to Git.
+Place `Atlas-Endpoint-Agent-0.1.1-Windows-x64.exe` and `Atlas-Test-Code-Signing.cer` in `deploy/downloads`. The console's **Endpoint package** button downloads the installer through the authenticated `/downloads/` route. The directory is mounted read-only into Management; installer binaries and deployment credentials are not committed to Git.
 
 ## Endpoint connection
 
