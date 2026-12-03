@@ -1,21 +1,68 @@
 export type Verdict = 'allow' | 'block' | 'redact'
-export type View = 'overview' | 'incidents' | 'policies' | 'endpoints' | 'conversations' | 'behavior' | 'integrations'
+export type View = 'overview' | 'incidents' | 'policies' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
 
-export interface Finding { source: string; kind: string; rule_id?: string; severity: string; action: string; description: string }
+export interface AttackMapping { framework: 'mitre_attack'; technique_id: string; technique_name?: string; mapping_origin: string; mapping_confidence?: number; attack_version?: string }
+export interface IntentAssessment { label: string; origin: 'declared' | 'inferred'; confidence: number; basis?: string; model_version?: string; abstained?: boolean; evaluated_at?: string }
+export interface Finding { source: string; kind: string; rule_id?: string; severity: string; action: string; description: string; confidence?: number; data_categories?: string[]; sensitivity?: string; movement_context?: string; confidence_basis?: string; policy_version?: string; attack_mappings?: AttackMapping[] }
 export interface Decision {
   id: string; session_id: string; verdict: Verdict; transport: string; direction: string; created_at: string
-  attribution: { provider: string; channel: string; evidence: string; confidence: number; shadow_ai: boolean }
+  host?: string; tool_method?: string; intent?: IntentAssessment
+  attribution: { provider: string; channel: string; evidence: string; confidence: number; shadow_ai: boolean; service_name?: string; identity_source?: string }
   findings: Finding[]; coverage: { mediated: boolean; content_inspected: boolean }
 }
 export interface AtlasEvent { event_id: string; endpoint_id: string; occurred_at: string; decision: Decision; redacted_text?: string }
-export interface Incident { id: string; event_id: string; title: string; provider: string; endpoint_id: string; severity: string; status: string; occurred_at: string; session_id: string; kind: string; resolved_at?: string }
+export interface Incident { id: string; event_id: string; title: string; provider: string; endpoint_id: string; severity: string; status: string; occurred_at: string; session_id: string; kind: string; attack_techniques: string[]; resolved_at?: string }
+export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
+export interface ConnectionProfile { id: string; provider: string; enabled: boolean; inspection_mode: 'discovery' | 'conversation'; inspection_domains: string[]; inspection_urls: string[]; bypass_domains: string[]; bypass_urls: string[]; updated_at: string }
+export type PresidioMode = 'balanced' | 'strict' | 'suppress'
+export interface PresidioEntityConfig { mode?: PresidioMode; minimum_score?: number }
+export interface PresidioSettings { contextual_mode: PresidioMode; person_mode: PresidioMode; minimum_score: number; entities: Record<string, PresidioEntityConfig>; updated_at: string }
+export interface GuardrailModelConfig { temperature: number; seed: number; num_predict: number; num_context: number; threads: number; timeout_seconds: number; keep_alive_seconds: number; max_runes: number; finding_confidence: number; thinking: boolean }
+export interface GuardrailSettings extends GuardrailModelConfig { updated_at: string }
 export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string }
-export interface Conversation { id: string; provider: string; endpoint_id: string; started_at: string; last_seen: string; verdicts: Verdict[]; messages: { id: string; direction: string; occurred_at: string; verdict: Verdict; content: string }[] }
 export interface BehaviorRisk { endpoint_id: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
+export interface ShadowAIRecord {
+  id: string; provider: string; service_name: string; endpoint_id: string; channels: string[]; transports: string[]; evidence: string[]; sessions: number; confidence: number; events: number; first_seen: string; last_seen: string; identification: 'verified' | 'identified' | 'mcp_detected'
+}
+export type IntentOrigin = 'declared' | 'inferred' | 'unknown'
+export type BehaviorSeverity = 'other' | 'low' | 'medium' | 'high' | 'critical'
+export interface SessionReference { id: string; endpoint_id: string; provider: string; last_seen: string; intent_origin: IntentOrigin; intent_confidence: number }
+export interface SessionBehavior {
+  intent: { label: string; origin: IntentOrigin; confidence: number; basis: string }
+  sources: string[]; destinations: string[]
+  classifications: { id: string; label: string; event_count: number; severity: BehaviorSeverity; detectors: string[] }[]
+  policy_versions: string[]; content: 'redacted'; coverage: 'observed_messages_only'
+}
+export interface Session {
+  id: string; provider: string; service_name: string; endpoint_id: string
+  started_at: string; last_seen: string; duration_seconds: number; status: 'active' | 'closed'
+  message_count: number; finding_count: number; confidence: number
+  transports: string[]; channels: string[]; evidence: string[]; verdicts: Verdict[]
+  messages?: { id: string; source_id: string; direction: string; occurred_at: string; verdict: Verdict; transport: string; content: string }[]
+  findings: (Finding & { id: string })[]
+  analysis_warnings?: (Finding & { id: string })[]
+  behavior: SessionBehavior
+}
+export interface BehaviorFlow {
+  id: string; intent: string; intent_origin: IntentOrigin; intent_confidence: number
+  classification: string; destination: string; severity: BehaviorSeverity
+  session_count: number; event_count: number; last_seen: string
+  providers: string[]; endpoints: string[]; session_refs: SessionReference[]; session_refs_truncated: boolean
+}
+export interface BehaviorResponse {
+  summary: { sessions: number; sensitive_sessions: number; unknown_intent_sessions: number; shadow_ai_sessions: number; flagged_sessions: number }
+  flows: BehaviorFlow[]; total_flows: number; flows_limited: boolean
+  options: { providers: string[]; endpoints: string[]; intents: string[]; classifications: string[]; destinations: string[] }
+  privacy: { content: string; evidence: string; intent: string }; counting: string
+}
 export interface Bootstrap {
+  gateway: { proxy_url: string; ca_download: string; inspection: string }
+  sessions: Session[]
+  presidio_settings: PresidioSettings
+  guardrail_settings: GuardrailSettings
   updated_at: string
   metrics: { mediated_flows: number; throughput_per_hour: number; open_incidents: number; blocked: number; shadow_ai: number; protected_endpoints: number; redactions: number; series: { label: string; total: number; blocked: number }[] }
-  events: AtlasEvent[]; incidents: Incident[]; policies: Policy[]; endpoints: Endpoint[]; conversations: Conversation[]; behavior: BehaviorRisk[]
+  events: AtlasEvent[]; incident_page: IncidentPage; policies: Policy[]; connection_profiles: ConnectionProfile[]; endpoints: Endpoint[]; behavior: BehaviorRisk[]; shadow_ai_inventory: ShadowAIRecord[]
   integrations: { name: string; status: string; detail: string }[]
 }

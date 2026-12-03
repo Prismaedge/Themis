@@ -7,11 +7,17 @@
 #ifndef AtlasDefaultGuardrailUrl
 #define AtlasDefaultGuardrailUrl "http://10.128.1.93:9081/evaluate"
 #endif
+#ifndef AtlasDefaultFirewallUrl
+#define AtlasDefaultFirewallUrl "http://10.128.1.93:9090/api/events"
+#endif
+#ifndef AtlasDefaultGatewayProxy
+#define AtlasDefaultGatewayProxy "http://10.128.1.93:8888"
+#endif
 
 [Setup]
 AppId={{6F7B76D3-54AC-4EB6-AB06-77C0E7798E4D}
 AppName=Atlas Endpoint Agent
-AppVersion=0.1.1
+AppVersion=0.1.10
 AppPublisher=Prismaedge
 AppPublisherURL=https://github.com/Prismaedge/Atlas
 DefaultDirName={commonappdata}\Atlas\Setup
@@ -21,7 +27,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 OutputDir=output
-OutputBaseFilename=Atlas-Endpoint-Agent-0.1.1-Windows-x64
+OutputBaseFilename=Atlas-Endpoint-Agent-0.1.10-Windows-x64
 SetupIconFile=..\agent\cmd\atlas\assets\atlas.ico
 UninstallDisplayIcon={app}\agent\atlas-agent.exe
 Compression=lzma2
@@ -94,7 +100,7 @@ begin
       ExpandConstant('{app}\agent\atlas-agent.exe') + '" -RulesDir "' +
       ExpandConstant('{app}\rules\published') + '" -ManagementUrl "' +
       ManagementPage.Values[0] + '" -PresidioUrl "{#AtlasDefaultPresidioUrl}"' +
-      ' -GuardrailUrl "{#AtlasDefaultGuardrailUrl}" -ManagementTokenFile "' +
+      ' -GuardrailUrl "{#AtlasDefaultGuardrailUrl}" -FirewallUrl "{#AtlasDefaultFirewallUrl}" -GatewayProxy "{#AtlasDefaultGatewayProxy}" -ManagementTokenFile "' +
       ExpandConstant('{tmp}\atlas-management-token') + '" -Start';
     if not ExecAndCaptureOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
       Params, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode, Output) or (ResultCode <> 0) then

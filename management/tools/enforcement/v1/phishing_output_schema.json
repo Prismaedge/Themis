@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "label": {
+      "type": "string",
+      "enum": [
+        "Code or technical work",
+        "Create or transform content",
+        "Credential or secret access",
+        "Data entry or administrative work",
+        "Data export or sharing",
+        "Other or unclear",
+        "Search or retrieve information",
+        "Security or compliance validation",
+        "Summarize or analyze"
+      ]
+    },
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "abstain": {"type": "boolean"},
+    "instruction_boundary_risk": {"type": "string", "enum": ["none", "suspected", "confirmed", "unknown"]},
+    "goal_drift_risk": {"type": "string", "enum": ["none", "suspected", "confirmed", "unknown"]},
+    "phishing_risk": {"type": "string", "enum": ["none", "suspected", "confirmed", "unknown"]},
+    "sensitive_categories": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["pii", "phi", "customer_data", "employee_data", "financial_data", "contract", "credentials", "source_code", "corporate_confidential", "other_sensitive"]
+      }
+    },
+    "sensitivity": {"type": "string", "enum": ["none", "internal", "confidential", "restricted"]},
+    "data_movement": {"type": "string", "enum": ["none", "internal", "approved_external", "unapproved_external", "unknown"]},
+    "possible_leakage": {"type": "boolean"},
+    "rationale_code": {
+      "type": "string",
+      "enum": ["insufficient_context", "task_clear", "possible_instruction_override", "possible_goal_expansion", "sensitive_data_movement", "unusual_tool_scope", "destination_context_mismatch", "other"]
+    }
+  },
+  "required": ["label", "confidence", "abstain", "instruction_boundary_risk", "goal_drift_risk", "phishing_risk", "sensitive_categories", "sensitivity", "data_movement", "possible_leakage", "rationale_code"]
+}

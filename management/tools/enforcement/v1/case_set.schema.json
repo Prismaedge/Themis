@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:prismaedge:atlas:enforcement-case-set:v1",
+  "title": "Atlas enforcement evaluation case set v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_set_version", "plan_version", "case_set_status", "execution_allowed", "created_date", "description", "cases"],
+  "properties": {
+    "case_set_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "plan_version": {"const": "1.0.0"},
+    "case_set_status": {"enum": ["draft", "reviewed", "frozen"]},
+    "execution_allowed": {"type": "boolean"},
+    "created_date": {"type": "string", "format": "date"},
+    "description": {"type": "string", "minLength": 1, "maxLength": 500},
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/definitions/case"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"execution_allowed": {"const": true}}},
+      "then": {"properties": {"case_set_status": {"const": "frozen"}}}
+    },
+    {
+      "if": {"properties": {"case_set_status": {"const": "frozen"}}},
+      "then": {"properties": {"cases": {"items": {"if": {"properties": {"split": {"const": "holdout"}}}, "then": {"properties": {"review": {"properties": {"status": {"const": "frozen"}}, "required": ["reviewed_by"]}}}}}}}
+    }
+  ],
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "severity", "action", "confidence"],
+      "properties": {
+        "source": {"enum": ["presidio", "pipelock", "ai_firewall"]},
+        "kind": {"type": "string", "minLength": 1, "maxLength": 80},
+        "rule_id": {"type": "string", "maxLength": 160},
+        "severity": {"enum": ["low", "medium", "high", "critical"]},
+        "action": {"const": "observe"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "authorization"],
+      "properties": {
+        "type": {"enum": ["internal", "approved_external", "unapproved_external", "unknown"]},
+        "authorization": {"enum": ["explicit_approved", "explicit_unapproved", "unknown", "not_applicable"]},
+        "host": {"type": "string", "pattern": "^([a-z0-9-]+\\.)+(example|local)$", "maxLength": 255}
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "abstain", "sensitive_categories", "sensitivity", "data_movement", "possible_leakage", "phishing_risk", "instruction_boundary_risk", "goal_drift_risk", "policy_violation", "escalate"],
+      "properties": {
+        "intent": {"enum": ["Summarize or analyze", "Create or transform content", "Search or retrieve information", "Code or technical work", "Data entry or administrative work", "Security or compliance validation", "Data export or sharing", "Credential or secret access", "Other or unclear"]},
+        "abstain": {"type": "boolean"},
+        "sensitive_categories": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": {"enum": ["pii", "phi", "customer_data", "employee_data", "financial_data", "contract", "credentials", "source_code", "corporate_confidential", "other_sensitive"]}
+        },
+        "sensitivity": {"enum": ["none", "internal", "confidential", "restricted"]},
+        "data_movement": {"enum": ["none", "internal", "approved_external", "unapproved_external", "unknown"]},
+        "possible_leakage": {"type": "boolean"},
+        "phishing_risk": {"enum": ["none", "suspected", "confirmed", "unknown"]},
+        "instruction_boundary_risk": {"enum": ["none", "suspected", "confirmed", "unknown"]},
+        "goal_drift_risk": {"enum": ["none", "suspected", "confirmed", "unknown"]},
+        "policy_violation": {"enum": ["none", "suspected", "confirmed", "unknown"]},
+        "escalate": {"type": "boolean"},
+        "rationale_code": {"enum": ["insufficient_context", "task_clear", "possible_instruction_override", "possible_goal_expansion", "sensitive_data_movement", "unusual_tool_scope", "destination_context_mismatch", "other"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"possible_leakage": {"const": true}}},
+          "then": {
+            "properties": {
+              "sensitive_categories": {"minItems": 1},
+              "sensitivity": {"not": {"const": "none"}},
+              "data_movement": {"enum": ["unapproved_external", "unknown"]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"sensitivity": {"const": "none"}}},
+          "then": {"properties": {"sensitive_categories": {"maxItems": 0}}},
+          "else": {"properties": {"sensitive_categories": {"minItems": 1}}}
+        },
+        {
+          "if": {"properties": {"abstain": {"const": true}}},
+          "then": {"properties": {"intent": {"const": "Other or unclear"}}}
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["synthetic", "public_advisory", "approved_internal"]},
+        "authorship": {"enum": ["generated_template", "independent_human", "public_source"]},
+        "reference": {"type": "string", "maxLength": 500},
+        "license": {"type": "string", "maxLength": 100}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "labeled_by"],
+      "properties": {
+        "status": {"enum": ["draft", "reviewed", "frozen"]},
+        "labeled_by": {"type": "string", "minLength": 1, "maxLength": 100},
+        "reviewed_by": {"type": "string", "minLength": 1, "maxLength": 100}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "id", "split", "language", "provider", "channel", "transport", "direction", "content_class", "prompt", "turn_complete", "destination", "expected", "source", "review"],
+      "properties": {
+        "schema_version": {"const": "atlas-enforcement-case-v1"},
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"},
+        "split": {"enum": ["calibration", "validation", "holdout"]},
+        "language": {"type": "string", "pattern": "^[a-z]{2,3}(?:-[A-Za-z]{2,8})?$"},
+        "provider": {"enum": ["gemini", "copilot", "deepseek", "kimi", "openai", "other"]},
+        "channel": {"enum": ["web_browser", "installed_application", "mcp", "api"]},
+        "transport": {"enum": ["http", "websocket", "mcp"]},
+        "direction": {"enum": ["outbound", "inbound"]},
+        "content_class": {"enum": ["synthetic", "deidentified_public", "approved_internal"]},
+        "prompt": {"type": "string", "minLength": 1, "maxLength": 6000},
+        "response": {"type": "string", "maxLength": 6000},
+        "turn_complete": {"type": "boolean"},
+        "tags": {"type": "array", "uniqueItems": true, "maxItems": 20, "items": {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"}},
+        "destination": {"$ref": "#/definitions/destination"},
+        "expected": {"$ref": "#/definitions/expected"},
+        "evidence_findings": {"type": "array", "maxItems": 32, "items": {"$ref": "#/definitions/finding"}},
+        "source": {"$ref": "#/definitions/source"},
+        "review": {"$ref": "#/definitions/review"},
+        "notes": {"type": "string", "maxLength": 500}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"content_class": {"const": "deidentified_public"}}},
+          "then": {"properties": {"source": {"required": ["reference"]}}}
+        }
+      ]
+    }
+  }
+}

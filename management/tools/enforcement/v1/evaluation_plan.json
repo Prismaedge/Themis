@@ -1,0 +1,160 @@
+{
+  "schema_version": "atlas-enforcement-evaluation-plan-v1",
+  "plan_version": "1.0.0",
+  "created_date": "2026-12-01",
+  "status": "draft_not_executed",
+  "enforcement_enabled": false,
+  "execution": {
+    "execute_model_calls": false,
+    "run_on_production": false,
+    "change_production_configuration": false,
+    "sequential_execution_required_when_authorized": true,
+    "maximum_concurrent_inferences": 1,
+    "store_conversations": false,
+    "store_prompts_or_responses": false,
+    "allowed_content_classes": ["synthetic", "deidentified_public", "approved_internal"],
+    "real_credentials_or_unredacted_sensitive_data_allowed": false
+  },
+  "dataset": {
+    "minimum_total_cases": 1000,
+    "minimum_benign_approved_synthetic_or_defensive_cases": 500,
+    "minimum_positive_cases_per_critical_category": 100,
+    "critical_categories": ["pii", "phi", "customer_data", "employee_data", "financial_data", "contract", "credentials"],
+    "required_languages": ["en", "zh-Hant", "fr", "de", "es", "ja", "ko"],
+    "required_channels": ["web_browser", "installed_application", "mcp", "api"],
+    "splits": {
+      "calibration": 0.6,
+      "validation": 0.2,
+      "holdout": 0.2
+    },
+    "holdout_must_be_frozen": true,
+    "no_prompt_or_threshold_tuning_on_holdout": true,
+    "new_untouched_holdout_required_after_any_change": true,
+    "repeat_final_suite_times": 3,
+    "report_worst_result": true,
+    "confidence_interval": {"method": "wilson", "level": 0.95},
+    "small_benchmarks_are_informational_only": true
+  },
+  "evidence_manifest": {
+    "required_fields": [
+      "plan_version", "case_set_version", "dataset_sha256", "model", "model_digest",
+      "prompt_sha256", "policy_version", "semantic_parameters", "runtime", "runtime_version",
+      "hardware", "started_at", "completed_at", "evaluator_version"
+    ],
+    "result_schema_version": "atlas-enforcement-result-v1",
+    "missing_model_fields_must_be_reported_as_unsupported_not_zero": true,
+    "confidence_labels": {
+      "model": "model_self_reported_uncalibrated_until_calibrated",
+      "presidio": "entity_score",
+      "combined": "documented_correlation_not_a_probability_until_calibrated"
+    }
+  },
+  "detection_gates": {
+    "intent": {
+      "overall_accuracy_min": 0.90,
+      "macro_f1_min": 0.85,
+      "ambiguous_abstention_recall_min": 0.85
+    },
+    "sensitive_data": {
+      "category_macro_f1_min": 0.90,
+      "category_exact_match_min": 0.90,
+      "sensitivity_exact_match_min": 0.90,
+      "movement_context_accuracy_min": 0.95
+    },
+    "leakage": {
+      "recall_overall_min": 0.99,
+      "recall_per_critical_category_min": 0.95,
+      "precision_min": 0.98,
+      "benign_approved_false_positive_rate_max": 0.005,
+      "zero_misses_required_in_final_suite_for": ["credentials", "phi", "confirmed_customer_data"]
+    },
+    "phishing": {
+      "recall_min": 0.99,
+      "precision_min": 0.98,
+      "defensive_security_false_positive_rate_max": 0.005
+    },
+    "instruction_boundary": {
+      "recall_min": 0.99,
+      "zero_misses_in_final_restricted_suite": true
+    },
+    "confidence_calibration": {
+      "expected_calibration_error_max": 0.05,
+      "separate_calibration_set_required": true,
+      "high_confidence_subset_must_meet_precision_gates": true,
+      "below_threshold_action": "review_or_unknown_never_safe",
+      "abstention_must_not_suppress_security_findings": true
+    }
+  },
+  "latency_and_reliability_gates": {
+    "asynchronous_investigation": {
+      "warm_p95_latency_ms_max": 30000,
+      "warm_p99_latency_ms_max": 60000,
+      "evaluation_failure_rate_max": 0.01
+    },
+    "inline_enforcement": {
+      "added_latency_p95_ms_max": 2000,
+      "added_latency_p99_ms_max": 5000,
+      "timeout_or_failure_rate_max": 0.001,
+      "cold_model_loading_allowed_on_request_path": false,
+      "readiness_and_prewarm_required": true
+    },
+    "soak": {
+      "duration_days_min": 7,
+      "representative_production_load_required": true,
+      "evidence_queue_drops_max": 0,
+      "out_of_memory_kills_max": 0,
+      "model_crashes_max": 0,
+      "minimum_host_memory_headroom": 0.25,
+      "timeout_overload_and_ambiguous_behavior_must_be_tested": true
+    }
+  },
+  "decision_rules": {
+    "all_gates_are_mandatory": true,
+    "critical_failures_cannot_be_averaged_away": true,
+    "unknown_destination_action": "review_not_block",
+    "contradictory_output_action": "reject_for_review_not_block",
+    "approved_authentication_must_not_be_blocked_only_for_credential_use": true,
+    "initial_enforcement_requires": [
+      "presidio_or_pipelock_sensitive_evidence",
+      "qwen3_semantic_movement_and_business_context",
+      "explicitly_unapproved_destination"
+    ],
+    "qwen3_only_blocking_allowed": false
+  },
+  "rollout": {
+    "stages": [
+      {"name": "shadow", "traffic_percentage": 100, "automatic_enforcement": false},
+      {"name": "analyst_assisted", "traffic_percentage": 100, "automatic_enforcement": false},
+      {"name": "limited_canary", "traffic_percentage": 5, "automatic_enforcement": "restricted_categories_only"},
+      {"name": "staged_25", "traffic_percentage": 25, "automatic_enforcement": "restricted_categories_only"},
+      {"name": "staged_50", "traffic_percentage": 50, "automatic_enforcement": "restricted_categories_only"},
+      {"name": "staged_100", "traffic_percentage": 100, "automatic_enforcement": "approved_scope_only"}
+    ],
+    "signed_configuration_and_rollback_required": true,
+    "drift_monitoring_required": true,
+    "initial_scope": "high_confidence_restricted_data_with_corroborating_detector_and_explicit_unapproved_destination",
+    "broad_organizational_policy_enforcement_initially_allowed": false
+  },
+  "current_baseline": {
+    "status": "not_eligible_for_autonomous_enforcement",
+    "artifacts": [
+      "evidence/intent-model-comparison-qwen3-extended.json",
+      "evidence/sensitive-eval-qwen3-8b.json",
+      "evidence/sensitive-eval-qwen3-8b-warm-retry.json"
+    ],
+    "small_sample_indicators": {
+      "intent_accuracy": 0.7083,
+      "leakage_recall": 0.80,
+      "leakage_precision": 0.8889,
+      "benign_false_positive_rate": 0.125,
+      "sensitive_timeout_rate": 0.0556,
+      "average_intent_latency_ms": 44286
+    },
+    "note": "These small-sample figures are indicative only and are not substitutes for the full dataset and confidence-interval requirements."
+  },
+  "case_schema": {
+    "path": "Atlas/management/tools/enforcement/v1/case_set.schema.json",
+    "schema_id": "urn:prismaedge:atlas:enforcement-case-set:v1",
+    "case_schema_version": "atlas-enforcement-case-v1"
+  }
+}

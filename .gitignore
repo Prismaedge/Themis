@@ -5,6 +5,7 @@ management/dist/
 management/downloads/
 management/node_modules/
 remote-deploy/
+analysis/
 
 # Local management state and secrets
 management/data/

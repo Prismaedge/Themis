@@ -30,9 +30,14 @@ func newLocalInspectionServer(listen string, engine *atlas.Engine, opts *agentFl
 		if local.Paused() {
 			status = "paused"
 		}
+		service := "atlas-agent"
+		if opts.gatewayMode {
+			service = "atlas-gateway"
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
-			"status": status, "service": "atlas-agent", "version": agentVersion,
+			"status": status, "service": service, "version": agentVersion,
 			"policy_hash": engine.PolicyHash(), "management_server": local.managementURL,
+			"gateway_proxy": opts.gatewayProxy, "local_mediation": opts.browserListen != "" && opts.gatewayProxy == "",
 		})
 	})
 	mux.HandleFunc("POST /v1/inspect", func(w http.ResponseWriter, r *http.Request) {

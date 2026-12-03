@@ -1,9 +1,21 @@
 import http from 'node:http'
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs'
+import { readFile, writeFile, appendFile, mkdir, rename } from 'node:fs/promises'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, createReadStream } from 'node:fs'
+import readline from 'node:readline'
 import path from 'node:path'
 import { timingSafeEqual, generateKeyPairSync, sign as signPayload, createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { stageConversationImport } from './conversation_import.mjs'
+import { ensureConnectionProfiles, signedConnectionProfiles, updateConnectionProfile } from './connection_profiles.mjs'
+import { shadowInventory } from './shadow_inventory.mjs'
+import { buildSessions } from './sessions.mjs'
+import { buildBehavior } from './behavior.mjs'
+import { getPresidioSettings, updatePresidioSettings } from './presidio_settings.mjs'
+import { getGuardrailSettings, updateGuardrailSettings } from './guardrail_settings.mjs'
+import { presidioCatalog } from './presidio_entities.mjs'
+import { incidentPage } from './incidents.mjs'
+import { createProductionStore } from './persistence.mjs'
+import { shouldReplaceIntent } from './intent_merge.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.ATLAS_DATA_DIR || path.join(root, 'data')
@@ -14,7 +26,20 @@ const port = Number(process.env.ATLAS_MANAGEMENT_PORT || 8787)
 const host = process.env.ATLAS_MANAGEMENT_HOST || '127.0.0.1'
 const allowedOrigin = process.env.ATLAS_ALLOWED_ORIGIN || ''
 const managementToken = process.env.ATLAS_MANAGEMENT_TOKEN || ''
+const eventsFile = path.join(dataDir, 'events.jsonl')
+const productionStore = createProductionStore()
+// Overview renders only the latest eight; keep the initial event window bounded.
+const maxBootstrapEvents = 200
+let cachedStore
+let pendingEvents = []
+let lastEventCount = 0
+let eventLogReady = false
+let persistScheduled = false
 let writeChain = Promise.resolve()
+let projectionRevision = 0
+let bootstrapCache = { revision: -1, value: null }
+let sessionHistoryCache = { revision: -1, value: null }
+let behaviorCache = { key: '', value: null }
 
 function ensureUpdateKeys() {
   mkdirSync(dataDir, { recursive: true })
@@ -25,6 +50,10 @@ function ensureUpdateKeys() {
     writeFileSync(privatePath, pair.privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 })
     writeFileSync(publicPath, pair.publicKey.export({ type: 'spki', format: 'pem' }), { mode: 0o644 })
   }
+  if (process.env.ATLAS_PUBLIC_KEY_DIR) {
+    mkdirSync(process.env.ATLAS_PUBLIC_KEY_DIR, { recursive: true })
+    writeFileSync(path.join(process.env.ATLAS_PUBLIC_KEY_DIR, 'agent-update-public.pem'), readFileSync(publicPath), { mode: 0o644 })
+  }
   return { privateKeyPem: readFileSync(privatePath, 'utf8'), publicKeyPem: readFileSync(publicPath, 'utf8') }
 }
 const updateKeys = ensureUpdateKeys()
@@ -32,7 +61,7 @@ const updateKeys = ensureUpdateKeys()
 function agentUpdateManifest() {
   const relativeUrl = '/downloads/agent/atlas-agent.exe'
   const binaryPath = path.join(downloadDir, 'agent', 'atlas-agent.exe')
-  const version = process.env.ATLAS_AGENT_VERSION || '0.1.1'
+  const version = process.env.ATLAS_AGENT_VERSION || '0.1.10'
   const sha256 = createHash('sha256').update(readFileSync(binaryPath)).digest('hex')
   const payload = `${version}\n${relativeUrl}\n${sha256}`
   return {
@@ -44,10 +73,14 @@ function agentUpdateManifest() {
 
 function signedPolicyManifest(store) {
   const policies = store.policies.map((policy) => ({ id: policy.id, enabled: policy.enabled, action: policy.action }))
-  const version = store.policies.reduce((latest, policy) => policy.updated_at > latest ? policy.updated_at : latest, '')
+  const profiles = signedConnectionProfiles(store)
+  const version = [...store.policies, ...ensureConnectionProfiles(store)].reduce((latest, item) => item.updated_at > latest ? item.updated_at : latest, '')
   const payload = `${version}\n${JSON.stringify(policies)}`
+  const profilesPayload = `${version}\n${JSON.stringify(profiles)}`
   return {
     version, policies, payload,
+    profiles, profiles_payload: profilesPayload,
+    profiles_signature: signPayload(null, Buffer.from(profilesPayload), updateKeys.privateKeyPem).toString('base64'),
     signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
     signature_algorithm: 'ed25519',
   }
@@ -97,60 +130,126 @@ const seed = () => ({
   ],
 })
 
-async function load() {
-  if (!existsSync(dataFile)) {
-    const initial = seed()
-    await mkdir(dataDir, { recursive: true })
-    await writeFile(dataFile, JSON.stringify(initial, null, 2))
-    return initial
+async function readEventLog() {
+  if (!existsSync(eventsFile)) return []
+  const events = []
+  let invalidRecords = 0
+  const input = createReadStream(eventsFile, { encoding: 'utf8' })
+  const lines = readline.createInterface({ input, crlfDelay: Infinity })
+  for await (const line of lines) {
+    if (!line.trim()) continue
+    try {
+      const event = JSON.parse(line)
+      if (typeof event.event_id !== 'string' || !event.event_id || !event.decision || typeof event.occurred_at !== 'string') invalidRecords += 1
+      else events.push(event)
+    } catch {
+      // A crash can leave one torn final record. Keep valid history available
+      // without logging the malformed payload or preventing service startup.
+      invalidRecords += 1
+    }
   }
-  return JSON.parse(await readFile(dataFile, 'utf8'))
+  if (invalidRecords) console.warn(JSON.stringify({ event: 'event_log_recovery', invalid_records: invalidRecords }))
+  return events
+}
+
+async function writeAtomic(file, content) {
+  const temporary = `${file}.${process.pid}.tmp`
+  await writeFile(temporary, content)
+  await rename(temporary, file)
+}
+
+async function load() {
+  if (cachedStore) return cachedStore
+  let store
+  if (!existsSync(dataFile)) {
+    store = seed()
+    await mkdir(dataDir, { recursive: true })
+    await writeAtomic(dataFile, JSON.stringify(store, null, 2))
+  } else {
+    store = JSON.parse(await readFile(dataFile, 'utf8'))
+  }
+  const baseEvents = Array.isArray(store.events) ? store.events : []
+  const logEvents = await readEventLog()
+  const merged = new Map([...baseEvents, ...logEvents].map((event) => [event.event_id, event]))
+  const logIDs = new Set(logEvents.map((event) => event.event_id))
+  store.events = [...merged.values()]
+  if (productionStore) {
+    store = await productionStore.load(store)
+    pendingEvents = []
+  } else {
+    pendingEvents = baseEvents.filter((event) => !logIDs.has(event.event_id))
+  }
+  cachedStore = store
+  lastEventCount = store.events.length
+  eventLogReady = existsSync(eventsFile)
+  return cachedStore
+}
+
+function schedulePersist() {
+  if (persistScheduled) return
+  persistScheduled = true
+  writeChain = writeChain.catch(() => {}).then(() => new Promise((resolve) => setTimeout(resolve, 250))).then(async () => {
+    const batch = pendingEvents
+    pendingEvents = []
+    try {
+      if (productionStore) {
+        await productionStore.save(cachedStore, batch)
+        return
+      }
+      await mkdir(dataDir, { recursive: true })
+      // History is durable before metadata is replaced. If the process stops
+      // during migration, the old snapshot and append-only log can still merge.
+      if (batch.length) {
+        const lines = `${batch.map((event) => JSON.stringify(event)).join('\n')}\n`
+        if (eventLogReady) await appendFile(eventsFile, lines)
+        else await writeFile(eventsFile, lines)
+        eventLogReady = true
+      }
+      // Metadata stays small; event history is appended separately, never rewritten.
+      await writeAtomic(dataFile, JSON.stringify({ ...cachedStore, events: [] }, null, 2))
+    } catch (error) {
+      pendingEvents.unshift(...batch)
+      throw error
+    } finally {
+      persistScheduled = false
+      if (pendingEvents.length) schedulePersist()
+    }
+  })
 }
 
 function persist(store) {
+  cachedStore = store
+  if (store.events.length > lastEventCount) {
+    pendingEvents.push(...store.events.slice(lastEventCount))
+    lastEventCount = store.events.length
+  }
   store.updated_at = new Date().toISOString()
-  writeChain = writeChain.then(() => writeFile(dataFile, JSON.stringify(store, null, 2)))
+  projectionRevision += 1
+  schedulePersist()
   return writeChain
 }
 
-function incidentView(event) {
-  const finding = event.decision.findings[0]
-  return {
-    id: `INC-${event.event_id.replace('evt-', '').padStart(4, '0')}`,
-    event_id: event.event_id,
-    title: finding?.kind === 'prompt_injection' ? 'Prompt injection blocked' : finding?.kind === 'tool_poison' ? 'MCP tool poisoning blocked' : finding?.kind === 'pii' ? 'PII redacted before delivery' : 'Secret egress blocked',
-    provider: event.decision.attribution.provider,
-    endpoint_id: event.endpoint_id,
-    severity: finding?.severity || 'high',
-    status: 'open',
-    occurred_at: event.occurred_at,
-    session_id: event.decision.session_id,
-    kind: finding?.kind || 'security',
-  }
+function eventFindingKey(finding) {
+  return [finding.source, finding.kind, finding.rule_id, finding.description].join('\u0000')
 }
 
-function conversations(store) {
-  const groups = new Map()
-  for (const event of store.events) {
-    const d = event.decision
-    const existing = groups.get(d.session_id) || {
-      id: d.session_id, provider: d.attribution.provider, endpoint_id: event.endpoint_id,
-      started_at: event.occurred_at, last_seen: event.occurred_at, messages: [], verdicts: [],
-    }
-    if (!existing.messages.some((message) => message.source_id === d.id && message.direction === d.direction)) {
-      existing.messages.push({ id: event.event_id, source_id: d.id, direction: d.direction, occurred_at: event.occurred_at, verdict: d.verdict, content: event.redacted_text || '[Metadata retained; conversation content export disabled]' })
-    }
-    existing.verdicts.push(d.verdict)
-    if (event.occurred_at < existing.started_at) existing.started_at = event.occurred_at
-    if (event.occurred_at > existing.last_seen) existing.last_seen = event.occurred_at
-    groups.set(d.session_id, existing)
-  }
-  return [...groups.values()].sort((a, b) => b.last_seen.localeCompare(a.last_seen))
+function mergeEventEvidence(existing, incoming) {
+  const current = existing.decision
+  current.findings ||= []
+  const seen = new Set(current.findings.map(eventFindingKey))
+  const additions = (incoming.decision.findings || []).filter((finding) => !seen.has(eventFindingKey(finding)))
+  const replaceIntent = shouldReplaceIntent(current.intent, incoming.decision.intent)
+  if (!additions.length && !(incoming.redacted_text && !existing.redacted_text) && !incoming.decision.coverage?.note?.includes('Server-side') && !replaceIntent) return false
+  current.findings.push(...additions)
+  if (incoming.redacted_text && !existing.redacted_text) existing.redacted_text = incoming.redacted_text
+  if (incoming.decision.coverage?.note?.includes('Server-side')) current.coverage.note = incoming.decision.coverage.note
+  if (replaceIntent) current.intent = incoming.decision.intent
+  return true
 }
 
 function metrics(store) {
   const recent = store.events.filter((e) => Date.parse(e.occurred_at) >= Date.now() - 24 * 3600_000)
-  const shadow = new Set(recent.filter((e) => e.decision.attribution.shadow_ai).map((e) => `${e.endpoint_id}:${e.decision.attribution.provider}`))
+  const shadow = new Set(recent.filter((e) => e.decision.attribution.shadow_ai).map((e) => `${e.endpoint_id}:${e.decision.attribution.provider}:${e.decision.attribution.service_name || ''}`))
   const incidents = store.events.filter((e) => e.decision.verdict === 'block' || e.decision.verdict === 'redact')
   const resolved = new Set((store.resolved_incidents || []).map((i) => i.event_id))
   const hours = Array.from({ length: 12 }, (_, index) => {
@@ -218,24 +317,58 @@ function behaviorAnalytics(store) {
   }).sort((a, b) => b.score - a.score || b.last_seen.localeCompare(a.last_seen))
 }
 
+function integrationStatus(store) {
+  const latest = new Map()
+  const counts = new Map()
+  for (const event of store.events) {
+    for (const finding of event.decision.findings || []) {
+      if (finding.kind !== 'analyzer_unavailable' || !['presidio', 'ai_guardrail'].includes(finding.source)) continue
+      latest.set(finding.source, !latest.has(finding.source) || event.occurred_at > latest.get(finding.source) ? event.occurred_at : latest.get(finding.source))
+      counts.set(finding.source, (counts.get(finding.source) || 0) + 1)
+    }
+  }
+  const withWarning = (name, source, detail, readyStatus = 'ready') => {
+    const timestamp = latest.get(source)
+    const degraded = timestamp && Date.parse(timestamp) >= Date.now() - 15 * 60_000
+    return { name, status: degraded ? 'degraded' : readyStatus, detail: timestamp ? `${detail} Latest analyzer warning: ${timestamp}; ${counts.get(source)} warning(s) retained.` : detail }
+  }
+  return [
+    { name: 'Pipelock central gateway', status: 'active', detail: 'Server-side HTTP, MCP, WebSocket mediation and signed policies' },
+    { name: 'AI Firewall', status: 'ready', detail: 'Analyzer-only orchestration, finding correlation, and privacy-safe evidence delivery; no duplicate Pipelock rescanning.' },
+    withWarning('AI Guardrail', 'ai_guardrail', 'Independent semantic challenger in observation-only shadow mode; no duplicate Pipelock scanning.', 'shadow'),
+    withWarning('Microsoft Presidio', 'presidio', 'PII detection and local redaction adapter.'),
+  ]
+}
+
+function sessionHistory(store) {
+  if (sessionHistoryCache.revision !== projectionRevision) sessionHistoryCache = { revision: projectionRevision, value: buildSessions(store.events) }
+  return sessionHistoryCache.value
+}
+
+function withoutMessages(items) {
+  return items.map(({ messages, ...item }) => item)
+}
+
 function bootstrap(store) {
-  const resolved = new Map((store.resolved_incidents || []).map((i) => [i.event_id, i]))
-  return {
+  if (bootstrapCache.revision === projectionRevision) return bootstrapCache.value
+  const value = {
     updated_at: store.updated_at,
     metrics: metrics(store),
     behavior: behaviorAnalytics(store),
-    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)),
-    incidents: store.events.filter((e) => e.decision.verdict === 'block' || e.decision.verdict === 'redact').map(incidentView).map((i) => resolved.get(i.event_id) || i),
+    shadow_ai_inventory: shadowInventory(store),
+    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents),
+    incident_page: incidentPage(store, { status: 'open', page: 1, pageSize: 50 }, projectionRevision),
     policies: store.policies,
+    presidio_settings: getPresidioSettings(store),
+    guardrail_settings: getGuardrailSettings(store),
+    connection_profiles: ensureConnectionProfiles(store),
     endpoints: store.endpoints,
-    conversations: conversations(store),
-    integrations: [
-      { name: 'Pipelock core', status: 'active', detail: 'HTTP, MCP, WebSocket mediation and signed rules' },
-      { name: 'AI Firewall', status: 'ready', detail: 'Privacy-safe event analysis adapter' },
-      { name: 'AI Guardrail', status: 'ready', detail: 'Configurable inline verdict endpoint' },
-      { name: 'Microsoft Presidio', status: 'ready', detail: 'PII detection and local redaction adapter' },
-    ],
+    sessions: withoutMessages(sessionHistory(store)),
+    gateway: { proxy_url: process.env.ATLAS_GATEWAY_PROXY || '', ca_download: '/api/gateway/ca', inspection: 'central' },
+    integrations: integrationStatus(store),
   }
+  bootstrapCache = { revision: projectionRevision, value }
+  return value
 }
 
 function cors(res) {
@@ -335,9 +468,35 @@ const server = http.createServer(async (req, res) => {
       res.end(updateKeys.publicKeyPem); return
     }
     if (req.method === 'GET' && url.pathname === '/api/agent/manifest') { json(res, 200, agentUpdateManifest()); return }
+    if (req.method === 'GET' && url.pathname === '/api/gateway/ca') {
+      const caFile = process.env.ATLAS_GATEWAY_CA_FILE || path.join(downloadDir, 'Atlas-Gateway-CA.pem')
+      try {
+        const certificate = await readFile(caFile)
+        res.writeHead(200, { 'Content-Type': 'application/x-pem-file', 'Content-Disposition': 'attachment; filename="Atlas-Gateway-CA.pem"', 'Content-Length': certificate.length })
+        res.end(certificate)
+      } catch { json(res, 503, { error: 'gateway CA is not ready; start the central gateway first' }) }
+      return
+    }
     const store = await load()
     if (req.method === 'GET' && url.pathname === '/api/policies/signed') { json(res, 200, signedPolicyManifest(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }
+    if (req.method === 'GET' && url.pathname === '/api/behavior') {
+      const filters = Object.fromEntries(['provider', 'endpoint_id', 'intent', 'classification', 'destination', 'severity'].map((key) => [key, url.searchParams.get(key) || '']))
+      const cacheKey = `${projectionRevision}:${JSON.stringify(filters)}`
+      if (behaviorCache.key !== cacheKey) behaviorCache = { key: cacheKey, value: buildBehavior(store.events, filters) }
+      json(res, 200, behaviorCache.value); return
+    }
+    const historyMatch = url.pathname.match(/^\/api\/(sessions|conversations)\/([^/]+)$/)
+    if (req.method === 'GET' && historyMatch) {
+      const endpointID = url.searchParams.get('endpoint_id')
+      if (!endpointID) { json(res, 400, { error: 'endpoint_id is required' }); return }
+      const id = decodeURIComponent(historyMatch[2])
+      // Legacy conversation detail is an alias of the canonical Session DTO.
+      // It retains the same redacted messages and adds optional Session evidence.
+      const record = sessionHistory(store).find((item) => item.id === id && item.endpoint_id === endpointID)
+      if (!record) { json(res, 404, { error: 'session not found' }); return }
+      json(res, 200, record); return
+    }
     if (req.method === 'POST' && url.pathname === '/api/endpoints/heartbeat') {
       const heartbeat = await body(req)
       if (!heartbeat.endpoint_id) { json(res, 400, { error: 'endpoint_id is required' }); return }
@@ -345,14 +504,67 @@ const server = http.createServer(async (req, res) => {
       await persist(store)
       json(res, 202, { accepted: true, endpoint_id: endpoint.id }); return
     }
+    if (req.method === 'POST' && url.pathname === '/api/conversations/import') {
+      try {
+        const payload = await body(req)
+        const result = stageConversationImport(store, payload)
+        if (result.imported) await persist(store)
+        json(res, result.imported ? 202 : 200, { accepted: true, ...result }); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid conversation import' }); return
+      }
+    }
     if (req.method === 'POST' && url.pathname === '/api/events') {
       const event = await body(req)
       if (!event.event_id || !event.endpoint_id || !event.decision?.verdict || !event.decision?.attribution?.provider) { json(res, 400, { error: 'event_id, endpoint_id, decision.verdict and provider are required' }); return }
-      if (store.events.some((item) => item.event_id === event.event_id)) { json(res, 200, { accepted: true, duplicate: true }); return }
+      const existing = store.events.find((item) => item.event_id === event.event_id)
+      if (existing) {
+        if (!mergeEventEvidence(existing, event)) { json(res, 200, { accepted: true, duplicate: true }); return }
+        // Append the enriched event version so restart recovery keeps the analysis.
+        pendingEvents.push(existing)
+        await persist(store)
+        json(res, 202, { accepted: true, duplicate: true, enriched: true, event_id: existing.event_id }); return
+      }
       store.events.push(event)
       registerEndpoint(store, { endpoint_id: event.endpoint_id, last_seen: event.occurred_at, policy_hash: event.policy_hash, coverage: `${String(event.decision.transport).toUpperCase()} mediated inspection` })
       await persist(store)
       json(res, 202, { accepted: true, event_id: event.event_id }); return
+    }
+    if (req.method === 'GET' && url.pathname === '/api/presidio/catalog') { json(res, 200, presidioCatalog); return }
+    if (req.method === 'GET' && url.pathname === '/api/presidio/settings') { json(res, 200, getPresidioSettings(store)); return }
+    if (req.method === 'PATCH' && url.pathname === '/api/presidio/settings') {
+      try {
+        const settings = await updatePresidioSettings(store, await body(req), {
+          endpoint: process.env.ATLAS_FIREWALL_CONFIG_URL || 'http://firewall:8765/api/presidio/config', token: managementToken,
+        })
+        await persist(store)
+        json(res, 200, settings); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid Presidio settings' }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/guardrail/settings') { json(res, 200, getGuardrailSettings(store)); return }
+    if (req.method === 'PATCH' && url.pathname === '/api/guardrail/settings') {
+      try {
+        const settings = await updateGuardrailSettings(store, await body(req), {
+          endpoint: process.env.ATLAS_GUARDRAIL_CONFIG_URL || 'http://guardrail:9080/api/guardrail/config', token: managementToken,
+        })
+        await persist(store)
+        json(res, 200, settings); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid Guardrail settings' }); return
+      }
+    }
+    const profileMatch = url.pathname.match(/^\/api\/connection-profiles\/([a-z0-9-]+)$/)
+    if (req.method === 'PATCH' && profileMatch) {
+      try {
+        const profile = updateConnectionProfile(store, profileMatch[1], await body(req))
+        if (!profile) { json(res, 404, { error: 'connection profile not found' }); return }
+        await persist(store)
+        json(res, 200, profile); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid connection profile' }); return
+      }
     }
     const policyMatch = url.pathname.match(/^\/api\/policies\/([a-z0-9-]+)$/)
     if (req.method === 'PATCH' && policyMatch) {
@@ -366,9 +578,19 @@ const server = http.createServer(async (req, res) => {
       await persist(store)
       json(res, 200, policy); return
     }
+    if (req.method === 'GET' && url.pathname === '/api/incidents') {
+      try {
+        const page = Number(url.searchParams.get('page') || 1)
+        const pageSize = Number(url.searchParams.get('page_size') || 50)
+        if (!Number.isInteger(page) || !Number.isInteger(pageSize)) { json(res, 400, { error: 'page and page_size must be integers' }); return }
+        json(res, 200, incidentPage(store, { status: url.searchParams.get('status') || 'open', query: url.searchParams.get('query') || '', page, pageSize }, projectionRevision)); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid incident query' }); return
+      }
+    }
     const incidentMatch = url.pathname.match(/^\/api\/incidents\/(INC-[A-Za-z0-9-]+)\/resolve$/)
     if (req.method === 'POST' && incidentMatch) {
-      const incident = bootstrap(store).incidents.find((i) => i.id === incidentMatch[1])
+      const incident = incidentPage(store, { status: 'all', query: incidentMatch[1], page: 1, pageSize: 100 }, projectionRevision).items.find((item) => item.id === incidentMatch[1])
       if (!incident) { json(res, 404, { error: 'incident not found' }); return }
       store.resolved_incidents ||= []
       if (!store.resolved_incidents.some((i) => i.event_id === incident.event_id)) store.resolved_incidents.push({ ...incident, status: 'resolved', resolved_at: new Date().toISOString() })
@@ -380,5 +602,12 @@ const server = http.createServer(async (req, res) => {
     json(res, 500, { error: error instanceof Error ? error.message : 'server error' })
   }
 })
+
+try {
+  await load()
+} catch (error) {
+  console.error(JSON.stringify({ event: 'management_startup_failed', code: error?.code || error?.name || 'startup_error' }))
+  process.exit(1)
+}
 
 server.listen(port, host, () => console.log(`Atlas Management listening on http://${host}:${port}`))

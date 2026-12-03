@@ -24,5 +24,3 @@ internal/sandbox/child_failure_modes_integration_test.go 1
 internal/sandbox/landlock_test.go 1
 internal/sandbox/seccomp_thread_linux_amd64_test.go 2
 internal/serviceenv/system_linux_test.go 1
-scripts/homebrew_tap_preflight_test.go 1
-scripts/release-verifier-fixture_test.go 2

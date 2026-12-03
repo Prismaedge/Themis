@@ -31,7 +31,7 @@ The Inno Setup package includes the signed agent, published rules, tray launcher
 
 `-CreateTestCertificate` uses a self-signed certificate named `Atlas Test Code Signing`. The package is signed, but Windows reports its publisher as untrusted until the exported test certificate is explicitly trusted. Use an organization OV/EV certificate for production instead; do not distribute the test private key.
 
-The output is `installer/output/Atlas-Endpoint-Agent-0.1.1-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
+The output is `installer/output/Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
 
 ## Install the local inspection agent
 
@@ -61,7 +61,7 @@ The tray menu displays:
 - Canonical active policy hash as the policy version identifier.
 - Pause/resume and quit controls.
 
-Pausing returns HTTP 503 with code `agent_paused` for new inspection calls. It does not silently allow requests and does not pause a separately running Pipelock proxy.
+In central-gateway mode, pausing disables this Windows user's gateway proxy setting; resume restores the configured gateway. Other endpoints and the shared gateway are unaffected. Local `/v1/inspect` calls also return HTTP 503 with code `agent_paused` while paused.
 
 Check health from an elevated local session:
 
@@ -89,11 +89,13 @@ $headers = @{ Authorization = "Bearer $($config.api_token)" }
 Invoke-RestMethod -Uri http://127.0.0.1:8765/v1/inspect -Method Post -Headers $headers -ContentType application/json -Body '{"transport":"http","direction":"outbound","host":"gemini.google.com","text":"benign test"}'
 ```
 
-## Browser mediation
+## Central gateway mediation
 
-By default, setup provisions a per-device Pipelock CA, adds its public certificate to the Windows root trust store, and sets the current user's Windows proxy to `127.0.0.1:8888`. The tray process starts Pipelock's forward proxy with TLS interception and exports privacy-safe decisions to Atlas Engine's evidence sinks. Pause inspection activates Pipelock's deny-all control for browser traffic.
+Version 0.1.10 enrolls Windows into the central gateway at `10.128.1.93:8888`. The installer downloads the public gateway CA through authenticated Management, verifies its Atlas identity, adds it to the machine root trust store, and sets the current user's Windows proxy. Local Pipelock mediation and local CA generation are disabled in this mode; the endpoint retains only tray/status, heartbeat, update, and enrollment functions.
 
-Use `-DisableBrowserMediation` for API-only installation. Uninstall restores the previous Windows proxy settings. Restart Chrome or Edge after installation if it has an existing direct connection. Direct/unmediated connections and configured TLS passthrough domains remain outside content-inspection coverage.
+Pause/resume changes the current user's gateway proxy enrollment. It does not stop the shared gateway or affect other endpoints. Use `-DisableBrowserMediation` for heartbeat/API-only installation. Uninstall restores the original proxy settings, including across upgrades, and removes the gateway CA by thumbprint. Restart Chrome or Edge after enrollment.
+
+The gateway runs signed Pipelock policy, provider attribution, TLS interception, and privacy-safe evidence export on `10.128.1.93`. Presidio and Guardrail analysis is asynchronous on the server. Microsoft authentication and other explicitly configured passthrough hosts remain outside HTTPS content inspection; direct/unmediated connections are also outside coverage.
 
 Pipelock's standalone mediation commands remain available:
 
@@ -108,7 +110,7 @@ Review the selected Pipelock preset and TLS behavior before enforcement. Direct 
 
 The bootstrap installer downloads Management's pinned Ed25519 update public key and stores it at `C:\ProgramData\Atlas\update-public.pem`. The tray checks the signed agent manifest every 5 minutes. Updates are accepted only after payload signature and binary SHA-256 verification. A hidden helper stages the replacement, restarts the Atlas task, checks `/health`, and restores `atlas-agent.backup.exe` if validation fails. Update diagnostics are written to `C:\ProgramData\Atlas\logs\update.log`.
 
-Signed console policies are checked every 30 seconds. Accepted changes use Pipelock hot reload without reinstalling the agent. The engine's policy hash and evidence records show the applied version. `update-public.pem` is provisioned only during initial installation; subsequent releases cannot change the pinned key without a new trusted provisioning step.
+Signed console policies and connection profiles are checked by the central gateway every 30 seconds. Accepted changes use Pipelock hot reload without reinstalling the endpoint. The gateway's policy hash and evidence records show the applied version. `update-public.pem` is provisioned only during initial installation; subsequent releases cannot change the pinned key without a new trusted provisioning step.
 
 ## Update and remove
 

@@ -471,7 +471,10 @@ const (
 	// Re-bumped for request_policy.on_undecodable_encoding: a body in a
 	// coding the request-policy path does not decode is blocked by default,
 	// separate from on_parse_error. The field is present in Defaults().
-	goldenHashDefaults = "18223abfc4915506c11a3a654d76b8262c79a0b6fc18115b5486cc174b02ed2b"
+	// Re-bumped for TLS inspection-domain allowlisting, inspection-domain
+	// limiting, and WebSocket user-agent preservation. These are policy-semantic
+	// fields in the canonical view. ObserveCore remains excluded as runtime-only.
+	goldenHashDefaults = "996a9ce0877c6e4d9e4fe6aa22e2f212641ddef5458f45d545e0d25b64a15b89"
 
 	// goldenHashRichConfig pins the hash for goldenRichYAML loaded via
 	// config.Load, post-ApplyDefaults + Validate. Covers a broad,
@@ -722,7 +725,10 @@ const (
 	// Re-bumped with goldenHashDefaults for the Vault service base64url body.
 	// Re-bumped for request_policy.on_undecodable_encoding. The rich fixture
 	// omits request_policy, so ApplyDefaults fills the new field.
-	goldenHashRichConfig = "c5cd076024e835e5233c5edc24434f66c3c1bbce37f713022a16dca294486848"
+	// Re-bumped with goldenHashDefaults for the policy-semantic TLS inspection
+	// domain and WebSocket user-agent fields. Invariance under allowlist order
+	// and operational-field changes remains intact.
+	goldenHashRichConfig = "6fe1c0fc6fcb2fcb21fb2f457aefb0bd0bd28e3bd2e468ac6616fc8a5d5c4874"
 )
 
 // goldenRichYAML is the canonical fixture for goldenHashRichConfig. It

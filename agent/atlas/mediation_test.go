@@ -68,7 +68,7 @@ func TestMediationObserverDeduplicatesCaptureSurfaces(t *testing.T) {
 	sink := &memorySink{}
 	engine := testEngine(t, Options{Sinks: []EvidenceSink{sink}})
 	observer := &MediationObserver{Engine: engine}
-	record := &capture.DLPVerdictRecord{Subsurface: "forward", RequestID: "request-1", ScannerInput: "same-content"}
+	record := &capture.DLPVerdictRecord{Subsurface: "forward", RequestID: "request-1", ScannerInput: "same-content", Request: capture.CaptureRequest{URL: "https://generativelanguage.googleapis.com/v1/models"}}
 	observer.ObserveDLPVerdict(context.Background(), record)
 	observer.ObserveDLPVerdict(context.Background(), record)
 	if len(sink.events) != 1 {

@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, BellRing, Cable, Download, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, UsersRound, X } from 'lucide-react'
+import { Activity, BellRing, Cable, Download, Eye, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, UsersRound, X } from 'lucide-react'
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
-import type { AtlasEvent, Bootstrap, Incident, Policy, View } from './types'
-import { Behavior, Conversations, Endpoints, Incidents, Integrations, Overview, Policies } from './views'
+import type { AtlasEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View } from './types'
+import { Endpoints, Incidents, Integrations, Overview, Policies, ShadowAI } from './views'
+import { Sessions } from './Sessions'
+import { BehaviorExplorer } from './Behavior'
 
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'incidents', label: 'Incidents', icon: ShieldAlert },
   { id: 'policies', label: 'Firewall policies', icon: Settings2 },
   { id: 'endpoints', label: 'Endpoints', icon: Server },
-  { id: 'conversations', label: 'Conversations', icon: History },
-  { id: 'behavior', label: 'Behavior analytics', icon: UsersRound },
+  { id: 'sessions', label: 'Sessions', icon: History },
+  { id: 'shadow-ai', label: 'Shadow AI', icon: Eye },
+  { id: 'behavior', label: 'Behavior', icon: UsersRound },
   { id: 'integrations', label: 'Integrations', icon: Cable },
 ]
 
@@ -21,8 +24,9 @@ const viewCopy: Record<View, { title: string; subtitle: string }> = {
   incidents: { title: 'Incidents', subtitle: 'Investigate and resolve endpoint security decisions' },
   policies: { title: 'Firewall policies', subtitle: 'Configure DLP, guardrail, MCP, and discovery controls' },
   endpoints: { title: 'Endpoints', subtitle: 'Windows 11 coverage and agent health' },
-  conversations: { title: 'AI conversations', subtitle: 'Provider-attributed, privacy-safe session history' },
-  behavior: { title: 'Behavior analytics', subtitle: 'Explainable user, endpoint, and provider risk signals' },
+  sessions: { title: 'Sessions', subtitle: 'Decoded AI request/response timelines, security findings, and attribution' },
+  'shadow-ai': { title: 'Shadow AI discovery', subtitle: 'Unapproved AI providers and MCP services across your fleet' },
+  behavior: { title: 'Behavior', subtitle: 'Trace observed purpose, sensitive-data classifications, and destinations across redacted AI sessions' },
   integrations: { title: 'Security integrations', subtitle: 'Pipelock, AI Firewall, Guardrail, and Presidio' },
 }
 
@@ -35,6 +39,7 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [selectedEvent, setSelectedEvent] = useState<AtlasEvent>()
   const [selectedIncident, setSelectedIncident] = useState<Incident>()
+  const [sessionRequest, setSessionRequest] = useState<{ reference: SessionReference; nonce: number }>()
   const [mobileNav, setMobileNav] = useState(false)
 
   const refresh = useCallback(async (quiet = false) => {
@@ -63,6 +68,27 @@ export default function App() {
       setNotice('Policy updated and persisted')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Policy update failed') }
   }
+  const updateProfile = async (id: string, patch: Parameters<typeof api.updateConnectionProfile>[1]) => {
+    try {
+      await api.updateConnectionProfile(id, patch)
+      await refresh(true)
+      setNotice('Connection profile updated and signed for rollout')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Connection profile update failed') }
+  }
+  const updatePresidio = async (patch: Partial<Pick<PresidioSettings, 'contextual_mode' | 'person_mode' | 'minimum_score' | 'entities'>>) => {
+    try {
+      await api.updatePresidioSettings(patch)
+      await refresh(true)
+      setNotice('Presidio settings applied to the central AI Firewall')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Presidio settings update failed') }
+  }
+  const updateGuardrail = async (patch: Partial<GuardrailModelConfig>) => {
+    try {
+      await api.updateGuardrailSettings(patch)
+      await refresh(true)
+      setNotice('Guardrail model settings applied and persisted')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Guardrail model settings update failed') }
+  }
   const resolveIncident = async (id: string) => {
     try {
       await api.resolveIncident(id)
@@ -71,23 +97,29 @@ export default function App() {
       setNotice('Incident resolved')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Incident update failed') }
   }
-  const navigate = (view: View) => { setActiveView(view); setMobileNav(false); setQuery('') }
+  const navigate = (view: View) => { window.scrollTo(0, 0); setActiveView(view); setMobileNav(false); setQuery('') }
+  const investigateSession = (reference: SessionReference) => {
+    window.scrollTo(0, 0)
+    setQuery('')
+    setSessionRequest({ reference, nonce: Date.now() })
+    setActiveView('sessions')
+  }
 
   return <div className="min-h-[100dvh] bg-[#071018] text-slate-200">
-    <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-slate-800/80 bg-[#09141d] transition-transform md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
-      <div className="flex h-20 items-center justify-between border-b border-slate-800/70 px-5"><Brand/><button className="grid size-11 place-items-center text-slate-400 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20}/></button></div>
+    <aside className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-800/80 bg-[#09141d] transition-transform md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
+      <div className="brand-band flex h-16 items-center justify-between border-b border-slate-800/70 px-5"><Brand/><button className="grid size-11 place-items-center text-slate-400 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20}/></button></div>
       <nav className="flex-1 space-y-1 px-3 py-5" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => navigate(id)} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition ${activeView === id ? 'bg-teal-300/10 font-medium text-teal-200' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'}`}><Icon size={18} strokeWidth={1.8}/><span>{label}</span>{id === 'incidents' && data && data.metrics.open_incidents > 0 && <span className="ml-auto rounded-full bg-red-400/15 px-2 py-0.5 text-[10px] text-red-300">{data.metrics.open_incidents}</span>}</button>)}</nav>
       <div className="m-4 rounded-lg border border-slate-800 bg-[#0c1923] p-4"><div className="flex items-center gap-2 text-xs font-medium text-slate-300"><Activity size={15} className="text-teal-300"/>Local control plane</div><p className="mt-2 text-[11px] leading-5 text-slate-500">Management data persists on this machine. No public deployment configured.</p></div>
     </aside>
     {mobileNav && <button className="fixed inset-0 z-20 bg-black/60 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation overlay"/>}
 
-    <div className="md:pl-64">
-      <header className="sticky top-0 z-10 flex h-20 items-center gap-3 border-b border-slate-800/70 bg-[#071018]/95 px-4 backdrop-blur md:px-7">
-        <button className="grid size-11 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={21}/></button>
+    <div className="md:pl-60">
+      <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-slate-800/70 bg-[#071018]/95 px-4 backdrop-blur md:px-7">
+        <button className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={21}/></button>
         <div className="relative min-w-0 flex-1 md:max-w-md"><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, providers, endpoints…" aria-label="Search Atlas data" className="min-h-11 w-full rounded-lg border border-slate-700/70 bg-[#0b1721] pl-10 pr-4 text-sm text-slate-200 placeholder:text-slate-600 focus:border-teal-300/50"/></div>
-        <a href="/downloads/Atlas-Endpoint-Agent-0.1.1-Windows-x64.exe" download className="flex min-h-11 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
-        <button onClick={() => void refresh()} className="grid size-11 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Refresh data"><RefreshCw size={17} className={loading ? 'animate-spin' : ''}/></button>
-        <button onClick={() => navigate('incidents')} className="relative grid size-11 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Open incident notifications"><BellRing size={17}/>{data && data.metrics.open_incidents > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-red-400"/>}</button>
+        <a href="/downloads/Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
+        <button onClick={() => void refresh()} className="grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Refresh data"><RefreshCw size={17} className={loading ? 'animate-spin' : ''}/></button>
+        <button onClick={() => navigate('incidents')} className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Open incident notifications"><BellRing size={17}/>{data && data.metrics.open_incidents > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-red-400"/>}</button>
       </header>
 
       <main className="p-4 md:p-7">
@@ -95,13 +127,14 @@ export default function App() {
         {error && <div role="alert" className="mb-5 flex items-center justify-between gap-4 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200"><span>{error}</span><button className="min-h-11 font-medium" onClick={() => setError('')}>Dismiss</button></div>}
         {notice && <div role="status" className="mb-5 flex items-center justify-between gap-4 rounded-lg border border-teal-300/25 bg-teal-300/10 px-4 py-3 text-sm text-teal-200"><span>{notice}</span><button className="min-h-11 font-medium" onClick={() => setNotice('')}>Dismiss</button></div>}
         {loading && !data ? <div className="grid min-h-80 place-items-center"><div className="flex items-center gap-3 text-sm text-slate-400"><LoaderCircle className="animate-spin text-teal-300"/>Loading Atlas control plane…</div></div> : data ? <>
-          {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>} 
-          {activeView === 'incidents' && <Incidents incidents={data.incidents} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>} 
-          {activeView === 'policies' && <Policies policies={data.policies} onUpdate={(id, patch) => void updatePolicy(id, patch)}/>} 
-          {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>} 
-          {activeView === 'conversations' && <Conversations conversations={data.conversations} query={query}/>} 
-          {activeView === 'behavior' && <Behavior risks={data.behavior} query={query}/>}
-          {activeView === 'integrations' && <Integrations integrations={data.integrations}/>} 
+          {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
+          {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
+          {activeView === 'policies' && <Policies policies={data.policies} connectionProfiles={data.connection_profiles} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdateProfile={(id, patch) => void updateProfile(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail}/>}
+          {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
+          {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
+          {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}
+          {activeView === 'behavior' && <BehaviorExplorer risks={data.behavior} query={query} onSession={investigateSession}/>}
+          {activeView === 'integrations' && <Integrations integrations={data.integrations}/>}
         </> : <div className="rounded-xl border border-slate-700 p-8 text-center"><p className="text-slate-300">Atlas Management is unavailable.</p><button onClick={() => void refresh()} className="mt-4 min-h-11 rounded-lg bg-teal-300 px-5 text-sm font-semibold text-[#082023]">Retry connection</button></div>}
       </main>
     </div>
@@ -116,6 +149,6 @@ function EventDetail({ event }: { event: AtlasEvent }) {
   return <div className="space-y-6"><div className="flex items-center justify-between"><VerdictBadge verdict={d.verdict}/><span className="text-xs text-slate-500">{new Date(event.occurred_at).toLocaleString()}</span></div>
     <div className="grid grid-cols-2 gap-5">{[['Event ID', event.event_id], ['Endpoint', event.endpoint_id], ['Provider', d.attribution.provider], ['Channel', d.attribution.channel], ['Transport', d.transport], ['Direction', d.direction], ['Session', d.session_id], ['Confidence', `${Math.round(d.attribution.confidence * 100)}%`]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div>
     <div><h3 className="text-sm font-medium text-slate-200">Coverage</h3><p className="mt-2 rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4 text-sm leading-6 text-slate-400">Mediated: {String(d.coverage.mediated)} · Content inspected: {String(d.coverage.content_inspected)}. Attribution evidence: {d.attribution.evidence}.</p></div>
-    <div><h3 className="text-sm font-medium text-slate-200">Findings</h3>{d.findings.length ? <div className="mt-3 space-y-3">{d.findings.map((finding, index) => <div key={`${finding.rule_id}-${index}`} className="rounded-lg border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-200">{finding.rule_id || finding.kind}</span><span className="text-xs uppercase text-red-300">{finding.severity}</span></div><p className="mt-2 text-sm leading-6 text-slate-400">{finding.description}</p><p className="mt-2 text-xs text-slate-500">Source: {finding.source}</p></div>)}</div> : <p className="mt-3 text-sm text-slate-500">No security findings. The flow was allowed by the active policy.</p>}</div>
+    <div><h3 className="text-sm font-medium text-slate-200">Findings</h3>{d.findings.length ? <div className="mt-3 space-y-3">{d.findings.map((finding, index) => <div key={`${finding.rule_id}-${index}`} className="rounded-lg border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-200">{finding.rule_id || finding.kind}</span><span className="text-xs uppercase text-red-300">{finding.severity}</span></div><p className="mt-2 text-sm leading-6 text-slate-400">{finding.description}</p><p className="mt-2 text-xs text-slate-500">Source: {finding.source}{finding.confidence !== undefined && ` · Confidence: ${Math.round(finding.confidence * 100)}%`}{finding.attack_mappings?.length ? ` · MITRE ATT&CK: ${finding.attack_mappings.map((mapping) => mapping.technique_id).join(', ')}` : ''}</p>{finding.data_categories?.length ? <p className="mt-2 text-xs text-slate-400">Data: {finding.data_categories.join(', ')}{finding.sensitivity && ` · Sensitivity: ${finding.sensitivity}`}{finding.movement_context && ` · Movement: ${finding.movement_context}`}</p> : null}{finding.confidence_basis && <p className="mt-1 text-xs text-slate-500">Basis: {finding.confidence_basis}{finding.policy_version && ` · Policy: ${finding.policy_version}`}</p>}</div>)}</div> : <p className="mt-3 text-sm text-slate-500">No security findings. The flow was allowed by the active policy.</p>}</div>
   </div>
 }

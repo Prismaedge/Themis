@@ -4,6 +4,7 @@
 package atlas
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -15,26 +16,37 @@ func TestAnalysisEligible(t *testing.T) {
 	gemini := Attribution{Provider: "Gemini"}
 	unknown := Attribution{Provider: "Unclassified"}
 	post := observedRecord{text: "prompt", transport: "http", request: capture.CaptureRequest{Method: http.MethodPost}}
+	if analysisEligible(post, gemini) {
+		t.Fatal("ordinary POST telemetry should not trigger external analyzers")
+	}
+	post.findings = []capture.Finding{{Kind: capture.KindDLP}}
 	if !analysisEligible(post, gemini) {
-		t.Fatal("POST AI content should be eligible")
+		t.Fatal("security findings should be eligible")
 	}
 	if analysisEligible(post, unknown) {
 		t.Fatal("unclassified content should be skipped")
-	}
-	get := post
-	get.request.Method = http.MethodGet
-	if analysisEligible(get, gemini) {
-		t.Fatal("GET resource should be skipped")
 	}
 	large := post
 	large.text = strings.Repeat("x", 256<<10+1)
 	if analysisEligible(large, gemini) {
 		t.Fatal("oversized analyzer input should be skipped")
 	}
-	ws := post
-	ws.transport = "websocket"
-	ws.request.Method = ""
-	if !analysisEligible(ws, gemini) {
-		t.Fatal("WebSocket AI content should be eligible")
+	mcp := post
+	mcp.transport = "mcp"
+	if !analysisEligible(mcp, gemini) {
+		t.Fatal("MCP content should be eligible")
+	}
+}
+
+func TestMediationObserverDropsEmptyUnclassifiedEvents(t *testing.T) {
+	sink := &memorySink{}
+	engine := testEngine(t, Options{Sinks: []EvidenceSink{sink}})
+	observer := &MediationObserver{Engine: engine}
+	observer.ObserveResponseVerdict(context.Background(), &capture.ResponseVerdictRecord{
+		Subsurface: "response_intercept", RequestID: "ordinary-script",
+		Request: capture.CaptureRequest{Method: http.MethodGet, URL: "https://cdn.example.com/app.js"},
+	})
+	if len(sink.events) != 0 {
+		t.Fatalf("ordinary unclassified event was exported: %+v", sink.events)
 	}
 }

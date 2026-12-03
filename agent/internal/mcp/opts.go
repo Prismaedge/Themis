@@ -668,7 +668,7 @@ func (o MCPProxyOpts) responseActionOverride() string {
 // captureObserver returns the observer, defaulting to NopObserver when nil.
 func (o MCPProxyOpts) captureObserver() capture.CaptureObserver {
 	if o.CaptureObs != nil {
-		return o.CaptureObs
+		return identifiedCaptureObserver{next: o.CaptureObs, name: o.ServerName, source: o.ServerBindingMode}
 	}
 	return capture.NopObserver{}
 }

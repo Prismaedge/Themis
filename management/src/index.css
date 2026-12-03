@@ -30,7 +30,7 @@
   --radius: 0.5rem;
 }
 
-* { box-sizing: border-box; border-color: hsl(var(--border)); }
+* { box-sizing: border-box; border-color: hsl(var(--atlas-border)); }
 html { background: #071018; }
 body { margin: 0; min-width: 320px; min-height: 100dvh; background: #071018; }
 button, input, select { font: inherit; }
@@ -43,4 +43,99 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Atlas daylight operations theme. These semantic tokens keep the existing
+   console components consistent while presenting an analytical light surface. */
+:root {
+  --canvas: oklch(0.972 0.006 205);
+  --surface: oklch(0.991 0.003 195);
+  --surface-subtle: oklch(0.955 0.009 200);
+  --surface-hover: oklch(0.932 0.014 200);
+  --header: oklch(0.265 0.045 215);
+  --header-raised: oklch(0.32 0.05 215);
+  --text-primary: oklch(0.275 0.025 215);
+  --text-secondary: oklch(0.39 0.025 215);
+  --text-muted: oklch(0.47 0.021 215);
+  --atlas-border: oklch(0.875 0.015 205);
+  --border-strong: oklch(0.79 0.022 205);
+  --accent: oklch(0.50 0.09 183);
+  --accent-soft: oklch(0.93 0.035 183);
+  --background: 195 20% 97%;
+  --foreground: 205 30% 18%;
+  --card: 195 20% 99%;
+  --card-foreground: 205 30% 18%;
+  --popover: 195 20% 99%;
+  --popover-foreground: 205 30% 18%;
+  --primary: 183 55% 31%;
+  --primary-foreground: 195 30% 98%;
+  --secondary: 200 18% 94%;
+  --secondary-foreground: 205 30% 22%;
+  --muted: 200 18% 94%;
+  --muted-foreground: 205 15% 38%;
+  --accent-foreground: 183 55% 31%;
+  --border: 205 18% 84%;
+  --input: 205 18% 80%;
+  --ring: 183 55% 38%;
+}
+
+html, body { background: var(--canvas); }
+body { color: var(--text-primary); }
+::selection { background: var(--accent-soft); color: var(--text-primary); }
+::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-color: var(--canvas); }
+
+[class~="bg-[#071018]"], [class~="bg-[#071018]/95"] { background-color: var(--canvas); }
+[class~="bg-[#09141d]"], [class~="bg-[#0b1721]"], [class~="bg-[#0a151e]"] { background-color: var(--surface); }
+[class~="bg-[#0c1923]"], [class~="bg-[#0d1b25]"], [class~="bg-[#0e1d28]"] { background-color: var(--surface-subtle); }
+[class~="bg-slate-800"], [class~="bg-slate-700"] { background-color: var(--surface-subtle); }
+
+[class~="text-slate-50"], [class~="text-slate-100"], [class~="text-slate-200"] { color: var(--text-primary); }
+[class~="text-slate-300"] { color: var(--text-secondary); }
+[class~="text-slate-400"], [class~="text-slate-500"], [class~="text-slate-600"] { color: var(--text-muted); }
+[class~="text-teal-200"], [class~="text-teal-300"] { color: var(--accent); }
+[class~="text-red-200"], [class~="text-red-300"] { color: oklch(0.50 0.16 15); }
+[class~="text-amber-200"], [class~="text-amber-300"] { color: oklch(0.48 0.11 80); }
+
+[class~="border-slate-800/80"], [class~="border-slate-800/70"], [class~="border-slate-800/40"],
+[class~="border-slate-700/70"], [class~="border-slate-700/60"], [class~="border-slate-700/50"],
+[class~="border-slate-700/40"], [class~="border-slate-700"], [class~="border-slate-800"] { border-color: var(--atlas-border); }
+[class~="border-slate-600"] { border-color: var(--border-strong); }
+[class~="divide-slate-800"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--atlas-border); }
+
+[class~="bg-teal-300/10"], [class~="bg-teal-300/[0.04]"], [class~="bg-teal-300/[0.07]"] { background-color: var(--accent-soft); }
+[class~="bg-red-400/10"], [class~="bg-red-400/15"] { background-color: oklch(0.95 0.035 15); }
+[class~="bg-amber-400/15"], [class~="bg-amber-300/[0.04]"] { background-color: oklch(0.955 0.04 90); }
+[class~="hover:bg-slate-800/60"]:hover, [class~="hover:bg-slate-800/40"]:hover,
+[class~="hover:bg-slate-800/35"]:hover, [class~="hover:bg-slate-800"]:hover { background-color: var(--surface-hover); }
+[class~="hover:text-slate-100"]:hover, [class~="hover:text-slate-200"]:hover { color: var(--text-primary); }
+[class~="hover:text-teal-200"]:hover { color: var(--accent); }
+[class~="placeholder:text-slate-600"]::placeholder { color: var(--text-muted); }
+
+/* A dark application band mirrors modern security consoles without copying
+   Bedrock's color identity or artwork. */
+.brand-band, header[class~="bg-[#071018]/95"] { background: var(--header); border-color: oklch(0.42 0.04 215); }
+.brand-band .text-slate-100 { color: oklch(0.96 0.01 195); }
+.brand-band .text-slate-500 { color: oklch(0.76 0.025 200); }
+header[class~="bg-[#071018]/95"] .text-slate-400,
+header[class~="bg-[#071018]/95"] .text-slate-500 { color: oklch(0.82 0.025 200); }
+header[class~="bg-[#071018]/95"] input {
+  background: var(--header-raised);
+  border-color: oklch(0.46 0.045 215);
+  color: oklch(0.96 0.01 195);
+}
+header[class~="bg-[#071018]/95"] input::placeholder { color: oklch(0.76 0.025 200); }
+header[class~="bg-[#071018]/95"] button { border-color: oklch(0.46 0.045 215); }
+header[class~="bg-[#071018]/95"] button:hover { background: var(--header-raised); color: oklch(0.96 0.01 195); }
+header[class~="bg-[#071018]/95"] a { color: oklch(0.88 0.08 183); border-color: oklch(0.60 0.08 183); }
+header[class~="bg-[#071018]/95"] a:hover { background: var(--header-raised); }
+
+/* Charts retain a non-color-only table alternative; these labels must remain
+   legible on the daylight surface as well. */
+.recharts-cartesian-axis-tick-value { fill: var(--text-muted); }
+.recharts-tooltip-wrapper { color: var(--text-primary); }
+
+/* Keep the desktop navigation offset out of narrow viewports. */
+@media (max-width: 767px) {
+  [class~="md:pl-60"] { padding-left: 0; }
 }

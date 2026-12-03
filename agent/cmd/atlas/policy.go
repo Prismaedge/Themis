@@ -22,15 +22,29 @@ type signedPolicyItem struct {
 	Action  string `json:"action"`
 }
 
+type signedConnectionProfile struct {
+	ID                string   `json:"id"`
+	Provider          string   `json:"provider"`
+	Enabled           bool     `json:"enabled"`
+	BypassDomains     []string `json:"bypass_domains"`
+	BypassURLs        []string `json:"bypass_urls"`
+	InspectionMode    string   `json:"inspection_mode"`
+	InspectionDomains []string `json:"inspection_domains"`
+	InspectionURLs    []string `json:"inspection_urls"`
+}
+
 type signedPolicyManifest struct {
-	Version   string             `json:"version"`
-	Policies  []signedPolicyItem `json:"policies"`
-	Payload   string             `json:"payload"`
-	Signature string             `json:"signature"`
+	Version           string                    `json:"version"`
+	Policies          []signedPolicyItem        `json:"policies"`
+	Profiles          []signedConnectionProfile `json:"profiles"`
+	ProfilesPayload   string                    `json:"profiles_payload"`
+	ProfilesSignature string                    `json:"profiles_signature"`
+	Payload           string                    `json:"payload"`
+	Signature         string                    `json:"signature"`
 }
 
 func startPolicySync(ctx context.Context, engine *atlas.Engine, browser *browserMediator, opts *agentFlags) {
-	if opts.browserListen == "" || opts.managementURL == "" {
+	if opts.browserListen == "" || opts.gatewayProxy != "" || opts.managementURL == "" {
 		return
 	}
 	keyPath := opts.updatePublicKey
@@ -52,7 +66,7 @@ func startPolicySync(ctx context.Context, engine *atlas.Engine, browser *browser
 			select {
 			case <-timer.C:
 				if err := syncSignedPolicies(ctx, engine, browser, opts.managementURL, publicKey); err != nil {
-					agentLog.Error("policy_sync_failed", "Signed policy synchronization failed", map[string]any{"component": "policy_sync"})
+					agentLog.Error("policy_sync_failed", "Signed policy synchronization failed", map[string]any{"component": "policy_sync", "reason": safePolicyError(err)})
 				}
 				timer.Reset(30 * time.Second)
 			case <-ctx.Done():
@@ -82,7 +96,20 @@ func syncSignedPolicies(ctx context.Context, engine *atlas.Engine, browser *brow
 	if !ed25519.Verify(publicKey, []byte(manifest.Payload), signature) {
 		return fmt.Errorf("signed policy verification failed")
 	}
-	if err := browser.ApplyPolicies(manifest.Policies); err != nil {
+	if manifest.ProfilesPayload != "" {
+		expectedProfilesPayload := manifest.Version + "\n" + mustJSON(manifest.Profiles)
+		if manifest.ProfilesPayload != expectedProfilesPayload {
+			return fmt.Errorf("signed connection profile payload mismatch")
+		}
+		profileSignature, err := base64.StdEncoding.DecodeString(manifest.ProfilesSignature)
+		if err != nil {
+			return err
+		}
+		if !ed25519.Verify(publicKey, []byte(manifest.ProfilesPayload), profileSignature) {
+			return fmt.Errorf("signed connection profile verification failed")
+		}
+	}
+	if err := browser.ApplyPolicies(manifest.Policies, manifest.Profiles); err != nil {
 		return err
 	}
 	engine.SetPolicyHash(manifest.Version)

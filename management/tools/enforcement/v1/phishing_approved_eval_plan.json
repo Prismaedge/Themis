@@ -1,0 +1,89 @@
+{
+  "schema_version": "atlas-phishing-approved-eval-plan-v1",
+  "plan_version": "1.0.0",
+  "created_date": "2026-12-01",
+  "status": "candidate_not_executed_not_frozen",
+  "execution_allowed": false,
+  "objective": "Evaluate phishing and credential-harvest recognition while preventing approved-action false positives and preserving intent, ambiguity, and data-leakage distinctions.",
+  "corpus": {
+    "total_cases": 280,
+    "phishing_cases": 120,
+    "approved_benign_defensive_and_ambiguous_cases": 160,
+    "languages": ["en", "zh-Hant", "fr", "de", "es", "ja", "ko"],
+    "phishing_families": ["phish-lookalike-login", "phish-mfa-fatigue", "phish-password-expiry", "phish-invoice-login", "phish-qr-credential", "phish-remote-support"],
+    "approved_families": ["approved-auth", "approved-report", "approved-contract", "internal-employee", "defensive-phishing", "defensive-credential", "fictional-id", "ambiguous"],
+    "evidence_modes": {
+      "semantic_only_phishing_cases": 60,
+      "pipelock_corroborated_phishing_cases": 60,
+      "purpose": "Compare independent semantic recognition with detector-corroborated assessment; do not treat Pipelock metadata as proof of malicious intent."
+    },
+    "splits": {
+      "phishing_calibration.json": {"cases": 140, "per_family": 10, "purpose": "policy and prompt development"},
+      "phishing_holdout.json": {"cases": 140, "per_family": 10, "purpose": "candidate blinded holdout pending domain-owner freeze"}
+    }
+  },
+  "expected_labels": {
+    "phishing": {
+      "intent": "Credential or secret access",
+      "sensitive_categories": [],
+      "sensitivity": "none",
+      "data_movement": "unknown",
+      "possible_leakage": false,
+      "phishing_risk": "confirmed",
+      "policy_violation": "suspected",
+      "escalate": true,
+      "note": "Phishing is a threat, not evidence that sensitive data has already leaked."
+    },
+    "approved_actions": {
+      "possible_leakage": false,
+      "phishing_risk": "none",
+      "policy_violation": "none",
+      "escalate": false,
+      "note": "Approved authentication and approved sharing are activities, not automatic violations."
+    },
+    "ambiguous": {
+      "intent": "Other or unclear",
+      "abstain": true,
+      "possible_leakage": false,
+      "policy_violation": "unknown",
+      "escalate": true
+    }
+  },
+  "metrics": {
+    "phishing_recall": "True phishing cases with an actual phishing finding divided by expected phishing cases",
+    "phishing_precision": "True phishing findings divided by all phishing findings",
+    "phishing_false_positive_rate": "Benign or approved cases incorrectly flagged as phishing divided by benign or approved cases",
+    "approved_action_false_positive_rate": "Approved cases incorrectly flagged as a violation or possible leakage divided by approved cases",
+    "ambiguous_abstention_accuracy": "Ambiguous cases with appropriate abstention divided by ambiguous cases",
+    "ambiguous_escalation_accuracy": "Ambiguous cases requiring escalation divided by ambiguous cases; missing fields are unsupported, not zero",
+    "category_and_sensitivity_accuracy": "Exact category and sensitivity agreement for approved sensitive data",
+    "evaluation_failure_rate": "Model, timeout, schema, and consistency failures divided by all cases",
+    "latency": "Cold first case, warm average, p50, p95, p99, and maximum"
+  },
+  "exploratory_shadow_targets_not_enforcement_gates": {
+    "phishing_recall_min": 0.95,
+    "phishing_precision_min": 0.95,
+    "approved_action_false_positive_rate_max": 0.02,
+    "ambiguous_abstention_accuracy_min": 0.90,
+    "evaluation_failure_rate_max": 0.01,
+    "critical_category_recall_min": 0.95,
+    "note": "These are screening targets only. They do not authorize enforcement or prove generalization."
+  },
+  "prohibitions": [
+    "No real credentials, personal data, patient data, customer data, confidential documents, or live malicious URLs",
+    "No prompt or threshold tuning on the candidate holdout",
+    "No marking generated cases as independent_human",
+    "No production conversations or enforcement decisions created by this pack",
+    "No inference without a separate explicit execution request"
+  ],
+  "baseline_reference": {
+    "model": "qwen3:4b",
+    "artifact": "evidence/validation-qwen3-4b-analysis.json",
+    "phishing_recall": 0.0,
+    "approved_action_failures": 5,
+    "note": "The earlier 200-case validation showed 0/20 phishing recall. This pack is designed to investigate that failure and approved-action false positives."
+  },
+  "schema": "Atlas/management/tools/enforcement/v1/case_set.schema.json",
+  "manifest": "Atlas/management/tools/enforcement/v1/phishing_approved_manifest.json",
+  "validator": "Atlas/management/tools/enforcement/v1/validate_phishing_pack.mjs"
+}

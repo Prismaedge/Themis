@@ -671,6 +671,7 @@ type Proxy struct {
 	approver             *hitl.Approver
 	a2aCardBaseline      *mcp.CardBaseline // Agent Card drift detection across requests
 	captureObs           capture.CaptureObserver
+	ingressGuard         func(*http.Request) bool
 	sizeExemptScanBudget sizeExemptScanBudget
 	recorder             *recorder.Recorder                    // flight recorder for tamper-evident evidence (nil = disabled)
 	session              string                                // recorder session this process records under; "proxy" when unset (see WithSession)
@@ -726,6 +727,12 @@ func WithKillSwitchAPI(api *killswitch.APIHandler) Option {
 // used by default).
 func WithCaptureObserver(obs capture.CaptureObserver) Option {
 	return func(p *Proxy) { p.captureObs = obs }
+}
+
+// WithIngressGuard restricts which directly connected clients may use the
+// proxy. It is intended for centrally deployed gateways, not loopback agents.
+func WithIngressGuard(guard func(*http.Request) bool) Option {
+	return func(p *Proxy) { p.ingressGuard = guard }
 }
 
 // WithRecorder sets the flight recorder for tamper-evident evidence logging.
@@ -5280,6 +5287,10 @@ func (p *Proxy) ssrfSafeDialContext(ctx context.Context, network, addr string) (
 // proxy requests before falling through to the mux. Used by Start() and tests.
 func (p *Proxy) buildHandler(mux *http.ServeMux) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if p.ingressGuard != nil && !p.ingressGuard(r) {
+			http.Error(w, "gateway client network is not allowed", http.StatusForbidden)
+			return
+		}
 		// Kill switch: deny all requests when active (except exempt endpoints/IPs).
 		if p.ks != nil {
 			if d := p.ks.IsActiveHTTP(r); d.Active {

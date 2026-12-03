@@ -18,6 +18,10 @@ Write-Host 'Atlas startup task removed.'
 $configPath = Join-Path $env:ProgramData 'Atlas\agent.json'
 if (Test-Path $configPath) {
     $config = Get-Content $configPath -Raw | ConvertFrom-Json
+    if ($config.gateway_ca_thumbprint) {
+        & certutil.exe -delstore ROOT $config.gateway_ca_thumbprint | Out-Null
+        Write-Host 'Atlas central gateway CA removed from this machine.'
+    }
     if ($null -ne $config.proxy_backup) {
         $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
         Set-ItemProperty -Path $internetSettings -Name ProxyEnable -Value ([int]$config.proxy_backup.ProxyEnable)

@@ -1,0 +1,477 @@
+[
+  {
+    "name": "CREDIT_CARD",
+    "label": "credit card",
+    "default_mode": "strict"
+  },
+  {
+    "name": "CRYPTO",
+    "label": "crypto",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DATE_TIME",
+    "label": "date time",
+    "default_mode": "balanced"
+  },
+  {
+    "name": "EMAIL_ADDRESS",
+    "label": "email address",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IBAN_CODE",
+    "label": "IBAN code",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IP_ADDRESS",
+    "label": "IP address",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MAC_ADDRESS",
+    "label": "MAC address",
+    "default_mode": "strict"
+  },
+  {
+    "name": "NRP",
+    "label": "NRP",
+    "default_mode": "strict"
+  },
+  {
+    "name": "LOCATION",
+    "label": "location",
+    "default_mode": "balanced"
+  },
+  {
+    "name": "PERSON",
+    "label": "person",
+    "default_mode": "balanced"
+  },
+  {
+    "name": "PHONE_NUMBER",
+    "label": "phone number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_LICENSE",
+    "label": "Medical license",
+    "default_mode": "strict"
+  },
+  {
+    "name": "URL",
+    "label": "URL",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UUID",
+    "label": "UUID",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_BANK_NUMBER",
+    "label": "US bank number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_DRIVER_LICENSE",
+    "label": "US driver license",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_ITIN",
+    "label": "US ITIN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_CLAIM_NUMBER",
+    "label": "US claim number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_HEALTH_INSURANCE_MEMBER_ID",
+    "label": "US health insurance member ID",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_MBI",
+    "label": "US MBI",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_NPI",
+    "label": "US NPI",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_PASSPORT",
+    "label": "US passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_PRESCRIPTION_NUMBER",
+    "label": "US prescription number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_PRIOR_AUTHORIZATION_NUMBER",
+    "label": "US prior authorization number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_PROVIDER_TAX_ID",
+    "label": "US provider tax ID",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_REFERRAL_NUMBER",
+    "label": "US referral number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "US_SSN",
+    "label": "US SSN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UK_DRIVING_LICENCE",
+    "label": "UK driving licence",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UK_NHS",
+    "label": "UK NHS",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UK_NINO",
+    "label": "UK NINO",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UK_PASSPORT",
+    "label": "UK passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UK_POSTCODE",
+    "label": "UK postcode",
+    "default_mode": "strict"
+  },
+  {
+    "name": "UK_VEHICLE_REGISTRATION",
+    "label": "UK vehicle registration",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ES_NIF",
+    "label": "Spanish NIF",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ES_NIE",
+    "label": "Spanish NIE",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ES_PASSPORT",
+    "label": "Spanish passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "PL_PESEL",
+    "label": "Polish PESEL",
+    "default_mode": "strict"
+  },
+  {
+    "name": "SG_NRIC_FIN",
+    "label": "Singapore NRIC FIN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "SG_UEN",
+    "label": "Singapore UEN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "AU_ABN",
+    "label": "Australian ABN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "AU_ACN",
+    "label": "Australian ACN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "AU_TFN",
+    "label": "Australian TFN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "AU_MEDICARE",
+    "label": "Australian medicare",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IN_PAN",
+    "label": "Indian PAN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IN_AADHAAR",
+    "label": "Indian AADHAAR",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IN_VEHICLE_REGISTRATION",
+    "label": "Indian vehicle registration",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IN_VOTER",
+    "label": "Indian voter",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IN_PASSPORT",
+    "label": "Indian passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "IN_GSTIN",
+    "label": "Indian GSTIN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "FI_PERSONAL_IDENTITY_CODE",
+    "label": "Finnish personal identity code",
+    "default_mode": "strict"
+  },
+  {
+    "name": "KR_DRIVER_LICENSE",
+    "label": "Korean driver license",
+    "default_mode": "strict"
+  },
+  {
+    "name": "KR_FRN",
+    "label": "Korean frn",
+    "default_mode": "strict"
+  },
+  {
+    "name": "KR_PASSPORT",
+    "label": "Korean passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "KR_BRN",
+    "label": "Korean brn",
+    "default_mode": "strict"
+  },
+  {
+    "name": "KR_RRN",
+    "label": "Korean rrn",
+    "default_mode": "strict"
+  },
+  {
+    "name": "NG_NIN",
+    "label": "Nigerian nin",
+    "default_mode": "strict"
+  },
+  {
+    "name": "NG_VEHICLE_REGISTRATION",
+    "label": "Nigerian vehicle registration",
+    "default_mode": "strict"
+  },
+  {
+    "name": "PH_PASSPORT",
+    "label": "Philippine passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "PH_TIN",
+    "label": "Philippine TIN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "PH_UMID",
+    "label": "Philippine umid",
+    "default_mode": "strict"
+  },
+  {
+    "name": "CA_SIN",
+    "label": "Canadian SIN",
+    "default_mode": "strict"
+  },
+  {
+    "name": "CA_POSTAL_CODE",
+    "label": "Canadian postal code",
+    "default_mode": "strict"
+  },
+  {
+    "name": "SE_ORGANISATIONSNUMMER",
+    "label": "Swedish organisationsnummer",
+    "default_mode": "strict"
+  },
+  {
+    "name": "SE_PERSONNUMMER",
+    "label": "Swedish personnummer",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_ID_NUMBER",
+    "label": "South African ID number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_PASSPORT",
+    "label": "South African passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_INCOME_TAX_NUMBER",
+    "label": "South African income tax number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_DRIVER_LICENSE",
+    "label": "South African driver license",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_VAT_NUMBER",
+    "label": "South African VAT number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_COMPANY_REGISTRATION",
+    "label": "South African company registration",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_TRAFFIC_REGISTER_NUMBER",
+    "label": "South African traffic register number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_LICENSE_PLATE",
+    "label": "South African license plate",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_MOBILE_NUMBER",
+    "label": "South African mobile number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "ZA_TELEPHONE_NUMBER",
+    "label": "South African telephone number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "TH_TNIN",
+    "label": "Thai tnin",
+    "default_mode": "strict"
+  },
+  {
+    "name": "TR_NATIONAL_ID",
+    "label": "Turkish national ID",
+    "default_mode": "strict"
+  },
+  {
+    "name": "TR_LICENSE_PLATE",
+    "label": "Turkish license plate",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_TAX_ID",
+    "label": "German tax ID",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_TAX_NUMBER",
+    "label": "German tax number",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_PASSPORT",
+    "label": "German passport",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_ID_CARD",
+    "label": "German ID card",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_SOCIAL_SECURITY",
+    "label": "German social security",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_HEALTH_INSURANCE",
+    "label": "German health insurance",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_KFZ",
+    "label": "German kfz",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_HANDELSREGISTER",
+    "label": "German handelsregister",
+    "default_mode": "strict"
+  },
+  {
+    "name": "DE_PLZ",
+    "label": "German plz",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_DISEASE_DISORDER",
+    "label": "Medical disease disorder",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_MEDICATION",
+    "label": "Medical medication",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_THERAPEUTIC_PROCEDURE",
+    "label": "Medical therapeutic procedure",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_CLINICAL_EVENT",
+    "label": "Medical clinical event",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_BIOLOGICAL_ATTRIBUTE",
+    "label": "Medical biological attribute",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_BIOLOGICAL_STRUCTURE",
+    "label": "Medical biological structure",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_FAMILY_HISTORY",
+    "label": "Medical family history",
+    "default_mode": "strict"
+  },
+  {
+    "name": "MEDICAL_HISTORY",
+    "label": "Medical history",
+    "default_mode": "strict"
+  },
+  {
+    "name": "HKID",
+    "label": "Hong Kong identity card",
+    "default_mode": "strict"
+  }
+]

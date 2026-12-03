@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	agentVersion   = "0.1.1"
+	agentVersion   = "0.1.10"
 	maxRequestBody = 1 << 20
 )
 
@@ -101,6 +101,9 @@ type agentFlags struct {
 	updatePublicKey string
 	failClosed      bool
 	includeContent  bool
+	localAnalysis   bool
+	gatewayMode     bool
+	gatewayProxy    string
 	approved        string
 }
 
@@ -112,12 +115,15 @@ func addAgentFlags(fs *flag.FlagSet) *agentFlags {
 	fs.StringVar(&opts.guardrailURL, "guardrail-url", "", "AI Guardrail evaluation endpoint")
 	fs.StringVar(&opts.firewallURL, "firewall-url", "", "AI Firewall event ingestion endpoint")
 	fs.StringVar(&opts.managementURL, "management-url", "", "Atlas Management event ingestion endpoint")
-	fs.StringVar(&opts.browserListen, "browser-listen", "", "Loopback Pipelock browser mediation listen address")
+	fs.StringVar(&opts.browserListen, "browser-listen", "", "Pipelock browser mediation listen address")
+	fs.BoolVar(&opts.gatewayMode, "gateway", false, "Run Pipelock as the central gateway, not on an endpoint")
+	fs.StringVar(&opts.gatewayProxy, "gateway-proxy", "", "Central gateway HTTP proxy URL; disables local Pipelock mediation")
 	fs.StringVar(&opts.tlsCACert, "tls-ca-cert", "", "TLS interception CA certificate path")
 	fs.StringVar(&opts.tlsCAKey, "tls-ca-key", "", "TLS interception CA private key path")
 	fs.StringVar(&opts.updatePublicKey, "update-public-key", "", "Pinned Ed25519 public key for signed agent updates")
 	fs.BoolVar(&opts.failClosed, "fail-closed", false, "Block when an external analyzer is unavailable")
 	fs.BoolVar(&opts.includeContent, "include-redacted-content", false, "Export redacted conversation content")
+	fs.BoolVar(&opts.localAnalysis, "local-analysis", false, "Run Presidio and Guardrail locally instead of server-side")
 	fs.StringVar(&opts.approved, "approved-providers", "", "Comma-separated approved AI providers")
 	return opts
 }
@@ -133,19 +139,41 @@ func newEngine(opts *agentFlags) (*atlas.Engine, error) {
 			engineOpts.ApprovedProviders = append(engineOpts.ApprovedProviders, provider)
 		}
 	}
-	if opts.presidioURL != "" {
+	if opts.localAnalysis && opts.presidioURL != "" {
 		engineOpts.Analyzers = append(engineOpts.Analyzers, &atlas.PresidioAnalyzer{AnalyzerURL: opts.presidioURL, BearerToken: os.Getenv("ATLAS_PRESIDIO_TOKEN")})
 	}
-	if opts.guardrailURL != "" {
+	if opts.localAnalysis && opts.guardrailURL != "" {
 		engineOpts.Analyzers = append(engineOpts.Analyzers, &atlas.GuardrailAnalyzer{URL: opts.guardrailURL, BearerToken: os.Getenv("ATLAS_GUARDRAIL_TOKEN")})
 	}
-	if opts.firewallURL != "" {
-		engineOpts.Sinks = append(engineOpts.Sinks, &atlas.HTTPEvidenceSink{SinkName: "ai_firewall", URL: opts.firewallURL, BearerToken: os.Getenv("ATLAS_FIREWALL_TOKEN")})
-	}
-	if opts.managementURL != "" {
-		engineOpts.Sinks = append(engineOpts.Sinks, &atlas.HTTPEvidenceSink{SinkName: "atlas_management", URL: opts.managementURL, BearerToken: os.Getenv("ATLAS_MANAGEMENT_TOKEN")})
+	if opts.gatewayProxy == "" {
+		if opts.firewallURL != "" {
+			token := os.Getenv("ATLAS_FIREWALL_TOKEN")
+			if token == "" {
+				token = os.Getenv("ATLAS_MANAGEMENT_TOKEN")
+			}
+			engineOpts.Sinks = append(engineOpts.Sinks, &atlas.HTTPEvidenceSink{SinkName: "ai_firewall", URL: opts.firewallURL, BearerToken: token})
+		}
+		if opts.managementURL != "" && !opts.gatewayMode {
+			engineOpts.Sinks = append(engineOpts.Sinks, &atlas.HTTPEvidenceSink{SinkName: "atlas_management", URL: opts.managementURL, BearerToken: os.Getenv("ATLAS_MANAGEMENT_TOKEN")})
+		}
 	}
 	for index, sink := range engineOpts.Sinks {
+		if opts.gatewayMode {
+			buffered, err := atlas.WithOfflineQueue(sink)
+			if err != nil {
+				return nil, err
+			}
+			engineOpts.Sinks[index] = atlas.WithAsyncEvidenceSink(buffered, 2048, func(error) {
+				agentLog.Error("gateway_delivery_failed", "Asynchronous AI Firewall delivery failed", map[string]any{"component": "gateway"})
+			}, func(event atlas.Event) {
+				if event.RedactedText == "" && len(event.Decision.Findings) == 0 && event.Decision.Verdict == atlas.VerdictAllow {
+					agentLog.Info("discovery_metadata_shed", "Low-priority discovery metadata shed under load", map[string]any{"component": "gateway", "provider": event.Decision.Attribution.Provider, "endpoint_id": event.EndpointID})
+					return
+				}
+				agentLog.Error("gateway_queue_full", "Evidence queue capacity reached for conversation or security evidence", map[string]any{"component": "gateway", "provider": event.Decision.Attribution.Provider, "endpoint_id": event.EndpointID, "request_id": event.Decision.ID})
+			})
+			continue
+		}
 		buffered, err := atlas.WithOfflineQueue(sink)
 		if err != nil {
 			return nil, err
@@ -202,6 +230,7 @@ func serve(args []string) error {
 		return err
 	}
 	defer browser.Close()
+	startPolicySync(ctx, engine, browser, opts)
 	go func() {
 		if browserErr := <-browser.errors; browserErr != nil {
 			agentLog.Error("browser_mediation_exit", browserErr.Error(), map[string]any{"component": "browser_mediation"})

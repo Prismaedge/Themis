@@ -3,7 +3,7 @@ WORKDIR /src
 COPY agent/go.mod agent/go.sum ./
 RUN go mod download
 COPY agent/ ./
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/atlas-agent ./cmd/atlas
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/atlas-agent ./cmd/atlas-firewall
 
 FROM alpine:3.22
 RUN addgroup -S atlas && adduser -S -G atlas atlas
@@ -13,4 +13,4 @@ COPY --chmod=755 deploy/firewall-entrypoint.sh /usr/local/bin/atlas-firewall-sta
 USER atlas
 EXPOSE 8765
 ENTRYPOINT ["/usr/local/bin/atlas-firewall-start"]
-CMD ["serve", "--listen", "0.0.0.0:8765", "--rules", "/tmp/atlas-rules", "--management-url", "http://management:8787/api/events"]
+CMD []

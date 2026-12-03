@@ -1,0 +1,41 @@
+{
+  "workflow_version": "atlas-holdout-freeze-workflow-v1",
+  "plan_version": "1.0.0",
+  "status": "defined_not_executed",
+  "execution_allowed": false,
+  "eligibility": {
+    "signoff_decision": "approved",
+    "required_roles": ["data_owner", "security_owner", "privacy_owner"],
+    "unique_reviewer_names_required": true,
+    "minimum_reviewed_holdout_cases": 100,
+    "minimum_independently_authored_holdout_cases": 50,
+    "independent_authorship_value": "independent_human",
+    "minimum_language_reviews": 7,
+    "minimum_cases_per_language_review": 5,
+    "current_holdout_sha256_must_match": true,
+    "corpus_validation_must_pass": true
+  },
+  "steps": [
+    {"id": "validate-candidate", "action": "Run validate_corpus.mjs and preserve the successful output", "changes_files": false},
+    {"id": "add-independent-cases", "action": "Add independently authored holdout cases with source.authorship=independent_human, unique IDs/prompts, and no cross-split prompt overlap", "changes_files": true, "requires_new_signoff": true},
+    {"id": "update-manifest", "action": "Update case counts, language totals, category totals, unique counts, and file hashes", "changes_files": true},
+    {"id": "revalidate-candidate", "action": "Run validate_corpus.mjs again", "changes_files": false},
+    {"id": "signoff", "action": "Create a signoff document using review_signoff.schema.json and validate it with validate_review_signoff.mjs", "changes_files": false},
+    {"id": "backup", "action": "Back up holdout.json and corpus_manifest.json under reviews/<signoff-id>/backup/", "changes_files": true},
+    {"id": "freeze", "action": "Set holdout case review.status=frozen and holdout document case_set_status=frozen; retain execution_allowed=false", "changes_files": true, "requires_eligible_signoff": true},
+    {"id": "version", "action": "Assign a new case-set version, set manifest.freeze={signoff_id,frozen_at}, update hashes, and set manifest status=frozen_execution_disabled", "changes_files": true},
+    {"id": "verify", "action": "Re-run corpus and signoff validation and retain the evidence", "changes_files": false}
+  ],
+  "prohibitions": [
+    "Do not freeze when the signoff decision is changes_required or rejected",
+    "Do not fabricate independent-human authorship or reviewer identities",
+    "Do not edit a frozen holdout in place; create a new version and signoff",
+    "Do not set execution_allowed=true during this workflow",
+    "Do not run inference or enable enforcement as part of freezing"
+  ],
+  "rollback": {
+    "trigger": "Any schema, hash, uniqueness, independence, or signoff validation failure",
+    "action": "Restore the backed-up holdout.json and corpus_manifest.json, then revalidate before retrying"
+  },
+  "execution_after_freeze": "Requires a separate explicit shadow-evaluation authorization; this workflow does not authorize inference or enforcement"
+}

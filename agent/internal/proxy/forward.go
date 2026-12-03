@@ -700,7 +700,7 @@ func (p *Proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 	// Admission reads the same trust-graded session as the adaptive writer.
 	// Request-controlled names fold to the source IP, so rotating a name cannot
 	// select a fresh airlock lane.
-	shouldIntercept := cfg.TLSInterception.Enabled && !isPassthrough(host, cfg.TLSInterception.PassthroughDomains)
+	shouldIntercept := shouldInterceptHost(host, cfg)
 	connectAirlockSessions := retainAirlockSessions(nil, connectRec, sr.recorder, postCEERec, p.airlockSessionForIdentity(cfg, agent, clientIP, id.Auth))
 	if !shouldIntercept {
 		for _, connectSess := range connectAirlockSessions {
@@ -764,6 +764,7 @@ func (p *Proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 		blockreason.SetRecordedReceipt(w.Header(), allowReceipt.ActionID)
 	}
 	if !shouldIntercept {
+		p.logger.LogTLSPassthrough(targetCtx)
 		// This tunnel can send bytes we cannot record, even when a later
 		// enabled reload starts intercepting the same host again.
 		p.taintIssuerSessionForStream(cfg, agent, clientIP, id.Auth, &url.URL{Scheme: schemeHTTPS, Host: target})
@@ -1731,6 +1732,7 @@ func (p *Proxy) handleForwardHTTP(w http.ResponseWriter, r *http.Request) {
 				TransformKind:            capture.TransformJoinedFields,
 				RedactionRewritesApplied: redactionRewriteCount(bodyResult.RedactionReport),
 				RawFindings:              bodyScanToFindings(bodyResult),
+				ScannerInput:             string(inspected),
 				EffectiveAction:          bodyAction,
 				Outcome:                  captureOutcome(bodyAction, bodyResult.Clean),
 			})
@@ -3522,6 +3524,7 @@ func (p *Proxy) handleForwardHTTP(w http.ResponseWriter, r *http.Request) {
 					ActionClass:       captureHTTPActionClass(r.Method),
 					Request:           capture.CaptureRequest{Method: r.Method, URL: targetURL},
 					TransformKind:     capture.TransformRaw,
+					WirePayload:       respBody,
 					RawFindings:       responseCaptureFindings(scanResult, fwdRespAction),
 					EffectiveFindings: responseCaptureFindings(scanResult, fwdRespAction),
 					EffectiveAction:   fwdRespAction,
@@ -3552,6 +3555,9 @@ func (p *Proxy) handleForwardHTTP(w http.ResponseWriter, r *http.Request) {
 					action = config.ActionWarn
 				}
 				action = scanResult.EnforcementAction(action)
+				if cfg.ObserveCore {
+					action = config.ActionWarn
+				}
 				patternNames := make([]string, len(scanResult.Matches))
 				for i, match := range scanResult.Matches {
 					patternNames[i] = match.PatternName
@@ -3560,9 +3566,9 @@ func (p *Proxy) handleForwardHTTP(w http.ResponseWriter, r *http.Request) {
 				reason := fmt.Sprintf("response injection: %s", strings.Join(patternNames, ", "))
 
 				// Adaptive enforcement: upgrade the response action before the switch.
-				// Exempt domains skip upgrade - operator's trust decision overrides escalation.
+				// Exempt domains and Atlas all-observe mode skip escalation.
 				originalAction := action
-				if forwardRec != nil && !fwdRespExempt {
+				if forwardRec != nil && !fwdRespExempt && !cfg.ObserveCore {
 					_, responseLevel := adaptiveBlockState(forwardRec, adaptiveScopeForHost(r.URL.Hostname()))
 					action = decide.UpgradeAction(action, responseLevel, &cfg.AdaptiveEnforcement)
 					if action != originalAction {

@@ -1,60 +1,85 @@
 # Docker deployment
 
-This deployment runs four services on one private host:
+Atlas runs five services on the private management host:
 
-- **Atlas Management**: dashboard and API on host port `8080`.
-- **Atlas AI Firewall gateway**: flow inspection API on host port `9090`.
-- **Microsoft Presidio Analyzer**: PII detection API on host port `5002`.
-- **Atlas AI Guardrail**: authenticated evaluation and metrics on host port `9081`.
+- **Atlas Management**: authenticated dashboard and API on `8080`.
+- **Atlas central Pipelock gateway**: browser HTTP/HTTPS/WebSocket proxy on `8888`; health is internal-only.
+- **Atlas AI Firewall**: analyzer-only orchestration, finding correlation, and asynchronous evidence enrichment on `9090`.
+- **Microsoft Presidio Analyzer**: confidence-scored PII/PHI analysis on `5002`.
+- **Atlas AI Guardrail**: independent semantic-challenger boundary on `9081`; the default is explicitly `shadow`/`semantic_unconfigured` until a model is configured.
 
-Both containers run without Linux capabilities or root privileges. Management state is stored in the `atlas_management_data` named volume. The firewall submits privacy-safe evidence to Management over the internal Compose network.
+Pipelock traffic mediation, provider attribution, and policy enforcement run on the server, not the Windows endpoint. AI Firewall does not repeat native Pipelock scans. It forwards the original safe provider, host, MCP method, existing findings, and policy version to analyzers. Presidio enriches individual events immediately. A bounded session coordinator then debounces traffic and sends the latest outbound prompt with response-completion metadata as one completed turn to Guardrail; generated response bodies are not sent for intent inference, and partial streaming chunks never become separate model jobs. Updates reuse the original event IDs and timestamped intent cannot overwrite declared or newer purpose. The thin endpoint package supplies tray/status controls, heartbeat, gateway proxy enrollment, and trusted-CA installation. It does not start a local Pipelock listener in gateway mode.
 
-## Configure
+When `ATLAS_SEMANTIC_ENABLED=true`, an isolated Ollama container runs `qwen3:4b` with up to 16 CPU threads, an 8 GiB memory limit, one loaded model, and no public port. Guardrail sends only redacted content and bounded safe finding metadata. Structured output supplies observation-only intent, sensitive-data, possible-leakage, phishing, and instruction-boundary findings with confidence basis and policy version; weak evidence abstains and a busy model slot skips inference without delaying other events. Authenticated Management settings control temperature, seed, thinking mode, context and output limits, threads, timeout, keep-alive, content limit, and finding-confidence threshold, with restart recovery. The model has no tools, policy privileges, or ability to authorize or block traffic. Confidence is model-reported evidence strength, not a calibrated leakage probability. vLLM is not enabled on the current CPU-only host; a supported GPU host and a separately validated OpenAI-compatible adapter are required before changing the serving runtime.
 
-Copy `.env.example` to `.env` and generate two independent tokens:
+For browser compatibility, WebSocket forwarding preserves the original `Origin`, browser user agent, and session cookies only for the original upstream destination. Cookie and authorization values are never included in gateway connection logs. SignalR and other chat frames remain available for content inspection and redacted Sessions export.
 
-```sh
-openssl rand -hex 32   # ATLAS_MANAGEMENT_TOKEN
-openssl rand -hex 32   # ATLAS_API_TOKEN
-```
+## Inspection scope and queue control
 
-Do not commit `.env`. Management uses the same token for endpoint ingestion and browser access. Sign in with username `atlas` and the Management token when the browser displays its authentication prompt. The firewall inspection API requires `Authorization: Bearer <ATLAS_API_TOKEN>`.
+The default Copilot and Gemini profiles use **conversation** mode for their approved chat hosts, including Gemini's `geminiweb-pa.clients6.google.com` session backend. DeepSeek, Kimi, and Grok default to **discovery** mode: provider attribution and Shadow AI metadata remain visible without TLS content inspection. Other web traffic is also discovery-only. Change provider mode, domains, and conversation URLs in **Firewall policies → AI agent connection profiles**. Explicit conversation domains take precedence over broad bypass patterns such as `*.microsoft.com`.
+
+URL entries guide conversation decoders; TLS inspection is enabled at host level because CONNECT does not expose a path. Authentication and Cloudflare challenge hosts remain passthrough.
+
+Discovery metadata is sampled per provider, host, and session over two minutes. Repeated observation-only findings with the same signature coalesce over 30 seconds; unique findings, blocks, and conversations remain immediate. `ATLAS_SSRF_IP_ALLOWLIST=10.128.0.0/16` trusts only the approved corporate network instead of treating every private destination as SSRF. Streaming response snapshots remain visible in Sessions but skip expensive enrichment; prompts and final responses are analyzed normally.
+
+If the asynchronous evidence queue reaches capacity, low-priority discovery metadata is shed with an informational log instead of a gateway error; queue-full conversation or security evidence still reports an error. The separate Docker connection log remains available for troubleshooting sampled connections. Existing offline evidence is preserved during upgrades and may take time to replay.
 
 ## Start and verify
 
-The active server source directory is `/home/tsupport/Atlas`. Use the installed service-control script:
+The active source directory is `/home/tsupport/Atlas`:
 
 ```sh
 /home/tsupport/Atlas/atlas-service.sh start
 /home/tsupport/Atlas/atlas-service.sh status
 curl http://127.0.0.1:8080/api/health
 curl http://127.0.0.1:9090/health
+cd /home/tsupport/Atlas/deploy && docker compose exec -T gateway wget -q -O - http://127.0.0.1:8766/health
 ```
 
-Additional controls:
+`stop`, `start`, `restart`, `status`, and `logs [lines]` are available through `atlas-service.sh`. Stop/restart preserves credentials, event history, the central CA, and the offline evidence queue. Do not remove the `atlas_gateway_ca` volume during an upgrade: doing so invalidates endpoint trust.
+
+## Gateway connection logs
 
 ```sh
-/home/tsupport/Atlas/atlas-service.sh stop
-/home/tsupport/Atlas/atlas-service.sh restart
-/home/tsupport/Atlas/atlas-service.sh logs 100
+cd /home/tsupport/Atlas/deploy
+docker compose logs --tail 100 gateway
+docker compose logs -f gateway
 ```
 
-`stop` and `restart` preserve containers, images, credentials, and named volumes. Run `docker compose up -d --build` from `/home/tsupport/Atlas/deploy` only when rebuilding changed source.
+JSON connection events contain the timestamp, socket-derived endpoint IP, request ID, provider, hostname, transport, direction, session ID, and verdict. URL paths/query strings, cookies, authorization values, bodies, matched secrets, raw reasons/errors, and raw prompts/responses are excluded. Native Pipelock audit output is passed through the same field allowlist. Routine TLS-interception notices are suppressed; expected disconnects are informational; handshake failures and scanner categories use safe diagnostic codes. `tls_passthrough` confirms a bypassed hostname without inner HTTP logs. Docker rotation is capped at five 20 MB files.
 
-The dashboard is available at `http://<host>:8080`. The firewall health endpoint is unauthenticated; inspection requires the API token. Restrict both published ports to trusted networks and place TLS termination in front of them before untrusted-network exposure.
+Only private, loopback, and link-local socket peers can use the proxy; forwarding headers do not alter this check. Restrict host port `8888` to the endpoint VLAN with host/network firewall rules as well. No public proxy exposure is supported.
 
-## Endpoint package downloads
+## Endpoint enrollment
 
-Place `Atlas-Endpoint-Agent-0.1.1-Windows-x64.exe` and `Atlas-Test-Code-Signing.cer` in `deploy/downloads`. The console's **Endpoint package** button downloads the installer through the authenticated `/downloads/` route. The directory is mounted read-only into Management; installer binaries and deployment credentials are not committed to Git.
+Place `Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe` and `Atlas-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8080` with username `atlas` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
 
-## Endpoint connection
+The installer obtains the public central CA from authenticated `GET /api/gateway/ca`, verifies its Atlas identity, installs it into the machine root store, and sets the Windows proxy to `10.128.1.93:8888`. Management remains in the proxy bypass list. The CA private key stays in the server-only `atlas_gateway_ca` volume.
 
-Set the endpoint Management URL to:
+Existing endpoints running local Pipelock require this one-time enrollment migration. Later policy and connection-profile changes are signed by Management and hot-reloaded by the gateway. Uninstallation restores the previous proxy configuration and removes the enrolled gateway CA by thumbprint.
 
-```text
-http://<host>:8080/api/events
+## Policies and Sessions
+
+Management policies remain observe-only until explicitly changed. Signed policies and provider bypass profiles roll out to the central gateway. Microsoft authentication hosts remain outside HTTPS interception in the Copilot profile.
+
+**Sessions** includes only decoded, redacted conversation messages. Connection telemetry is visible in gateway logs, not inserted into chat history. Each session includes provider, endpoint, start/end/duration, message count, transport, attribution confidence, and related findings. Seed/demo records are not proof of live provider inspection; validate each provider through an enrolled Windows browser before treating its coverage as production-ready.
+
+## Optional Supabase, Postgres, and S3 persistence
+
+Prismaedge's reference stack combines Supabase services with MinIO/S3. Atlas follows that separation: Supabase supplies Postgres, Auth, PostgREST, Storage, and Studio; MinIO supplies an S3-compatible endpoint for redacted evidence artifacts. The Management API retains its existing authentication during this migration; Supabase Auth is not yet a replacement for Atlas SSO.
+
+The default `docker compose up` path remains unchanged. First deploy the normal update to obtain streaming JSONL recovery and atomic metadata writes. Then explicitly enable the optional stack from the authenticated Windows deployment host:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\tsupport\Documents\kimi\tasks\2026-11-20\01-12-26-5b132b19\remote-deploy\Enable-AtlasSupabase.ps1"
 ```
 
-Use `ATLAS_MANAGEMENT_TOKEN` as the endpoint Management token. Configure mediated HTTP, MCP, or WebSocket clients to submit flows to the firewall gateway at `http://<host>:9090/v1/inspect` with the firewall API token.
+The enablement script preserves existing credentials, generates only missing secrets, and retrieves a protected local `atlas-supabase-access.env` file. It does not print secrets or delete existing images, services, or volumes. Postgres stores event metadata and enrichment state; S3 receives only redacted event contracts. Existing JSONL evidence is migrated transactionally with a completion marker so partial imports retry without overwriting newer enrichment.
 
-This single-store deployment is not multi-tenant. It does not provide signed policy rollout, high availability, or automatic interception of unmediated endpoint traffic.
+Supabase Studio is bound to `127.0.0.1:8000`. Use an SSH tunnel rather than exposing it publicly:
+
+```powershell
+ssh -i "$HOME\.ssh\atlas_10_128_1_93_ed25519" -L 8000:127.0.0.1:8000 tsupport@10.128.1.93
+```
+
+Then open `http://127.0.0.1:8000` using `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` from the access file. Do not commit the access file. Live Postgres/S3 service verification runs during enablement; existing Management evidence is not replaced with synthetic conversations.

@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptrace"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -811,6 +812,20 @@ func newInterceptHandler(
 			return
 		}
 
+		// TLS-terminated WebSocket upgrades must use the WebSocket handler rather
+		// than the ordinary buffered HTTP path. Otherwise hop-by-hop upgrade
+		// headers are stripped and the browser never receives the required 101.
+		if ic.Config.WebSocketProxy.Enabled && strings.EqualFold(r.Header.Get("Upgrade"), "websocket") && strings.Contains(strings.ToLower(r.Header.Get("Connection")), "upgrade") {
+			wsRequest := r.Clone(r.Context())
+			websocketTarget := *r.URL
+			websocketTarget.Scheme = "wss"
+			targetURL := websocketTarget.String()
+			wsRequest.URL = &url.URL{Scheme: "http", Path: "/ws", RawQuery: url.Values{"url": {targetURL}}.Encode()}
+			wsRequest.RequestURI = wsRequest.URL.RequestURI()
+			ic.Proxy.handleWebSocket(w, wsRequest)
+			return
+		}
+
 		// Airlock classification of the inner request method. Read the
 		// DESTINATION-SCOPED tier of the adaptive session the airlock
 		// writer raised, via airlockTierForScope - the scoped read that fetch,
@@ -1516,6 +1531,7 @@ func newInterceptHandler(
 					TransformKind:            capture.TransformJoinedFields,
 					RedactionRewritesApplied: redactionRewriteCount(result.RedactionReport),
 					RawFindings:              bodyScanToFindings(result),
+					ScannerInput:             string(inspected),
 					EffectiveAction:          bodyAction,
 					Outcome:                  captureOutcome(bodyAction, result.Clean),
 				})
@@ -3203,6 +3219,7 @@ func newInterceptHandler(
 					ActionClass:       captureHTTPActionClass(r.Method),
 					Request:           capture.CaptureRequest{Method: r.Method, URL: targetURL},
 					TransformKind:     capture.TransformRaw,
+					WirePayload:       respBody,
 					RawFindings:       responseCaptureFindings(scanResult, iRespAction),
 					EffectiveFindings: responseCaptureFindings(scanResult, iRespAction),
 					EffectiveAction:   iRespAction,
@@ -3231,11 +3248,14 @@ func newInterceptHandler(
 					action = config.ActionWarn
 				}
 				action = scanResult.EnforcementAction(action)
+				if ic.Config.ObserveCore {
+					action = config.ActionWarn
+				}
 				// Adaptive enforcement: upgrade the response action before the switch.
-				// Exempt domains skip upgrade - operator's trust decision overrides escalation.
+				// Exempt domains and Atlas all-observe mode skip escalation.
 				originalAction := action
 				level := interceptEscalationLevel(ic)
-				if !interceptRespExempt {
+				if !interceptRespExempt && !ic.Config.ObserveCore {
 					action = decide.UpgradeAction(action, level, &ic.Config.AdaptiveEnforcement)
 				}
 				if action != originalAction {
@@ -3424,6 +3444,22 @@ func isPassthrough(host string, domains []string) bool {
 		}
 	}
 	return false
+}
+
+// shouldInterceptHost applies an optional inspection allowlist before the
+// passthrough denylist. Explicit conversation targets take precedence so a
+// broad corporate bypass cannot silently disable their monitoring.
+func shouldInterceptHost(host string, cfg *config.Config) bool {
+	if cfg == nil || !cfg.TLSInterception.Enabled {
+		return false
+	}
+	if cfg.TLSInterception.LimitToInspectionDomains {
+		if len(cfg.TLSInterception.InspectionDomains) == 0 {
+			return false
+		}
+		return isPassthrough(host, cfg.TLSInterception.InspectionDomains)
+	}
+	return !isPassthrough(host, cfg.TLSInterception.PassthroughDomains)
 }
 
 // singleConnListener yields one connection then blocks until closed.

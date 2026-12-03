@@ -1431,12 +1431,17 @@ func (p *Proxy) buildWSForwardHeaders(r *http.Request, parsed *url.URL, cfg *con
 		}
 	}
 
-	// User-Agent with pipelock suffix.
+	// Preserve the browser identity when compatibility requires it. The
+	// default Pipelock behavior retains its identifying suffix.
 	ua := r.Header.Get("User-Agent")
 	if ua == "" {
 		ua = cfg.FetchProxy.UserAgent
 	}
-	fwd.Set("User-Agent", ua+" pipelock/"+Version)
+	if cfg.WebSocketProxy.PreserveUserAgent {
+		fwd.Set("User-Agent", ua)
+	} else {
+		fwd.Set("User-Agent", ua+" pipelock/"+Version)
+	}
 
 	return fwd
 }
@@ -2323,7 +2328,7 @@ func (r *wsRelay) handleClientTextFindings(log *audit.Logger, dlpMatches []scann
 		}
 		wsBundleRules := dlpBundleRules(dlpMatches)
 		diagnostic := BodyScanResult{CredentialAudienceMismatches: scanner.TextDLPCredentialAudienceMismatches(dlpMatches, r.targetURL, "websocket_frame")}
-		hardBlock := shouldHardBlockCriticalDLP(dlpMatches, r.cfg.EnforceEnabled())
+		hardBlock := shouldHardBlockWebSocketDLP(dlpMatches, r.cfg)
 		numberOnly := scanner.OnlyInformational(dlpMatches)
 		if hardBlock || (r.cfg.EnforceEnabled() && !numberOnly) {
 			receiptPattern := fmt.Sprintf("DLP match: %s", strings.Join(names, ", "))
@@ -3302,6 +3307,10 @@ func (r *wsRelay) clientToUpstream(ctx context.Context, cancel context.CancelFun
 			return
 		}
 
+		// Export only the completed message to the conversation boundary. Raw
+		// frames are never written to the audit stream or connection logs.
+		r.observeWSConversationFrame(ctx, audit.DirectionClientToServer, msg)
+
 		// Forward complete message to upstream (proxy is CLIENT, so masked).
 		opCode := hdr.OpCode
 		if frag.Opcode != 0 {
@@ -3898,6 +3907,9 @@ func (r *wsRelay) upstreamToClient(ctx context.Context, cancel context.CancelFun
 		if r.clientClosing.Load() {
 			continue
 		}
+		// Completed upstream messages use the same redacted conversation export.
+		r.observeWSConversationFrame(ctx, audit.DirectionServerToClient, msg)
+
 		// Forward complete message to client (proxy is SERVER, no masking).
 		err = wsutil.WriteServerMessage(r.clientConn, opCode, msg)
 		if err != nil {

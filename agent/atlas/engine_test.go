@@ -142,14 +142,41 @@ func TestPresidioRedactionAndEvidencePolicy(t *testing.T) {
 		_, _ = w.Write([]byte(`[{"entity_type":"PERSON","start":8,"end":13,"score":0.91}]`))
 	}))
 	defer server.Close()
+	analyzer := &PresidioAnalyzer{AnalyzerURL: server.URL}
+	if err := analyzer.Configure(PresidioSettings{ContextualMode: "strict", PersonMode: "strict"}); err != nil {
+		t.Fatal(err)
+	}
+	sink := &memorySink{}
+	engine := testEngine(t, Options{Analyzers: []Analyzer{analyzer}, Sinks: []EvidenceSink{sink}})
+	decision, err := engine.Inspect(context.Background(), Flow{Transport: TransportHTTP, Direction: DirectionOutbound, Host: "chat.deepseek.com", Text: "Contact Alice"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if decision.Verdict != VerdictRedact || decision.RedactedText != "Contact [PERSON]" {
+		t.Fatalf("unexpected strict Presidio decision: %+v", decision)
+	}
+	if len(sink.events) != 1 || sink.events[0].RedactedText != "" || sink.events[0].Decision.RedactedText != "" {
+		t.Fatalf("default evidence policy exported content: %+v", sink.events)
+	}
+}
+
+func TestPresidioBalancedEvidencePolicy(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"entity_type":"PERSON","start":8,"end":13,"score":0.91}]`))
+	}))
+	defer server.Close()
 	sink := &memorySink{}
 	engine := testEngine(t, Options{Analyzers: []Analyzer{&PresidioAnalyzer{AnalyzerURL: server.URL}}, Sinks: []EvidenceSink{sink}})
 	decision, err := engine.Inspect(context.Background(), Flow{Transport: TransportHTTP, Direction: DirectionOutbound, Host: "chat.deepseek.com", Text: "Contact Alice"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if decision.Verdict != VerdictRedact || decision.RedactedText != "Contact [PERSON]" {
-		t.Fatalf("unexpected Presidio decision: %+v", decision)
+	if decision.Verdict != VerdictAllow || decision.RedactedText != "Contact Alice" {
+		t.Fatalf("balanced mode changed or blocked ordinary content: %+v", decision)
+	}
+	if len(decision.Findings) != 1 || decision.Findings[0].Severity != "medium" || decision.Findings[0].Action != "observe" {
+		t.Fatalf("balanced finding = %+v", decision.Findings)
 	}
 	if len(sink.events) != 1 || sink.events[0].RedactedText != "" || sink.events[0].Decision.RedactedText != "" {
 		t.Fatalf("default evidence policy exported content: %+v", sink.events)

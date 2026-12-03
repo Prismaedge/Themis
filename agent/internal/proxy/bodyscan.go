@@ -525,6 +525,10 @@ func headerDLPDecision(result *BodyScanResult, cfg *config.Config) (string, bool
 	hardBlock := shouldHardBlockRequestDLP(result.DLPMatches, cfg)
 	if hardBlock {
 		action = config.ActionBlock
+	} else if cfg != nil && cfg.ObserveCore && !cfg.EnforceEnabled() && action == config.ActionBlock {
+		// Keep the audit action aligned with the forwarded outcome. The core
+		// finding remains visible, but Atlas all-observe never calls it a block.
+		action = config.ActionWarn
 	}
 	return action, hardBlock
 }

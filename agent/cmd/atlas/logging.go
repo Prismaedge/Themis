@@ -89,7 +89,11 @@ func (l *diagnosticLogger) event(level, event, message string, fields map[string
 	}
 	encoded, _ := json.Marshal(record)
 	l.json.Print(string(encoded))
-	l.text.Print(event + ": " + message)
+	if os.Getenv("ATLAS_STDOUT_JSON") == "1" {
+		_, _ = fmt.Fprintln(os.Stdout, string(encoded))
+	} else {
+		l.text.Print(event + ": " + message)
+	}
 }
 
 func (l *diagnosticLogger) Info(event, message string, fields map[string]any) {

@@ -16,7 +16,9 @@ import (
 // agree on what audit mode can release. A nil config fails closed.
 func enforcedBlock(cfg *config.Config, action string, coreCredential bool) bool {
 	if coreCredential {
-		return true
+		// Atlas's explicit all-observe runtime keeps the scan and evidence but
+		// releases a completed core finding. Nil configuration remains fail-closed.
+		return cfg == nil || !cfg.ObserveCore
 	}
 	return action == config.ActionBlock && (cfg == nil || cfg.EnforceEnabled())
 }

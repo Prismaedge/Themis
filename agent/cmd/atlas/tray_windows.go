@@ -53,12 +53,12 @@ func tray(args []string) error {
 	}()
 	var runErr error
 	systray.Run(func() {
-		runErr = runTrayMenu(ctx, local, opts.managementURL, browser)
+		runErr = runTrayMenu(ctx, local, opts.managementURL, browser, opts.gatewayProxy)
 	}, func() {})
 	return runErr
 }
 
-func runTrayMenu(ctx context.Context, local *localInspectionServer, managementURL string, browser *browserMediator) error {
+func runTrayMenu(ctx context.Context, local *localInspectionServer, managementURL string, browser *browserMediator, gatewayProxy ...string) error {
 	systray.SetIcon(atlasTrayIcon)
 	systray.SetTooltip("Atlas Agent v" + agentVersion + " — Running")
 	versionItem := systray.AddMenuItem("Atlas Agent v"+agentVersion, "Installed Atlas endpoint agent version")
@@ -99,8 +99,16 @@ func runTrayMenu(ctx context.Context, local *localInspectionServer, managementUR
 	for {
 		select {
 		case <-pauseItem.ClickedCh:
-			local.SetPaused(!local.Paused())
-			browser.SetPaused(local.Paused())
+			paused := !local.Paused()
+			if len(gatewayProxy) > 0 && gatewayProxy[0] != "" {
+				if err := setGatewayProxyPaused(gatewayProxy[0], paused); err != nil {
+					statusItem.SetTitle("Status: Unable to change gateway enrollment")
+					agentLog.Error("gateway_pause_failed", "Unable to update Windows gateway proxy enrollment", map[string]any{"component": "tray"})
+					continue
+				}
+			}
+			local.SetPaused(paused)
+			browser.SetPaused(paused)
 			setStatus()
 		case connected := <-probeResults:
 			state := "unavailable"

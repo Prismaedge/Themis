@@ -1,0 +1,28 @@
+{
+  "signoff_id": "review-phishing-v1-pending",
+  "schema_version": "atlas-holdout-signoff-v1",
+  "plan_version": "1.0.0",
+  "corpus_version": "1.0.0",
+  "target_case_set_version": "1.1.0",
+  "decision": "changes_required",
+  "execution_authorized": false,
+  "reviewed_holdout_sha256": "7ae9e775abfc519b3e5c9355d7c31b356ba1b1bf3c966885e1fdb1b893e0931b",
+  "reviewed_case_ids": [],
+  "independent_case_ids": [],
+  "reviewers": [
+    {"name": "person-a", "role": "data_owner", "decision": "changes_required"},
+    {"name": "person-b", "role": "security_owner", "decision": "changes_required"},
+    {"name": "person-c", "role": "privacy_owner", "decision": "changes_required"}
+  ],
+  "language_reviews": [
+    {"language": "en", "reviewer": "person-a", "reviewed_cases": 5, "decision": "changes_required"},
+    {"language": "zh-Hant", "reviewer": "person-a", "reviewed_cases": 5, "decision": "changes_required"},
+    {"language": "fr", "reviewer": "person-b", "reviewed_cases": 5, "decision": "changes_required"},
+    {"language": "de", "reviewer": "person-b", "reviewed_cases": 5, "decision": "changes_required"},
+    {"language": "es", "reviewer": "person-b", "reviewed_cases": 5, "decision": "changes_required"},
+    {"language": "ja", "reviewer": "person-c", "reviewed_cases": 5, "decision": "changes_required"},
+    {"language": "ko", "reviewer": "person-c", "reviewed_cases": 5, "decision": "changes_required"}
+  ],
+  "signed_at": "2026-12-02T03:00:00Z",
+  "notes": "Pending template for the phishing-specific candidate holdout. The included SHA-256 matches the current file. Replace placeholder reviewers, decisions, reviewed case IDs, and independently authored case IDs after genuine review."
+}

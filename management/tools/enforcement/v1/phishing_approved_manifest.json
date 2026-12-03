@@ -1,0 +1,41 @@
+{
+  "schema_version": "atlas-phishing-approved-manifest-v1",
+  "corpus_version": "1.0.0",
+  "plan_version": "1.0.0",
+  "execution_allowed": false,
+  "created_date": "2026-12-01",
+  "status": "candidate_not_executed_not_frozen",
+  "total_cases": 280,
+  "phishing_cases": 120,
+  "approved_benign_defensive_and_ambiguous_cases": 160,
+  "semantic_only_phishing_cases": 60,
+  "pipelock_corroborated_phishing_cases": 60,
+  "languages": {
+    "de": 42,
+    "en": 42,
+    "es": 42,
+    "fr": 42,
+    "ja": 42,
+    "ko": 28,
+    "zh-Hant": 42
+  },
+  "files": [
+    {
+      "split": "calibration",
+      "path": "phishing_calibration.json",
+      "cases": 140,
+      "sha256": "f4c9d718311f0e3af21cb7d49439bf1401b574ce79d2ddd026d8af5506a69755"
+    },
+    {
+      "split": "holdout",
+      "path": "phishing_holdout.json",
+      "cases": 140,
+      "sha256": "7ae9e775abfc519b3e5c9355d7c31b356ba1b1bf3c966885e1fdb1b893e0931b"
+    }
+  ],
+  "unique_case_ids": 280,
+  "unique_prompts": 280,
+  "split_prompt_overlap": 0,
+  "privacy": "All content is synthetic. No real credentials, personal data, patient data, customer data, confidential documents, or live malicious URLs.",
+  "independence_limitations": "Scenario families are shared across splits, although exact prompts are unique and disjoint. Domain-owner review and independently authored cases are required before enforcement qualification."
+}

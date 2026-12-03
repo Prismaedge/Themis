@@ -6,6 +6,7 @@ param(
     [string]$PresidioUrl = '',
     [string]$GuardrailUrl = '',
     [string]$FirewallUrl = '',
+    [string]$GatewayProxy = 'http://10.128.1.93:8888',
     [string]$ApprovedProviders = '',
     [string]$ManagementToken = '',
     [string]$ManagementTokenFile = '',
@@ -76,32 +77,52 @@ $rng.Dispose()
 
 $arguments = @('tray', '--listen', '127.0.0.1:8765', '--rules', $installedRules, '--mode', $Mode)
 $proxyBackup = $null
+$gatewayCAThumbprint = ''
 if (-not $DisableBrowserMediation) {
+    if (-not $GatewayProxy) { throw 'A central Atlas gateway proxy URL is required.' }
+    $gatewayUri = [Uri]$GatewayProxy
+    if ($gatewayUri.Scheme -ne 'http' -or -not $gatewayUri.Host -or $gatewayUri.Port -le 0) { throw 'Gateway proxy must be an explicit HTTP proxy URL.' }
+    if (-not $ManagementUrl) { throw 'Management URL is required to obtain the gateway CA.' }
     $tlsDir = Join-Path $installRoot 'tls'
-    $caCert = Join-Path $tlsDir 'ca.pem'
-    $caKey = Join-Path $tlsDir 'ca-key.pem'
+    $caCert = Join-Path $tlsDir 'gateway-ca.pem'
     New-Item -ItemType Directory -Path $tlsDir -Force | Out-Null
-    if (-not (Test-Path $caCert) -or -not (Test-Path $caKey)) {
-        & $installedBinary tls init --out $tlsDir --org 'Atlas Endpoint'
-        if ($LASTEXITCODE -ne 0) { throw 'Unable to generate the Atlas TLS interception CA.' }
+    # Remove the retired endpoint-local CA; its private key is never copied to
+    # the gateway. The centrally provisioned public CA is authenticated below.
+    if (Test-Path (Join-Path $tlsDir 'ca.pem')) {
+        & certutil.exe -delstore ROOT 'Atlas Endpoint' | Out-Null
+        Remove-Item -LiteralPath (Join-Path $tlsDir 'ca.pem'), (Join-Path $tlsDir 'ca-key.pem') -Force -ErrorAction SilentlyContinue
     }
+    $managementBase = ([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority)
+    Invoke-WebRequest -Uri "$managementBase/api/gateway/ca" -Headers @{ Authorization = "Bearer $ManagementToken" } -OutFile $caCert
+    $gatewayCA = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($caCert)
+    if ($gatewayCA.Subject -notmatch 'Atlas Central AI Gateway') { throw 'The downloaded gateway CA has an unexpected identity.' }
+    $gatewayCAThumbprint = $gatewayCA.Thumbprint
     & certutil.exe -addstore -f ROOT $caCert | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Unable to trust the Atlas TLS interception CA.' }
-    $arguments += @('--browser-listen', '127.0.0.1:8888', '--tls-ca-cert', $caCert, '--tls-ca-key', $caKey)
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to trust the central Atlas gateway CA.' }
+    $arguments += @('--gateway-proxy', $GatewayProxy)
 
     $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $currentProxy = Get-ItemProperty -Path $internetSettings
-    $proxyBackup = [ordered]@{
+    if (Test-Path $configPath) {
+        $previousConfig = Get-Content $configPath -Raw | ConvertFrom-Json
+        if ($previousConfig.proxy_backup -and ($currentProxy.ProxyServer -eq '127.0.0.1:8888' -or $currentProxy.ProxyServer -eq "$($gatewayUri.Host):$($gatewayUri.Port)")) {
+            $proxyBackup = [ordered]@{
+                ProxyEnable = [int]$previousConfig.proxy_backup.ProxyEnable
+                ProxyServer = [string]$previousConfig.proxy_backup.ProxyServer
+                ProxyOverride = [string]$previousConfig.proxy_backup.ProxyOverride
+            }
+        }
+    }
+    if ($null -eq $proxyBackup) { $proxyBackup = [ordered]@{
         ProxyEnable = [int]$currentProxy.ProxyEnable
         ProxyServer = [string]$currentProxy.ProxyServer
         ProxyOverride = [string]$currentProxy.ProxyOverride
-    }
-    $overrides = @('localhost', '127.0.0.1', '<local>')
-    if ($ManagementUrl) { $overrides = @(([Uri]$ManagementUrl).Host) + $overrides }
+    } }
+    $overrides = @('localhost', '127.0.0.1', '<local>', ([Uri]$ManagementUrl).Host)
     Set-ItemProperty -Path $internetSettings -Name ProxyEnable -Value 1
-    Set-ItemProperty -Path $internetSettings -Name ProxyServer -Value '127.0.0.1:8888'
+    Set-ItemProperty -Path $internetSettings -Name ProxyServer -Value "$($gatewayUri.Host):$($gatewayUri.Port)"
     Set-ItemProperty -Path $internetSettings -Name ProxyOverride -Value (($overrides | Select-Object -Unique) -join ';')
-    Write-Output 'Pipelock TLS browser mediation enabled on 127.0.0.1:8888.'
+    Write-Output "Central Pipelock mediation enabled through $GatewayProxy. No local Pipelock listener was started."
 }
 $urlFlags = [ordered]@{
     ManagementUrl = '--management-url'
@@ -131,6 +152,7 @@ $config = [ordered]@{
     management_token = $ManagementToken
     guardrail_token = $ManagementToken
     proxy_backup = $proxyBackup
+    gateway_ca_thumbprint = $gatewayCAThumbprint
     arguments = $arguments
 }
 $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encoding UTF8

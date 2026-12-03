@@ -24,6 +24,7 @@ const (
 	EventRedirect               EventType = eventcatalog.EventRedirect
 	EventRequestCanceled        EventType = eventcatalog.EventRequestCanceled
 	EventTunnelOpen             EventType = eventcatalog.EventTunnelOpen
+	EventTLSPassthrough         EventType = "tls_passthrough"
 	EventTunnelClose            EventType = eventcatalog.EventTunnelClose
 	EventForwardHTTP            EventType = eventcatalog.EventForwardHTTP
 	EventInterceptHTTP          EventType = eventcatalog.EventInterceptHTTP

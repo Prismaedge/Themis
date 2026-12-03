@@ -161,6 +161,26 @@ func (e *Engine) ExportMediated(ctx context.Context, event Event) error {
 	return errors.Join(errs...)
 }
 
+// Enrich runs only external analyzers against an already-mediated flow. It
+// deliberately skips Pipelock URL, payload, protocol, and session scanning so
+// the AI Firewall does not repeat work completed by the central gateway.
+func (e *Engine) Enrich(ctx context.Context, flow Flow, attribution Attribution) (Analysis, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := validateFlow(flow); err != nil {
+		return Analysis{}, err
+	}
+	decision := Decision{Verdict: VerdictAllow, Attribution: attribution, Findings: make([]Finding, 0)}
+	e.runAnalyzers(ctx, flow, attribution, &decision)
+	if e.observeOnly {
+		for index := range decision.Findings {
+			decision.Findings[index].Action = "observe"
+		}
+	}
+	return Analysis{Findings: uniqueFindings(decision.Findings), Redactions: collectRedactions(&decision), Intent: decision.Intent}, nil
+}
+
 // Inspect evaluates one mediated flow. Session state, provider attribution,
 // protocol-specific scanning, external analysis, redaction, and evidence export
 // stay behind this boundary.
@@ -205,6 +225,7 @@ func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
 		e.scanPayload(ctx, flow, scanText, &decision)
 	}
 	if decision.Verdict != VerdictBlock {
+		flow.EvidenceFindings = append(flow.EvidenceFindings, decision.Findings...)
 		e.runAnalyzers(ctx, flow, decision.Attribution, &decision)
 	}
 	if decision.Verdict != VerdictBlock && !e.observeOnly {
@@ -317,7 +338,11 @@ func (e *Engine) scanPayload(ctx context.Context, flow Flow, text string, decisi
 
 func (e *Engine) runAnalyzers(ctx context.Context, flow Flow, attribution Attribution, decision *Decision) {
 	for _, analyzer := range e.analyzers {
-		analyzerCtx, cancel := context.WithTimeout(ctx, e.analyzerTimeout)
+		timeout := e.analyzerTimeout
+		if custom, ok := analyzer.(interface{ AnalysisTimeout() time.Duration }); ok && custom.AnalysisTimeout() > 0 {
+			timeout = custom.AnalysisTimeout()
+		}
+		analyzerCtx, cancel := context.WithTimeout(ctx, timeout)
 		analysis, err := analyzer.Analyze(analyzerCtx, flow, attribution)
 		cancel()
 		if err != nil {
@@ -333,6 +358,12 @@ func (e *Engine) runAnalyzers(ctx context.Context, flow Flow, attribution Attrib
 		}
 		decision.Findings = append(decision.Findings, analysis.Findings...)
 		appendRedactions(decision, analysis.Redactions)
+		if decision.Intent == nil && analysis.Intent != nil {
+			decision.Intent = analysis.Intent
+		}
+		// Later analyzers receive earlier safe findings for correlation, not a
+		// second copy of the original content to detect independently.
+		flow.EvidenceFindings = append(flow.EvidenceFindings, analysis.Findings...)
 		for _, finding := range analysis.Findings {
 			if finding.Action == string(VerdictBlock) {
 				decision.Verdict = VerdictBlock

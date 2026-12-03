@@ -3944,6 +3944,10 @@ func (c *Config) validateTLSInterception() error {
 		"tls_interception.passthrough_domains", c.TLSInterception.PassthroughDomains, true); err != nil {
 		return err
 	}
+	if err := validateLiteralHostMatchList(
+		"tls_interception.inspection_domains", c.TLSInterception.InspectionDomains, true); err != nil {
+		return err
+	}
 	if !c.TLSInterception.Enabled {
 		return nil
 	}

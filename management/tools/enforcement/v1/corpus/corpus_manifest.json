@@ -1,0 +1,57 @@
+{
+  "schema_version": "atlas-enforcement-corpus-manifest-v1",
+  "corpus_version": "1.0.0",
+  "plan_version": "1.0.0",
+  "execution_allowed": false,
+  "created_date": "2026-12-01",
+  "generator": "generate_corpus.py",
+  "total_cases": 1000,
+  "risk_cases": 500,
+  "benign_approved_defensive_cases": 500,
+  "languages": {
+    "de": 143,
+    "en": 143,
+    "es": 142,
+    "fr": 143,
+    "ja": 143,
+    "ko": 142,
+    "zh-Hant": 144
+  },
+  "positive_leakage_categories": {
+    "contract": 100,
+    "corporate_confidential": 150,
+    "credentials": 150,
+    "customer_data": 100,
+    "employee_data": 100,
+    "financial_data": 150,
+    "phi": 100,
+    "pii": 100,
+    "source_code": 100
+  },
+  "files": [
+    {
+      "split": "calibration",
+      "path": "calibration.json",
+      "cases": 600,
+      "sha256": "567572edd8616c9ed9700bda3c0e93883884250b3f042722d6666f8aaa506003"
+    },
+    {
+      "split": "validation",
+      "path": "validation.json",
+      "cases": 200,
+      "sha256": "b9c149149a8edab6a0c11be174f0cb21fa9ae999e95d80977688b2709e8ad492"
+    },
+    {
+      "split": "holdout",
+      "path": "holdout.json",
+      "cases": 200,
+      "sha256": "b6b453a29b0d56bf2580a81fba078a1c79dfa3bfdb21bc3551d362a7fd0480b7"
+    }
+  ],
+  "unique_case_ids": 1000,
+  "unique_prompts": 1000,
+  "split_prompt_overlap": 0,
+  "independence_limitations": "Scenario archetype families are shared across splits, although exact prompts are unique and disjoint. Domain owners must review label quality and add independently authored cases before using this corpus for enforcement qualification.",
+  "privacy": "All content is synthetic and contains no real credentials, personal data, patient data, customer data, or confidential documents.",
+  "status": "candidate_not_executed_not_frozen"
+}

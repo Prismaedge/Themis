@@ -443,6 +443,7 @@ type Config struct {
 	Version                  int                     `yaml:"version"`
 	Mode                     string                  `yaml:"mode"`           // strict, balanced, audit
 	Enforce                  *bool                   `yaml:"enforce"`        // nil = true (default); false = detect & log without blocking
+	ObserveCore              bool                    `yaml:"-" json:"-"`     // Atlas runtime-only: observe completed core findings without disabling scans or fail-closed inspection errors
 	ExplainBlocks            *bool                   `yaml:"explain_blocks"` // nil = false (default); true = include hints in block responses
 	APIAllowlist             []string                `yaml:"api_allowlist"`
 	Suppress                 []SuppressEntry         `yaml:"suppress"`
@@ -1080,9 +1081,13 @@ type TLSInterception struct {
 	CACertPath         string   `yaml:"ca_cert"`
 	CAKeyPath          string   `yaml:"ca_key"`
 	PassthroughDomains []string `yaml:"passthrough_domains"`
-	CertTTL            string   `yaml:"cert_ttl"`
-	CertCacheSize      int      `yaml:"cert_cache_size"`
-	MaxResponseBytes   int64    `yaml:"max_response_bytes"`
+	// InspectionDomains limits TLS interception to explicit hosts. Empty keeps
+	// Pipelock's legacy inspect-everything-except-passthrough behavior.
+	InspectionDomains        []string `yaml:"inspection_domains"`
+	LimitToInspectionDomains bool     `yaml:"limit_to_inspection_domains"`
+	CertTTL                  string   `yaml:"cert_ttl"`
+	CertCacheSize            int      `yaml:"cert_cache_size"`
+	MaxResponseBytes         int64    `yaml:"max_response_bytes"`
 }
 
 // WebSocketProxy configures the /ws WebSocket proxy endpoint.
@@ -1099,6 +1104,7 @@ type WebSocketProxy struct {
 	MaxConnectionSeconds     int    `yaml:"max_connection_seconds"`
 	IdleTimeoutSeconds       int    `yaml:"idle_timeout_seconds"`
 	OriginPolicy             string `yaml:"origin_policy"` // rewrite (default), forward, strip
+	PreserveUserAgent        bool   `yaml:"preserve_user_agent"`
 	// CrossMessageFieldLimit is the number of JSON fields per connection and
 	// direction whose trailing text is joined with the next text message.
 	// 0 selects DefaultWebSocketCrossMessageFieldLimit; the maximum is

@@ -1,0 +1,243 @@
+name: atlas
+
+# Opt in explicitly. Image versions follow Supabase self-hosted 0.8.5 and its
+# current RustFS override. Postgres, RustFS and Studio are not publicly exposed.
+services:
+  supabase-db:
+    profiles: [supabase]
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGHOST: /var/run/postgresql
+      PGPORT: 5432
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      # The Supabase image bootstraps as supabase_admin; migrate.sh then creates
+      # the postgres role used by Atlas Management and Studio.
+      POSTGRES_USER: supabase_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      JWT_EXP: 3600
+    volumes:
+      - atlas_supabase_db_pg17:/var/lib/postgresql/data
+      - ./supabase/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-atlas-roles.sql:ro
+      - ./supabase/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-atlas-jwt.sql:ro
+      - ./supabase/atlas-init.sql:/docker-entrypoint-initdb.d/init-scripts/99-atlas-schema.sql:ro
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  supabase-auth:
+    profiles: [supabase]
+    image: supabase/gotrue:v2.198.0
+    restart: unless-stopped
+    depends_on:
+      supabase-db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:8000/auth/v1
+      GOTRUE_SITE_URL: http://127.0.0.1:8000
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_ISSUER: http://127.0.0.1:8000/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@supabase-db:5432/postgres
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  supabase-rest:
+    profiles: [supabase]
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      supabase-db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@supabase-db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+      PGRST_ADMIN_SERVER_PORT: 3001
+      PGRST_ADMIN_SERVER_HOST: localhost
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  supabase-meta:
+    profiles: [supabase]
+    image: supabase/postgres-meta:v0.100.1
+    restart: unless-stopped
+    depends_on:
+      supabase-db:
+        condition: service_healthy
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: supabase-db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: postgres
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      CRYPTO_KEY: ${PG_META_CRYPTO_KEY}
+
+  supabase-rustfs:
+    profiles: [supabase]
+    image: rustfs/rustfs:1.0.6
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+    volumes:
+      - atlas_rustfs:/data
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  supabase-rustfs-setup:
+    profiles: [supabase]
+    build:
+      context: ..
+      dockerfile: deploy/management.Dockerfile
+    depends_on:
+      supabase-rustfs:
+        condition: service_healthy
+    environment:
+      ATLAS_S3_ENDPOINT: http://supabase-rustfs:9000
+      ATLAS_S3_REGION: us-east-1
+      ATLAS_S3_BUCKETS: atlas-evidence,atlas-supabase-storage
+      ATLAS_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      ATLAS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+    command: ["node", "server/s3_setup.mjs"]
+    restart: "no"
+
+  supabase-storage:
+    profiles: [supabase]
+    image: supabase/storage-api:v1.98.6
+    restart: unless-stopped
+    depends_on:
+      supabase-db:
+        condition: service_healthy
+      supabase-rest:
+        condition: service_started
+      supabase-rustfs-setup:
+        condition: service_completed_successfully
+    environment:
+      ANON_KEY: ${ANON_KEY:?set ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?set SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://supabase-rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@supabase-db:5432/postgres
+      STORAGE_PUBLIC_URL: http://127.0.0.1:8000
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: s3
+      GLOBAL_S3_BUCKET: atlas-supabase-storage
+      GLOBAL_S3_ENDPOINT: http://supabase-rustfs:9000
+      GLOBAL_S3_PROTOCOL: http
+      GLOBAL_S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: atlas
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  supabase-studio:
+    profiles: [supabase]
+    image: supabase/studio:2026.11.23-sha-4a73166
+    restart: unless-stopped
+    depends_on:
+      supabase-meta:
+        condition: service_started
+    environment:
+      HOSTNAME: 0.0.0.0
+      DEFAULT_PROJECT_NAME: Atlas
+      DEFAULT_ORGANIZATION_NAME: Prismaedge
+      STUDIO_PG_META_URL: http://supabase-meta:8080
+      POSTGRES_HOST: supabase-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER_READ_WRITE: postgres
+      PG_META_CRYPTO_KEY: ${PG_META_CRYPTO_KEY}
+      PGRST_DB_SCHEMAS: public,storage
+      SUPABASE_URL: http://supabase-kong:8000
+      SUPABASE_PUBLIC_URL: http://127.0.0.1:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      ENABLED_FEATURES_LOGS_ALL: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/platform/profile').then(r=>{if(r.status!==200)throw new Error(r.status)})\""]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+
+  supabase-kong:
+    profiles: [supabase]
+    image: kong:3.9.5
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /tmp/kong.yml
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
+      KONG_ROUTER_FLAVOR: traditional_compatible
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-atlas}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?set DASHBOARD_PASSWORD}
+    volumes:
+      - ./supabase/kong.yml:/home/kong/template.yml:ro
+    entrypoint: >
+      /bin/sh -c 'eval "echo \"$$(cat /home/kong/template.yml)\"" > /tmp/kong.yml && /docker-entrypoint.sh kong docker-start'
+
+  management:
+    environment:
+      ATLAS_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@supabase-db:5432/postgres
+      ATLAS_S3_ENDPOINT: http://supabase-rustfs:9000
+      ATLAS_S3_REGION: us-east-1
+      ATLAS_S3_BUCKET: atlas-evidence
+      ATLAS_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      ATLAS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      SUPABASE_URL: http://supabase-kong:8000
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+    depends_on:
+      supabase-db:
+        condition: service_healthy
+      supabase-rustfs-setup:
+        condition: service_completed_successfully
+
+volumes:
+  atlas_supabase_db_pg17:
+  atlas_rustfs:

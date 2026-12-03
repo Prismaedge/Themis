@@ -18,17 +18,21 @@ import (
 )
 
 func startManagementHeartbeat(ctx context.Context, opts *agentFlags, engine *atlas.Engine) {
-	if opts.managementURL == "" {
+	if opts.managementURL == "" || opts.gatewayMode {
 		return
 	}
 	hostname, _ := os.Hostname()
 	endpoint := managementEndpointURL(opts.managementURL, "/api/endpoints/heartbeat")
 	client := &http.Client{Timeout: 5 * time.Second}
+	coverage := "HTTP + MCP + WebSocket inspection API"
+	if opts.gatewayProxy != "" {
+		coverage = "Central gateway: " + opts.gatewayProxy
+	}
 	send := func() {
 		body, _ := json.Marshal(map[string]any{
 			"endpoint_id": hostname, "hostname": hostname, "version": agentVersion,
 			"os": runtime.GOOS, "status": "ok", "last_seen": time.Now().UTC(),
-			"policy_hash": engine.PolicyHash(), "coverage": "HTTP + MCP + WebSocket inspection API",
+			"policy_hash": engine.PolicyHash(), "coverage": coverage,
 		})
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 		if err != nil {

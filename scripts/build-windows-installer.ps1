@@ -7,6 +7,8 @@ param(
     [string]$ManagementUrl = 'http://10.128.1.93:8080/api/events',
     [string]$PresidioUrl = 'http://10.128.1.93:5002',
     [string]$GuardrailUrl = 'http://10.128.1.93:9081/evaluate',
+    [string]$FirewallUrl = 'http://10.128.1.93:9090/api/events',
+    [string]$GatewayProxy = 'http://10.128.1.93:8888',
     [switch]$CreateTestCertificate,
     [switch]$SkipSigning
 )
@@ -38,10 +40,10 @@ if (-not $SkipSigning) {
 }
 
 $script = Join-Path $repo 'installer\atlas.iss'
-& $ISCC "/DAtlasDefaultManagementUrl=$ManagementUrl" "/DAtlasDefaultPresidioUrl=$PresidioUrl" "/DAtlasDefaultGuardrailUrl=$GuardrailUrl" $script
+& $ISCC "/DAtlasDefaultManagementUrl=$ManagementUrl" "/DAtlasDefaultPresidioUrl=$PresidioUrl" "/DAtlasDefaultGuardrailUrl=$GuardrailUrl" "/DAtlasDefaultFirewallUrl=$FirewallUrl" "/DAtlasDefaultGatewayProxy=$GatewayProxy" $script
 if ($LASTEXITCODE -ne 0) { throw 'Atlas installer compilation failed.' }
 
-$setup = Join-Path $outputDir 'Atlas-Endpoint-Agent-0.1.1-Windows-x64.exe'
+$setup = Join-Path $outputDir 'Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe'
 if (-not $SkipSigning) {
     & $SignTool sign /fd SHA256 /n $CertificateSubject $setup
     if ($LASTEXITCODE -ne 0) { throw 'Atlas installer signing failed.' }

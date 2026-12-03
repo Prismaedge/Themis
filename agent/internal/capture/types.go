@@ -238,6 +238,10 @@ type CaptureRequest struct {
 	ToolArgsJSON string `json:"tool_args_json,omitempty"`
 	// MCPMethod is the JSON-RPC method (e.g. "tools/call", "tools/list").
 	MCPMethod string `json:"mcp_method,omitempty"`
+	// MCPServerName is the declared or verified upstream service identity.
+	MCPServerName string `json:"mcp_server_name,omitempty"`
+	// MCPServerIdentitySource records how that identity was established.
+	MCPServerIdentitySource string `json:"mcp_server_identity_source,omitempty"`
 	// RPCID is the JSON-RPC id of the request, preserved in raw wire form so
 	// "1" stays distinct from 1 and consumers get a byte-identical join key.
 	// Omitted for notifications (no id, or literal null) and for ids exceeding
