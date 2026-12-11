@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 func TestRulesInspection_UnsignedSignerIdentityRejected(t *testing.T) {

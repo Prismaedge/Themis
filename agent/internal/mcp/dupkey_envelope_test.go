@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // dupkeyFakeAWSKey is split at build time so gosec G101 and the pipelock self-scan

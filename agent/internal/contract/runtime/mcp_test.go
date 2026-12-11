@@ -9,8 +9,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 const (

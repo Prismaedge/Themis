@@ -20,10 +20,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/datalabel"
-	"github.com/Prismaedge/Atlas/agent/internal/emitformat"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/datalabel"
+	"github.com/Prismaedge/Themis/agent/internal/emitformat"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 	"gopkg.in/yaml.v3"
 )
 

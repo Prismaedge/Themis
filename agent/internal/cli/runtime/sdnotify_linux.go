@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sdnotify"
+	"github.com/Prismaedge/Themis/agent/internal/sdnotify"
 )
 
 // sdNotify shares the wire protocol with containment; reload policy stays here.

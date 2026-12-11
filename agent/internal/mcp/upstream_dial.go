@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 var defaultMCPDialLookupHost = net.DefaultResolver.LookupHost

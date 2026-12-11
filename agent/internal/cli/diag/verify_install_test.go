@@ -18,16 +18,16 @@ import (
 	"testing"
 	"time"
 
-	mcpintegrity "github.com/Prismaedge/Atlas/agent/internal/mcp/integrity"
+	mcpintegrity "github.com/Prismaedge/Themis/agent/internal/mcp/integrity"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // testRunContext returns the expected run context for the current test

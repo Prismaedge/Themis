@@ -32,8 +32,8 @@ func TestOWASPAgenticTop10(t *testing.T) {
 	}
 }
 
-func TestMITREATLAS(t *testing.T) {
-	f := MITREATLAS()
+func TestMITRETHEMIS(t *testing.T) {
+	f := MITRETHEMIS()
 	if len(f.Controls) != 14 {
 		t.Fatalf("expected 14 controls, got %d", len(f.Controls))
 	}
@@ -106,7 +106,7 @@ func TestSortControls(t *testing.T) {
 
 func TestCatalog(t *testing.T) {
 	catalog := Catalog()
-	// 7 frameworks: 5 original (OWASP MCP + Agentic, MITRE ATLAS, EU AI
+	// 7 frameworks: 5 original (OWASP MCP + Agentic, MITRE THEMIS, EU AI
 	// Act, SOC 2) plus NIST AI RMF and HIPAA added 2026-05.
 	const wantCount = 7
 	if len(catalog) != wantCount {

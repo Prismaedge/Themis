@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/identitykey"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/identitykey"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // DLPMatch describes a single DLP pattern match found in reassembled fragments.

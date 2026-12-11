@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/identitykey"
+	"github.com/Prismaedge/Themis/agent/internal/identitykey"
 )
 
 // entropyEntry tracks bits of entropy recorded at a point in time.

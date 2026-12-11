@@ -17,7 +17,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // File-valued tools use the same names and presentation aliases as the shipped

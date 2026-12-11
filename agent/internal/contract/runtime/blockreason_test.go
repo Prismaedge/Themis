@@ -6,7 +6,7 @@ package runtime
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
 )
 
 // TestBlockReasonForDecision_AllSupportedStrings asserts that every Decision

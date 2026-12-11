@@ -3,14 +3,14 @@ WORKDIR /src
 COPY agent/go.mod agent/go.sum ./
 RUN go mod download
 COPY agent/ ./
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/atlas-agent ./cmd/atlas-firewall
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/themis-agent ./cmd/themis-firewall
 
 FROM alpine:3.22
-RUN addgroup -S atlas && adduser -S -G atlas atlas
-COPY --from=build /out/atlas-agent /usr/local/bin/atlas-agent
-COPY --chown=atlas:atlas rules/published /app/rules/published
-COPY --chmod=755 deploy/firewall-entrypoint.sh /usr/local/bin/atlas-firewall-start
-USER atlas
+RUN addgroup -S themis && adduser -S -G themis themis
+COPY --from=build /out/themis-agent /usr/local/bin/themis-agent
+COPY --chown=themis:themis rules/published /app/rules/published
+COPY --chmod=755 deploy/firewall-entrypoint.sh /usr/local/bin/themis-firewall-start
+USER themis
 EXPOSE 8765
-ENTRYPOINT ["/usr/local/bin/atlas-firewall-start"]
+ENTRYPOINT ["/usr/local/bin/themis-firewall-start"]
 CMD []

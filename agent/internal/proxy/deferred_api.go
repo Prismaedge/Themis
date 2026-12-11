@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/deferred"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/deferred"
 )
 
 // DeferredHeldView is the operator-safe projection of a held (deferred) action.

@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
 )
 
 func TestMCPProxyCmdAuditModeStartupWarning(t *testing.T) {

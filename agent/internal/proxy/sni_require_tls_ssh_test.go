@@ -19,10 +19,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/configs"
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/presets"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/configs"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/presets"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // SSH identification strings: each side of an SSH connection sends one as its

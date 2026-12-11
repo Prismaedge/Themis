@@ -15,11 +15,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // errExplainResponseScan is returned when the offline response scanner could

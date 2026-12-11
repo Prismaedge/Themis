@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
 )
 
 func TestCanonicalSSEEventText_MultilineDataUsesPerLineDataFields(t *testing.T) {

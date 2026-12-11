@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capabilitymanifest"
+	"github.com/Prismaedge/Themis/agent/internal/capabilitymanifest"
 )
 
 // run holds the whole generator so its failure paths are reachable from a test.

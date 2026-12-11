@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/posturebinding"
+	"github.com/Prismaedge/Themis/agent/internal/posturebinding"
 )
 
 // PinAbsent points posturebinding.RuntimeProofEnv at a file that does not exist,

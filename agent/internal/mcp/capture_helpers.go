@@ -9,14 +9,14 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // captureRPCID returns the JSON-RPC id to embed in a CaptureRequest. It returns

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 type rulesErrorWriter struct {

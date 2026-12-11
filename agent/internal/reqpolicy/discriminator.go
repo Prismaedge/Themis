@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // discOutcome is the result of evaluating a discriminator predicate against a

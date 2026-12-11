@@ -9,8 +9,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // clientCanceledStatusText is the response body for a request whose own

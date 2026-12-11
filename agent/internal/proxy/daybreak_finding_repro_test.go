@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Daybreak Blue scan reproductions. A failing test means the finding's

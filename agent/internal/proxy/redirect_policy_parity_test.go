@@ -16,13 +16,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func redirectPolicyTestProxy(t *testing.T, opts ...Option) (*Proxy, *config.Config, *scanner.Scanner) {

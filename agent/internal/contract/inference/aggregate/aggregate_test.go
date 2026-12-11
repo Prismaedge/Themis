@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/ingest"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/ingest"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 func TestAggregate_CounterCorrectness(t *testing.T) {

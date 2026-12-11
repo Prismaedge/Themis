@@ -12,8 +12,8 @@ import (
 
 	"github.com/getsentry/sentry-go"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // safetyNetPatterns are always applied regardless of user config.

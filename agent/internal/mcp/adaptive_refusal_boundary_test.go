@@ -14,8 +14,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // The caller-visible answer on the request whose finding crosses block_all.

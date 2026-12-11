@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/evidenceview"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/evidenceview"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // proxyLifecycleActor is the identity the proxy opens every session under,

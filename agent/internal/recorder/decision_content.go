@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
 )
 
 // DecisionRecordContentKind is the content-boundary kind of a signed

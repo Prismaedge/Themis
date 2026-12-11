@@ -19,10 +19,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/httpstream"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // A cancelled upstream can finish its chunked body while the proxy is reading.

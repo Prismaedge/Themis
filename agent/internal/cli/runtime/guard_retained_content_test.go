@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	guardfs "github.com/Prismaedge/Atlas/agent/internal/guard"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	guardfs "github.com/Prismaedge/Themis/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // A Guard policy hash every receipt carries is retained content: a hit is a

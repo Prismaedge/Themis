@@ -6,9 +6,9 @@ package scanner
 import (
 	"context"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker"
-	"github.com/Prismaedge/Atlas/agent/internal/checker/selection"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/checker"
+	"github.com/Prismaedge/Themis/agent/internal/checker/selection"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // InjectionCheckerEvent records one external checker outcome without content

@@ -8,7 +8,7 @@ import (
 	"regexp/syntax"
 )
 
-import "github.com/Prismaedge/Atlas/agent/internal/config"
+import "github.com/Prismaedge/Themis/agent/internal/config"
 
 // responsePreFilter applies necessary literal and distance conditions plus
 // bounded negative proofs before matching response patterns on the full text.

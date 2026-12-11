@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func runStatusCmd(t *testing.T, args ...string) (string, error) {

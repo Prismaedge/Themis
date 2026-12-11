@@ -25,10 +25,10 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // The fixtures here hide scanner-visible text inside a recognized image

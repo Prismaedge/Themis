@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // TestProxyA2AOverflowKeepsCoreChecks drives bodies whose probe value sits

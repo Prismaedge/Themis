@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 )
 
 func validIdentityJSON(t *testing.T) string {

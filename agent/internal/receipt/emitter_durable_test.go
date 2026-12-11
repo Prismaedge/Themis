@@ -9,8 +9,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 func TestEmitter_EmitDurable_HappyPath(t *testing.T) {

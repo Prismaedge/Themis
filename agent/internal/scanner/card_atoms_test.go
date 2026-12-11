@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cardtest"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
 )
 
 func TestRequestBodyCardAtomsKeepNumericBoundaries(t *testing.T) {

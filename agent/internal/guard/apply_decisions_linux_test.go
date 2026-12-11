@@ -16,7 +16,7 @@ import (
 
 	llsys "github.com/landlock-lsm/go-landlock/landlock/syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/landlockcompat/compatest"
+	"github.com/Prismaedge/Themis/agent/internal/landlockcompat/compatest"
 )
 
 // These cover Apply's decisions and setup failures without touching the kernel.

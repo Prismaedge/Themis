@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
 )
 
 const mcpListenerTokenMaxBytes = 8192

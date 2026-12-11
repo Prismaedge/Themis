@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sigv4scope"
+	"github.com/Prismaedge/Themis/agent/internal/sigv4scope"
 )
 
 // AWS Signature Version 4 (SigV4) credential carve-out.

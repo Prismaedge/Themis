@@ -3,7 +3,7 @@
 
 package mcp
 
-import "github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+import "github.com/Prismaedge/Themis/agent/internal/mcp/transport"
 
 // serverIdentityMessageWriter checks again at the output boundary. A reload
 // may occur during scanning or a wait for operator approval, after the

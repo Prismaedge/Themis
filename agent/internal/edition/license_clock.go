@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition/internal/clockhook"
+	"github.com/Prismaedge/Themis/agent/internal/edition/internal/clockhook"
 )
 
 // LicenseTimer is the subset of *time.Timer that license expiry needs.

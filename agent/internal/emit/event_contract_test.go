@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/eventcatalog"
+	"github.com/Prismaedge/Themis/agent/internal/eventcatalog"
 )
 
 func TestBuiltinEventCompatibility(t *testing.T) {

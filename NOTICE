@@ -1,7 +1,7 @@
-Atlas
+Themis
 Copyright 2026 Prismaedge
 
-Atlas includes software derived from Pipelock:
+Themis includes software derived from Pipelock:
 Copyright 2026 Joshua Waldrep
 Canonical upstream identified by the upstream NOTICE:
 https://github.com/luckyPipewrench/pipelock
@@ -12,7 +12,7 @@ Source commit: 8870885722c763c8f14bfd6bd71d21ffbf8d935f
 The extracted Pipelock core is licensed under Apache-2.0. No files from the
 ELv2-licensed enterprise directory or enterprise build-tagged files are included.
 
-Atlas also includes published Pipelock rule bundles from:
+Themis also includes published Pipelock rule bundles from:
 https://github.com/pipelab-org/pipelock-rules
 Source commit: 3dd9d9a548adb167ae8d49dd71d8f59b68d67b64
 The rule bundles are licensed under Apache-2.0; see rules/LICENSE.

@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/presets"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cli/presets"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // TestInitCmd_ProvisionsFlightRecorder proves done-state #1: a stock `pipelock

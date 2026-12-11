@@ -45,25 +45,25 @@ export class PersistentStore {
   }
 
   async load(legacyStore) {
-    await this.pool.query(`CREATE TABLE IF NOT EXISTS atlas_state (id TEXT PRIMARY KEY, payload JSONB NOT NULL)`)
-    await this.pool.query(`CREATE TABLE IF NOT EXISTS atlas_events (event_id TEXT PRIMARY KEY, endpoint_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL, payload JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`)
-    await this.pool.query(`CREATE INDEX IF NOT EXISTS atlas_events_occurred_at ON atlas_events (occurred_at DESC)`)
-    const state = await this.pool.query(`SELECT payload FROM atlas_state WHERE id = 'singleton'`)
-    if (!state.rows.length || state.rows[0].payload.atlas_legacy_migrated !== true) {
-      await this.saveMetadata({ ...legacyStore, atlas_legacy_migrated: false })
+    await this.pool.query(`CREATE TABLE IF NOT EXISTS themis_state (id TEXT PRIMARY KEY, payload JSONB NOT NULL)`)
+    await this.pool.query(`CREATE TABLE IF NOT EXISTS themis_events (event_id TEXT PRIMARY KEY, endpoint_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL, payload JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`)
+    await this.pool.query(`CREATE INDEX IF NOT EXISTS themis_events_occurred_at ON themis_events (occurred_at DESC)`)
+    const state = await this.pool.query(`SELECT payload FROM themis_state WHERE id = 'singleton'`)
+    if (!state.rows.length || state.rows[0].payload.themis_legacy_migrated !== true) {
+      await this.saveMetadata({ ...legacyStore, themis_legacy_migrated: false })
       // Upserts are idempotent, so a failed migration can retry without losing
       // partially imported history. The completion marker prevents stale
       // legacy records from overwriting newer enrichment after restart.
       await this.appendEvents(legacyStore.events || [])
-      await this.saveMetadata({ ...legacyStore, atlas_legacy_migrated: true })
+      await this.saveMetadata({ ...legacyStore, themis_legacy_migrated: true })
     }
-    const recovered = state.rows.length && state.rows[0].payload.atlas_legacy_migrated === true
+    const recovered = state.rows.length && state.rows[0].payload.themis_legacy_migrated === true
       ? reconcileRecoveredMetadata(legacyStore, state.rows[0].payload)
-      : { ...legacyStore, atlas_legacy_migrated: true, events: [] }
+      : { ...legacyStore, themis_legacy_migrated: true, events: [] }
     // Reconnection must not replace newer local console changes with stale
     // database metadata. Persist the timestamp-reconciled winner before serving.
     await this.saveMetadata(recovered)
-    const events = await this.pool.query('SELECT payload FROM atlas_events ORDER BY occurred_at ASC')
+    const events = await this.pool.query('SELECT payload FROM themis_events ORDER BY occurred_at ASC')
     return { ...recovered, events: events.rows.map((row) => row.payload) }
   }
 
@@ -74,7 +74,7 @@ export class PersistentStore {
 
   async saveMetadata(store) {
     const payload = { ...store, events: [] }
-    await this.pool.query(`INSERT INTO atlas_state (id, payload) VALUES ('singleton', $1) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload`, [payload])
+    await this.pool.query(`INSERT INTO themis_state (id, payload) VALUES ('singleton', $1) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload`, [payload])
   }
 
   async appendEvents(events) {
@@ -84,7 +84,7 @@ export class PersistentStore {
       await client.query('BEGIN')
       for (const event of events) {
         if (!event.event_id || !event.endpoint_id || !event.occurred_at) throw new Error('event identity and timestamp are required')
-        await client.query(`INSERT INTO atlas_events (event_id, endpoint_id, occurred_at, payload) VALUES ($1, $2, $3, $4) ON CONFLICT (event_id) DO UPDATE SET payload = EXCLUDED.payload, endpoint_id = EXCLUDED.endpoint_id, occurred_at = EXCLUDED.occurred_at, updated_at = now()`, [event.event_id, event.endpoint_id, event.occurred_at, event])
+        await client.query(`INSERT INTO themis_events (event_id, endpoint_id, occurred_at, payload) VALUES ($1, $2, $3, $4) ON CONFLICT (event_id) DO UPDATE SET payload = EXCLUDED.payload, endpoint_id = EXCLUDED.endpoint_id, occurred_at = EXCLUDED.occurred_at, updated_at = now()`, [event.event_id, event.endpoint_id, event.occurred_at, event])
       }
       await client.query('COMMIT')
       // Archive only committed evidence; a rolled-back event must not appear
@@ -117,7 +117,7 @@ export function redactedArtifact(event) {
 
 export function artifactKey(event) {
   const digest = createHash('sha256').update(JSON.stringify(redactedArtifact(event))).digest('hex')
-  return `atlas-events/${String(event.occurred_at).slice(0, 10)}/${event.event_id}-${digest.slice(0, 16)}.json`
+  return `themis-events/${String(event.occurred_at).slice(0, 10)}/${event.event_id}-${digest.slice(0, 16)}.json`
 }
 
 export class EvidenceArchive {
@@ -161,28 +161,28 @@ export class EvidenceArchive {
 }
 
 export function createProductionStore(env = process.env) {
-  if (!env.ATLAS_DATABASE_URL) return null
+  if (!env.THEMIS_DATABASE_URL) return null
   const pool = new pg.Pool({
-    connectionString: env.ATLAS_DATABASE_URL,
+    connectionString: env.THEMIS_DATABASE_URL,
     max: 10,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30000,
   })
   pool.on('error', () => console.error(JSON.stringify({ event: 'database_idle_connection_error' })))
   let archive
-  if (env.ATLAS_S3_ENDPOINT) {
-    for (const name of ['ATLAS_S3_BUCKET', 'ATLAS_S3_ACCESS_KEY', 'ATLAS_S3_SECRET_KEY']) {
-      if (!env[name]) throw new Error(`${name} is required when ATLAS_S3_ENDPOINT is configured`)
+  if (env.THEMIS_S3_ENDPOINT) {
+    for (const name of ['THEMIS_S3_BUCKET', 'THEMIS_S3_ACCESS_KEY', 'THEMIS_S3_SECRET_KEY']) {
+      if (!env[name]) throw new Error(`${name} is required when THEMIS_S3_ENDPOINT is configured`)
     }
     const client = new S3Client({
-      endpoint: env.ATLAS_S3_ENDPOINT,
-      region: env.ATLAS_S3_REGION || 'us-east-1',
+      endpoint: env.THEMIS_S3_ENDPOINT,
+      region: env.THEMIS_S3_REGION || 'us-east-1',
       forcePathStyle: true,
-      credentials: { accessKeyId: env.ATLAS_S3_ACCESS_KEY, secretAccessKey: env.ATLAS_S3_SECRET_KEY },
+      credentials: { accessKeyId: env.THEMIS_S3_ACCESS_KEY, secretAccessKey: env.THEMIS_S3_SECRET_KEY },
     })
     archive = new EvidenceArchive({
       client,
-      bucket: env.ATLAS_S3_BUCKET,
+      bucket: env.THEMIS_S3_BUCKET,
       putObject: (s3, input) => s3.send(new PutObjectCommand(input)),
       onError: () => console.error(JSON.stringify({ event: 'evidence_archive_failed' })),
     })

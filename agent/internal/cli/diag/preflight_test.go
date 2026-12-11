@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/preflight"
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/preflight"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
 	"github.com/spf13/cobra"
 )
 

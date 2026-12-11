@@ -25,7 +25,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/launchcontract"
+	"github.com/Prismaedge/Themis/agent/internal/launchcontract"
 )
 
 const healthyState = `{"status":"healthy","forward_proxy_enabled":true,"tls_interception_enabled":true,"kill_switch_active":false}`

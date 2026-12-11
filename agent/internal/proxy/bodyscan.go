@@ -28,19 +28,19 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contententropy"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/fileinspect"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
-	"github.com/Prismaedge/Atlas/agent/internal/media"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
-	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contententropy"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/fileinspect"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/media"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/responseencoding"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 const (
@@ -527,7 +527,7 @@ func headerDLPDecision(result *BodyScanResult, cfg *config.Config) (string, bool
 		action = config.ActionBlock
 	} else if cfg != nil && cfg.ObserveCore && !cfg.EnforceEnabled() && action == config.ActionBlock {
 		// Keep the audit action aligned with the forwarded outcome. The core
-		// finding remains visible, but Atlas all-observe never calls it a block.
+		// finding remains visible, but Themis all-observe never calls it a block.
 		action = config.ActionWarn
 	}
 	return action, hardBlock

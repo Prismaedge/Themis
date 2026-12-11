@@ -6,8 +6,8 @@ package signing
 import (
 	"errors"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/endproof"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/endproof"
 )
 
 type chainCLIReport struct {

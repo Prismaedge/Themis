@@ -6,7 +6,7 @@ package proxy
 import (
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
 )
 
 // killSwitchEgressEndpoint labels egress-time kill-switch denials in the audit

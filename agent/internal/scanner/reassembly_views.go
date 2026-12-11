@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 type reassemblyResult struct {

@@ -6,8 +6,8 @@ package receiptcontent
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // TestFragmentReconstructionContract pins the fragment view's bound for a

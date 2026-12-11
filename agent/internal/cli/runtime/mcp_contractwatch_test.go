@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	contractruntime "github.com/Prismaedge/Atlas/agent/internal/contract/runtime"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/runtime/contractruntimetest"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	contractruntime "github.com/Prismaedge/Themis/agent/internal/contract/runtime"
+	"github.com/Prismaedge/Themis/agent/internal/contract/runtime/contractruntimetest"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 const contractWatchWait = 10 * time.Second

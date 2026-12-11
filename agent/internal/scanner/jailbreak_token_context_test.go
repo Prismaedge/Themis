@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // The DAN persona counts only beside a word. A bare three-letter token turns

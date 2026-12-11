@@ -28,12 +28,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	contractruntime "github.com/Prismaedge/Atlas/agent/internal/contract/runtime"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	contractruntime "github.com/Prismaedge/Themis/agent/internal/contract/runtime"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 const (

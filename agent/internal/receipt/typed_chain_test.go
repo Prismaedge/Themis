@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // The run-chain conformance fixture is real Go-written evidence: two process

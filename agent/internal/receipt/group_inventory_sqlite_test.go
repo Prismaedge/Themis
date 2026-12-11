@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 )
 
 func TestClaimInsertErrorReportsDuplicateRun(t *testing.T) {

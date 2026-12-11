@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
 // Report summarises the outcome of a Rewrite call.

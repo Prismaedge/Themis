@@ -6,7 +6,7 @@ package mcp
 import (
 	"context"
 
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // sseViewStatsKey carries a test counter for scanner calls. Production contexts

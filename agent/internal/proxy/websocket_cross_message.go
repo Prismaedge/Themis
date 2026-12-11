@@ -10,14 +10,14 @@ import (
 
 	"github.com/gobwas/ws"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/decide"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	plwsutil "github.com/Prismaedge/Atlas/agent/internal/wsutil"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/decide"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	plwsutil "github.com/Prismaedge/Themis/agent/internal/wsutil"
 )
 
 const crossMessageIncompleteReason = "cross-message inspection incomplete: message exceeds JSON field limits (websocket_proxy.cross_message_field_limit)"

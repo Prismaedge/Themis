@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 func TestServerMetricsRequireDedicatedListener(t *testing.T) {

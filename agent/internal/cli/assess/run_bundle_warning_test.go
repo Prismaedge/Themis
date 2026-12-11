@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 // TestAssessRun_PrintsUnverifiableBundleVersionWarning proves the assessment

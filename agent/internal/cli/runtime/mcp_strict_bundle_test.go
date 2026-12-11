@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
 )
 
 // TestMCPProxyCmd_StrictBundleIntegrityFailsClosed proves `pipelock mcp proxy`

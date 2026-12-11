@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // categoryMap maps scanner names and event types to human-readable categories.

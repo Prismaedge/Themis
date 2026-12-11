@@ -9,8 +9,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/posturebinding"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/posturebinding"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 func TestPinAbsentIsolatesFromHostPosture(t *testing.T) {

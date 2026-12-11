@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/media"
+	"github.com/Prismaedge/Themis/agent/internal/media"
 )
 
 func TestValidateUnscannablePassthroughRejectsInvalidEntries(t *testing.T) {

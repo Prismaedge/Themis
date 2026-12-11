@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/checker"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Behaviours of the mock pipelock.checker/v1 service.

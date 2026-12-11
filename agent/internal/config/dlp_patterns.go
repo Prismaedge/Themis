@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
 //go:generate go run ./gen_dlp_presets.go

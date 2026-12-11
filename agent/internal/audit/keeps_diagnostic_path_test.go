@@ -6,7 +6,7 @@ package audit
 import (
 	"testing"
 
-	scannerpkg "github.com/Prismaedge/Atlas/agent/internal/scanner"
+	scannerpkg "github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestKeepsDiagnosticPath(t *testing.T) {

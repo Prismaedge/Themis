@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground/llmagent"
+	"github.com/Prismaedge/Themis/agent/internal/playground/llmagent"
 )
 
 // requestRecord is a per-ingest record that goes into the run's request log.

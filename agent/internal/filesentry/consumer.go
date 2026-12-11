@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // FindingHook is the callback signature for metric / audit emission.

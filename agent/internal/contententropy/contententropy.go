@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Finding describes an opaque high-entropy body/frame value.

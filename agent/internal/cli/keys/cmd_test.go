@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // runStatus executes `keys status` with args, capturing stdout via SetOut (the

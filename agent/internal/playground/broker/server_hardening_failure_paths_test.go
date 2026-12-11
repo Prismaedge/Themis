@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground/livechat"
+	"github.com/Prismaedge/Themis/agent/internal/playground/livechat"
 )
 
 type hardeningRoundTripper func(*http.Request) (*http.Response, error)

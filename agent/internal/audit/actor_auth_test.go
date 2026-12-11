@@ -8,7 +8,7 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 )
 
 // newTestLogEntry builds a log entry whose output is discarded, so these tests

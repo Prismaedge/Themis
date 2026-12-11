@@ -6,7 +6,7 @@ package anchor
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // TestAnchorStateMarkerIsRecorderOwned ties the marker name this package

@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
+	"github.com/Prismaedge/Themis/agent/internal/responseencoding"
 )
 
 // MaxClientErrorBodySize bounds how much of an upstream 4xx reply is read for

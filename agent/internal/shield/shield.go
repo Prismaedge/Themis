@@ -23,8 +23,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/media"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/media"
 	"golang.org/x/net/html"
 )
 

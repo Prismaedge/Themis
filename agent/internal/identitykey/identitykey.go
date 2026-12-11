@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 )
 
 var foldedBaselineKeyRe = regexp.MustCompile(`^ip(?:4-[0-9a-f]{8}|6-[0-9a-f]{32}|-[0-9a-f]*)$`)

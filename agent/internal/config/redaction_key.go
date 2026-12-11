@@ -11,7 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // CanonicalRedactionKey returns a stable identity hash of the redaction policy

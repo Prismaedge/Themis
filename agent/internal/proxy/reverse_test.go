@@ -21,17 +21,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	contractruntime "github.com/Prismaedge/Atlas/agent/internal/contract/runtime"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/runtime/contractruntimetest"
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/shield"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	contractruntime "github.com/Prismaedge/Themis/agent/internal/contract/runtime"
+	"github.com/Prismaedge/Themis/agent/internal/contract/runtime/contractruntimetest"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/shield"
 )
 
 // testGet performs a GET request with a background context (noctx-safe).

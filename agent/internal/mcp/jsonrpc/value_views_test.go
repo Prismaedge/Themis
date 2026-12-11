@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
 )
 
 // A decoded tree and its JSON round trip must expose identical values, card

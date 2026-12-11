@@ -14,8 +14,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	signing "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	signing "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 type (

@@ -24,17 +24,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/responseencoding"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func TestForwardTaskPermissionChecksEffectiveRequestAfterHostileExposure(t *testing.T) {

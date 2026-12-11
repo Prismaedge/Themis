@@ -1,5 +1,5 @@
 {
-  "schema_version": "atlas-phishing-approved-manifest-v1",
+  "schema_version": "themis-phishing-approved-manifest-v1",
   "corpus_version": "1.0.0",
   "plan_version": "1.0.0",
   "execution_allowed": false,

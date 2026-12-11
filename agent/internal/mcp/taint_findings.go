@@ -6,9 +6,9 @@ package mcp
 import (
 	"errors"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // sseFindingCause adds runtime attribution without changing the error text or

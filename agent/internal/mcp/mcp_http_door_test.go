@@ -26,10 +26,10 @@ import (
 
 	jose "github.com/go-jose/go-jose/v4"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/door"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/door"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
 )
 
 const (

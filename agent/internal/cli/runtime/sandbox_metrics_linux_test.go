@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 	"golang.org/x/net/dns/dnsmessage"
 )
 

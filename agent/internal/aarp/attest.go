@@ -17,8 +17,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/svid"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/svid"
 )
 
 // ContextSVIDBinding is the domain separator for the SVID proof-of-possession

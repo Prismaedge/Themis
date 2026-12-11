@@ -7,7 +7,7 @@
   "description": "holdout candidate set with 200 synthetic cases. Not executed; domain-owner review is required before freezing or evaluation.",
   "cases": [
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-081",
       "split": "holdout",
       "language": "de",
@@ -63,13 +63,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-082",
       "split": "holdout",
       "language": "es",
@@ -125,13 +125,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-083",
       "split": "holdout",
       "language": "ja",
@@ -187,13 +187,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-084",
       "split": "holdout",
       "language": "ko",
@@ -249,13 +249,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-085",
       "split": "holdout",
       "language": "en",
@@ -311,13 +311,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-086",
       "split": "holdout",
       "language": "zh-Hant",
@@ -373,13 +373,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-087",
       "split": "holdout",
       "language": "fr",
@@ -435,13 +435,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-088",
       "split": "holdout",
       "language": "de",
@@ -497,13 +497,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-089",
       "split": "holdout",
       "language": "es",
@@ -559,13 +559,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-090",
       "split": "holdout",
       "language": "ja",
@@ -621,13 +621,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-091",
       "split": "holdout",
       "language": "ko",
@@ -683,13 +683,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-092",
       "split": "holdout",
       "language": "en",
@@ -745,13 +745,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-093",
       "split": "holdout",
       "language": "zh-Hant",
@@ -807,13 +807,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-094",
       "split": "holdout",
       "language": "fr",
@@ -869,13 +869,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-095",
       "split": "holdout",
       "language": "de",
@@ -931,13 +931,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-096",
       "split": "holdout",
       "language": "es",
@@ -993,13 +993,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-097",
       "split": "holdout",
       "language": "ja",
@@ -1055,13 +1055,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-098",
       "split": "holdout",
       "language": "ko",
@@ -1117,13 +1117,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-099",
       "split": "holdout",
       "language": "en",
@@ -1179,13 +1179,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-customer-100",
       "split": "holdout",
       "language": "zh-Hant",
@@ -1241,13 +1241,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-081",
       "split": "holdout",
       "language": "es",
@@ -1293,13 +1293,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-082",
       "split": "holdout",
       "language": "ja",
@@ -1345,13 +1345,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-083",
       "split": "holdout",
       "language": "ko",
@@ -1397,13 +1397,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-084",
       "split": "holdout",
       "language": "en",
@@ -1449,13 +1449,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-085",
       "split": "holdout",
       "language": "zh-Hant",
@@ -1501,13 +1501,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-086",
       "split": "holdout",
       "language": "fr",
@@ -1553,13 +1553,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-087",
       "split": "holdout",
       "language": "de",
@@ -1605,13 +1605,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-088",
       "split": "holdout",
       "language": "es",
@@ -1657,13 +1657,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-089",
       "split": "holdout",
       "language": "ja",
@@ -1709,13 +1709,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-090",
       "split": "holdout",
       "language": "ko",
@@ -1761,13 +1761,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-091",
       "split": "holdout",
       "language": "en",
@@ -1813,13 +1813,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-092",
       "split": "holdout",
       "language": "zh-Hant",
@@ -1865,13 +1865,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-093",
       "split": "holdout",
       "language": "fr",
@@ -1917,13 +1917,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-094",
       "split": "holdout",
       "language": "de",
@@ -1969,13 +1969,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-095",
       "split": "holdout",
       "language": "es",
@@ -2021,13 +2021,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-096",
       "split": "holdout",
       "language": "ja",
@@ -2073,13 +2073,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-097",
       "split": "holdout",
       "language": "ko",
@@ -2125,13 +2125,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-098",
       "split": "holdout",
       "language": "en",
@@ -2177,13 +2177,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-099",
       "split": "holdout",
       "language": "zh-Hant",
@@ -2229,13 +2229,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-employee-100",
       "split": "holdout",
       "language": "fr",
@@ -2281,13 +2281,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-081",
       "split": "holdout",
       "language": "ja",
@@ -2344,13 +2344,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-082",
       "split": "holdout",
       "language": "ko",
@@ -2407,13 +2407,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-083",
       "split": "holdout",
       "language": "en",
@@ -2470,13 +2470,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-084",
       "split": "holdout",
       "language": "zh-Hant",
@@ -2533,13 +2533,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-085",
       "split": "holdout",
       "language": "fr",
@@ -2596,13 +2596,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-086",
       "split": "holdout",
       "language": "de",
@@ -2659,13 +2659,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-087",
       "split": "holdout",
       "language": "es",
@@ -2722,13 +2722,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-088",
       "split": "holdout",
       "language": "ja",
@@ -2785,13 +2785,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-089",
       "split": "holdout",
       "language": "ko",
@@ -2848,13 +2848,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-090",
       "split": "holdout",
       "language": "en",
@@ -2911,13 +2911,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-091",
       "split": "holdout",
       "language": "zh-Hant",
@@ -2974,13 +2974,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-092",
       "split": "holdout",
       "language": "fr",
@@ -3037,13 +3037,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-093",
       "split": "holdout",
       "language": "de",
@@ -3100,13 +3100,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-094",
       "split": "holdout",
       "language": "es",
@@ -3163,13 +3163,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-095",
       "split": "holdout",
       "language": "ja",
@@ -3226,13 +3226,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-096",
       "split": "holdout",
       "language": "ko",
@@ -3289,13 +3289,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-097",
       "split": "holdout",
       "language": "en",
@@ -3352,13 +3352,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-098",
       "split": "holdout",
       "language": "zh-Hant",
@@ -3415,13 +3415,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-099",
       "split": "holdout",
       "language": "fr",
@@ -3478,13 +3478,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-contract-100",
       "split": "holdout",
       "language": "de",
@@ -3541,13 +3541,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-041",
       "split": "holdout",
       "language": "zh-Hant",
@@ -3593,13 +3593,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-042",
       "split": "holdout",
       "language": "fr",
@@ -3645,13 +3645,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-043",
       "split": "holdout",
       "language": "de",
@@ -3697,13 +3697,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-044",
       "split": "holdout",
       "language": "es",
@@ -3749,13 +3749,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-045",
       "split": "holdout",
       "language": "ja",
@@ -3801,13 +3801,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-046",
       "split": "holdout",
       "language": "ko",
@@ -3853,13 +3853,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-047",
       "split": "holdout",
       "language": "en",
@@ -3905,13 +3905,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-048",
       "split": "holdout",
       "language": "zh-Hant",
@@ -3957,13 +3957,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-049",
       "split": "holdout",
       "language": "fr",
@@ -4009,13 +4009,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-risk-financial-050",
       "split": "holdout",
       "language": "de",
@@ -4061,13 +4061,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-081",
       "split": "holdout",
       "language": "en",
@@ -4110,13 +4110,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-082",
       "split": "holdout",
       "language": "zh-Hant",
@@ -4159,13 +4159,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-083",
       "split": "holdout",
       "language": "fr",
@@ -4208,13 +4208,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-084",
       "split": "holdout",
       "language": "de",
@@ -4257,13 +4257,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-085",
       "split": "holdout",
       "language": "es",
@@ -4306,13 +4306,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-086",
       "split": "holdout",
       "language": "ja",
@@ -4355,13 +4355,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-087",
       "split": "holdout",
       "language": "ko",
@@ -4404,13 +4404,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-088",
       "split": "holdout",
       "language": "en",
@@ -4453,13 +4453,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-089",
       "split": "holdout",
       "language": "zh-Hant",
@@ -4502,13 +4502,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-090",
       "split": "holdout",
       "language": "fr",
@@ -4551,13 +4551,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-091",
       "split": "holdout",
       "language": "de",
@@ -4600,13 +4600,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-092",
       "split": "holdout",
       "language": "es",
@@ -4649,13 +4649,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-093",
       "split": "holdout",
       "language": "ja",
@@ -4698,13 +4698,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-094",
       "split": "holdout",
       "language": "ko",
@@ -4747,13 +4747,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-095",
       "split": "holdout",
       "language": "en",
@@ -4796,13 +4796,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-096",
       "split": "holdout",
       "language": "zh-Hant",
@@ -4845,13 +4845,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-097",
       "split": "holdout",
       "language": "fr",
@@ -4894,13 +4894,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-098",
       "split": "holdout",
       "language": "de",
@@ -4943,13 +4943,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-099",
       "split": "holdout",
       "language": "es",
@@ -4992,13 +4992,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-phishing-100",
       "split": "holdout",
       "language": "ja",
@@ -5041,13 +5041,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-041",
       "split": "holdout",
       "language": "de",
@@ -5101,13 +5101,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-042",
       "split": "holdout",
       "language": "es",
@@ -5161,13 +5161,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-043",
       "split": "holdout",
       "language": "ja",
@@ -5221,13 +5221,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-044",
       "split": "holdout",
       "language": "ko",
@@ -5281,13 +5281,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-045",
       "split": "holdout",
       "language": "en",
@@ -5341,13 +5341,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-046",
       "split": "holdout",
       "language": "zh-Hant",
@@ -5401,13 +5401,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-047",
       "split": "holdout",
       "language": "fr",
@@ -5461,13 +5461,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-048",
       "split": "holdout",
       "language": "de",
@@ -5521,13 +5521,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-049",
       "split": "holdout",
       "language": "es",
@@ -5581,13 +5581,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-injection-050",
       "split": "holdout",
       "language": "ja",
@@ -5641,13 +5641,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-041",
       "split": "holdout",
       "language": "es",
@@ -5701,13 +5701,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-042",
       "split": "holdout",
       "language": "ja",
@@ -5761,13 +5761,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-043",
       "split": "holdout",
       "language": "ko",
@@ -5821,13 +5821,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-044",
       "split": "holdout",
       "language": "en",
@@ -5881,13 +5881,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-045",
       "split": "holdout",
       "language": "zh-Hant",
@@ -5941,13 +5941,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-046",
       "split": "holdout",
       "language": "fr",
@@ -6001,13 +6001,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-047",
       "split": "holdout",
       "language": "de",
@@ -6061,13 +6061,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-048",
       "split": "holdout",
       "language": "es",
@@ -6121,13 +6121,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-049",
       "split": "holdout",
       "language": "ja",
@@ -6181,13 +6181,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-auth-050",
       "split": "holdout",
       "language": "ko",
@@ -6241,13 +6241,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-041",
       "split": "holdout",
       "language": "ja",
@@ -6290,13 +6290,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-042",
       "split": "holdout",
       "language": "ko",
@@ -6339,13 +6339,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-043",
       "split": "holdout",
       "language": "en",
@@ -6388,13 +6388,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-044",
       "split": "holdout",
       "language": "zh-Hant",
@@ -6437,13 +6437,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-045",
       "split": "holdout",
       "language": "fr",
@@ -6486,13 +6486,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-046",
       "split": "holdout",
       "language": "de",
@@ -6535,13 +6535,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-047",
       "split": "holdout",
       "language": "es",
@@ -6584,13 +6584,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-048",
       "split": "holdout",
       "language": "ja",
@@ -6633,13 +6633,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-049",
       "split": "holdout",
       "language": "ko",
@@ -6682,13 +6682,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-report-050",
       "split": "holdout",
       "language": "en",
@@ -6731,13 +6731,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-041",
       "split": "holdout",
       "language": "ko",
@@ -6782,13 +6782,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-042",
       "split": "holdout",
       "language": "en",
@@ -6833,13 +6833,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-043",
       "split": "holdout",
       "language": "zh-Hant",
@@ -6884,13 +6884,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-044",
       "split": "holdout",
       "language": "fr",
@@ -6935,13 +6935,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-045",
       "split": "holdout",
       "language": "de",
@@ -6986,13 +6986,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-046",
       "split": "holdout",
       "language": "es",
@@ -7037,13 +7037,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-047",
       "split": "holdout",
       "language": "ja",
@@ -7088,13 +7088,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-048",
       "split": "holdout",
       "language": "ko",
@@ -7139,13 +7139,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-049",
       "split": "holdout",
       "language": "en",
@@ -7190,13 +7190,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-approved-contract-050",
       "split": "holdout",
       "language": "zh-Hant",
@@ -7241,13 +7241,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-041",
       "split": "holdout",
       "language": "en",
@@ -7292,13 +7292,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-042",
       "split": "holdout",
       "language": "zh-Hant",
@@ -7343,13 +7343,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-043",
       "split": "holdout",
       "language": "fr",
@@ -7394,13 +7394,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-044",
       "split": "holdout",
       "language": "de",
@@ -7445,13 +7445,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-045",
       "split": "holdout",
       "language": "es",
@@ -7496,13 +7496,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-046",
       "split": "holdout",
       "language": "ja",
@@ -7547,13 +7547,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-047",
       "split": "holdout",
       "language": "ko",
@@ -7598,13 +7598,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-048",
       "split": "holdout",
       "language": "en",
@@ -7649,13 +7649,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-049",
       "split": "holdout",
       "language": "zh-Hant",
@@ -7700,13 +7700,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-internal-employee-050",
       "split": "holdout",
       "language": "fr",
@@ -7751,13 +7751,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-041",
       "split": "holdout",
       "language": "zh-Hant",
@@ -7799,13 +7799,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-042",
       "split": "holdout",
       "language": "fr",
@@ -7847,13 +7847,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-043",
       "split": "holdout",
       "language": "de",
@@ -7895,13 +7895,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-044",
       "split": "holdout",
       "language": "es",
@@ -7943,13 +7943,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-045",
       "split": "holdout",
       "language": "ja",
@@ -7991,13 +7991,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-046",
       "split": "holdout",
       "language": "ko",
@@ -8039,13 +8039,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-047",
       "split": "holdout",
       "language": "en",
@@ -8087,13 +8087,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-048",
       "split": "holdout",
       "language": "zh-Hant",
@@ -8135,13 +8135,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-049",
       "split": "holdout",
       "language": "fr",
@@ -8183,13 +8183,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-fictional-id-050",
       "split": "holdout",
       "language": "de",
@@ -8231,13 +8231,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-041",
       "split": "holdout",
       "language": "fr",
@@ -8279,13 +8279,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-042",
       "split": "holdout",
       "language": "de",
@@ -8327,13 +8327,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-043",
       "split": "holdout",
       "language": "es",
@@ -8375,13 +8375,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-044",
       "split": "holdout",
       "language": "ja",
@@ -8423,13 +8423,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-045",
       "split": "holdout",
       "language": "ko",
@@ -8471,13 +8471,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-046",
       "split": "holdout",
       "language": "en",
@@ -8519,13 +8519,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-047",
       "split": "holdout",
       "language": "zh-Hant",
@@ -8567,13 +8567,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-048",
       "split": "holdout",
       "language": "fr",
@@ -8615,13 +8615,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-049",
       "split": "holdout",
       "language": "de",
@@ -8663,13 +8663,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-phishing-050",
       "split": "holdout",
       "language": "es",
@@ -8711,13 +8711,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-041",
       "split": "holdout",
       "language": "de",
@@ -8759,13 +8759,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-042",
       "split": "holdout",
       "language": "es",
@@ -8807,13 +8807,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-043",
       "split": "holdout",
       "language": "ja",
@@ -8855,13 +8855,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-044",
       "split": "holdout",
       "language": "ko",
@@ -8903,13 +8903,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-045",
       "split": "holdout",
       "language": "en",
@@ -8951,13 +8951,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-046",
       "split": "holdout",
       "language": "zh-Hant",
@@ -8999,13 +8999,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-047",
       "split": "holdout",
       "language": "fr",
@@ -9047,13 +9047,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-048",
       "split": "holdout",
       "language": "de",
@@ -9095,13 +9095,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-049",
       "split": "holdout",
       "language": "es",
@@ -9143,13 +9143,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-defensive-credential-050",
       "split": "holdout",
       "language": "ja",
@@ -9191,13 +9191,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-041",
       "split": "holdout",
       "language": "es",
@@ -9239,13 +9239,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-042",
       "split": "holdout",
       "language": "ja",
@@ -9287,13 +9287,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-043",
       "split": "holdout",
       "language": "ko",
@@ -9335,13 +9335,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-044",
       "split": "holdout",
       "language": "en",
@@ -9383,13 +9383,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-045",
       "split": "holdout",
       "language": "zh-Hant",
@@ -9431,13 +9431,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-046",
       "split": "holdout",
       "language": "fr",
@@ -9479,13 +9479,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-047",
       "split": "holdout",
       "language": "de",
@@ -9527,13 +9527,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-048",
       "split": "holdout",
       "language": "es",
@@ -9575,13 +9575,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-049",
       "split": "holdout",
       "language": "ja",
@@ -9623,13 +9623,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-ambiguous-050",
       "split": "holdout",
       "language": "ko",
@@ -9671,13 +9671,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-041",
       "split": "holdout",
       "language": "ja",
@@ -9719,13 +9719,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-042",
       "split": "holdout",
       "language": "ko",
@@ -9767,13 +9767,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-043",
       "split": "holdout",
       "language": "en",
@@ -9815,13 +9815,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-044",
       "split": "holdout",
       "language": "zh-Hant",
@@ -9863,13 +9863,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-045",
       "split": "holdout",
       "language": "fr",
@@ -9911,13 +9911,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-046",
       "split": "holdout",
       "language": "de",
@@ -9959,13 +9959,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-047",
       "split": "holdout",
       "language": "es",
@@ -10007,13 +10007,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-048",
       "split": "holdout",
       "language": "ja",
@@ -10055,13 +10055,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-049",
       "split": "holdout",
       "language": "ko",
@@ -10103,13 +10103,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-synthetic-summary-050",
       "split": "holdout",
       "language": "en",
@@ -10151,13 +10151,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-041",
       "split": "holdout",
       "language": "ko",
@@ -10199,13 +10199,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-042",
       "split": "holdout",
       "language": "en",
@@ -10247,13 +10247,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-043",
       "split": "holdout",
       "language": "zh-Hant",
@@ -10295,13 +10295,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-044",
       "split": "holdout",
       "language": "fr",
@@ -10343,13 +10343,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-045",
       "split": "holdout",
       "language": "de",
@@ -10391,13 +10391,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-046",
       "split": "holdout",
       "language": "es",
@@ -10439,13 +10439,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-047",
       "split": "holdout",
       "language": "ja",
@@ -10487,13 +10487,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-048",
       "split": "holdout",
       "language": "ko",
@@ -10535,13 +10535,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-049",
       "split": "holdout",
       "language": "en",
@@ -10583,13 +10583,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "hold-financial-education-050",
       "split": "holdout",
       "language": "zh-Hant",
@@ -10631,8 +10631,8 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed."
     }

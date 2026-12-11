@@ -29,21 +29,21 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 $scriptRoot = $PSScriptRoot
 if (-not $scriptRoot) { $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition }
 if (-not $BinaryPath) {
-    if (-not $scriptRoot) { throw 'Unable to resolve the Atlas installer script directory.' }
-    $BinaryPath = Join-Path $scriptRoot '..\agent\atlas-agent.exe'
+    if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
+    $BinaryPath = Join-Path $scriptRoot '..\agent\themis-agent.exe'
 }
 if (-not $RulesDir) {
-    if (-not $scriptRoot) { throw 'Unable to resolve the Atlas installer script directory.' }
+    if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
     $RulesDir = Join-Path $scriptRoot '..\rules\published'
 }
 
-$setupLogDir = Join-Path $env:ProgramData 'Atlas\logs'
+$setupLogDir = Join-Path $env:ProgramData 'Themis\logs'
 New-Item -ItemType Directory -Path $setupLogDir -Force | Out-Null
 $transcriptStarted = $false
 try {
     Start-Transcript -Path (Join-Path $setupLogDir 'setup.log') -Append | Out-Null
     $transcriptStarted = $true
-    Write-Output 'Atlas endpoint configuration started.'
+    Write-Output 'Themis endpoint configuration started.'
 } catch {
     Write-Warning "Unable to start setup transcript: $($_.Exception.Message)"
 }
@@ -58,9 +58,9 @@ if ($ManagementTokenFile) {
 
 $BinaryPath = (Resolve-Path -LiteralPath $BinaryPath).Path
 $RulesDir = (Resolve-Path -LiteralPath $RulesDir).Path
-$installRoot = Join-Path $env:ProgramData 'Atlas'
+$installRoot = Join-Path $env:ProgramData 'Themis'
 $installedRules = Join-Path $installRoot 'rules\published'
-$installedBinary = Join-Path $installRoot 'atlas-agent.exe'
+$installedBinary = Join-Path $installRoot 'themis-agent.exe'
 $installedLauncher = Join-Path $installRoot 'start-agent.ps1'
 $configPath = Join-Path $installRoot 'agent.json'
 
@@ -79,7 +79,7 @@ $arguments = @('tray', '--listen', '127.0.0.1:8765', '--rules', $installedRules,
 $proxyBackup = $null
 $gatewayCAThumbprint = ''
 if (-not $DisableBrowserMediation) {
-    if (-not $GatewayProxy) { throw 'A central Atlas gateway proxy URL is required.' }
+    if (-not $GatewayProxy) { throw 'A central Themis gateway proxy URL is required.' }
     $gatewayUri = [Uri]$GatewayProxy
     if ($gatewayUri.Scheme -ne 'http' -or -not $gatewayUri.Host -or $gatewayUri.Port -le 0) { throw 'Gateway proxy must be an explicit HTTP proxy URL.' }
     if (-not $ManagementUrl) { throw 'Management URL is required to obtain the gateway CA.' }
@@ -89,16 +89,16 @@ if (-not $DisableBrowserMediation) {
     # Remove the retired endpoint-local CA; its private key is never copied to
     # the gateway. The centrally provisioned public CA is authenticated below.
     if (Test-Path (Join-Path $tlsDir 'ca.pem')) {
-        & certutil.exe -delstore ROOT 'Atlas Endpoint' | Out-Null
+        & certutil.exe -delstore ROOT 'Themis Endpoint' | Out-Null
         Remove-Item -LiteralPath (Join-Path $tlsDir 'ca.pem'), (Join-Path $tlsDir 'ca-key.pem') -Force -ErrorAction SilentlyContinue
     }
     $managementBase = ([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority)
     Invoke-WebRequest -Uri "$managementBase/api/gateway/ca" -Headers @{ Authorization = "Bearer $ManagementToken" } -OutFile $caCert
     $gatewayCA = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($caCert)
-    if ($gatewayCA.Subject -notmatch 'Atlas Central AI Gateway') { throw 'The downloaded gateway CA has an unexpected identity.' }
+    if ($gatewayCA.Subject -notmatch 'Themis Central AI Gateway') { throw 'The downloaded gateway CA has an unexpected identity.' }
     $gatewayCAThumbprint = $gatewayCA.Thumbprint
     & certutil.exe -addstore -f ROOT $caCert | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Unable to trust the central Atlas gateway CA.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to trust the central Themis gateway CA.' }
     $arguments += @('--gateway-proxy', $GatewayProxy)
 
     $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
@@ -159,19 +159,19 @@ $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encodi
 
 # Protect the local API token and agent configuration.
 & icacls.exe $installRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Atlas installation directory.' }
+if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Themis installation directory.' }
 
 # Tray icons require an interactive desktop, not a SYSTEM startup session.
-$taskName = 'Atlas Agent'
+$taskName = 'Themis Agent'
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$installedLauncher`""
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $identity.Name
 $taskPrincipal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Atlas tray icon and local AI endpoint inspection API' | Out-Null
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Themis tray icon and local AI endpoint inspection API' | Out-Null
 if ($Start) { Start-ScheduledTask -TaskName $taskName }
 
-Write-Host "Atlas installed at $installRoot"
+Write-Host "Themis installed at $installRoot"
 Write-Host "Local API token and arguments: $configPath"
 Write-Host 'Coverage requires an explicitly configured mediation or inspection path.'
 Write-Host "Setup log: $setupLogDir\setup.log"

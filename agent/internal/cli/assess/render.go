@@ -12,7 +12,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/report/compliance"
+	"github.com/Prismaedge/Themis/agent/internal/report/compliance"
 )
 
 // Hex color constants for HTML rendering. Shared across grade, severity,

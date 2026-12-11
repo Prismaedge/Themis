@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // A signed run with no recorder close or transcript root is an open tail.

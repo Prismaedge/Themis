@@ -25,8 +25,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
 )
 
 // ErrUnpinnableCommand means integrity can inspect a command shape but

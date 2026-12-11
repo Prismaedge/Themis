@@ -14,13 +14,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/serviceenv"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/serviceenv"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // ErrURLBlocked is returned when pipelock check --url detects a blocked URL.

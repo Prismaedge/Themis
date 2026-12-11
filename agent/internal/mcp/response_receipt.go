@@ -6,7 +6,7 @@ package mcp
 import (
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // confirmMCPResponseEffect retains a tracked request's selected shard. A

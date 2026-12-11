@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // The walkers in this file verify a recorder as it is read, one entry or

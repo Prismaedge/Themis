@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestReceiptRotationEndorseCmdCreatesVerifiedArtifact(t *testing.T) {

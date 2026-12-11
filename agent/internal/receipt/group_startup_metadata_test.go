@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // These mutations exercise the Prepare/Activate window. Metadata does not

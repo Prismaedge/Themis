@@ -21,8 +21,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	guardruntime "github.com/Prismaedge/Atlas/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	guardruntime "github.com/Prismaedge/Themis/agent/internal/guard"
 )
 
 // RunStandaloneInit is the entry point for standalone sandbox-init mode.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/Prismaedge/Atlas/agent/internal/digestorigin"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/digestorigin"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // CanonicalPolicyHash returns a stable SHA-256 digest (hex-encoded) of the

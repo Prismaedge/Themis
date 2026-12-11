@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
 )
 
 const (

@@ -13,8 +13,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/ael"
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/ael"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 	_ "modernc.org/sqlite"
 )
 

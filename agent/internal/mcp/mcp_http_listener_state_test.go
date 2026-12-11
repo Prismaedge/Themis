@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 type listenerStateBoundedStore struct {

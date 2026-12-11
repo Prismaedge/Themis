@@ -14,7 +14,7 @@ import (
 
 	"github.com/getsentry/sentry-go"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
 )
 
 const reloadSentryConfig = "mode: balanced\nsentry:\n  enabled: true\n  dsn: https://k@o.vendor.example/1\n"

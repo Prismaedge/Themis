@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 )
 
 // QueryFilter specifies criteria for filtering evidence entries.

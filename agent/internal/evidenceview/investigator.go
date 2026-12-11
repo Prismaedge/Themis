@@ -6,7 +6,7 @@ package evidenceview
 import (
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // ExplanationField is a single labeled fact about a decision. Present is false

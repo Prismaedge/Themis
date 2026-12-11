@@ -14,9 +14,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
 )
 
 const (

@@ -6,8 +6,8 @@ package diag
 import (
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtimeconfig"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtimeconfig"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 const doctorCheckAvailableKnobs = "available_unconfigured_knobs"

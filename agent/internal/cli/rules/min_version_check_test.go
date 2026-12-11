@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 // TestCheckBundleMinVersion pins the install and update commands to the

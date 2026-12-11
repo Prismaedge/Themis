@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
-	"github.com/Prismaedge/Atlas/agent/internal/edition/internal/clockhook"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/edition/internal/clockhook"
 )
 
 // WallOffset is how far behind wall time tests start a Fake. Any enforcement

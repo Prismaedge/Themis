@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // credentialRelocationConfig builds the built-in rule set with a warn default so

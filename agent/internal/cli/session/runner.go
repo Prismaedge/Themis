@@ -12,7 +12,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
 )
 
 // newClientFn is the factory the subcommands use to build a live client.

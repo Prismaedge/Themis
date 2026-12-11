@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
+	"github.com/Prismaedge/Themis/agent/internal/httpstream"
 )
 
 func TestRunHTTPListenerProxy_DrainResult(t *testing.T) {

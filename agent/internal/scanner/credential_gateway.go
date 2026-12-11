@@ -11,9 +11,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // WebSocketCredentialAudienceSurface earns a structured carrier only from a

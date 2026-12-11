@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // VerifyRecorderEnd applies the whole-recorder verifier to an already-read

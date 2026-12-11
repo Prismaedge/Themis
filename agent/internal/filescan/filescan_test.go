@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // zw builds a string containing the given codepoint. Test inputs are assembled

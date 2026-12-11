@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // pauseOnceListener pauses the first armed connection write after its bytes

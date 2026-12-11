@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // structuralDigest hashes everything in a tool definition EXCEPT its

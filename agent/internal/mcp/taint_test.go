@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 type taintRecorder struct {

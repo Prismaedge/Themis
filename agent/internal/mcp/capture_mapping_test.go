@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestCaptureSessionIDHashesUnsafeTransport(t *testing.T) {

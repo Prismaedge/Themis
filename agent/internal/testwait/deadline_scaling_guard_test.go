@@ -53,7 +53,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 func test() {

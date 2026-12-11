@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // TestTLSInitCmd_AgreesWithProxyDefaultCAPath is the consistency invariant

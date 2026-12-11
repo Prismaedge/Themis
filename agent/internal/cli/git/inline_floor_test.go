@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/gitprotect"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/gitprotect"
 )
 
 func TestScanDiffInlineCoreFloor(t *testing.T) {

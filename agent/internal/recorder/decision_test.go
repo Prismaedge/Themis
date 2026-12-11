@@ -19,8 +19,8 @@ import (
 
 	"golang.org/x/crypto/nacl/box"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestDecisionRecord_SignAndVerify(t *testing.T) {

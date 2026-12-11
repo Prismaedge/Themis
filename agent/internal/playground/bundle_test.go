@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // TestGenerateBundle_LiveDemo_RealData drives a real uncontained live-demo run

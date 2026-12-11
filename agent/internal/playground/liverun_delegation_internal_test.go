@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // testRunRoot generates a root and makes it the trusted delegation root for

@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 )
 
 // TestAuditContextCarriesRequestProvenance closes the gap that let a broken

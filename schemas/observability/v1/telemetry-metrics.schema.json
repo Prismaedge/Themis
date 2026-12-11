@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/schemas/observability/v1/telemetry-metrics.schema.json",
+  "title": "Themis Telemetry Metric Catalog v1",
+  "description": "Operational metric contract. Prometheus labels must be low-cardinality or explicitly bounded. Event, session, trace and request identifiers are forbidden as metric labels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "service", "metrics", "alert_rules"],
+  "properties": {
+    "schema_version": { "const": "themis.telemetry_metrics.v1" },
+    "service": { "const": "themis" },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type", "unit", "description", "labels"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^themis_[a-z][a-z0-9_]*$" },
+          "type": { "enum": ["counter", "gauge", "histogram"] },
+          "unit": { "enum": ["1", "s", "bytes", "flows", "events"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "labels": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "cardinality"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "not": { "enum": ["event_id", "session_id", "trace_id", "span_id", "request_id", "url", "redacted_text"] }
+                },
+                "cardinality": { "enum": ["low", "bounded"] },
+                "max_values": { "type": "integer", "minimum": 2, "maximum": 100000 },
+                "description": { "type": "string", "maxLength": 256 }
+              },
+              "allOf": [
+                {
+                  "if": { "properties": { "cardinality": { "const": "bounded" } }, "required": ["cardinality"] },
+                  "then": { "required": ["max_values"] }
+                }
+              ]
+            }
+          },
+          "buckets": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "slo": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["objective", "window"],
+            "properties": {
+              "objective": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "window": { "enum": ["5m", "30m", "1h", "6h", "24h", "7d", "30d"] },
+              "percentile": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "type": { "const": "histogram" } }, "required": ["type"] },
+            "then": { "required": ["buckets"] },
+            "else": { "not": { "required": ["buckets"] } }
+          }
+        ]
+      }
+    },
+    "alert_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "expr", "for", "severity", "summary"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^Themis[A-Za-z0-9]+$" },
+          "expr": { "type": "string", "minLength": 1 },
+          "for": { "type": "string", "pattern": "^[0-9]+[smhd]$" },
+          "severity": { "enum": ["info", "warning", "critical"] },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    }
+  }
+}

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	auditpacket "github.com/Prismaedge/Atlas/agent/sdk/audit-packet"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	auditpacket "github.com/Prismaedge/Themis/agent/sdk/audit-packet"
 )
 
 // fixedStamp is a deterministic generated_at for assembly tests. Relative to

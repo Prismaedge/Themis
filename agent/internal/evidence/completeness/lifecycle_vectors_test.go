@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 var updateLifecycleVectors = flag.Bool("update-lifecycle-vectors", false, "write lifecycle vector verdicts computed by Go")

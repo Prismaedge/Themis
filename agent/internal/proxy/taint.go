@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 const (

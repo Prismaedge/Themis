@@ -20,9 +20,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // Regenerate with UPDATE_ROTATION_MATRIX=1 go test ./internal/receipt -run '^TestGenerateReceiptGroupRotationMatrix$',

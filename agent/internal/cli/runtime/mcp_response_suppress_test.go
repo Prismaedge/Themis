@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/identity"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/identity"
 )
 
 const (

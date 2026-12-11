@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
 )
 
 func TestSandboxBridgeIdleTimeout(t *testing.T) {

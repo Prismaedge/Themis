@@ -15,7 +15,7 @@ import (
 	llsys "github.com/landlock-lsm/go-landlock/landlock/syscall"
 	"golang.org/x/sys/unix"
 
-	"github.com/Prismaedge/Atlas/agent/internal/landlockcompat"
+	"github.com/Prismaedge/Themis/agent/internal/landlockcompat"
 )
 
 // handledAccessFS is the set of operations the ruleset MEDIATES.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 func TestApplyMCPToolCallRedaction_PreservesWhitespace(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // TestEmitter_OnReceipt_FiresInChainOrder verifies the streaming observer is

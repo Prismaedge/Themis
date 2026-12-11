@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 var fixedNow = time.Date(2026, 4, 30, 12, 0, 0, 0, time.UTC)

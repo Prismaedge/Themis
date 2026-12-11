@@ -15,7 +15,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
 )
 
 // Test-local constants shared across subcommand tests. Keeps goconst

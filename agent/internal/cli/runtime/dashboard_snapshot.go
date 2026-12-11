@@ -8,9 +8,9 @@ import (
 	"io"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
 )
 
 type dashboardRuntimeSnapshotOptions struct {

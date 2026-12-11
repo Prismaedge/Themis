@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
 )
 
 const maxAssessVerifyFileBytes int64 = 8 << 20

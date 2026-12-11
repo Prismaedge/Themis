@@ -7,8 +7,8 @@
 package completeness
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 const maxSafeLifecycleInteger uint64 = 9_007_199_254_740_991

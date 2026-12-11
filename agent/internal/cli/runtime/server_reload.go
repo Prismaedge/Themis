@@ -12,16 +12,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtimeconfig"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtimeconfig"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 var errReceiptGroupKeyRotation = errors.New("receipt group signing key changed; restart required")

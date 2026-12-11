@@ -6,7 +6,7 @@ package filesentry
 import (
 	"context"
 
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Finding describes a DLP match detected in a file written to a watched directory.

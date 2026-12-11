@@ -19,10 +19,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	domkey "github.com/Prismaedge/Atlas/agent/internal/commitmentkey"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	domkey "github.com/Prismaedge/Themis/agent/internal/commitmentkey"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 func requireUnixDurableAuditFile(t *testing.T) {

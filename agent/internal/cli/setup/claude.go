@@ -12,11 +12,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/decide"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/decide"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 	"github.com/spf13/cobra"
 )
 

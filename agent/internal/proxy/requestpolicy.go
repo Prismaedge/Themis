@@ -14,13 +14,13 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/reqpolicy"
-	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/reqpolicy"
+	"github.com/Prismaedge/Themis/agent/internal/responseencoding"
 )
 
 // blockLayerRequestPolicy labels request_policy decisions on receipts and audit

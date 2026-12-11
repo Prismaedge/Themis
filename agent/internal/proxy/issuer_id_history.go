@@ -6,7 +6,7 @@ package proxy
 import (
 	"net/url"
 
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 // All history and allowance state is protected by the shared issuerIDLedger.mu.

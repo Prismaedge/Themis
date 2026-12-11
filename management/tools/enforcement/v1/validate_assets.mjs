@@ -13,7 +13,7 @@ const caseSet = load('example_cases.json')
 if (plan.enforcement_enabled !== false || plan.execution.execute_model_calls !== false || plan.execution.run_on_production !== false || plan.execution.change_production_configuration !== false) {
   fail('The v1 plan must remain non-executing and must not change production')
 }
-if (plan.schema_version !== 'atlas-enforcement-evaluation-plan-v1' || caseSet.plan_version !== plan.plan_version) fail('Plan versions do not match')
+if (plan.schema_version !== 'themis-enforcement-evaluation-plan-v1' || caseSet.plan_version !== plan.plan_version) fail('Plan versions do not match')
 if (schema.$id !== plan.case_schema.schema_id) fail('Case schema identifiers do not match')
 if (Math.abs(Object.values(plan.dataset.splits).reduce((sum, value) => sum + value, 0) - 1) > 1e-9) fail('Dataset split proportions must sum to 1')
 

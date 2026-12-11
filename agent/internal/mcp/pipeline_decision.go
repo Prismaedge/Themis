@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contract/proxydecision"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 var ErrReceiptRequired = errors.New("receipt required but not emitted")

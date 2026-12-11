@@ -19,9 +19,9 @@ import (
 	"path/filepath"
 	"time"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // legacyVerifyWholeRecorderFromFile verifies every entry of one recorder file. name

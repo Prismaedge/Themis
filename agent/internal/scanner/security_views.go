@@ -6,7 +6,7 @@ package scanner
 import (
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // rawQuerySecurityPairs splits before decoding. Escaped separators remain

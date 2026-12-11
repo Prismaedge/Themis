@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 // ParseEvidenceReceipt parses serialized v2 receipts at the authoritative raw

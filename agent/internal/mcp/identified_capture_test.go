@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
 )
 
 type identityTestObserver struct {

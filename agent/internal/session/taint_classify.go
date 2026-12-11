@@ -16,11 +16,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/chains"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/chains"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // ClassificationOptions controls action classification.

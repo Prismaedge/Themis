@@ -32,7 +32,7 @@ export function Sessions({ sessions, query, request }: { sessions: Session[]; qu
   const exportSession = () => {
     if (!selected) return
     const url = URL.createObjectURL(new Blob([JSON.stringify(selected, null, 2)], { type: 'application/json' }))
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = `atlas-session-${selected.id.replaceAll(/[^a-zA-Z0-9_.-]/g, '_')}.json`; anchor.click(); URL.revokeObjectURL(url)
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = `themis-session-${selected.id.replaceAll(/[^a-zA-Z0-9_.-]/g, '_')}.json`; anchor.click(); URL.revokeObjectURL(url)
   }
   if (selected) return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={() => setSelected(undefined)} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-4 text-sm text-slate-300 hover:border-teal-300/50"><ArrowLeft size={16}/>All sessions</button><button onClick={exportSession} disabled={detailLoading || !selected.messages} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-4 text-sm text-slate-300 hover:border-teal-300/50 disabled:cursor-not-allowed disabled:opacity-40"><Download size={16}/>Export redacted session</button></div>

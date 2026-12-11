@@ -155,9 +155,9 @@ def main() -> int:
     if args.management_url:
         if not events:
             return 2
-        token = os.environ.get("ATLAS_MANAGEMENT_TOKEN", "")
+        token = os.environ.get("THEMIS_MANAGEMENT_TOKEN", "")
         if not token:
-            parser.error("ATLAS_MANAGEMENT_TOKEN is required for import")
+            parser.error("THEMIS_MANAGEMENT_TOKEN is required for import")
         imported, duplicates = import_events(events, args.management_url, token)
         print(f"Management import complete: {imported} new, {duplicates} duplicate(s).")
     elif not events:

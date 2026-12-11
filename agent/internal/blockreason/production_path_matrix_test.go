@@ -13,14 +13,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
 )
 
 // blockreasonImportPath is the canonical import path the matrix anchors on.
 // Matching by import path (not by selector identifier name) means the gate
 // stays correct under aliased imports and ignores unrelated locals named
 // `blockreason`.
-const blockreasonImportPath = "github.com/Prismaedge/Atlas/agent/internal/blockreason"
+const blockreasonImportPath = "github.com/Prismaedge/Themis/agent/internal/blockreason"
 
 // TestProductionPathMatrix walks the in-tree Go source for every canonical
 // blockreason.Reason and asserts each one is referenced from at least one

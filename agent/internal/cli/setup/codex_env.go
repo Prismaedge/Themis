@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/BurntSushi/toml"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
 )
 
 // codexEnvNames holds both local whitelist forms from the Codex config

@@ -14,9 +14,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 const (

@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // EnvLicenseKey is the env variable carrying the signed license token. The

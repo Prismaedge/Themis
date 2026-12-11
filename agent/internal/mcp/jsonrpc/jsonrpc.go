@@ -16,10 +16,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Version is the JSON-RPC protocol version used by MCP.

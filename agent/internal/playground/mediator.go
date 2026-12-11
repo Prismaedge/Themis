@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // HONESTY RULE (enforced by the renderer):

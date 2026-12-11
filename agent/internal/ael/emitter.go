@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/directorysync"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/directorysync"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 const (

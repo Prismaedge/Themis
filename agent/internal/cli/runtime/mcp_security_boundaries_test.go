@@ -20,12 +20,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtimeconfig"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/deferred"
-	mcpruntime "github.com/Prismaedge/Atlas/agent/internal/mcp"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtimeconfig"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/deferred"
+	mcpruntime "github.com/Prismaedge/Themis/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 func TestMCPScanCmdRestoresRequiredScanningAndFailsOnInjection(t *testing.T) {

@@ -3,7 +3,7 @@
 
 package runtime
 
-import "github.com/Prismaedge/Atlas/agent/internal/receipt"
+import "github.com/Prismaedge/Themis/agent/internal/receipt"
 
 var beforeStartupSessionOpenForTest func(*receipt.Emitter) error
 

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // DefaultSessionDelegationLifetime is the maximum playground session

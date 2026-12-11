@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // signTestReceipt builds a minimal valid signed receipt for strict-verify tests.

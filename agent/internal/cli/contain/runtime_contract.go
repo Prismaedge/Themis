@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/launchcontract"
-	"github.com/Prismaedge/Atlas/agent/internal/posturebinding"
+	"github.com/Prismaedge/Themis/agent/internal/launchcontract"
+	"github.com/Prismaedge/Themis/agent/internal/posturebinding"
 )
 
 // The runtime contract is the complete set of proxy + CA configuration the

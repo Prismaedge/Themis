@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 func TestStartupRecoveryAuthenticationFailures(t *testing.T) {

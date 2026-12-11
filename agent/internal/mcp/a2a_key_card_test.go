@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cardtest"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Card joins omit object keys and the field-aware walk gives keys only

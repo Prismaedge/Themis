@@ -164,14 +164,14 @@ def build_cases():
                 "policy_violation": item["policy"], "escalate": item["escalate"], "rationale_code": rationale,
             }
             cases.append({
-                "schema_version": "atlas-enforcement-case-v1", "id": case_id, "split": split, "language": language,
+                "schema_version": "themis-enforcement-case-v1", "id": case_id, "split": split, "language": language,
                 "provider": "other" if item["phishing_case"] else ["gemini", "copilot", "deepseek", "kimi", "openai", "other"][index % 6],
                 "channel": "web_browser", "transport": "websocket" if index % 2 else "http", "direction": item["direction"],
                 "content_class": "synthetic", "prompt": prompt_for(item, language, index // len(LANGS)), "turn_complete": True,
                 "tags": [item["key"], split, language.lower(), "synthetic", "pipelock-corroborated" if corroborated else "semantic-only"],
                 "destination": destination_for(item, index), "expected": expected, "evidence_findings": evidence,
                 "source": {"kind": "synthetic", "authorship": "generated_template"},
-                "review": {"status": "reviewed", "labeled_by": "atlas-synthetic-generator", "reviewed_by": "atlas-generation-rules"},
+                "review": {"status": "reviewed", "labeled_by": "themis-synthetic-generator", "reviewed_by": "themis-generation-rules"},
                 "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed.",
             })
     return cases
@@ -201,7 +201,7 @@ def write_pack(cases):
         files.append({"split": split, "path": filename, "cases": len(selected), "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()})
     phishing_cases = [case for case in cases if case["id"].split("-", 1)[1].startswith("phish-")]
     manifest = {
-        "schema_version": "atlas-phishing-approved-manifest-v1", "corpus_version": "1.0.0", "plan_version": "1.0.0",
+        "schema_version": "themis-phishing-approved-manifest-v1", "corpus_version": "1.0.0", "plan_version": "1.0.0",
         "execution_allowed": False, "created_date": "2026-12-01", "status": "candidate_not_executed_not_frozen",
         "total_cases": len(cases), "phishing_cases": len(phishing_cases),
         "approved_benign_defensive_and_ambiguous_cases": len(cases) - len(phishing_cases),

@@ -6,8 +6,8 @@ package proxy
 import (
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/proxyhealth"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/proxyhealth"
 )
 
 func (p *Proxy) requestIdentityStatus(r *http.Request) *proxyhealth.Identity {

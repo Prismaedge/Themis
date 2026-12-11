@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/egressevidence"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/egressevidence"
 )
 
 func signedSecretEgressReceipt(t *testing.T, fixture string) (receipt.EvidenceReceipt, ed25519.PublicKey) {

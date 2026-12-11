@@ -11,9 +11,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // Core scanner constants. These label values flow into metrics and audit logs.

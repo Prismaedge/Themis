@@ -3,7 +3,7 @@
 
 package runtime
 
-import "github.com/Prismaedge/Atlas/agent/internal/cliutil"
+import "github.com/Prismaedge/Themis/agent/internal/cliutil"
 
 // IsContainerized checks whether the process is running inside a container.
 // It shares the diagnostic command's runtime detection so startup warnings

@@ -12,7 +12,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // boundedInt converts a chain sequence (uint64) to int, saturating at MaxInt.

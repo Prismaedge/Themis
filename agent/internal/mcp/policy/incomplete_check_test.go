@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // pastAnchorKeep puts the flag first and the command word after 63 distinct

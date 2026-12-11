@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"reflect"
 
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // ValidateMessageKeys rejects malformed JSON and exact duplicates everywhere,

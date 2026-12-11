@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 const defaultFlightRecorderRetentionInterval = 24 * time.Hour

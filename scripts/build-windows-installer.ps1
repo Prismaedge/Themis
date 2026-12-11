@@ -3,7 +3,7 @@ param(
     [string]$ISCC = 'ISCC.exe',
     [string]$SignTool = 'signtool.exe',
     [string]$Go = 'go',
-    [string]$CertificateSubject = 'Atlas Test Code Signing',
+    [string]$CertificateSubject = 'Themis Test Code Signing',
     [string]$ManagementUrl = 'http://10.128.1.93:8080/api/events',
     [string]$PresidioUrl = 'http://10.128.1.93:5002',
     [string]$GuardrailUrl = 'http://10.128.1.93:9081/evaluate',
@@ -16,13 +16,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $outputDir = Join-Path $repo 'installer\output'
-$binary = Join-Path $repo 'agent\atlas-agent.exe'
+$binary = Join-Path $repo 'agent\themis-agent.exe'
 New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 
 Push-Location (Join-Path $repo 'agent')
 try {
-    & $Go build -trimpath -o $binary ./cmd/atlas
-    if ($LASTEXITCODE -ne 0) { throw 'Atlas agent build failed.' }
+    & $Go build -trimpath -o $binary ./cmd/themis
+    if ($LASTEXITCODE -ne 0) { throw 'Themis agent build failed.' }
 } finally {
     Pop-Location
 }
@@ -33,20 +33,20 @@ if (-not $SkipSigning) {
         if (-not $certificate) {
             $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=$CertificateSubject" -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(2) -KeyExportPolicy NonExportable
         }
-        Export-Certificate -Cert $certificate -FilePath (Join-Path $outputDir 'Atlas-Test-Code-Signing.cer') | Out-Null
+        Export-Certificate -Cert $certificate -FilePath (Join-Path $outputDir 'Themis-Test-Code-Signing.cer') | Out-Null
     }
     & $SignTool sign /fd SHA256 /n $CertificateSubject $binary
-    if ($LASTEXITCODE -ne 0) { throw 'Atlas agent signing failed.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Themis agent signing failed.' }
 }
 
-$script = Join-Path $repo 'installer\atlas.iss'
-& $ISCC "/DAtlasDefaultManagementUrl=$ManagementUrl" "/DAtlasDefaultPresidioUrl=$PresidioUrl" "/DAtlasDefaultGuardrailUrl=$GuardrailUrl" "/DAtlasDefaultFirewallUrl=$FirewallUrl" "/DAtlasDefaultGatewayProxy=$GatewayProxy" $script
-if ($LASTEXITCODE -ne 0) { throw 'Atlas installer compilation failed.' }
+$script = Join-Path $repo 'installer\themis.iss'
+& $ISCC "/DThemisDefaultManagementUrl=$ManagementUrl" "/DThemisDefaultPresidioUrl=$PresidioUrl" "/DThemisDefaultGuardrailUrl=$GuardrailUrl" "/DThemisDefaultFirewallUrl=$FirewallUrl" "/DThemisDefaultGatewayProxy=$GatewayProxy" $script
+if ($LASTEXITCODE -ne 0) { throw 'Themis installer compilation failed.' }
 
-$setup = Join-Path $outputDir 'Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe'
+$setup = Join-Path $outputDir 'Themis-Endpoint-Agent-0.1.10-Windows-x64.exe'
 if (-not $SkipSigning) {
     & $SignTool sign /fd SHA256 /n $CertificateSubject $setup
-    if ($LASTEXITCODE -ne 0) { throw 'Atlas installer signing failed.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Themis installer signing failed.' }
     Get-AuthenticodeSignature $binary, $setup | Select-Object Path, Status, SignerCertificate
 }
 Write-Output "Installer created: $setup"

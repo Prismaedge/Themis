@@ -15,11 +15,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // replayCmd returns the "policy replay" subcommand.

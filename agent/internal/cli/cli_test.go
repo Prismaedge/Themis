@@ -24,14 +24,14 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/diag"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/presets"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtime"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/cli/diag"
+	"github.com/Prismaedge/Themis/agent/internal/cli/presets"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtime"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 type cliTestBuffer struct {

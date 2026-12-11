@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground/llmagent"
+	"github.com/Prismaedge/Themis/agent/internal/playground/llmagent"
 )
 
 // newTestAgentWithResponse spins up a stub chat-completions HTTP server that

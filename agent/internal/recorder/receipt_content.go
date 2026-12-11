@@ -9,8 +9,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // ContentScan is a clean receipt content scan performed by one recorder with

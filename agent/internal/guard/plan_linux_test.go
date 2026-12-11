@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // mockFloorAllows is a floor that refuses nothing, for tests whose subject is

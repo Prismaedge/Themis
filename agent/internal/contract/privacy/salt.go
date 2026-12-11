@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/secperm"
+	"github.com/Prismaedge/Themis/agent/internal/secperm"
 )
 
 // Sentinel errors for salt resolution. All are errors.Is-comparable.

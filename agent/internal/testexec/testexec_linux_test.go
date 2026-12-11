@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testexec"
+	"github.com/Prismaedge/Themis/agent/internal/testexec"
 )
 
 // TestWriteExecutableRunsWhileOtherTestsFork writes and runs fresh scripts

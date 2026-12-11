@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 func rulesSchemaCmd() *cobra.Command {

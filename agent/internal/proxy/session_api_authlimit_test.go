@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/authlimit"
+	"github.com/Prismaedge/Themis/agent/internal/authlimit"
 )
 
 func sessionListRequest(t *testing.T, remoteAddr, authorization string) *http.Request {

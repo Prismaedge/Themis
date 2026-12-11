@@ -19,12 +19,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/aggregate"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/emit"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/ingest"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/aggregate"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/emit"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/ingest"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/normalize"
 )
 
 const (

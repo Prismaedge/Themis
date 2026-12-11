@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/Prismaedge/Atlas/agent/internal/termsafe"
+	"github.com/Prismaedge/Themis/agent/internal/termsafe"
 )
 
 // moveWithoutReplace uses MoveFileW's no-clobber contract, including on restore.

@@ -34,35 +34,35 @@ type payloadMaturityDeclaration struct {
 // corresponding PayloadKind reference.
 var payloadMaturity = map[PayloadKind]payloadMaturityDeclaration{
 	PayloadProxyDecision: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision", function: "(*Emitter).Emit",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/contract/proxydecision", function: "(*Emitter).Emit",
 	}},
 	PayloadProxyDecisionWithSpans: {maturity: PayloadMaturityFixtureOnly},
 	PayloadSecretEgressDecisionV1: {maturity: PayloadMaturityFixtureOnly},
 	PayloadContractRatified: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/cli/learn", function: "runRatify",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/cli/learn", function: "runRatify",
 	}},
 	PayloadContractPromoteIntent: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/cli/learn", function: "runPromote",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/cli/learn", function: "runPromote",
 	}},
 	PayloadContractPromoteCommitted: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/cli/learn", function: "runPromote",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/cli/learn", function: "runPromote",
 	}},
 	PayloadContractRollbackAuthorized: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/cli/learn", function: "runRollback",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/cli/learn", function: "runRollback",
 	}},
 	PayloadContractRollbackCommitted: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/cli/learn", function: "runRollback",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/cli/learn", function: "runRollback",
 	}},
 	PayloadContractDemoted: {maturity: PayloadMaturityFixtureOnly},
 	PayloadContractExpired: {maturity: PayloadMaturityFixtureOnly},
 	PayloadContractDrift:   {maturity: PayloadMaturityFixtureOnly},
 	PayloadShadowDelta: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/contract/shadow", function: "(*Emitter).EmitBatch",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/contract/shadow", function: "(*Emitter).EmitBatch",
 	}},
 	PayloadOpportunityMissing: {maturity: PayloadMaturityFixtureOnly},
 	PayloadKeyRotation:        {maturity: PayloadMaturityFixtureOnly},
 	PayloadContractRedactionRequest: {maturity: PayloadMaturityLive, producer: &payloadProducerReference{
-		packagePath: "github.com/Prismaedge/Atlas/agent/internal/cli/learn", function: "runForget",
+		packagePath: "github.com/Prismaedge/Themis/agent/internal/cli/learn", function: "runForget",
 	}},
 	PayloadDeferOpened:   {maturity: PayloadMaturityReserved},
 	PayloadDeferResolved: {maturity: PayloadMaturityReserved},

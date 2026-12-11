@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/egressevidence"
+	"github.com/Prismaedge/Themis/agent/internal/egressevidence"
 )
 
 // PayloadSecretEgressDecisionV1Struct carries a registry commitment and a

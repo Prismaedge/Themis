@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func surfaceScanner(t *testing.T, global string, surfaces map[string]config.InjectionSurfaceConfig) *Scanner {

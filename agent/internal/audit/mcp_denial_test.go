@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
 )
 
 func TestMCPBlockedProjectionFormats(t *testing.T) {

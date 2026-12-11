@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
 )
 
 // The config ceiling must be the field tail ceiling: a larger config value

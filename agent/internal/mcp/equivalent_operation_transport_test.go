@@ -11,10 +11,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
 )
 
 const uninspectablePatchTargetsReason = "uninspectable_patch_targets"

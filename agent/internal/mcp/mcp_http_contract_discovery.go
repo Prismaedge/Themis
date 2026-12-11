@@ -14,10 +14,10 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
-	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/responseencoding"
 )
 
 // discoveryRefusalError is a discovery failure stated in Pipelock's own words. The

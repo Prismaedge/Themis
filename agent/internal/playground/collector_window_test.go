@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 const witnessDrain = 200 * time.Millisecond

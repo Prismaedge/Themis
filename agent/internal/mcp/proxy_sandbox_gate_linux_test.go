@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
 )
 
 // TestRunProxyWithSandbox_RefusesMappedCommand pins the refusal on the legacy

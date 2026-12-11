@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 func TestClaudeHookCmd_PrintsUnverifiableBundleVersionWarning(t *testing.T) {

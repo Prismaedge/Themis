@@ -48,29 +48,29 @@ if [ "$schemas" != '3' ]; then
   exit 1
 fi
 printf 'Supabase bootstrap roles and Auth/Storage schemas verified.\n'
-"${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT to_regclass('public.atlas_events') AS events_table, to_regclass('public.atlas_state') AS state_table;"
-marker=$("${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1 -c "SELECT payload->>'atlas_legacy_migrated' FROM atlas_state WHERE id='singleton';")
+"${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT to_regclass('public.themis_events') AS events_table, to_regclass('public.themis_state') AS state_table;"
+marker=$("${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1 -c "SELECT payload->>'themis_legacy_migrated' FROM themis_state WHERE id='singleton';")
 if [ "$marker" != 'true' ]; then
-  echo 'Atlas legacy migration is not marked complete.' >&2
+  echo 'Themis legacy migration is not marked complete.' >&2
   exit 1
 fi
-before=$("${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM atlas_events;")
+before=$("${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM themis_events;")
 
-# Use the Management runtime's own S3 client and credentials. Both the Atlas
+# Use the Management runtime's own S3 client and credentials. Both the Themis
 # evidence bucket and Supabase Storage bucket receive a cleaned-up healthcheck.
-"${COMPOSE[@]}" exec -T -e ATLAS_S3_BUCKETS=atlas-evidence,atlas-supabase-storage management node server/s3_verify.mjs
+"${COMPOSE[@]}" exec -T -e THEMIS_S3_BUCKETS=themis-evidence,themis-supabase-storage management node server/s3_verify.mjs
 printf 'RustFS/S3 write, read, and cleanup passed for both buckets.\n'
 
 # Restart Management and prove that Postgres-backed history is still readable.
 # New live events may arrive concurrently, so the count may grow but not shrink.
 "${COMPOSE[@]}" restart management >/dev/null
 wait_for_management
-after=$("${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM atlas_events;")
+after=$("${COMPOSE[@]}" exec -T supabase-db psql -U postgres -d postgres -tA -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM themis_events;")
 if [ "$after" -lt "$before" ]; then
   printf 'Event history decreased across restart: before=%s after=%s\n' "$before" "$after" >&2
   exit 1
 fi
-curl -fsS -H "Authorization: Bearer $ATLAS_MANAGEMENT_TOKEN" http://127.0.0.1:8080/api/behavior | python3 -c "import json,sys; p=json.load(sys.stdin); assert 'summary' in p and 'flows' in p; assert p['privacy']['content']=='excluded'; print('Behavior API available after Management restart')"
-curl -fsS -u "atlas:$ATLAS_MANAGEMENT_TOKEN" http://127.0.0.1:8080/ | python3 -c "import sys; page=sys.stdin.read(); assert '<title>Atlas Management</title>' in page; print('Authenticated light console entry point verified')"
+curl -fsS -H "Authorization: Bearer $THEMIS_MANAGEMENT_TOKEN" http://127.0.0.1:8080/api/behavior | python3 -c "import json,sys; p=json.load(sys.stdin); assert 'summary' in p and 'flows' in p; assert p['privacy']['content']=='excluded'; print('Behavior API available after Management restart')"
+curl -fsS -u "themis:$THEMIS_MANAGEMENT_TOKEN" http://127.0.0.1:8080/ | python3 -c "import sys; page=sys.stdin.read(); assert '<title>Themis Management</title>' in page; print('Authenticated light console entry point verified')"
 printf 'Supabase enablement passed. Events before restart: %s; after restart: %s. No conversation records were fabricated.\n' "$before" "$after"
 "${COMPOSE[@]}" ps

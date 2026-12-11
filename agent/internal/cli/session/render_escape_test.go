@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
 )
 
 const hostileField = "evil\x1b[2K\r\b\u202Eok"

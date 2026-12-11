@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // systemdBindRecursiveFlag is the recursive mount bit systemd stores on a

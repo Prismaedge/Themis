@@ -16,7 +16,7 @@ import (
 	"golang.org/x/net/idna"
 	"golang.org/x/text/unicode/runenames"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 type Class string

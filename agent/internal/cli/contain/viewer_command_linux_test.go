@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/contain/viewer"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/cli/contain/viewer"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 func TestViewerControlProtocolAndPeer(t *testing.T) {

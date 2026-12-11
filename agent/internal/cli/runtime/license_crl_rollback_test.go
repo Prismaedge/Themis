@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/license"
 )
 
 // crlRollbackFixture holds the shared material for the rollback tests: a key

@@ -10,7 +10,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 // Domain-separation contexts. Every signing input is the JCS canonicalization of

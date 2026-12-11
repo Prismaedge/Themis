@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/display"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/display"
 )
 
 type displayAnomaly struct {

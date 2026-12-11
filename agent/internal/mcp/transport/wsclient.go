@@ -17,7 +17,7 @@ import (
 	"github.com/gobwas/ws"
 	gobwasutil "github.com/gobwas/ws/wsutil"
 
-	plwsutil "github.com/Prismaedge/Atlas/agent/internal/wsutil"
+	plwsutil "github.com/Prismaedge/Themis/agent/internal/wsutil"
 )
 
 // WSClient implements MessageReader and MessageWriter over a WebSocket connection

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
 )
 
 // KillSwitchCredentialPrefix refers to systemd.exec(5)'s per-invocation,

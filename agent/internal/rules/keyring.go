@@ -16,7 +16,7 @@ var DefaultKeyringHex = "7051d8082f3a369886d25e847e3827b4b4263f9d28cb070104b606c
 
 // KeyringHex is set at build time via ldflags:
 //
-//	-X github.com/Prismaedge/Atlas/agent/internal/rules.KeyringHex=<hex>[,<hex>...]
+//	-X github.com/Prismaedge/Themis/agent/internal/rules.KeyringHex=<hex>[,<hex>...]
 //
 // It contains comma-separated hex-encoded Ed25519 public keys that form
 // the embedded trust root for verifying official rule bundles.

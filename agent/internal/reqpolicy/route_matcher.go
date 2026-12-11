@@ -3,7 +3,7 @@
 
 package reqpolicy
 
-import "github.com/Prismaedge/Atlas/agent/internal/config"
+import "github.com/Prismaedge/Themis/agent/internal/config"
 
 // RouteMatcher evaluates one request_policy route grammar (hosts, methods, path
 // prefixes and RE2 path patterns) outside a rule set, for features that name a

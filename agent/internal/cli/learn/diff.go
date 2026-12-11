@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/shadow"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/contract/shadow"
 )
 
 func diffCmd() *cobra.Command {

@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // KeygenCmd returns the "keygen" cobra command.

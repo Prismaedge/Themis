@@ -12,9 +12,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/endproof"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt/v3"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/endproof"
+	"github.com/Prismaedge/Themis/agent/internal/receipt/v3"
 )
 
 // Flags are the v3 options shared by the two executables.

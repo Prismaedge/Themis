@@ -23,8 +23,8 @@ import (
 
 	jose "github.com/go-jose/go-jose/v4"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 func runtimeDoorConfig(t *testing.T) (string, string) {

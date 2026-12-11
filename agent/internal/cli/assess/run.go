@@ -20,18 +20,18 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	domaudit "github.com/Prismaedge/Atlas/agent/internal/audit"
-	cliaudit "github.com/Prismaedge/Atlas/agent/internal/cli/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/diag"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	domaudit "github.com/Prismaedge/Themis/agent/internal/audit"
+	cliaudit "github.com/Prismaedge/Themis/agent/internal/cli/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/diag"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Primitive name constants used for evidence file naming and skip flags.

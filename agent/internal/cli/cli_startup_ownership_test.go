@@ -17,8 +17,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 type cliStartupRoundTripper func(*http.Request) (*http.Response, error)

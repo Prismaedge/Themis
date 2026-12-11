@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 const testAllowedETH = "0x742d35cc6634c0532925a3b844bc9e7595f2bd3e"

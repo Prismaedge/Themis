@@ -18,15 +18,15 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/certgen"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtimeconfig"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/filesentry"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/certgen"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtimeconfig"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/filesentry"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 const (

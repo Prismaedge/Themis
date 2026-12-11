@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
 )
 
 // The verifier parity fixtures state one verdict per cell that every Pipelock

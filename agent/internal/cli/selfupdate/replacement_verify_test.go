@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	releasetrust "github.com/Prismaedge/Atlas/agent/internal/release"
+	releasetrust "github.com/Prismaedge/Themis/agent/internal/release"
 )
 
 func TestReplacementVerificationLeavesInstalledStateUnchanged(t *testing.T) {

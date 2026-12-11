@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // chosenRunSuffix has the exact shape of a generated run suffix but was

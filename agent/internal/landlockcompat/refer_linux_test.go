@@ -8,7 +8,7 @@ package landlockcompat
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/landlockcompat/compatest"
+	"github.com/Prismaedge/Themis/agent/internal/landlockcompat/compatest"
 )
 
 func TestReferAllowed(t *testing.T) {

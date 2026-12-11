@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
+	"github.com/Prismaedge/Themis/agent/internal/httpstream"
 )
 
 // A downstream copier can close the pipe and return while onComplete still

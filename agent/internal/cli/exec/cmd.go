@@ -18,9 +18,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/launchcontract"
-	"github.com/Prismaedge/Atlas/agent/internal/proxyhealth"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/launchcontract"
+	"github.com/Prismaedge/Themis/agent/internal/proxyhealth"
 )
 
 type options struct {

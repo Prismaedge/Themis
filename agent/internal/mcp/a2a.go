@@ -17,9 +17,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/a2amethods"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/a2amethods"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // FieldClass tells callers which scanner pipeline a leaf value needs.

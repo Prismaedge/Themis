@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
 func TestJoinCardAtoms(t *testing.T) {

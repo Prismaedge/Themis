@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // The session id is the caller-supplied run nonce, so a second request can name

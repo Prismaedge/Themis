@@ -21,10 +21,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/report/attestation"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cli/audit"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/report/attestation"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // setupCompletedRun creates a completed assessment run directory with evidence.

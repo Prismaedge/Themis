@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
 )
 
 func TestServer_Bundle_AuthAndMethodChecks(t *testing.T) {

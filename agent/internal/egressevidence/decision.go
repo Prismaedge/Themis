@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // ContractVersion versions these candidate typed facts independently of the

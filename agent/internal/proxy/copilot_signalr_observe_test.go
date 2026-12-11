@@ -8,18 +8,18 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Optional real-HAR regression. The capture remains local and no token, prompt,
 // response, or frame bytes are logged by this test.
-func TestAtlasCopilotSignalRFramesStayObservable(t *testing.T) {
-	path := os.Getenv("ATLAS_COPILOT_HAR")
+func TestThemisCopilotSignalRFramesStayObservable(t *testing.T) {
+	path := os.Getenv("THEMIS_COPILOT_HAR")
 	if path == "" {
-		t.Skip("ATLAS_COPILOT_HAR not set")
+		t.Skip("THEMIS_COPILOT_HAR not set")
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -69,7 +69,7 @@ func TestAtlasCopilotSignalRFramesStayObservable(t *testing.T) {
 				}
 				buf, bodyResult := relay.scanClientMessageBodyWithSurface(t.Context(), []byte(raw), "websocket_frame")
 				if string(buf) != raw {
-					t.Fatalf("Atlas altered the Copilot %q payload", payload.Target)
+					t.Fatalf("Themis altered the Copilot %q payload", payload.Target)
 				}
 				if relay.handleClientMessageBodyResult(audit.NewNop(), buf, bodyResult) {
 					t.Fatalf("full WebSocket inspection blocked target %q: cause=%v action=%q failure_layer=%q dlp=%d injection=%d entropy=%t", payload.Target, blockingBodyFinding(bodyResult, relay.hostname, relay.cfg), bodyResult.Action, bodyFailureLayer(bodyResult, buf), len(bodyResult.DLPMatches), len(bodyResult.InjectionMatches), bodyResult.EntropyFinding != nil)

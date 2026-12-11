@@ -6,8 +6,8 @@ package mcp
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	session "github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	session "github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // nonMetricsBaselineChecker implements session.BaselineChecker but NOT

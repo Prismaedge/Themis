@@ -12,7 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
 )
 
 // execMode is the permission used for the installed pipelock binary. It

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/launchcontract"
-	"github.com/Prismaedge/Atlas/agent/internal/posturebinding"
+	"github.com/Prismaedge/Themis/agent/internal/launchcontract"
+	"github.com/Prismaedge/Themis/agent/internal/posturebinding"
 )
 
 func TestRuntimeContractSharedParity(t *testing.T) {

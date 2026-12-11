@@ -6,9 +6,9 @@ package proxy
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 // adaptiveUpgradeCounterValue reads the pipelock_adaptive_upgrades_total counter

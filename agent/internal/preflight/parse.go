@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
 )
 
 // claudeSettings represents Claude Code .claude/settings.json.

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // syncBuffer is defined in helpers_test.go (no build constraint).

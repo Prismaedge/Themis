@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/schemas/observability/v1/security-event.schema.json",
+  "title": "Themis Privacy-Safe Security Event v1",
+  "description": "Versioned event contract for evidence delivery and analytics. Raw prompts, matched values, URL paths and response bodies are forbidden. Optional redacted_text is evidence-only and is never projected into ClickHouse.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "endpoint_id", "occurred_at", "decision", "policy_hash", "correlation"],
+  "properties": {
+    "schema_version": { "const": "themis.security_event.v1" },
+    "event_id": { "type": "string", "pattern": "^evt-[A-Za-z0-9-]{8,64}$" },
+    "endpoint_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "ingested_at": { "type": "string", "format": "date-time" },
+    "policy_hash": { "type": "string", "pattern": "^(sha256:)?[a-f0-9]{64}$" },
+    "redacted_text": {
+      "type": "string",
+      "maxLength": 1048576,
+      "description": "Optional only when --include-redacted-content is explicitly enabled. Never contains raw source text and is excluded from analytics projections."
+    },
+    "correlation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trace_id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+        "span_id": { "type": "string", "pattern": "^[a-f0-9]{16}$" },
+        "request_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "verdict", "transport", "direction", "attribution", "findings", "coverage", "created_at"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "session_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "verdict": { "enum": ["allow", "block", "redact"] },
+        "transport": { "enum": ["http", "mcp", "websocket"] },
+        "direction": { "enum": ["inbound", "outbound"] },
+        "host": { "type": "string", "maxLength": 253, "description": "Hostname only; never a URL path or query string." },
+        "tool_method": { "type": "string", "maxLength": 128 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "latency_ms": { "type": "number", "minimum": 0 },
+        "attribution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provider", "channel", "evidence", "confidence", "shadow_ai"],
+          "properties": {
+            "provider": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "channel": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "evidence": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "shadow_ai": { "type": "boolean" },
+            "service_name": { "type": "string", "maxLength": 128 },
+            "identity_source": { "type": "string", "maxLength": 64 }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "kind", "severity", "action", "description"],
+            "properties": {
+              "source": { "type": "string", "maxLength": 64 },
+              "kind": { "type": "string", "maxLength": 64 },
+              "rule_id": { "type": "string", "maxLength": 128 },
+              "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+              "action": { "enum": ["observe", "allow", "block", "redact", "warn"] },
+              "description": { "type": "string", "maxLength": 512, "description": "Rule metadata only; never matched content." },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "data_categories": { "type": "array", "items": { "type": "string", "maxLength": 64 }, "maxItems": 32 },
+              "sensitivity": { "type": "string", "maxLength": 32 },
+              "movement_context": { "type": "string", "maxLength": 64 },
+              "confidence_basis": { "type": "string", "maxLength": 64 },
+              "policy_version": { "type": "string", "maxLength": 128 },
+              "attack_mappings": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["framework", "technique_id", "mapping_origin"],
+                  "properties": {
+                    "framework": { "type": "string", "maxLength": 64 },
+                    "technique_id": { "type": "string", "maxLength": 64 },
+                    "technique_name": { "type": "string", "maxLength": 128 },
+                    "mapping_origin": { "type": "string", "maxLength": 64 },
+                    "mapping_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "attack_version": { "type": "string", "maxLength": 32 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mediated", "content_inspected"],
+          "properties": {
+            "mediated": { "type": "boolean" },
+            "content_inspected": { "type": "boolean" },
+            "note": { "type": "string", "maxLength": 512 },
+            "skip_enrichment": { "type": "boolean" }
+          }
+        },
+        "delivery_errors": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "maxLength": 128, "description": "Classified sink error only; no response body or source content." }
+        }
+      }
+    }
+  }
+}

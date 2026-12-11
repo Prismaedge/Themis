@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
 )
 
 // A session close seals the pre-close tail. A refused close must report no

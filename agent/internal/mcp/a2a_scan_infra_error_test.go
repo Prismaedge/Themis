@@ -6,7 +6,7 @@ package mcp
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Synthetic scanner.Result builders for A2A aggregator tests. Mirrors what

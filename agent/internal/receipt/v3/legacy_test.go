@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	contract "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contract "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 func TestMixedDirectoryLegacyEvidenceIdentity(t *testing.T) {

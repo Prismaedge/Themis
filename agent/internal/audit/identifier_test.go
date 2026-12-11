@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	scannerpkg "github.com/Prismaedge/Atlas/agent/internal/scanner"
+	scannerpkg "github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 type failingIdentifierReader struct{}

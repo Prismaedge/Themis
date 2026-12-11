@@ -6,7 +6,7 @@ package evidenceview
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // A session that opens with a session-control (session_open) record must be

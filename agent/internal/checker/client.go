@@ -22,8 +22,8 @@ import (
 
 	"golang.org/x/net/http/httpguts"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	"github.com/Prismaedge/Atlas/agent/internal/dialfallback"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/dialfallback"
 )
 
 // ErrOptions is deliberately independent of endpoint or credential values.

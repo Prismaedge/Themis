@@ -14,8 +14,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/checker"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // watchSlots bounds concurrent watch-only calls per snapshot. Watch calls run

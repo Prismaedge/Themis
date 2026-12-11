@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
 )
 
 func TestServerIdentityWriterRefusesChangedFields(t *testing.T) {

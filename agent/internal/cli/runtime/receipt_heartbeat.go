@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/httpstream"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 const sessionCloseReasonGracefulShutdown = "graceful_shutdown"

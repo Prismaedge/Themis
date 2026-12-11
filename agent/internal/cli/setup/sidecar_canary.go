@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // sidecarCanaryResult holds the outcome of the local synthetic canary phase.

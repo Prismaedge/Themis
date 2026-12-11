@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // newDoorwayEcho starts a unix listener that echoes what it reads, standing in

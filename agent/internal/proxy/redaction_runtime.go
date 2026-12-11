@@ -11,9 +11,9 @@ import (
 	"sort"
 	"sync/atomic"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // redactionRuntime snapshots every request-body redaction input that must stay

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/contract/proxydecision"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 func TestReceiptShardOptionsRejectIncompleteEmitterPairs(t *testing.T) {

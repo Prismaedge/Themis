@@ -15,9 +15,9 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/store"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/store"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // activeFilename is the active-manifest filename inside StoreDir. It mirrors

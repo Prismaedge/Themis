@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/privacy"
+	"github.com/Prismaedge/Themis/agent/internal/contract/privacy"
 )
 
 // MaxMCPAckHorizon bounds how far ahead an acknowledgment may expire. It

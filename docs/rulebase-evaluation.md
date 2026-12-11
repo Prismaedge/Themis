@@ -2,16 +2,16 @@
 
 ## Rulebase assessment
 
-Pipelock's rule architecture is a strong deterministic enforcement layer for Atlas:
+Pipelock's rule architecture is a strong deterministic enforcement layer for Themis:
 
 - Versioned YAML bundles declare rule type, stability, severity, confidence, references, tags, and patterns.
 - Detached Ed25519 signatures establish bundle authenticity.
 - Trust policy distinguishes embedded official keys, operator-trusted third-party keys, and explicitly unsigned bundles.
 - Lock state can pin signer fingerprints and SHA-256 digests; freshness, version, signer-rotation, and rollback controls protect updates.
 - Signed standard-tier rules can replace compiled standard defaults. Community rules are additive. Load errors are surfaced rather than silently weakening the active configuration.
-- DLP, injection, and tool-poison rules map naturally to Atlas findings without exposing matched source text.
+- DLP, injection, and tool-poison rules map naturally to Themis findings without exposing matched source text.
 
-Atlas passes `--rules` into this loader and converts signed tool-poison rules into the MCP tool scanner configuration. Invalid bundle loading fails agent startup.
+Themis passes `--rules` into this loader and converts signed tool-poison rules into the MCP tool scanner configuration. Invalid bundle loading fails agent startup.
 
 ## Recommended detection composition
 
@@ -22,7 +22,7 @@ Atlas passes `--rules` into this loader and converts signed tool-poison rules in
 | MCP tool-description poisoning | Pipelock MCP scanner + signed rules | Protocol-aware inspection of tool metadata | Block |
 | Contextual or novel unsafe prompts | AI Guardrail | Semantic/model-based evaluation beyond signatures | Guardrail verdict |
 | PII/PHI entities | Microsoft Presidio | Entity recognition, scores, and text offsets | Redact locally |
-| Unknown provider/endpoint usage | Atlas attribution | Destination/process evidence for Shadow AI | Observe |
+| Unknown provider/endpoint usage | Themis attribution | Destination/process evidence for Shadow AI | Observe |
 
 The layers are complementary. Signatures should not be replaced by a model, and a model should not be treated as a deterministic secret detector or a source of reliable character offsets.
 
@@ -39,13 +39,13 @@ A block finding from any layer produces a block verdict. Redaction changes produ
 
 ## Presidio integration
 
-The adapter calls Presidio Analyzer's `POST /analyze` with `text` and `language`. It accepts `entity_type`, `start`, `end`, and `score`; Atlas creates a PII finding and applies the returned offsets locally. This avoids depending on a second remote anonymizer response and keeps the final redaction policy inside Atlas.
+The adapter calls Presidio Analyzer's `POST /analyze` with `text` and `language`. It accepts `entity_type`, `start`, `end`, and `score`; Themis creates a PII finding and applies the returned offsets locally. This avoids depending on a second remote anonymizer response and keeps the final redaction policy inside Themis.
 
 Operational requirements:
 
 - Prefer an endpoint-local or trusted private Presidio deployment; analysis necessarily exposes submitted text to that analyzer.
 - Validate language/recognizer coverage for the deployment's data classes and locales.
-- Test offset handling for Unicode and overlapping entities. Atlas applies offsets to UTF-8 text and rejects invalid redaction ranges rather than exporting a partially redacted result as safe.
+- Test offset handling for Unicode and overlapping entities. Themis applies offsets to UTF-8 text and rejects invalid redaction ranges rather than exporting a partially redacted result as safe.
 - Keep redacted-content export disabled unless an explicit audit workflow requires it.
 
 ## AI Guardrail integration

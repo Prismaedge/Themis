@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/replaycapture"
-	auditpacket "github.com/Prismaedge/Atlas/agent/sdk/audit-packet"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/replaycapture"
+	auditpacket "github.com/Prismaedge/Themis/agent/sdk/audit-packet"
 )
 
 func TestVerifyRunArtifacts_InMemory(t *testing.T) {

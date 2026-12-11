@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
 // BodyDLPJoinSeparator keeps cross-field token detection through dot collapse

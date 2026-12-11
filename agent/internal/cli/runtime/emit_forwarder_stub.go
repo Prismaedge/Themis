@@ -8,8 +8,8 @@ package runtime
 import (
 	"errors"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
 )
 
 func appendEnterpriseEmitSinks(cfg *config.Config, sinks []emit.Sink, _ emitDeliveryObserver) ([]emit.Sink, error) {

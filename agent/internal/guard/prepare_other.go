@@ -6,7 +6,7 @@
 package guard
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // PreparedManifest exists on every platform so callers compile everywhere, but

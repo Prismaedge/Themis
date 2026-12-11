@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"time"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 )
 
 // ErrInvalidProxyDecisionInput is returned when BuildProxyDecisionReceipt is

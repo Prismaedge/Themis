@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	posturepkg "github.com/Prismaedge/Atlas/agent/internal/posture"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	posturepkg "github.com/Prismaedge/Themis/agent/internal/posture"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/contain/workspacediff"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cli/contain/workspacediff"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // writeContainConfigWithSigningKey writes a minimal valid pipelock.yaml

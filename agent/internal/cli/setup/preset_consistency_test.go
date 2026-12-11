@@ -13,9 +13,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/presets"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/cli/presets"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
 )
 
 func discoveryReport(servers int) *discover.Report {

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
 )
 
 // fakeAWSKey builds a fake AWS access key ID at runtime to avoid G101 (gosec

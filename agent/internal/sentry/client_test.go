@@ -17,7 +17,7 @@ import (
 
 	"github.com/getsentry/sentry-go"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 const testDSN = "https://examplePublicKey@o0.ingest.sentry.io/0"

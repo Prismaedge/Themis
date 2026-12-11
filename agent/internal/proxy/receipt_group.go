@@ -8,8 +8,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/contract/proxydecision"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // receiptGroupRuntime pairs each v1 shard with its v2 emitter. The slice is

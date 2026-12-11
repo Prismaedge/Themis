@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/browserdefaults"
+	"github.com/Prismaedge/Themis/agent/internal/browserdefaults"
 )
 
 // browserFlag is the shared Chromium default; the merge and removal rules

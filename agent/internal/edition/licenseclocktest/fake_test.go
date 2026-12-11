@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
 )
 
 func TestFakeTimers(t *testing.T) {

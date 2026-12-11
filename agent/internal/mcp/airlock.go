@@ -4,9 +4,9 @@
 package mcp
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/decide"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/decide"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 const (

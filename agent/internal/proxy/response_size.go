@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // responseScanNow supplies the admission clock; tests replace it before starting requests.

@@ -16,7 +16,7 @@ import (
 	"testing"
 )
 
-const receiptMaturityModulePath = "github.com/Prismaedge/Atlas/agent"
+const receiptMaturityModulePath = "github.com/Prismaedge/Themis/agent"
 
 type productionFunction struct {
 	packagePath string

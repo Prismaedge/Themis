@@ -109,7 +109,7 @@ func TestDisplaySourcePathsExcludesScratchDirectories(t *testing.T) {
 // displayImportPath is how a file reaches this package's symbols. The guard
 // reads the file's parsed import list, so an aliased or dot import is caught
 // and the path appearing in a comment or string literal is not.
-const displayImportPath = "github.com/Prismaedge/Atlas/agent/internal/evidence/display"
+const displayImportPath = "github.com/Prismaedge/Themis/agent/internal/evidence/display"
 
 func containsDisplaySymbol(data []byte) bool {
 	file, err := parser.ParseFile(token.NewFileSet(), "", data, parser.ImportsOnly)

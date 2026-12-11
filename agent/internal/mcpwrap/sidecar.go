@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/secperm"
+	"github.com/Prismaedge/Themis/agent/internal/secperm"
 )
 
 // SidecarOp is a deferred filesystem operation produced by WrapServer /

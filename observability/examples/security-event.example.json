@@ -1,0 +1,48 @@
+{
+  "schema_version": "themis.security_event.v1",
+  "event_id": "evt-01J4M9E7M6N4Q8R2T5W7Y9Z0",
+  "endpoint_id": "WIN11-A17",
+  "occurred_at": "2026-12-12T01:30:00.000Z",
+  "ingested_at": "2026-12-12T01:30:00.125Z",
+  "policy_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "correlation": {
+    "trace_id": "4f0c6a2b8d1e4f7093a5b6c7d8e9f001",
+    "span_id": "6b7c8d9e0f1a2b3c",
+    "request_id": "req-demo-001"
+  },
+  "decision": {
+    "id": "flow-demo-001",
+    "session_id": "session-demo-001",
+    "verdict": "block",
+    "transport": "http",
+    "direction": "outbound",
+    "host": "api.deepseek.com",
+    "created_at": "2026-12-12T01:30:00.000Z",
+    "latency_ms": 18.4,
+    "attribution": {
+      "provider": "DeepSeek",
+      "channel": "installed_application",
+      "evidence": "process+destination",
+      "confidence": 0.98,
+      "shadow_ai": true
+    },
+    "findings": [
+      {
+        "source": "pipelock",
+        "kind": "secret_or_dlp",
+        "rule_id": "AWS Access ID",
+        "severity": "critical",
+        "action": "block",
+        "description": "Sensitive data detected; matched content withheld",
+        "confidence": 1,
+        "data_categories": ["credential"]
+      }
+    ],
+    "coverage": {
+      "mediated": true,
+      "content_inspected": true,
+      "note": "Only content submitted through this inspection boundary is covered."
+    },
+    "delivery_errors": []
+  }
+}

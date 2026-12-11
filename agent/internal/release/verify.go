@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 const (
@@ -223,7 +223,7 @@ func ValidateManifest(m Manifest) error {
 	if m.Schema != "pipelock-release-v1" {
 		return fmt.Errorf("%w: unsupported schema %q", ErrReleaseManifest, m.Schema)
 	}
-	if m.Repo != "github.com/Prismaedge/Atlas/agent" {
+	if m.Repo != "github.com/Prismaedge/Themis/agent" {
 		return fmt.Errorf("%w: repo %q", ErrReleaseManifest, m.Repo)
 	}
 	if strings.TrimSpace(m.Tag) == "" {

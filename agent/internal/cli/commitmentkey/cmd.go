@@ -17,11 +17,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	domkey "github.com/Prismaedge/Atlas/agent/internal/commitmentkey"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	domkey "github.com/Prismaedge/Themis/agent/internal/commitmentkey"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 type auditEvent struct {

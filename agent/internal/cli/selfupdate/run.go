@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	releasetrust "github.com/Prismaedge/Atlas/agent/internal/release"
+	releasetrust "github.com/Prismaedge/Themis/agent/internal/release"
 )
 
 // firstVersionWithUpdate is the earliest release that ships the "update"

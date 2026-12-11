@@ -1,5 +1,5 @@
 {
-  "schema_version": "atlas-enforcement-evaluation-plan-v1",
+  "schema_version": "themis-enforcement-evaluation-plan-v1",
   "plan_version": "1.0.0",
   "created_date": "2026-12-01",
   "status": "draft_not_executed",
@@ -41,7 +41,7 @@
       "prompt_sha256", "policy_version", "semantic_parameters", "runtime", "runtime_version",
       "hardware", "started_at", "completed_at", "evaluator_version"
     ],
-    "result_schema_version": "atlas-enforcement-result-v1",
+    "result_schema_version": "themis-enforcement-result-v1",
     "missing_model_fields_must_be_reported_as_unsupported_not_zero": true,
     "confidence_labels": {
       "model": "model_self_reported_uncalibrated_until_calibrated",
@@ -153,8 +153,8 @@
     "note": "These small-sample figures are indicative only and are not substitutes for the full dataset and confidence-interval requirements."
   },
   "case_schema": {
-    "path": "Atlas/management/tools/enforcement/v1/case_set.schema.json",
-    "schema_id": "urn:prismaedge:atlas:enforcement-case-set:v1",
-    "case_schema_version": "atlas-enforcement-case-v1"
+    "path": "Themis/management/tools/enforcement/v1/case_set.schema.json",
+    "schema_id": "urn:prismaedge:themis:enforcement-case-set:v1",
+    "case_schema_version": "themis-enforcement-case-v1"
   }
 }

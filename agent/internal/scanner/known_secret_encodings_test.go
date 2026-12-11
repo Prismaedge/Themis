@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // knownSecretEncodingSecrets covers ASCII, base64 '+' and '/' output, padding

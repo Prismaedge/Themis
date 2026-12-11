@@ -12,14 +12,14 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 const uninspectableJSONDepthReason = "input exceeds maximum inspectable nesting depth"

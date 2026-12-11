@@ -9,7 +9,7 @@ import (
 	"crypto/tls"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
 )
 
 const maxPEMBytes = 1 << 20

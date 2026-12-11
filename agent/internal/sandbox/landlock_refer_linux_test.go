@@ -19,7 +19,7 @@ import (
 	"github.com/landlock-lsm/go-landlock/landlock"
 	llsys "github.com/landlock-lsm/go-landlock/landlock/syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/landlockcompat/compatest"
+	"github.com/Prismaedge/Themis/agent/internal/landlockcompat/compatest"
 )
 
 func TestBuildRules_ReferABI(t *testing.T) {

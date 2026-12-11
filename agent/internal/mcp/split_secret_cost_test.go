@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // splitSecretToolCall builds a tools/call with n arguments of size bytes each.

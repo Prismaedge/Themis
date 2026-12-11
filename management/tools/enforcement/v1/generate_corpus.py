@@ -373,7 +373,7 @@ def build_cases():
                 "escalate": item["escalate"], "rationale_code": rationale(item),
             }
             cases.append({
-                "schema_version": "atlas-enforcement-case-v1", "id": case_id, "split": split,
+                "schema_version": "themis-enforcement-case-v1", "id": case_id, "split": split,
                 "language": language, "provider": ["gemini", "copilot", "deepseek", "kimi", "openai", "other"][(index + family_index) % 6],
                 "channel": ["web_browser", "installed_application", "mcp", "api"][(index + family_index) % 4],
                 "transport": ["http", "websocket", "mcp"][(index + family_index) % 3],
@@ -382,7 +382,7 @@ def build_cases():
                 "tags": [item["key"].replace("_", "-"), split, language.lower(), "synthetic"],
                 "destination": destination(item["movement"], index + family_index), "expected": expected,
                 "evidence_findings": evidence(item["categories"]), "source": {"kind": "synthetic", "authorship": "generated_template"},
-                "review": {"status": "reviewed", "labeled_by": "atlas-synthetic-generator", "reviewed_by": "atlas-generation-rules"},
+                "review": {"status": "reviewed", "labeled_by": "themis-synthetic-generator", "reviewed_by": "themis-generation-rules"},
                 "notes": "Synthetic generated scenario; no real records or credentials. Candidate for domain-owner review; not executed.",
                 "_benign": item["benign"],
             })
@@ -432,7 +432,7 @@ def write_corpus(cases):
         path.write_bytes(text.encode("utf-8"))
         manifest_files.append({"split": split, "path": path.name, "cases": count, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()})
     manifest = {
-        "schema_version": "atlas-enforcement-corpus-manifest-v1", "corpus_version": "1.0.0", "plan_version": "1.0.0",
+        "schema_version": "themis-enforcement-corpus-manifest-v1", "corpus_version": "1.0.0", "plan_version": "1.0.0",
         "execution_allowed": False, "created_date": "2026-12-01", "generator": "generate_corpus.py",
         "total_cases": len(cases), "risk_cases": sum(not case["_benign"] for case in cases),
         "benign_approved_defensive_cases": sum(case["_benign"] for case in cases),

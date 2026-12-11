@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 var wifTestVectors = []string{

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
 )
 
 func TestAssessmentUnconfirmedDiscovery(t *testing.T) {

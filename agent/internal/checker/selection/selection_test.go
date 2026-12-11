@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/checker"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func protocolConfig(t *testing.T, endpoint, authEnv string) *config.Config {

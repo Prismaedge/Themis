@@ -1,4 +1,4 @@
-module github.com/Prismaedge/Atlas/agent
+module github.com/Prismaedge/Themis/agent
 
 go 1.26.0
 

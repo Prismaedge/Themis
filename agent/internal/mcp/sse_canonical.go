@@ -6,7 +6,7 @@ package mcp
 import (
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
 )
 
 // canonicalSSEEventText builds the full scannable representation of an SSE

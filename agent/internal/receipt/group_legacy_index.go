@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 )
 
 // indexRecorderFilesExcludingGroupsSpill orders filenames on disk before

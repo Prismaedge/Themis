@@ -17,8 +17,8 @@ import (
 	"strings"
 	"testing"
 
-	legacyreceipt "github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	legacyreceipt "github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 type testStream struct {

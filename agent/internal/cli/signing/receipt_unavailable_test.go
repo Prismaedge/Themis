@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // A session whose evidence cannot be read reaches no verdict. It is reported

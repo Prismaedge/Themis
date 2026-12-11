@@ -18,11 +18,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/contain/workspacediff"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	posturepkg "github.com/Prismaedge/Atlas/agent/internal/posture"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cli/contain/workspacediff"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	posturepkg "github.com/Prismaedge/Themis/agent/internal/posture"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // Exit codes for posture verify. These are part of the CLI's stable contract.

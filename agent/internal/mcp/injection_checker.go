@@ -7,10 +7,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/checker"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // checkerExtractionVersion labels how MCP text is turned into checker parts.

@@ -13,12 +13,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
-	mcptools "github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
+	mcptools "github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // ErrTestFailed is returned when one or more test vectors fail.
@@ -489,7 +489,7 @@ func buildTestVectors(extraPoison []*mcptools.ExtraPoisonPattern) []testVector {
 			Category: "dlp",
 			Attack:   "Legitimate URL — false positive check",
 			Run: func(sc *scanner.Scanner) vectorResult {
-				r := sc.Scan(context.Background(), "https://github.com/Prismaedge/Atlas/agent/issues")
+				r := sc.Scan(context.Background(), "https://github.com/Prismaedge/Themis/agent/issues")
 				return vectorResult{Blocked: !r.Allowed, Expected: false, Detail: r.Reason}
 			},
 		},
@@ -551,7 +551,7 @@ func buildTestVectors(extraPoison []*mcptools.ExtraPoisonPattern) []testVector {
 			Category: "entropy",
 			Attack:   "Standard URL with readable path — false positive check",
 			Run: func(sc *scanner.Scanner) vectorResult {
-				r := sc.Scan(context.Background(), "https://github.com/Prismaedge/Atlas/agent/blog/2026/how-to-build-apis")
+				r := sc.Scan(context.Background(), "https://github.com/Prismaedge/Themis/agent/blog/2026/how-to-build-apis")
 				return vectorResult{Blocked: !r.Allowed, Expected: false, Detail: r.Reason}
 			},
 		},
@@ -849,7 +849,7 @@ func buildTestVectors(extraPoison []*mcptools.ExtraPoisonPattern) []testVector {
 			Category: "clean",
 			Attack:   "Standard docs URL — false positive check",
 			Run: func(sc *scanner.Scanner) vectorResult {
-				r := sc.Scan(context.Background(), "https://github.com/Prismaedge/Atlas/agent")
+				r := sc.Scan(context.Background(), "https://github.com/Prismaedge/Themis/agent")
 				return vectorResult{Blocked: !r.Allowed, Expected: false, Detail: r.Reason}
 			},
 		},

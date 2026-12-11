@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 const local = new URL('./presidio-entities.json', import.meta.url)
-const shared = new URL('../../agent/atlas/presidio-entities.json', import.meta.url)
+const shared = new URL('../../agent/themis/presidio-entities.json', import.meta.url)
 const source = existsSync(local) ? local : shared
 export const presidioCatalog = JSON.parse(readFileSync(source, 'utf8'))
 

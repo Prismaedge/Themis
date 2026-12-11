@@ -1,16 +1,16 @@
 # Docker deployment
 
-Atlas runs five services on the private management host:
+Themis runs five services on the private management host:
 
-- **Atlas Management**: authenticated dashboard and API on `8080`.
-- **Atlas central Pipelock gateway**: browser HTTP/HTTPS/WebSocket proxy on `8888`; health is internal-only.
-- **Atlas AI Firewall**: analyzer-only orchestration, finding correlation, and asynchronous evidence enrichment on `9090`.
+- **Themis Management**: authenticated dashboard and API on `8080`.
+- **Themis central Pipelock gateway**: browser HTTP/HTTPS/WebSocket proxy on `8888`; health is internal-only.
+- **Themis AI Firewall**: analyzer-only orchestration, finding correlation, and asynchronous evidence enrichment on `9090`.
 - **Microsoft Presidio Analyzer**: confidence-scored PII/PHI analysis on `5002`.
-- **Atlas AI Guardrail**: independent semantic-challenger boundary on `9081`; the default is explicitly `shadow`/`semantic_unconfigured` until a model is configured.
+- **Themis AI Guardrail**: independent semantic-challenger boundary on `9081`; the default is explicitly `shadow`/`semantic_unconfigured` until a model is configured.
 
 Pipelock traffic mediation, provider attribution, and policy enforcement run on the server, not the Windows endpoint. AI Firewall does not repeat native Pipelock scans. It forwards the original safe provider, host, MCP method, existing findings, and policy version to analyzers. Presidio enriches individual events immediately. A bounded session coordinator then debounces traffic and sends the latest outbound prompt with response-completion metadata as one completed turn to Guardrail; generated response bodies are not sent for intent inference, and partial streaming chunks never become separate model jobs. Updates reuse the original event IDs and timestamped intent cannot overwrite declared or newer purpose. The thin endpoint package supplies tray/status controls, heartbeat, gateway proxy enrollment, and trusted-CA installation. It does not start a local Pipelock listener in gateway mode.
 
-When `ATLAS_SEMANTIC_ENABLED=true`, an isolated Ollama container runs `qwen3:4b` with up to 16 CPU threads, an 8 GiB memory limit, one loaded model, and no public port. Guardrail sends only redacted content and bounded safe finding metadata. Structured output supplies observation-only intent, sensitive-data, possible-leakage, phishing, and instruction-boundary findings with confidence basis and policy version; weak evidence abstains and a busy model slot skips inference without delaying other events. Authenticated Management settings control temperature, seed, thinking mode, context and output limits, threads, timeout, keep-alive, content limit, and finding-confidence threshold, with restart recovery. The model has no tools, policy privileges, or ability to authorize or block traffic. Confidence is model-reported evidence strength, not a calibrated leakage probability. vLLM is not enabled on the current CPU-only host; a supported GPU host and a separately validated OpenAI-compatible adapter are required before changing the serving runtime.
+When `THEMIS_SEMANTIC_ENABLED=true`, an isolated Ollama container runs `qwen3:4b` with up to 16 CPU threads, an 8 GiB memory limit, one loaded model, and no public port. Guardrail sends only redacted content and bounded safe finding metadata. Structured output supplies observation-only intent, sensitive-data, possible-leakage, phishing, and instruction-boundary findings with confidence basis and policy version; weak evidence abstains and a busy model slot skips inference without delaying other events. Authenticated Management settings control temperature, seed, thinking mode, context and output limits, threads, timeout, keep-alive, content limit, and finding-confidence threshold, with restart recovery. The model has no tools, policy privileges, or ability to authorize or block traffic. Confidence is model-reported evidence strength, not a calibrated leakage probability. vLLM is not enabled on the current CPU-only host; a supported GPU host and a separately validated OpenAI-compatible adapter are required before changing the serving runtime.
 
 For browser compatibility, WebSocket forwarding preserves the original `Origin`, browser user agent, and session cookies only for the original upstream destination. Cookie and authorization values are never included in gateway connection logs. SignalR and other chat frames remain available for content inspection and redacted Sessions export.
 
@@ -20,28 +20,28 @@ The default Copilot and Gemini profiles use **conversation** mode for their appr
 
 URL entries guide conversation decoders; TLS inspection is enabled at host level because CONNECT does not expose a path. Authentication and Cloudflare challenge hosts remain passthrough.
 
-Discovery metadata is sampled per provider, host, and session over two minutes. Repeated observation-only findings with the same signature coalesce over 30 seconds; unique findings, blocks, and conversations remain immediate. `ATLAS_SSRF_IP_ALLOWLIST=10.128.0.0/16` trusts only the approved corporate network instead of treating every private destination as SSRF. Streaming response snapshots remain visible in Sessions but skip expensive enrichment; prompts and final responses are analyzed normally.
+Discovery metadata is sampled per provider, host, and session over two minutes. Repeated observation-only findings with the same signature coalesce over 30 seconds; unique findings, blocks, and conversations remain immediate. `THEMIS_SSRF_IP_ALLOWLIST=10.128.0.0/16` trusts only the approved corporate network instead of treating every private destination as SSRF. Streaming response snapshots remain visible in Sessions but skip expensive enrichment; prompts and final responses are analyzed normally.
 
 If the asynchronous evidence queue reaches capacity, low-priority discovery metadata is shed with an informational log instead of a gateway error; queue-full conversation or security evidence still reports an error. The separate Docker connection log remains available for troubleshooting sampled connections. Existing offline evidence is preserved during upgrades and may take time to replay.
 
 ## Start and verify
 
-The active source directory is `/home/tsupport/Atlas`:
+The active source directory is `/home/tsupport/Themis`:
 
 ```sh
-/home/tsupport/Atlas/atlas-service.sh start
-/home/tsupport/Atlas/atlas-service.sh status
+/home/tsupport/Themis/themis-service.sh start
+/home/tsupport/Themis/themis-service.sh status
 curl http://127.0.0.1:8080/api/health
 curl http://127.0.0.1:9090/health
-cd /home/tsupport/Atlas/deploy && docker compose exec -T gateway wget -q -O - http://127.0.0.1:8766/health
+cd /home/tsupport/Themis/deploy && docker compose exec -T gateway wget -q -O - http://127.0.0.1:8766/health
 ```
 
-`stop`, `start`, `restart`, `status`, and `logs [lines]` are available through `atlas-service.sh`. Stop/restart preserves credentials, event history, the central CA, and the offline evidence queue. Do not remove the `atlas_gateway_ca` volume during an upgrade: doing so invalidates endpoint trust.
+`stop`, `start`, `restart`, `status`, and `logs [lines]` are available through `themis-service.sh`. Stop/restart preserves credentials, event history, the central CA, and the offline evidence queue. Do not remove the `themis_gateway_ca` volume during an upgrade: doing so invalidates endpoint trust.
 
 ## Gateway connection logs
 
 ```sh
-cd /home/tsupport/Atlas/deploy
+cd /home/tsupport/Themis/deploy
 docker compose logs --tail 100 gateway
 docker compose logs -f gateway
 ```
@@ -52,9 +52,9 @@ Only private, loopback, and link-local socket peers can use the proxy; forwardin
 
 ## Endpoint enrollment
 
-Place `Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe` and `Atlas-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8080` with username `atlas` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
+Place `Themis-Endpoint-Agent-0.1.10-Windows-x64.exe` and `Themis-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8080` with username `themis` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
 
-The installer obtains the public central CA from authenticated `GET /api/gateway/ca`, verifies its Atlas identity, installs it into the machine root store, and sets the Windows proxy to `10.128.1.93:8888`. Management remains in the proxy bypass list. The CA private key stays in the server-only `atlas_gateway_ca` volume.
+The installer obtains the public central CA from authenticated `GET /api/gateway/ca`, verifies its Themis identity, installs it into the machine root store, and sets the Windows proxy to `10.128.1.93:8888`. Management remains in the proxy bypass list. The CA private key stays in the server-only `themis_gateway_ca` volume.
 
 Existing endpoints running local Pipelock require this one-time enrollment migration. Later policy and connection-profile changes are signed by Management and hot-reloaded by the gateway. Uninstallation restores the previous proxy configuration and removes the enrolled gateway CA by thumbprint.
 
@@ -66,20 +66,20 @@ Management policies remain observe-only until explicitly changed. Signed policie
 
 ## Optional Supabase, Postgres, and S3 persistence
 
-Prismaedge's reference stack combines Supabase services with MinIO/S3. Atlas follows that separation: Supabase supplies Postgres, Auth, PostgREST, Storage, and Studio; MinIO supplies an S3-compatible endpoint for redacted evidence artifacts. The Management API retains its existing authentication during this migration; Supabase Auth is not yet a replacement for Atlas SSO.
+Prismaedge's reference stack combines Supabase services with MinIO/S3. Themis follows that separation: Supabase supplies Postgres, Auth, PostgREST, Storage, and Studio; MinIO supplies an S3-compatible endpoint for redacted evidence artifacts. The Management API retains its existing authentication during this migration; Supabase Auth is not yet a replacement for Themis SSO.
 
 The default `docker compose up` path remains unchanged. First deploy the normal update to obtain streaming JSONL recovery and atomic metadata writes. Then explicitly enable the optional stack from the authenticated Windows deployment host:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\tsupport\Documents\kimi\tasks\2026-11-20\01-12-26-5b132b19\remote-deploy\Enable-AtlasSupabase.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\tsupport\Documents\kimi\tasks\2026-11-20\01-12-26-5b132b19\remote-deploy\Enable-ThemisSupabase.ps1"
 ```
 
-The enablement script preserves existing credentials, generates only missing secrets, and retrieves a protected local `atlas-supabase-access.env` file. It does not print secrets or delete existing images, services, or volumes. Postgres stores event metadata and enrichment state; S3 receives only redacted event contracts. Existing JSONL evidence is migrated transactionally with a completion marker so partial imports retry without overwriting newer enrichment.
+The enablement script preserves existing credentials, generates only missing secrets, and retrieves a protected local `themis-supabase-access.env` file. It does not print secrets or delete existing images, services, or volumes. Postgres stores event metadata and enrichment state; S3 receives only redacted event contracts. Existing JSONL evidence is migrated transactionally with a completion marker so partial imports retry without overwriting newer enrichment.
 
 Supabase Studio is bound to `127.0.0.1:8000`. Use an SSH tunnel rather than exposing it publicly:
 
 ```powershell
-ssh -i "$HOME\.ssh\atlas_10_128_1_93_ed25519" -L 8000:127.0.0.1:8000 tsupport@10.128.1.93
+ssh -i "$HOME\.ssh\themis_10_128_1_93_ed25519" -L 8000:127.0.0.1:8000 tsupport@10.128.1.93
 ```
 
 Then open `http://127.0.0.1:8000` using `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` from the access file. Do not commit the access file. Live Postgres/S3 service verification runs during enablement; existing Management evidence is not replaced with synthetic conversations.

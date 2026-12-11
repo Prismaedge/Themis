@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition/internal/clockhook"
+	"github.com/Prismaedge/Themis/agent/internal/edition/internal/clockhook"
 )
 
 func TestSetLicenseClock(t *testing.T) {

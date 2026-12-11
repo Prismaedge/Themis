@@ -20,7 +20,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/svid"
+	"github.com/Prismaedge/Themis/agent/internal/svid"
 )
 
 func TestSVID_P384CurveConfusion(t *testing.T) {

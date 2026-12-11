@@ -16,11 +16,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	anchorpkg "github.com/Prismaedge/Atlas/agent/internal/anchor"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	sigutil "github.com/Prismaedge/Atlas/agent/internal/signing"
+	anchorpkg "github.com/Prismaedge/Themis/agent/internal/anchor"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	sigutil "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 type receiptsOptions struct {

@@ -8,8 +8,8 @@ import (
 	"net"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // failingDNSResolver fails every lookup, so infrastructure-error tests do not

@@ -15,10 +15,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/evidence"
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/endproof"
-	"github.com/Prismaedge/Atlas/agent/internal/fleetreceipt"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/evidence"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/endproof"
+	"github.com/Prismaedge/Themis/agent/internal/fleetreceipt"
 )
 
 const fleetLimitL1NoReplay = "L1 does not replay raw audit-batch payloads during offline verification."

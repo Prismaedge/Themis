@@ -11,7 +11,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // The four receipts of one request share most of their fragment candidates,

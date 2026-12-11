@@ -19,7 +19,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/sys/unix"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/contain/viewer"
+	"github.com/Prismaedge/Themis/agent/internal/cli/contain/viewer"
 )
 
 func viewerCmd() *cobra.Command {

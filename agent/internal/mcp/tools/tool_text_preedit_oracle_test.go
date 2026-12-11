@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
 )
 
 // The six functions below are the tool text extraction functions exactly as

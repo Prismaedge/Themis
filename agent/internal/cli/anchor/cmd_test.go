@@ -19,11 +19,11 @@ import (
 	"testing"
 	"time"
 
-	anchorpkg "github.com/Prismaedge/Atlas/agent/internal/anchor"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	anchorpkg "github.com/Prismaedge/Themis/agent/internal/anchor"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestAnchorReceiptsRefusesGroupedDirectory(t *testing.T) {

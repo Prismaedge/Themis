@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // blockingReader stands in for a client whose session is alive: it never

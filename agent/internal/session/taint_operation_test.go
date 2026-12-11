@@ -6,7 +6,7 @@ package session_test
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func TestMCPClassifyHostileBrowserOperations(t *testing.T) {

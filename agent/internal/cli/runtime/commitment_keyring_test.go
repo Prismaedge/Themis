@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/commitmentkey"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/commitmentkey"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func TestNewServerLoadsConfiguredCommitmentKeyring(t *testing.T) {

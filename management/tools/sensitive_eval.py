@@ -59,9 +59,9 @@ def main():
     parser.add_argument("--guardrail-url", default="http://127.0.0.1:9081/evaluate")
     parser.add_argument("--case-id")
     args = parser.parse_args()
-    token = os.environ.get("ATLAS_MANAGEMENT_TOKEN")
+    token = os.environ.get("THEMIS_MANAGEMENT_TOKEN")
     if not token:
-        parser.error("ATLAS_MANAGEMENT_TOKEN is required")
+        parser.error("THEMIS_MANAGEMENT_TOKEN is required")
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
     if args.case_id:
         cases = [case for case in cases if case["id"] == args.case_id]
@@ -71,7 +71,7 @@ def main():
     valid = [item for item in results if item["status"] == "evaluated_shadow" and item["model_version"] == args.model]
     latencies = sorted(item["latency_ms"] for item in results)
     summary = {
-        "model": args.model, "policy_version": "ATLAS-SHADOW-V1", "cases": len(results), "verified_model_results": len(valid),
+        "model": args.model, "policy_version": "THEMIS-SHADOW-V1", "cases": len(results), "verified_model_results": len(valid),
         "category_exact": sum(sorted(item["expected_categories"]) == sorted(item["actual_categories"]) for item in valid),
         "sensitivity_correct": sum(item["expected_sensitivity"] == item["actual_sensitivity"] for item in valid),
         "movement_correct": sum(item["expected_movement"] == item["actual_movement"] for item in valid),

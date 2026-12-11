@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cardtest"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
 func TestCardUnionCorpus(t *testing.T) {

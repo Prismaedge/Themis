@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // sandboxUnavailableMarker is printed by a re-executed test child whose runner

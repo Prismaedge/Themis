@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 	"gopkg.in/yaml.v3"
 )
 

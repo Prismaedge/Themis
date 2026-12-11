@@ -20,10 +20,10 @@ import (
 
 	"github.com/landlock-lsm/go-landlock/landlock"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 
-	guardruntime "github.com/Prismaedge/Atlas/agent/internal/guard"
-	"github.com/Prismaedge/Atlas/agent/internal/testposture"
+	guardruntime "github.com/Prismaedge/Themis/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/testposture"
 )
 
 // Landlock tests use subprocess execution because Landlock restrictions are

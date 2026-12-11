@@ -18,13 +18,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	plsentry "github.com/Prismaedge/Atlas/agent/internal/sentry"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	plsentry "github.com/Prismaedge/Themis/agent/internal/sentry"
 )
 
 // Standard HTTP server timeouts. Used by all internal servers (kill switch API,

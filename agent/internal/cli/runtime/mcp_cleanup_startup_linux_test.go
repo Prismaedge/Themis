@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
 )
 
 const cleanupSandboxInitStarted = "cleanup sandbox init helper started"

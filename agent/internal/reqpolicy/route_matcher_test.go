@@ -6,7 +6,7 @@ package reqpolicy
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func TestRouteMatcherMatchesRuleSemantics(t *testing.T) {

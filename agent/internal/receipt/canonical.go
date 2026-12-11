@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func canonicalActionRecord(version int, ar ActionRecord) ([]byte, error) {

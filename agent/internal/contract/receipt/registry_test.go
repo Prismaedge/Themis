@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 )
 
 // allPayloadKinds enumerates every declared PayloadKind constant.

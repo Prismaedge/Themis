@@ -13,7 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/presets"
+	"github.com/Prismaedge/Themis/agent/internal/cli/presets"
 )
 
 // ---------- generateConfigCmd error paths ----------

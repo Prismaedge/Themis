@@ -248,7 +248,7 @@ var allowedDisplayBudgetCallers = map[displayBudgetCaller]string{
 }
 
 const (
-	modulePath      = "github.com/Prismaedge/Atlas/agent"
+	modulePath      = "github.com/Prismaedge/Themis/agent"
 	recorderImport  = modulePath + "/internal/recorder"
 	receiptImport   = modulePath + "/internal/receipt"
 	receiptPkgDir   = "internal/receipt"

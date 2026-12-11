@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
 )
 
 func TestSingleConnListener_AcceptOnce(t *testing.T) {

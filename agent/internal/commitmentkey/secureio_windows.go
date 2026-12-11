@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
 	"golang.org/x/sys/windows"
 )
 

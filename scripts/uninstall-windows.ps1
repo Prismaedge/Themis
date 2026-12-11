@@ -10,17 +10,17 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw 'Run this uninstaller from an elevated PowerShell session.'
 }
 
-$taskName = 'Atlas Agent'
+$taskName = 'Themis Agent'
 Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
-Write-Host 'Atlas startup task removed.'
+Write-Host 'Themis startup task removed.'
 
-$configPath = Join-Path $env:ProgramData 'Atlas\agent.json'
+$configPath = Join-Path $env:ProgramData 'Themis\agent.json'
 if (Test-Path $configPath) {
     $config = Get-Content $configPath -Raw | ConvertFrom-Json
     if ($config.gateway_ca_thumbprint) {
         & certutil.exe -delstore ROOT $config.gateway_ca_thumbprint | Out-Null
-        Write-Host 'Atlas central gateway CA removed from this machine.'
+        Write-Host 'Themis central gateway CA removed from this machine.'
     }
     if ($null -ne $config.proxy_backup) {
         $internetSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
@@ -32,7 +32,7 @@ if (Test-Path $configPath) {
 }
 
 if ($RemoveData) {
-    $installRoot = Join-Path $env:ProgramData 'Atlas'
+    $installRoot = Join-Path $env:ProgramData 'Themis'
     if (Test-Path -LiteralPath $installRoot) {
         Remove-Item -LiteralPath $installRoot -Recurse -Force
         Write-Host "Removed $installRoot"

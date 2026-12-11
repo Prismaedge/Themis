@@ -11,7 +11,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 // startDedicatedMetricsServer binds before returning so a configured metrics

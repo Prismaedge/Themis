@@ -15,9 +15,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // The exported half contains no secret material and is world-readable so a

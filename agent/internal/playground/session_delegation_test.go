@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestMintSessionDelegation_RoundTrip(t *testing.T) {

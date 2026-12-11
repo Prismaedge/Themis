@@ -6,7 +6,7 @@ package datalabel
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 func TestDataClassForRedactClass(t *testing.T) {

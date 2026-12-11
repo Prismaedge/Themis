@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/report"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/report"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 const (

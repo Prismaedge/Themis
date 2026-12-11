@@ -3,7 +3,7 @@ import { Activity, BellRing, Cable, Download, Eye, History, LayoutDashboard, Loa
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
-import type { AtlasEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View } from './types'
+import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View } from './types'
 import { Endpoints, Incidents, Integrations, Overview, Policies, ShadowAI } from './views'
 import { Sessions } from './Sessions'
 import { BehaviorExplorer } from './Behavior'
@@ -37,7 +37,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
-  const [selectedEvent, setSelectedEvent] = useState<AtlasEvent>()
+  const [selectedEvent, setSelectedEvent] = useState<ThemisEvent>()
   const [selectedIncident, setSelectedIncident] = useState<Incident>()
   const [sessionRequest, setSessionRequest] = useState<{ reference: SessionReference; nonce: number }>()
   const [mobileNav, setMobileNav] = useState(false)
@@ -48,7 +48,7 @@ export default function App() {
       setData(await api.bootstrap())
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to connect to Atlas Management')
+      setError(cause instanceof Error ? cause.message : 'Unable to connect to Themis Management')
     } finally { setLoading(false) }
   }, [])
 
@@ -116,8 +116,8 @@ export default function App() {
     <div className="md:pl-60">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-slate-800/70 bg-[#071018]/95 px-4 backdrop-blur md:px-7">
         <button className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={21}/></button>
-        <div className="relative min-w-0 flex-1 md:max-w-md"><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, providers, endpoints…" aria-label="Search Atlas data" className="min-h-11 w-full rounded-lg border border-slate-700/70 bg-[#0b1721] pl-10 pr-4 text-sm text-slate-200 placeholder:text-slate-600 focus:border-teal-300/50"/></div>
-        <a href="/downloads/Atlas-Endpoint-Agent-0.1.10-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
+        <div className="relative min-w-0 flex-1 md:max-w-md"><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, providers, endpoints…" aria-label="Search Themis data" className="min-h-11 w-full rounded-lg border border-slate-700/70 bg-[#0b1721] pl-10 pr-4 text-sm text-slate-200 placeholder:text-slate-600 focus:border-teal-300/50"/></div>
+        <a href="/downloads/Themis-Endpoint-Agent-0.1.10-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
         <button onClick={() => void refresh()} className="grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Refresh data"><RefreshCw size={17} className={loading ? 'animate-spin' : ''}/></button>
         <button onClick={() => navigate('incidents')} className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Open incident notifications"><BellRing size={17}/>{data && data.metrics.open_incidents > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-red-400"/>}</button>
       </header>
@@ -126,7 +126,7 @@ export default function App() {
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h1 className="text-2xl font-semibold tracking-tight text-slate-50 md:text-[28px]">{viewCopy[activeView].title}</h1><p className="mt-2 text-sm leading-6 text-slate-400">{viewCopy[activeView].subtitle}</p></div>{data && <div className="text-xs text-slate-500">Updated <time dateTime={data.updated_at}>{new Date(data.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>}</div>
         {error && <div role="alert" className="mb-5 flex items-center justify-between gap-4 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200"><span>{error}</span><button className="min-h-11 font-medium" onClick={() => setError('')}>Dismiss</button></div>}
         {notice && <div role="status" className="mb-5 flex items-center justify-between gap-4 rounded-lg border border-teal-300/25 bg-teal-300/10 px-4 py-3 text-sm text-teal-200"><span>{notice}</span><button className="min-h-11 font-medium" onClick={() => setNotice('')}>Dismiss</button></div>}
-        {loading && !data ? <div className="grid min-h-80 place-items-center"><div className="flex items-center gap-3 text-sm text-slate-400"><LoaderCircle className="animate-spin text-teal-300"/>Loading Atlas control plane…</div></div> : data ? <>
+        {loading && !data ? <div className="grid min-h-80 place-items-center"><div className="flex items-center gap-3 text-sm text-slate-400"><LoaderCircle className="animate-spin text-teal-300"/>Loading Themis control plane…</div></div> : data ? <>
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
           {activeView === 'policies' && <Policies policies={data.policies} connectionProfiles={data.connection_profiles} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdateProfile={(id, patch) => void updateProfile(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail}/>}
@@ -135,16 +135,16 @@ export default function App() {
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}
           {activeView === 'behavior' && <BehaviorExplorer risks={data.behavior} query={query} onSession={investigateSession}/>}
           {activeView === 'integrations' && <Integrations integrations={data.integrations}/>}
-        </> : <div className="rounded-xl border border-slate-700 p-8 text-center"><p className="text-slate-300">Atlas Management is unavailable.</p><button onClick={() => void refresh()} className="mt-4 min-h-11 rounded-lg bg-teal-300 px-5 text-sm font-semibold text-[#082023]">Retry connection</button></div>}
+        </> : <div className="rounded-xl border border-slate-700 p-8 text-center"><p className="text-slate-300">Themis Management is unavailable.</p><button onClick={() => void refresh()} className="mt-4 min-h-11 rounded-lg bg-teal-300 px-5 text-sm font-semibold text-[#082023]">Retry connection</button></div>}
       </main>
     </div>
 
     {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent}/></Drawer>}
-    {selectedIncident && <Drawer title={selectedIncident.title} onClose={() => setSelectedIncident(undefined)}><div className="space-y-5"><div className="grid grid-cols-2 gap-4">{[['Incident', selectedIncident.id], ['Status', selectedIncident.status], ['Provider', selectedIncident.provider], ['Endpoint', selectedIncident.endpoint_id], ['Severity', selectedIncident.severity], ['Session', selectedIncident.session_id]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div><p className="rounded-lg border border-slate-800 bg-[#0d1b25] p-4 text-sm leading-6 text-slate-400">The decision was produced inside the mediated Atlas inspection boundary. Matched secret and prompt content is withheld from this evidence view.</p>{selectedIncident.status === 'open' && <button onClick={() => void resolveIncident(selectedIncident.id)} className="min-h-11 w-full rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023]">Resolve incident</button>}</div></Drawer>}
+    {selectedIncident && <Drawer title={selectedIncident.title} onClose={() => setSelectedIncident(undefined)}><div className="space-y-5"><div className="grid grid-cols-2 gap-4">{[['Incident', selectedIncident.id], ['Status', selectedIncident.status], ['Provider', selectedIncident.provider], ['Endpoint', selectedIncident.endpoint_id], ['Severity', selectedIncident.severity], ['Session', selectedIncident.session_id]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div><p className="rounded-lg border border-slate-800 bg-[#0d1b25] p-4 text-sm leading-6 text-slate-400">The decision was produced inside the mediated Themis inspection boundary. Matched secret and prompt content is withheld from this evidence view.</p>{selectedIncident.status === 'open' && <button onClick={() => void resolveIncident(selectedIncident.id)} className="min-h-11 w-full rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023]">Resolve incident</button>}</div></Drawer>}
   </div>
 }
 
-function EventDetail({ event }: { event: AtlasEvent }) {
+function EventDetail({ event }: { event: ThemisEvent }) {
   const d = event.decision
   return <div className="space-y-6"><div className="flex items-center justify-between"><VerdictBadge verdict={d.verdict}/><span className="text-xs text-slate-500">{new Date(event.occurred_at).toLocaleString()}</span></div>
     <div className="grid grid-cols-2 gap-5">{[['Event ID', event.event_id], ['Endpoint', event.endpoint_id], ['Provider', d.attribution.provider], ['Channel', d.attribution.channel], ['Transport', d.transport], ['Direction', d.direction], ['Session', d.session_id], ['Confidence', `${Math.round(d.attribution.confidence * 100)}%`]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div>

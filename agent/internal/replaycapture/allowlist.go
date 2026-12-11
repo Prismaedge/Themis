@@ -13,9 +13,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
 )
 
 // The public-safe field allowlist is the load-bearing privacy control for the

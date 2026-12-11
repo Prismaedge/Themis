@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // defaultFlyBaseURL is the Fly Machines API base. Override via FlyMachines.BaseURL

@@ -28,9 +28,9 @@ async function request(pathname, options = {}) {
 }
 
 test('conversation import API redacts, deduplicates, and appears in bootstrap', async (t) => {
-  const dataDir = await mkdtemp(path.join(tmpdir(), 'atlas-import-test-'))
+  const dataDir = await mkdtemp(path.join(tmpdir(), 'themis-import-test-'))
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
-    env: { ...process.env, ATLAS_DATA_DIR: dataDir, ATLAS_MANAGEMENT_PORT: String(port), ATLAS_MANAGEMENT_HOST: '127.0.0.1', ATLAS_MANAGEMENT_TOKEN: 'integration-test' },
+    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'integration-test' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   t.after(async () => { child.kill(); await rm(dataDir, { recursive: true, force: true }) })

@@ -9,7 +9,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 const (

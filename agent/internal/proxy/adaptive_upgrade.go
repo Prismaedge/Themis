@@ -4,8 +4,8 @@
 package proxy
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 // adaptiveUpgrade carries the inputs shared by the adaptive-enforcement audit

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 func TestRulesSchemaCommand(t *testing.T) {

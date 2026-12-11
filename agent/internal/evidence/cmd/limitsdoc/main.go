@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidence"
+	"github.com/Prismaedge/Themis/agent/internal/evidence"
 )
 
 func main() {

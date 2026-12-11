@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // A current run writes two receipt chains into the same recorder files: the

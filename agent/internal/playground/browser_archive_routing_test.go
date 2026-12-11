@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
 )
 
 // The wasm verifier behind the viewer's "Verify in your browser" button serves

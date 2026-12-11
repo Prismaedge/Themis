@@ -4,8 +4,8 @@
 package decide
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // AdaptiveRefusal projects block_all onto the wire without changing the finding

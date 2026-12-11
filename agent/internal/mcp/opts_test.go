@@ -6,17 +6,17 @@ package mcp
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision"
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/chains"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/policy"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contract/proxydecision"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/chains"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/policy"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // testOpts returns an MCPProxyOpts with only the scanner set.

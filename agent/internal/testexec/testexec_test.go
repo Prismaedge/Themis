@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testexec"
+	"github.com/Prismaedge/Themis/agent/internal/testexec"
 )
 
 func TestWriteReplacesContentAndMode(t *testing.T) {

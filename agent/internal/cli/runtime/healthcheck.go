@@ -11,7 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxyhealth"
+	"github.com/Prismaedge/Themis/agent/internal/proxyhealth"
 )
 
 // HealthcheckCmd returns the healthcheck cobra command.

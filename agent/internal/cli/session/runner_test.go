@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
 )
 
 func TestMapClientError_NilIsNil(t *testing.T) {

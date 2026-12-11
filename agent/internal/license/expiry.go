@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
 )
 
 const (

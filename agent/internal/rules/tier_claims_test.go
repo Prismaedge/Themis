@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // These tests pin the tier, signer and freshness behavior that docs/rules.md

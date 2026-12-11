@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
 )
 
 type responseEnvelopeViews struct {

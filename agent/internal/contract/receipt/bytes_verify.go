@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // VerifyV2BytesWithKey verifies a v2 evidence receipt from the exact JSON bytes

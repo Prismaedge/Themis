@@ -6,7 +6,7 @@ package audit
 import (
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Category name constants - shared with the assess remediation lookup so

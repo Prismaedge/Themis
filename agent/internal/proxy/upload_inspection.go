@@ -12,9 +12,9 @@ import (
 	"mime/multipart"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/fileinspect"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/fileinspect"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // inspectUploadTextViews supplements request DLP only. The original body and

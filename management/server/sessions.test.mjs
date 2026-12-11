@@ -62,10 +62,10 @@ test('session evidence preserves declared purpose, classifications, and policy v
 test('session findings retain safe semantic categories, movement, confidence basis, and policy version', () => {
   const request = message('request-sensitive', 'copilot:sensitive', 'outbound', '2020-01-01T01:00:00Z', 'Redacted customer health export')
   request.decision.findings = [{
-    source: 'ai_guardrail', kind: 'possible_data_leakage', rule_id: 'ATLAS-SHADOW-V1:possible_data_leakage',
+    source: 'ai_guardrail', kind: 'possible_data_leakage', rule_id: 'THEMIS-SHADOW-V1:possible_data_leakage',
     severity: 'high', action: 'observe', description: 'Possible leakage; investigate', confidence: 0.91,
     data_categories: ['customer_data', 'phi'], sensitivity: 'restricted', movement_context: 'unapproved_external',
-    confidence_basis: 'model_self_reported_with_detector_metadata_uncalibrated', policy_version: 'ATLAS-SHADOW-V1',
+    confidence_basis: 'model_self_reported_with_detector_metadata_uncalibrated', policy_version: 'THEMIS-SHADOW-V1',
   }]
   const session = buildSessions([request])[0]
   assert.deepEqual(session.behavior.classifications.map((item) => item.label), ['Customer data', 'Health data'])
@@ -73,7 +73,7 @@ test('session findings retain safe semantic categories, movement, confidence bas
   assert.deepEqual(session.findings[0].data_categories, ['customer_data', 'phi'])
   assert.equal(session.findings[0].movement_context, 'unapproved_external')
   assert.equal(session.findings[0].confidence_basis, 'model_self_reported_with_detector_metadata_uncalibrated')
-  assert.equal(session.findings[0].policy_version, 'ATLAS-SHADOW-V1')
+  assert.equal(session.findings[0].policy_version, 'THEMIS-SHADOW-V1')
   assert.ok(!JSON.stringify(session.behavior).includes('Redacted customer health export'))
 })
 

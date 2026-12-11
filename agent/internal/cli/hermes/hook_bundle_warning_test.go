@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 // installUnversionedWarningBundle writes an unsigned bundle that declares a

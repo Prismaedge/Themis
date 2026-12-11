@@ -10,7 +10,7 @@ import (
 	"errors"
 	"os/exec"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/integrity"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/integrity"
 )
 
 var errDescriptorExecUnsupported = errors.New("descriptor-based executable launch is unsupported on this platform")

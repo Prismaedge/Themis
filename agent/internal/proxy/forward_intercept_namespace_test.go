@@ -11,8 +11,8 @@ import (
 	"net/textproto"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
 )
 
 // namespaceRelayUpstreams are upstream behaviours that each try to write into

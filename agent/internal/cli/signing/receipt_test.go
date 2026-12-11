@@ -20,14 +20,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/endproof"
-	"github.com/Prismaedge/Atlas/agent/internal/fleetreceipt"
-	posturepkg "github.com/Prismaedge/Atlas/agent/internal/posture"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	sigutil "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/endproof"
+	"github.com/Prismaedge/Themis/agent/internal/fleetreceipt"
+	posturepkg "github.com/Prismaedge/Themis/agent/internal/posture"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	sigutil "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestVerifyReceiptCmd_ValidReceipt(t *testing.T) {

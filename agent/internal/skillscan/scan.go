@@ -10,7 +10,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/filescan"
+	"github.com/Prismaedge/Themis/agent/internal/filescan"
 )
 
 func Scan(opts Options) (Result, error) {

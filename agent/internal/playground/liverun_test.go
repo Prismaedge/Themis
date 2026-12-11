@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
-	"github.com/Prismaedge/Atlas/agent/internal/replaycapture"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/replaycapture"
 )
 
 // binDir holds the compiled toy-agent and web-tool binaries, built once per

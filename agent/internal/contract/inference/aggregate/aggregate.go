@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/ingest"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/ingest"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/normalize"
 )
 
 const (

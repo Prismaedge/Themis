@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
 )
 
 // TestRequestMetaMintsProvenRequestIDs gives every request a distinct ID that

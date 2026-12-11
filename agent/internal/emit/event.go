@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/eventcatalog"
+	"github.com/Prismaedge/Themis/agent/internal/eventcatalog"
 )
 
 // Severity represents the importance level of an audit event.

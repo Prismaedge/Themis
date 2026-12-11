@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/filesentry"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/filesentry"
 )
 
 // TestFileSentryArmFailureStandaloneSummary pins the operator-facing contract of

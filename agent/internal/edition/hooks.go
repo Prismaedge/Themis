@@ -3,7 +3,7 @@
 
 package edition
 
-import "github.com/Prismaedge/Atlas/agent/internal/config"
+import "github.com/Prismaedge/Themis/agent/internal/config"
 
 // NewEditionFunc creates an Edition from config. Set by enterprise builds.
 // Default (OSS) creates a noopEdition.

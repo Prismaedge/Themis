@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
 )
 
 func TestAuditCoreFloorTakesPrecedence(t *testing.T) {

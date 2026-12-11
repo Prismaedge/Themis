@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Pieces cover case-fold orbits with non-ASCII members, CJK, line and word

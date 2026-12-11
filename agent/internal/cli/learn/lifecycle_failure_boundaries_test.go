@@ -14,10 +14,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	contractstore "github.com/Prismaedge/Atlas/agent/internal/contract/store"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	contractstore "github.com/Prismaedge/Themis/agent/internal/contract/store"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestRatifyRejectsMalformedAndIncompleteCandidates(t *testing.T) {

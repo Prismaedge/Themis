@@ -27,8 +27,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	releasetrust "github.com/Prismaedge/Atlas/agent/internal/release"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	releasetrust "github.com/Prismaedge/Themis/agent/internal/release"
 )
 
 // GitHub repository coordinates. The host is ours, so naming it is fine.
@@ -60,7 +60,7 @@ const (
 
 	// releaseWorkflowIdentity is the exact GitHub Actions OIDC identity that
 	// signs release checksums for a tag.
-	releaseWorkflowIdentity = "https://github.com/Prismaedge/Atlas/agent/.github/workflows/release.yaml@refs/tags/%s"
+	releaseWorkflowIdentity = "https://github.com/Prismaedge/Themis/agent/.github/workflows/release.yaml@refs/tags/%s"
 
 	// orgReleaseWorkflowIdentity is the same release workflow after the
 	// repository moves to the pipelab-org organization. A certificate's

@@ -8,8 +8,8 @@ import (
 	"crypto/ed25519"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 const testCardURL = "https://agent.example.com/.well-known/agent-card.json"

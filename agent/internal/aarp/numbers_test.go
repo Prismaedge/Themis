@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 // parseTree decodes JSON the same way the envelope path does: strict (duplicate

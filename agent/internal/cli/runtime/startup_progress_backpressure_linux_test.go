@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 func TestStartupProgressDatagramsBoundedByBudget(t *testing.T) {

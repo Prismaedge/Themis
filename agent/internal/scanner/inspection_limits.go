@@ -7,7 +7,7 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // Decoder bounds exist to cap scan cost. Reaching one with decodable content

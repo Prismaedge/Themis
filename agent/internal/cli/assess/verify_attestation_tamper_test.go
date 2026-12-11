@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/report/attestation"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/report/attestation"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // resealAttestation applies edit to attestation.json, re-signs it with the

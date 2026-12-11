@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
 )
 
 // DestinationGrant authorizes one exact TCP destination. It does not disable

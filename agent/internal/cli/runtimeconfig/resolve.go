@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // ResponseScanningMCPDisabledWarning is the single operator-facing notice for

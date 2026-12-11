@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cardtest"
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
 )
 
 func TestTrailingDigitCardScanAPI(t *testing.T) {

@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/svid"
+	"github.com/Prismaedge/Themis/agent/internal/svid"
 )
 
 const (

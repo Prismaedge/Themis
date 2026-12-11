@@ -4,8 +4,8 @@
 package mcp
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // toolsListRecoveryAssessment combines the envelope assessment of a tools/list

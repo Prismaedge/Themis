@@ -10,9 +10,9 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
-	risksession "github.com/Prismaedge/Atlas/agent/internal/session"
-	"github.com/Prismaedge/Atlas/agent/internal/termsafe"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
+	risksession "github.com/Prismaedge/Themis/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/termsafe"
 )
 
 // Column header constants used by the table renderers. Extracted so

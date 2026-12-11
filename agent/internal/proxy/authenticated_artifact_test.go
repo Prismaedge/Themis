@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 type artifactRoundTripper func(*http.Request) (*http.Response, error)

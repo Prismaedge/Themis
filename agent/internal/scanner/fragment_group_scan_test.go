@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/identitykey"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/identitykey"
 )
 
 func TestFragmentBuffer_RequestBatchPreservesCompletingFields(t *testing.T) {

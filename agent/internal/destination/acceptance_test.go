@@ -8,9 +8,9 @@ import (
 	"net"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // TestRawTransportGetsAVerdictWithoutAURL is the point of the whole extraction.

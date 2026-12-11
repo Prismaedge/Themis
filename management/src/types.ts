@@ -10,7 +10,7 @@ export interface Decision {
   attribution: { provider: string; channel: string; evidence: string; confidence: number; shadow_ai: boolean; service_name?: string; identity_source?: string }
   findings: Finding[]; coverage: { mediated: boolean; content_inspected: boolean }
 }
-export interface AtlasEvent { event_id: string; endpoint_id: string; occurred_at: string; decision: Decision; redacted_text?: string }
+export interface ThemisEvent { event_id: string; endpoint_id: string; occurred_at: string; decision: Decision; redacted_text?: string }
 export interface Incident { id: string; event_id: string; title: string; provider: string; endpoint_id: string; severity: string; status: string; occurred_at: string; session_id: string; kind: string; attack_techniques: string[]; resolved_at?: string }
 export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
@@ -63,6 +63,6 @@ export interface Bootstrap {
   guardrail_settings: GuardrailSettings
   updated_at: string
   metrics: { mediated_flows: number; throughput_per_hour: number; open_incidents: number; blocked: number; shadow_ai: number; protected_endpoints: number; redactions: number; series: { label: string; total: number; blocked: number }[] }
-  events: AtlasEvent[]; incident_page: IncidentPage; policies: Policy[]; connection_profiles: ConnectionProfile[]; endpoints: Endpoint[]; behavior: BehaviorRisk[]; shadow_ai_inventory: ShadowAIRecord[]
+  events: ThemisEvent[]; incident_page: IncidentPage; policies: Policy[]; connection_profiles: ConnectionProfile[]; endpoints: Endpoint[]; behavior: BehaviorRisk[]; shadow_ai_inventory: ShadowAIRecord[]
   integrations: { name: string; status: string; detail: string }[]
 }

@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
 )
 
 // mcpBindingInputs are the effective operator-configured parts of an MCP

@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 // HistoryObservation binds a torn final shard to its exact bytes and complete

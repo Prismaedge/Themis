@@ -6,7 +6,7 @@ package audit
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
 )
 
 func TestLogRequestCanceledEmitsInfoEvent(t *testing.T) {

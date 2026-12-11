@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testexec"
+	"github.com/Prismaedge/Themis/agent/internal/testexec"
 )
 
 func TestHardeningLiveRunRejectsMalformedConfiguration(t *testing.T) {

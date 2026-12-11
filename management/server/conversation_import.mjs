@@ -18,7 +18,7 @@ const redactions = [
 export function redactImportedContent(value) {
   let text = value
   for (const [pattern, replacement] of redactions) text = text.replace(pattern, replacement)
-  if (text.length > MAX_CONTENT) text = `${text.slice(0, MAX_CONTENT)}\n[Content truncated by Atlas HAR import]`
+  if (text.length > MAX_CONTENT) text = `${text.slice(0, MAX_CONTENT)}\n[Content truncated by Themis HAR import]`
   return text
 }
 

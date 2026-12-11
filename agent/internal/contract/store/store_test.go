@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 var testNow = time.Date(2026, 4, 30, 12, 0, 0, 0, time.UTC)

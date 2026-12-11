@@ -7,8 +7,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/authority"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/authority"
 )
 
 const blockLayerAuthority = "authority"

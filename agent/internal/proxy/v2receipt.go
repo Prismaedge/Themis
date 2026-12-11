@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/proxydecision"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contract/proxydecision"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 var errV2ReceiptEmit = errors.New("v2 proxydecision receipt emit failed")

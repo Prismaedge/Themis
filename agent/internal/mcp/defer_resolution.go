@@ -8,10 +8,10 @@ import (
 	"io"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/deferred"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	session "github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/deferred"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	session "github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func EmitDeferredResolutionReceipt(opts MCPProxyOpts, logW io.Writer, res deferred.Resolution) error {

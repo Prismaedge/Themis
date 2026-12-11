@@ -3,7 +3,7 @@
 
 package receipt
 
-import "github.com/Prismaedge/Atlas/agent/internal/config"
+import "github.com/Prismaedge/Themis/agent/internal/config"
 
 // WithPromptInjectionMode binds runtime wording policy to the existing signed
 // pattern field. It adds no signed member or schema version. First snapshot

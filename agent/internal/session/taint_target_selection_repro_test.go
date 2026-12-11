@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func TestClassifyMCPToolCall_TargetSelection(t *testing.T) {

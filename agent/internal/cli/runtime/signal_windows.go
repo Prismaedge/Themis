@@ -8,7 +8,7 @@ package runtime
 import (
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
 )
 
 // RegisterKillSwitchSignal is a no-op on Windows where SIGUSR1 does not exist.

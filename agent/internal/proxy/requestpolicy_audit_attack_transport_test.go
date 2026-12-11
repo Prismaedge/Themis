@@ -25,14 +25,14 @@ import (
 	"github.com/gobwas/ws"
 	"github.com/gobwas/ws/wsutil"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/authority"
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	contractruntime "github.com/Prismaedge/Atlas/agent/internal/contract/runtime"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/runtime/contractruntimetest"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/authority"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	contractruntime "github.com/Prismaedge/Themis/agent/internal/contract/runtime"
+	"github.com/Prismaedge/Themis/agent/internal/contract/runtime/contractruntimetest"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 type attackReadHook struct {

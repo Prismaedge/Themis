@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // verdictRow is one command and the verdict the default rules should give

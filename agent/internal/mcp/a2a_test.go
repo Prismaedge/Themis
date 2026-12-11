@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/a2amethods"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/a2amethods"
 )
 
 type walkedLeaf struct {

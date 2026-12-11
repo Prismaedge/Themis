@@ -30,8 +30,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/digestorigin"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/digestorigin"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // Class says how one schema path of a receipt kind is treated.

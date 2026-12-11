@@ -20,9 +20,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // CredentialAudienceAllow records a DLP match deliberately allowed because a

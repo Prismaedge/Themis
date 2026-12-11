@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 // recoveryExpiryCeiling is the maximum allowed gap between now and expires_at.

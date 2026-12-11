@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emitformat"
+	"github.com/Prismaedge/Themis/agent/internal/emitformat"
 )
 
 const (

@@ -10,7 +10,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/session"
+	"github.com/Prismaedge/Themis/agent/internal/cli/session"
 )
 
 // repairLeafModeNoFollow reads and tightens the mode of the FILE ITSELF rather

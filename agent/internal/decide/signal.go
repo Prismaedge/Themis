@@ -4,7 +4,7 @@
 package decide
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // RecordSignal is a nil-safe wrapper around RecordEscalation. It handles

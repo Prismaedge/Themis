@@ -18,9 +18,9 @@ import (
 	"syscall"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 )
 
 // Authoritative session history.

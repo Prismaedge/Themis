@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
-	"github.com/Prismaedge/Atlas/agent/internal/termsafe"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/termsafe"
 )
 
 // AdaptiveCmd is the top-level `pipelock adaptive` operator command.

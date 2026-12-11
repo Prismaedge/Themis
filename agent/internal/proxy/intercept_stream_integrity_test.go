@@ -21,8 +21,8 @@ import (
 
 	"golang.org/x/net/http2"
 
-	"github.com/Prismaedge/Atlas/agent/internal/httpstream"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/httpstream"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Record upstream bytes without changing HTTP/2 framing or handling.

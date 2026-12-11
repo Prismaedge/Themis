@@ -6,7 +6,7 @@ package scanner
 import (
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 type assembledViewKind uint8

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
 )
 
 // redactedTarget replaces content that cannot safely be retained in signed

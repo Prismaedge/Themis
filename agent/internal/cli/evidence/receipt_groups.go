@@ -6,7 +6,7 @@ package evidence
 import (
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // hasReceiptGroupArtifacts is a conservative maintenance guard. Commands

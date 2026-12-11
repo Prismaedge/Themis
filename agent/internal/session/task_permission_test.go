@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
 )
 
 func TestTaskActionValid(t *testing.T) {

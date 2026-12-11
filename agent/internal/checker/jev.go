@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"math"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // JevAdapter identifies this adapter's request shape and fixed question.

@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 func TestEndpointPolicy(t *testing.T) {

@@ -15,10 +15,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/ael"
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/ael"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 type startupShardProof struct {

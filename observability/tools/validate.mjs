@@ -1,0 +1,60 @@
+import { readFileSync } from 'node:fs'
+import Ajv2020 from 'ajv/dist/2020.js'
+import addFormats from 'ajv-formats'
+
+const base = new URL('../../', import.meta.url)
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, base), 'utf8'))
+const readText = (path) => readFileSync(new URL(path, base), 'utf8')
+
+const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false })
+addFormats(ajv)
+
+const validations = [
+  {
+    name: 'security event example',
+    schema: readJson('schemas/observability/v1/security-event.schema.json'),
+    instance: readJson('observability/examples/security-event.example.json'),
+  },
+  {
+    name: 'telemetry metric catalog',
+    schema: readJson('schemas/observability/v1/telemetry-metrics.schema.json'),
+    instance: readJson('observability/metrics/themis-metrics.json'),
+  },
+]
+
+let failed = false
+for (const { name, schema, instance } of validations) {
+  const validate = ajv.compile(schema)
+  if (!validate(instance)) {
+    failed = true
+    console.error(`${name} failed:`)
+    for (const error of validate.errors || []) {
+      console.error(`  ${error.instancePath || '/'} ${error.message}`)
+    }
+  } else {
+    console.log(`${name}: valid`)
+  }
+}
+
+const catalog = validations[1].instance
+const metricNames = catalog.metrics.map((metric) => metric.name)
+const alertNames = catalog.alert_rules.map((rule) => rule.name)
+for (const [kind, names] of [['metric', metricNames], ['alert', alertNames]]) {
+  const duplicates = names.filter((name, index) => names.indexOf(name) !== index)
+  if (duplicates.length) {
+    failed = true
+    console.error(`duplicate ${kind} names: ${[...new Set(duplicates)].join(', ')}`)
+  }
+}
+
+const sql = readText('observability/clickhouse/001_analytics.sql')
+  .split('\n')
+  .filter((line) => !line.trimStart().startsWith('--'))
+  .join('\n')
+if (/\bredacted_text\b/i.test(sql)) {
+  failed = true
+  console.error('ClickHouse schema must not contain redacted_text columns')
+}
+
+console.log(`${metricNames.length} metrics and ${alertNames.length} alert rules checked`)
+if (failed) process.exit(1)

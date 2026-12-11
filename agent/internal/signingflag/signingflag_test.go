@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidenceview"
+	"github.com/Prismaedge/Themis/agent/internal/evidenceview"
 )
 
 func genTestKey(t *testing.T) ed25519.PublicKey {

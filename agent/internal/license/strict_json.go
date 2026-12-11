@@ -6,7 +6,7 @@ package license
 import (
 	"encoding/json"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // decodeLicenseJSON preserves forward-compatible unknown fields while rejecting

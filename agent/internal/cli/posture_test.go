@@ -14,11 +14,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	posturepkg "github.com/Prismaedge/Atlas/agent/internal/posture"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	posturepkg "github.com/Prismaedge/Themis/agent/internal/posture"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestPostureEmitCmdSuccess(t *testing.T) {

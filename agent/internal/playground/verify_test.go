@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
-	"github.com/Prismaedge/Atlas/agent/internal/replaycapture"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/replaycapture"
 )
 
 // verifyCanaryValue builds the synthetic canary at runtime to satisfy gosec G101.

@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/contain/workspacediff"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	posturepkg "github.com/Prismaedge/Atlas/agent/internal/posture"
+	"github.com/Prismaedge/Themis/agent/internal/cli/contain/workspacediff"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	posturepkg "github.com/Prismaedge/Themis/agent/internal/posture"
 )
 
 func TestFormatVerifyAgeCompletedDays(t *testing.T) {

@@ -6,7 +6,7 @@ package playground_test
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
 )
 
 // Archive mode must never report a run VALID without a root-signed archive

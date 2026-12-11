@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/report/attestation"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/report/attestation"
 )
 
 // setupFinalizedRunWithAttestation creates a fully finalized, signed assessment

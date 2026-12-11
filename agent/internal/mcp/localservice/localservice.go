@@ -57,7 +57,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envcontrol"
+	"github.com/Prismaedge/Themis/agent/internal/envcontrol"
 )
 
 // Field names of the operator registration, quoted in error text so a refusal

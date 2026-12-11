@@ -6,7 +6,7 @@ package projectscan
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cardtest"
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
 )
 
 // The project scan keeps its own pattern loop; it must still accept a card

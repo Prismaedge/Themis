@@ -21,13 +21,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/diag"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/report/attestation"
-	"github.com/Prismaedge/Atlas/agent/internal/report/compliance"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cli/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/diag"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/report/attestation"
+	"github.com/Prismaedge/Themis/agent/internal/report/compliance"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 const assessDefaultSigningAgent = "pipelock-assess"

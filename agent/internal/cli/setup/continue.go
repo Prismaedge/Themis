@@ -13,8 +13,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
-	"github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )

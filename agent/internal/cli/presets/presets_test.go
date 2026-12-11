@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/configs"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/configs"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func TestYAMLProducesLoadableConfigForEveryPreset(t *testing.T) {

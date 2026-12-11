@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 var allHostileKinds = []session.HostileFindingKind{

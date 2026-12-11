@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 )
 
 const historyTestType = "request"

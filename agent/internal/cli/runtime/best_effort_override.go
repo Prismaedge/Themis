@@ -9,7 +9,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
 )
 
 // resolveBestEffortOverride keeps an override's authorization together. A

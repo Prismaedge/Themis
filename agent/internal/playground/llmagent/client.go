@@ -12,7 +12,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // Chat roles in the chat-completions message list.

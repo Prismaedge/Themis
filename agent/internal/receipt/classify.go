@@ -6,8 +6,8 @@ package receipt
 import (
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // methodQuery is the HTTP QUERY method (draft-ietf-httpbis-safe-method-w-body).

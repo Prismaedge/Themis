@@ -4,8 +4,8 @@
 package decide
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // CrossAgentResult reports what a cross-agent contamination observation did.

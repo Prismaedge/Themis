@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 func startupCoverageGroup(t *testing.T, closed bool) (*startupGroupVerification, ReceiptGroupOpen, string, ed25519.PrivateKey) {

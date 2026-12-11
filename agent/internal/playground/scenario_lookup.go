@@ -5,7 +5,7 @@
 
 package playground
 
-import "github.com/Prismaedge/Atlas/agent/internal/replaycapture"
+import "github.com/Prismaedge/Themis/agent/internal/replaycapture"
 
 func liveDemoScenario() replaycapture.Scenario {
 	return replaycapture.Scenario{

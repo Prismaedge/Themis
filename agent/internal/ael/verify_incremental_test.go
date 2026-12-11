@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 const incrementalRunID = "0123456789abcdef0123456789abcdef"

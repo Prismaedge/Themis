@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testport"
+	"github.com/Prismaedge/Themis/agent/internal/testport"
 )
 
 func TestServer_StartLaterBindFailureReleasesEarlierMetricsListener(t *testing.T) {

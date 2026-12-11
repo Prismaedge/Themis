@@ -9,8 +9,8 @@ import (
 	"io"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/privacy"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/privacy"
 )
 
 const identifierDiscriminatorPrefix = "hmac-sha256:"

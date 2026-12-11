@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/posturebinding"
+	"github.com/Prismaedge/Themis/agent/internal/posturebinding"
 )
 
 // TestProbeLaunchEnvAllowList walks every verdict the launcher-environment

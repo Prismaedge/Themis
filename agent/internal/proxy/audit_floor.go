@@ -4,9 +4,9 @@
 package proxy
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // enforcedBlock is the enforce-mode decision every transport shares. In
@@ -16,7 +16,7 @@ import (
 // agree on what audit mode can release. A nil config fails closed.
 func enforcedBlock(cfg *config.Config, action string, coreCredential bool) bool {
 	if coreCredential {
-		// Atlas's explicit all-observe runtime keeps the scan and evidence but
+		// Themis's explicit all-observe runtime keeps the scan and evidence but
 		// releases a completed core finding. Nil configuration remains fail-closed.
 		return cfg == nil || !cfg.ObserveCore
 	}

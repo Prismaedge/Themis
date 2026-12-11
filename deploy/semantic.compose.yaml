@@ -1,4 +1,4 @@
-name: atlas
+name: themis
 
 # Optional CPU-only semantic shadow evaluator. The model has no public port,
 # tools, policy privileges, or access to Management credentials.
@@ -14,7 +14,7 @@ services:
       OLLAMA_KEEP_ALIVE: 1h
       OLLAMA_CONTEXT_LENGTH: "4096"
     volumes:
-      - atlas_semantic_models:/root/.ollama
+      - themis_semantic_models:/root/.ollama
     expose:
       - "11434"
     cpus: 16.0
@@ -40,11 +40,11 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: semantic-model:11434
-      ATLAS_GUARDRAIL_MODEL: ${ATLAS_GUARDRAIL_MODEL:-qwen3:4b}
+      THEMIS_GUARDRAIL_MODEL: ${THEMIS_GUARDRAIL_MODEL:-qwen3:4b}
     volumes:
-      - atlas_semantic_models:/root/.ollama
+      - themis_semantic_models:/root/.ollama
     entrypoint: ["/bin/sh", "-c"]
-    command: ["ollama pull \"$ATLAS_GUARDRAIL_MODEL\""]
+    command: ["ollama pull \"$THEMIS_GUARDRAIL_MODEL\""]
     cpus: 2.0
     mem_limit: 2g
     cap_drop: [ALL]
@@ -52,12 +52,12 @@ services:
 
   guardrail:
     environment:
-      ATLAS_GUARDRAIL_MODEL_URL: http://semantic-model:11434
-      ATLAS_GUARDRAIL_MODEL: ${ATLAS_GUARDRAIL_MODEL:-qwen3:4b}
-      ATLAS_GUARDRAIL_MODEL_TIMEOUT_SECONDS: "300"
+      THEMIS_GUARDRAIL_MODEL_URL: http://semantic-model:11434
+      THEMIS_GUARDRAIL_MODEL: ${THEMIS_GUARDRAIL_MODEL:-qwen3:4b}
+      THEMIS_GUARDRAIL_MODEL_TIMEOUT_SECONDS: "300"
     depends_on:
       semantic-model-pull:
         condition: service_completed_successfully
 
 volumes:
-  atlas_semantic_models:
+  themis_semantic_models:

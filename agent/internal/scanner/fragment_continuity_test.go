@@ -6,9 +6,9 @@ package scanner
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/identitykey"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/identitykey"
 )
 
 func TestFragmentContinuityKeepsSiblingLeavesApart(t *testing.T) {

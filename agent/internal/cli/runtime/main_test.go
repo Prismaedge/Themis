@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
-	"github.com/Prismaedge/Atlas/agent/internal/testposture"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/testposture"
 )
 
 // TestMain isolates this package's tests from the host's containment posture

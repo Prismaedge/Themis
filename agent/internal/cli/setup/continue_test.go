@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 	"gopkg.in/yaml.v3"
 )
 

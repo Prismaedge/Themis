@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
 )
 
 // The routing bug these tests exist for was invisible to every existing CLI

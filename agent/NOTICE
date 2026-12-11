@@ -13,7 +13,7 @@ enterprise/LICENSE for the full license text.
 Canonical upstream:
 https://github.com/luckyPipewrench/pipelock
 
-Source mirror used for the Atlas core extraction:
+Source mirror used for the Themis core extraction:
 https://github.com/pipelab-org/pipelock
 Source commit: 8870885722c763c8f14bfd6bd71d21ffbf8d935f
 The ELv2 enterprise directory and enterprise build-tagged files are excluded.

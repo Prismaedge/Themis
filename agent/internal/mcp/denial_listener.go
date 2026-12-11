@@ -6,7 +6,7 @@ package mcp
 import (
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/decide"
+	"github.com/Prismaedge/Themis/agent/internal/decide"
 )
 
 // mcpListenerDenialWriter is the listener admission adapter. The handler selects

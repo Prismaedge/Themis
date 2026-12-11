@@ -13,7 +13,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // A refused install cannot grant access, but it must still close access that

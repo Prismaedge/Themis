@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/authlimit"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/authlimit"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 const (

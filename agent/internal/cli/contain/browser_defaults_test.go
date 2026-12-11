@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/browserdefaults"
+	"github.com/Prismaedge/Themis/agent/internal/browserdefaults"
 )
 
 type ownCall struct {

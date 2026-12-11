@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker"
+	"github.com/Prismaedge/Themis/agent/internal/checker"
 )
 
 func TestHarness(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 func runSandboxInitBinary(t *testing.T, binary string, env []string) (string, int) {

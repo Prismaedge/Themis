@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 )
 
 // runMCPOnlyInstall installs in mcp-only mode against opts and returns combined

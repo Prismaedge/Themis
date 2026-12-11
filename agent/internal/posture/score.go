@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/audit"
 )
 
 // Policy levels for verification gates.

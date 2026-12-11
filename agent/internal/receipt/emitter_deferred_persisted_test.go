@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // A durable receipt confirmed through a ticket is written like any other, so

@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/rules"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 func reportBundleLoadResult(stderr io.Writer, cfg *config.Config, result *rules.LoadResult) error {

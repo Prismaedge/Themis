@@ -18,7 +18,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
 // maxExtractDepth bounds recursion depth when extracting strings from JSON.

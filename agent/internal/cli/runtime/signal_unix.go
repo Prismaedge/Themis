@@ -12,7 +12,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
 )
 
 // RegisterKillSwitchSignal sets up SIGUSR1 to toggle the kill switch.

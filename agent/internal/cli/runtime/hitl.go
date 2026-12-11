@@ -4,8 +4,8 @@
 package runtime
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
 )
 
 func needsHITLApprover(cfg *config.Config) bool {

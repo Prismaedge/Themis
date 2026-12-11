@@ -7,7 +7,7 @@ import (
 	"io"
 	"sync/atomic"
 
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 const resetAuthorityCapacityMetric = "mcp_reset_authority_nonce_capacity"

@@ -1,4 +1,4 @@
-name: atlas
+name: themis
 
 # Opt in explicitly. Image versions follow Supabase self-hosted 0.8.5 and its
 # current RustFS override. Postgres, RustFS and Studio are not publicly exposed.
@@ -14,17 +14,17 @@ services:
       PGDATABASE: postgres
       PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       # The Supabase image bootstraps as supabase_admin; migrate.sh then creates
-      # the postgres role used by Atlas Management and Studio.
+      # the postgres role used by Themis Management and Studio.
       POSTGRES_USER: supabase_admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: postgres
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
       JWT_EXP: 3600
     volumes:
-      - atlas_supabase_db_pg17:/var/lib/postgresql/data
-      - ./supabase/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-atlas-roles.sql:ro
-      - ./supabase/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-atlas-jwt.sql:ro
-      - ./supabase/atlas-init.sql:/docker-entrypoint-initdb.d/init-scripts/99-atlas-schema.sql:ro
+      - themis_supabase_db_pg17:/var/lib/postgresql/data
+      - ./supabase/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-themis-roles.sql:ro
+      - ./supabase/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-themis-jwt.sql:ro
+      - ./supabase/themis-init.sql:/docker-entrypoint-initdb.d/init-scripts/99-themis-schema.sql:ro
     command: postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
@@ -107,7 +107,7 @@ services:
       RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
       RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
     volumes:
-      - atlas_rustfs:/data
+      - themis_rustfs:/data
     security_opt: [no-new-privileges:true]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/health"]
@@ -124,11 +124,11 @@ services:
       supabase-rustfs:
         condition: service_healthy
     environment:
-      ATLAS_S3_ENDPOINT: http://supabase-rustfs:9000
-      ATLAS_S3_REGION: us-east-1
-      ATLAS_S3_BUCKETS: atlas-evidence,atlas-supabase-storage
-      ATLAS_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
-      ATLAS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      THEMIS_S3_ENDPOINT: http://supabase-rustfs:9000
+      THEMIS_S3_REGION: us-east-1
+      THEMIS_S3_BUCKETS: themis-evidence,themis-supabase-storage
+      THEMIS_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      THEMIS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
     command: ["node", "server/s3_setup.mjs"]
     restart: "no"
 
@@ -153,14 +153,14 @@ services:
       STORAGE_PUBLIC_URL: http://127.0.0.1:8000
       FILE_SIZE_LIMIT: 52428800
       STORAGE_BACKEND: s3
-      GLOBAL_S3_BUCKET: atlas-supabase-storage
+      GLOBAL_S3_BUCKET: themis-supabase-storage
       GLOBAL_S3_ENDPOINT: http://supabase-rustfs:9000
       GLOBAL_S3_PROTOCOL: http
       GLOBAL_S3_FORCE_PATH_STYLE: "true"
       AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
       AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
       FILE_STORAGE_BACKEND_PATH: /var/lib/storage
-      TENANT_ID: atlas
+      TENANT_ID: themis
       REGION: local
       ENABLE_IMAGE_TRANSFORMATION: "false"
     healthcheck:
@@ -179,7 +179,7 @@ services:
         condition: service_started
     environment:
       HOSTNAME: 0.0.0.0
-      DEFAULT_PROJECT_NAME: Atlas
+      DEFAULT_PROJECT_NAME: Themis
       DEFAULT_ORGANIZATION_NAME: Prismaedge
       STUDIO_PG_META_URL: http://supabase-meta:8080
       POSTGRES_HOST: supabase-db
@@ -215,7 +215,7 @@ services:
       KONG_ROUTER_FLAVOR: traditional_compatible
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
-      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-atlas}
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-themis}
       DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?set DASHBOARD_PASSWORD}
     volumes:
       - ./supabase/kong.yml:/home/kong/template.yml:ro
@@ -224,12 +224,12 @@ services:
 
   management:
     environment:
-      ATLAS_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@supabase-db:5432/postgres
-      ATLAS_S3_ENDPOINT: http://supabase-rustfs:9000
-      ATLAS_S3_REGION: us-east-1
-      ATLAS_S3_BUCKET: atlas-evidence
-      ATLAS_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
-      ATLAS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      THEMIS_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@supabase-db:5432/postgres
+      THEMIS_S3_ENDPOINT: http://supabase-rustfs:9000
+      THEMIS_S3_REGION: us-east-1
+      THEMIS_S3_BUCKET: themis-evidence
+      THEMIS_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      THEMIS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       SUPABASE_URL: http://supabase-kong:8000
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
     depends_on:
@@ -239,5 +239,5 @@ services:
         condition: service_completed_successfully
 
 volumes:
-  atlas_supabase_db_pg17:
-  atlas_rustfs:
+  themis_supabase_db_pg17:
+  themis_rustfs:

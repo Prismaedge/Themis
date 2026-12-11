@@ -4,8 +4,8 @@
 package scanner
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	"github.com/Prismaedge/Atlas/agent/internal/identitykey"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/identitykey"
 )
 
 // testCEEIdentity models a server-owned test session. HTTP identity tests use

@@ -1,12 +1,12 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 
 const client = new S3Client({
-  endpoint: process.env.ATLAS_S3_ENDPOINT,
-  region: process.env.ATLAS_S3_REGION || 'us-east-1', forcePathStyle: true,
-  credentials: { accessKeyId: process.env.ATLAS_S3_ACCESS_KEY, secretAccessKey: process.env.ATLAS_S3_SECRET_KEY },
+  endpoint: process.env.THEMIS_S3_ENDPOINT,
+  region: process.env.THEMIS_S3_REGION || 'us-east-1', forcePathStyle: true,
+  credentials: { accessKeyId: process.env.THEMIS_S3_ACCESS_KEY, secretAccessKey: process.env.THEMIS_S3_SECRET_KEY },
 })
-const buckets = (process.env.ATLAS_S3_BUCKETS || process.env.ATLAS_S3_BUCKET || '').split(',').map((value) => value.trim()).filter(Boolean)
-const expected = JSON.stringify({ check: 'atlas-supabase-enablement', sensitive_data: false })
+const buckets = (process.env.THEMIS_S3_BUCKETS || process.env.THEMIS_S3_BUCKET || '').split(',').map((value) => value.trim()).filter(Boolean)
+const expected = JSON.stringify({ check: 'themis-supabase-enablement', sensitive_data: false })
 for (const bucket of buckets) {
   const key = 'healthchecks/enablement.json'
   try {

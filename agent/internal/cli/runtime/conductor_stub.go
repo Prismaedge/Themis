@@ -10,9 +10,9 @@ import (
 	"errors"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 var errConductorEnterpriseBuildRequired = errors.New("conductor.enabled requires an enterprise build")

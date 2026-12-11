@@ -121,7 +121,7 @@ func New(toolName, version string) *Log {
 				Driver: ToolComponent{
 					Name:           toolName,
 					Version:        version,
-					InformationURI: "https://github.com/Prismaedge/Atlas/agent",
+					InformationURI: "https://github.com/Prismaedge/Themis/agent",
 				},
 			},
 		}},
@@ -141,7 +141,7 @@ func (l *Log) AddRule(id, description string) int {
 	l.Runs[0].Tool.Driver.Rules = append(l.Runs[0].Tool.Driver.Rules, ReportingDescriptor{
 		ID:               id,
 		ShortDescription: Message{Text: description},
-		HelpURI:          "https://github.com/Prismaedge/Atlas/agent",
+		HelpURI:          "https://github.com/Prismaedge/Themis/agent",
 	})
 	return idx
 }

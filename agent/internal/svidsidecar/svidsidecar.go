@@ -28,10 +28,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/aarp"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
-	"github.com/Prismaedge/Atlas/agent/internal/svid"
+	"github.com/Prismaedge/Themis/agent/internal/aarp"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/svid"
 )
 
 const maxSidecarBytes = 4 << 20

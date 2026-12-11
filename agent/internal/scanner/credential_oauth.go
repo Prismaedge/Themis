@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 const credentialAudienceAnthropicOAuthSurface = "anthropic_oauth_body" // #nosec G101 -- scanner surface identifier, not a credential

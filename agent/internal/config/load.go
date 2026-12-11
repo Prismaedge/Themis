@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/digestorigin"
-	"github.com/Prismaedge/Atlas/agent/internal/license"
-	"github.com/Prismaedge/Atlas/agent/internal/secperm"
+	"github.com/Prismaedge/Themis/agent/internal/digestorigin"
+	"github.com/Prismaedge/Themis/agent/internal/license"
+	"github.com/Prismaedge/Themis/agent/internal/secperm"
 	"gopkg.in/yaml.v3"
 )
 

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // ResolveKeystoreDir returns the keystore directory using the priority:

@@ -11,7 +11,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/browserdefaults"
+	"github.com/Prismaedge/Themis/agent/internal/browserdefaults"
 )
 
 // agentBrowserDefaultsRecordFile is the ownership record for the Chromium

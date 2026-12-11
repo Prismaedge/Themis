@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/integrity"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/integrity"
 	"golang.org/x/sys/unix"
 )
 

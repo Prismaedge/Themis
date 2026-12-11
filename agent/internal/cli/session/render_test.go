@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
 )
 
 func TestRenderList_EmptyPrintsPlaceholder(t *testing.T) {

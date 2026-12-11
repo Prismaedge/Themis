@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 const provenanceTransformDirective = "pipelock:provenance-transform "
@@ -86,8 +86,8 @@ func productionTransformDirectives(t *testing.T) (map[transformSymbol][]string, 
 		path        string
 		packagePath string
 	}{
-		{".", "github.com/Prismaedge/Atlas/agent/internal/scanner"},
-		{"../normalize", "github.com/Prismaedge/Atlas/agent/internal/normalize"},
+		{".", "github.com/Prismaedge/Themis/agent/internal/scanner"},
+		{"../normalize", "github.com/Prismaedge/Themis/agent/internal/normalize"},
 	}
 	directives := make(map[transformSymbol][]string)
 	references := make(map[transformSymbol]int)

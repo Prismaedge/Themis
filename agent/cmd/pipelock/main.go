@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli"
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	guardruntime "github.com/Prismaedge/Atlas/agent/internal/guard"
-	"github.com/Prismaedge/Atlas/agent/internal/sandbox"
+	"github.com/Prismaedge/Themis/agent/internal/cli"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	guardruntime "github.com/Prismaedge/Themis/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/sandbox"
 )
 
 func main() {

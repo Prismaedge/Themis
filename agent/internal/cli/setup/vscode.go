@@ -18,8 +18,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	sharedmcpwrap "github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	sharedmcpwrap "github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 )
 
 // discoverConfigForWrap returns the configFile to pass into the wrapped MCP

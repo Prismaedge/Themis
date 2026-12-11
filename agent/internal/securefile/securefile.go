@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/secperm"
+	"github.com/Prismaedge/Themis/agent/internal/secperm"
 )
 
 // ErrUnsupportedSecureOpen means the current platform cannot provide the

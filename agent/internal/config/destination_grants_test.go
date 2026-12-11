@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
 )
 
 const destinationGrantTestHost = "preview.vendor.example"

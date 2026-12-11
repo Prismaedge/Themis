@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/killswitch"
+	"github.com/Prismaedge/Themis/agent/internal/killswitch"
 )
 
 // killSwitchBatchOfCalls builds a batch of n tool calls with ids 1..n.

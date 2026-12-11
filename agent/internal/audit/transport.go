@@ -6,7 +6,7 @@ package audit
 import (
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 )
 
 // LogTunnelOpen logs a CONNECT tunnel establishment.

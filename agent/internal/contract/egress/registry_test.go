@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/egressevidence"
+	"github.com/Prismaedge/Themis/agent/internal/egressevidence"
 )
 
 func sampleSite() egressevidence.Site {

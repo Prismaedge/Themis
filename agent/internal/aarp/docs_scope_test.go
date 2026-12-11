@@ -82,9 +82,9 @@ func TestSVIDStaysOutOfLiveDecisionPath(t *testing.T) {
 	// packages - the exact paths the scope docs say do not consume SVID.
 	liveDirs := []string{"../proxy", "../mcp", "../receipt", "../scanner", "../envelope"}
 	forbidden := []string{
-		"github.com/Prismaedge/Atlas/agent/internal/svid",
-		"github.com/Prismaedge/Atlas/agent/internal/svidsidecar",
-		"github.com/Prismaedge/Atlas/agent/internal/aarp",
+		"github.com/Prismaedge/Themis/agent/internal/svid",
+		"github.com/Prismaedge/Themis/agent/internal/svidsidecar",
+		"github.com/Prismaedge/Themis/agent/internal/aarp",
 	}
 	fset := token.NewFileSet()
 	for _, dir := range liveDirs {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 )
 
 // chainTip returns the ReceiptHash of the final receipt in a chain, which is

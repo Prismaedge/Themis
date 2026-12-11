@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/setup"
+	"github.com/Prismaedge/Themis/agent/internal/cli/setup"
 )
 
 func TestCodexSetupEnvironmentMatchesChildBuilder(t *testing.T) {

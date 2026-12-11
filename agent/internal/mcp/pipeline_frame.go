@@ -9,7 +9,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
 )
 
 // ErrInvalidMethodType is surfaced via MCPFrame.ParseErr when a

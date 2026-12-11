@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	anchorpkg "github.com/Prismaedge/Atlas/agent/internal/anchor"
+	anchorpkg "github.com/Prismaedge/Themis/agent/internal/anchor"
 )
 
 // countingRekor is a Rekor endpoint that answers every request with an error

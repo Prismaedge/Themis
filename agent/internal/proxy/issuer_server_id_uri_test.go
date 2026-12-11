@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Neutral fixtures cover Graph's composite site ID, b!-prefixed drive ID and

@@ -6,7 +6,7 @@ package decide
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func TestCrossAgentSignalRequiresEnforcedEvidence(t *testing.T) {

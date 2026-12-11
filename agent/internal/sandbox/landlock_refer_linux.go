@@ -8,7 +8,7 @@ package sandbox
 import (
 	llsys "github.com/landlock-lsm/go-landlock/landlock/syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/landlockcompat"
+	"github.com/Prismaedge/Themis/agent/internal/landlockcompat"
 )
 
 // landlockErrata reports the kernel's fixed Landlock errata bitmask. It is a

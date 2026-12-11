@@ -179,7 +179,7 @@ func splitToken(token string) (payload, sig []byte, err error) {
 
 // PublicKeyHex is set at build time via ldflags:
 //
-//	-X github.com/Prismaedge/Atlas/agent/internal/license.PublicKeyHex=<hex>
+//	-X github.com/Prismaedge/Themis/agent/internal/license.PublicKeyHex=<hex>
 //
 // Official releases embed the production public key. Dev builds leave it
 // empty, which means license verification always fails and agents require

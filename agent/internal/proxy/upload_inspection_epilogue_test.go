@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // A multipart reader ignores the bytes after the final delimiter (RFC 2046

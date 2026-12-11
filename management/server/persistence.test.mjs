@@ -5,10 +5,10 @@ import { PersistentStore, EvidenceArchive, redactedArtifact } from './persistenc
 class RecordingPool {
   constructor() { this.state = null; this.events = new Map(); this.commits = 0; this.upserts = 0 }
   async query(sql, parameters = []) {
-    if (sql.startsWith('SELECT payload FROM atlas_state')) return { rows: this.state ? [{ payload: this.state }] : [] }
-    if (sql.startsWith('SELECT payload FROM atlas_events')) return { rows: [...this.events.values()].map((payload) => ({ payload })) }
-    if (sql.startsWith('INSERT INTO atlas_state')) this.state = parameters[0]
-    if (sql.startsWith('INSERT INTO atlas_events')) {
+    if (sql.startsWith('SELECT payload FROM themis_state')) return { rows: this.state ? [{ payload: this.state }] : [] }
+    if (sql.startsWith('SELECT payload FROM themis_events')) return { rows: [...this.events.values()].map((payload) => ({ payload })) }
+    if (sql.startsWith('INSERT INTO themis_state')) this.state = parameters[0]
+    if (sql.startsWith('INSERT INTO themis_events')) {
       this.events.set(parameters[0], parameters[3])
       this.upserts += 1
     }
@@ -37,7 +37,7 @@ test('Postgres adapter migrates and upserts events transactionally', async (t) =
 
 test('S3 archive contains only the redacted event contract', async () => {
   const writes = []
-  const archive = new EvidenceArchive({ client: {}, bucket: 'atlas-test', putObject: async (_client, input) => { writes.push(input) } })
+  const archive = new EvidenceArchive({ client: {}, bucket: 'themis-test', putObject: async (_client, input) => { writes.push(input) } })
   archive.enqueue({ event_id: 'evt-safe', endpoint_id: 'WIN11-TEST', occurred_at: '2026-11-25T01:00:00Z', decision: { verdict: 'allow' }, redacted_text: '[REDACTED]', authorization: 'must-not-be-archived', cookie: 'must-not-be-archived' })
   await archive.close()
   assert.equal(writes.length, 1)
@@ -51,7 +51,7 @@ test('Postgres recovery keeps the newest timestamped console configuration', asy
   const store = new PersistentStore({ pool })
   t.after(() => store.close())
   pool.state = {
-    atlas_legacy_migrated: true,
+    themis_legacy_migrated: true,
     updated_at: '2026-11-29T10:00:00.000Z',
     policies: [{ id: 'secret-egress', action: 'observe', updated_at: '2026-11-29T10:00:00.000Z' }],
     connection_profiles: [{ id: 'gemini', inspection_mode: 'discovery', inspection_domains: ['gemini.google.com'], updated_at: '2026-11-29T10:00:00.000Z' }],
@@ -77,7 +77,7 @@ test('Postgres recovery does not replace newer persistent settings with stale lo
   const store = new PersistentStore({ pool })
   t.after(() => store.close())
   pool.state = {
-    atlas_legacy_migrated: true,
+    themis_legacy_migrated: true,
     connection_profiles: [{ id: 'gemini', inspection_mode: 'conversation', inspection_domains: ['gemini.google.com'], updated_at: '2026-11-29T12:00:00.000Z' }],
     presidio_settings: { minimum_score: 0.7, updated_at: '2026-11-29T12:00:00.000Z' },
     events: [],

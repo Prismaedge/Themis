@@ -3,7 +3,7 @@
 
 package runtime
 
-import "github.com/Prismaedge/Atlas/agent/internal/blockreason"
+import "github.com/Prismaedge/Themis/agent/internal/blockreason"
 
 // Decision.Reason values produced by EvaluateHTTP / evaluateContractLive /
 // applyModeGate. Kept private to the runtime package because the canonical

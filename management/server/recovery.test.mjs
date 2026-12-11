@@ -9,12 +9,12 @@ import { fileURLToPath } from 'node:url'
 const directory = path.dirname(fileURLToPath(import.meta.url))
 
 test('Management recovers valid event history after a torn final record', async (t) => {
-  const dataDir = await mkdtemp(path.join(tmpdir(), 'atlas-recovery-'))
+  const dataDir = await mkdtemp(path.join(tmpdir(), 'themis-recovery-'))
   const port = 19000 + Math.floor(Math.random() * 1000)
   const event = { event_id: 'evt-valid', endpoint_id: 'WIN11-TEST', occurred_at: '2026-11-25T01:00:00Z', decision: { verdict: 'allow', session_id: 'session-1', attribution: { provider: 'Microsoft Copilot' }, findings: [] } }
   await writeFile(path.join(dataDir, 'store.json'), JSON.stringify({ version: 1, events: [], policies: [], endpoints: [] }))
   await writeFile(path.join(dataDir, 'events.jsonl'), `${JSON.stringify(event)}\n{"event_id":"torn`)
-  const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], { env: { ...process.env, ATLAS_DATA_DIR: dataDir, ATLAS_MANAGEMENT_PORT: String(port), ATLAS_MANAGEMENT_HOST: '127.0.0.1', ATLAS_MANAGEMENT_TOKEN: 'recovery-test' }, stdio: ['ignore', 'pipe', 'pipe'] })
+  const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], { env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'recovery-test' }, stdio: ['ignore', 'pipe', 'pipe'] })
   let errors = ''
   child.stderr.on('data', (chunk) => { errors = `${errors}${chunk}`.slice(-2000) })
   t.after(async () => { child.kill(); await rm(dataDir, { recursive: true, force: true }) })

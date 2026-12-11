@@ -112,7 +112,7 @@ def main():
     if not paramiko.agent.Agent().get_keys():
         raise RuntimeError("No unlocked SSH key is available in the agent.")
     client.connect("10.128.1.93", username="tsupport", timeout=10, banner_timeout=10, auth_timeout=10, look_for_keys=False, allow_agent=True)
-    remote_dir = f"/tmp/atlas-phishing-approved-eval-{int(time.time())}"
+    remote_dir = f"/tmp/themis-phishing-approved-eval-{int(time.time())}"
     prompt_args = f" --system-prompt '{remote_dir}/phishing_guardrail_prompt.md' --schema-path '{remote_dir}/phishing_output_schema.json' --threads {args.threads}" if args.system_prompt else ""
     try:
         def remote(command, timeout=90):
@@ -127,8 +127,8 @@ def main():
         health_data = json.loads(health)
         if health_data.get("semantic_evaluator") != args.model or health_data.get("evaluation_mode") != "shadow":
             raise RuntimeError("Production model or shadow mode does not match the requested evaluation")
-        remote("docker inspect --format '{{.HostConfig.NanoCpus}}' atlas-semantic-model-1 | python3 -c 'import sys; assert int(sys.stdin.read()) >= %d'" % (args.threads * 1_000_000_000))
-        remote("cd /home/tsupport/Atlas/deploy && set -a && source .env && set +a && curl -fsS --max-time 8 -H \"Authorization: Bearer $ATLAS_MANAGEMENT_TOKEN\" http://127.0.0.1:9081/api/guardrail/config | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p[\"threads\"] == %d'" % args.threads)
+        remote("docker inspect --format '{{.HostConfig.NanoCpus}}' themis-semantic-model-1 | python3 -c 'import sys; assert int(sys.stdin.read()) >= %d'" % (args.threads * 1_000_000_000))
+        remote("cd /home/tsupport/Themis/deploy && set -a && source .env && set +a && curl -fsS --max-time 8 -H \"Authorization: Bearer $THEMIS_MANAGEMENT_TOKEN\" http://127.0.0.1:9081/api/guardrail/config | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p[\"threads\"] == %d'" % args.threads)
         remote("command -v flock >/dev/null")
         remote(f"mkdir -p '{remote_dir}' && chmod 700 '{remote_dir}'")
         with client.open_sftp() as sftp:
@@ -139,10 +139,10 @@ def main():
                 sftp.put(args.system_prompt, f"{remote_dir}/phishing_guardrail_prompt.md")
                 sftp.put(args.schema_path, f"{remote_dir}/phishing_output_schema.json")
         command = (
-            "cd /home/tsupport/Atlas/deploy && set -a && source .env && set +a && "
-            "export ATLAS_EVAL_TOKEN=\"$ATLAS_MANAGEMENT_TOKEN\" && "
-            f"flock -n /tmp/atlas-phishing-approved-eval.lock -c \"python3 '{remote_dir}/isolated_guardrail_eval.py' "
-            f"--cases '{remote_dir}/cases.json' --model {shlex.quote(args.model)} --client-container atlas-gateway-1 "
+            "cd /home/tsupport/Themis/deploy && set -a && source .env && set +a && "
+            "export THEMIS_EVAL_TOKEN=\"$THEMIS_MANAGEMENT_TOKEN\" && "
+            f"flock -n /tmp/themis-phishing-approved-eval.lock -c \"python3 '{remote_dir}/isolated_guardrail_eval.py' "
+            f"--cases '{remote_dir}/cases.json' --model {shlex.quote(args.model)} --client-container themis-gateway-1 "
             f"--output '{remote_dir}/result.json'{prompt_args}{smoke_args}\""
         )
         print(remote(command, timeout=7200))

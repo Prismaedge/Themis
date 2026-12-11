@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 	"github.com/spf13/cobra"
 )
 

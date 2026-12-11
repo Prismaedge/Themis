@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/responseencoding"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/responseencoding"
 )
 
 // ErrStreamNotSupported indicates the upstream server returned HTTP 405 for

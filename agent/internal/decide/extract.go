@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"sort"
 
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
 )
 
 const (

@@ -9,14 +9,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/store"
-	"github.com/Prismaedge/Atlas/agent/internal/digestorigin"
-	guardfs "github.com/Prismaedge/Atlas/agent/internal/guard"
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/store"
+	"github.com/Prismaedge/Themis/agent/internal/digestorigin"
+	guardfs "github.com/Prismaedge/Themis/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestOriginalWedgeWithBundleStylePattern(t *testing.T) {

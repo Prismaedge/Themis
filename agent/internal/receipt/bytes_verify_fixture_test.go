@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	creceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	creceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 )
 
 type exactBytesCorpus struct {

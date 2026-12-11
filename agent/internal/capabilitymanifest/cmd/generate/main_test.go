@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capabilitymanifest"
+	"github.com/Prismaedge/Themis/agent/internal/capabilitymanifest"
 )
 
 // repoRoot walks up to the module root so the test can read the real manifest

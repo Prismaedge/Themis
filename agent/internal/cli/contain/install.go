@@ -24,9 +24,9 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/serviceenv"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/serviceenv"
 )
 
 // installOpts collects the flag-derived state for runInstall. Mirrored as
@@ -2252,7 +2252,7 @@ func renderSystemUnit(env *installEnv) string {
 	lines := []string{
 		"[Unit]",
 		"Description=Pipelock AI Egress Proxy",
-		"Documentation=https://github.com/Prismaedge/Atlas/agent",
+		"Documentation=https://github.com/Prismaedge/Themis/agent",
 		"After=network-online.target",
 		"Wants=network-online.target",
 		"",
@@ -3138,7 +3138,7 @@ func renderNFTPersistUnit(env *installEnv) string {
 	return strings.Join([]string{
 		"[Unit]",
 		"Description=Pipelock containment nftables rules",
-		"Documentation=https://github.com/Prismaedge/Atlas/agent",
+		"Documentation=https://github.com/Prismaedge/Themis/agent",
 		"DefaultDependencies=no",
 		"After=local-fs.target",
 		"Before=network-pre.target",
@@ -3165,7 +3165,7 @@ func renderNFTExpiryService(env *installEnv) string {
 	return strings.Join([]string{
 		"[Unit]",
 		"Description=Pipelock containment loopback expiry reconciliation",
-		"Documentation=https://github.com/Prismaedge/Atlas/agent",
+		"Documentation=https://github.com/Prismaedge/Themis/agent",
 		"",
 		"[Service]",
 		"Type=oneshot",
@@ -3179,7 +3179,7 @@ func renderNFTExpiryTimer(env *installEnv) string {
 	return strings.Join([]string{
 		"[Unit]",
 		"Description=Reconcile Pipelock containment loopback expiries",
-		"Documentation=https://github.com/Prismaedge/Atlas/agent",
+		"Documentation=https://github.com/Prismaedge/Themis/agent",
 		"",
 		"[Timer]",
 		"OnCalendar=" + containmentExpiryTimerCalendar,

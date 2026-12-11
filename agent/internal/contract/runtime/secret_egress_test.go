@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/egress"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/egressevidence"
+	"github.com/Prismaedge/Themis/agent/internal/contract/egress"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/egressevidence"
 )
 
 func secretEgressInput(t *testing.T) SecretEgressDecisionInput {

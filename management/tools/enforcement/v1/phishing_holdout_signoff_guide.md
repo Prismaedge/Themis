@@ -44,7 +44,7 @@ The template’s `reviewed_holdout_sha256` matches the current holdout file. Rec
 Run from the workspace root:
 
 ```bash
-node Atlas/management/tools/enforcement/v1/validate_review_signoff.mjs \
+node Themis/management/tools/enforcement/v1/validate_review_signoff.mjs \
   --signoff phishing_holdout_signoff.example.json \
   --corpus-file phishing_holdout.json \
   --manifest phishing_approved_manifest.json \
@@ -56,7 +56,7 @@ The pending template must return `eligible_to_freeze=false`. It is an example on
 ## Freeze workflow
 
 1. Complete independent-case additions and update manifest counts and hashes.
-2. Run `node Atlas/management/tools/enforcement/v1/validate_phishing_pack.mjs`.
+2. Run `node Themis/management/tools/enforcement/v1/validate_phishing_pack.mjs`.
 3. Complete the signoff JSON with the current holdout hash and required reviewers.
 4. Validate the signoff with the command above, omitting `--allow-pending` for the final check.
 5. Proceed only when `eligible_to_freeze=true`.
@@ -71,10 +71,10 @@ Any change after freezing requires a new case-set version and a new signoff.
 Only after an eligible signoff and a separate explicit execution request:
 
 ```bash
-python Atlas/management/tools/enforcement/v1/run_phishing_approved_eval.py \
+python Themis/management/tools/enforcement/v1/run_phishing_approved_eval.py \
   --split holdout \
   --signoff phishing_holdout_signoff.example.json \
-  --system-prompt Atlas/management/tools/enforcement/v1/phishing_guardrail_prompt.md \
+  --system-prompt Themis/management/tools/enforcement/v1/phishing_guardrail_prompt.md \
   --execute
 ```
 

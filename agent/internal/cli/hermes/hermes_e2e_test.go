@@ -40,7 +40,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 // hermesE2EVersion is the Hermes version this e2e validates against. Bumping it
@@ -88,7 +88,7 @@ func TestHermesLiveE2E(t *testing.T) {
 	run(venvPip, nil, "install", "--quiet", "--disable-pip-version-check", "hermes-agent=="+hermesE2EVersion)
 
 	// 2. Build the real pipelock binary the plugin shells out to.
-	run("go", nil, "build", "-o", bin, "github.com/Prismaedge/Atlas/agent/cmd/pipelock")
+	run("go", nil, "build", "-o", bin, "github.com/Prismaedge/Themis/agent/cmd/pipelock")
 
 	// 3. Real full install into the temp HOME.
 	installEnv := append(os.Environ(), "HOME="+home)

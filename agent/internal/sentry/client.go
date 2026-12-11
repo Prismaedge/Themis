@@ -17,7 +17,7 @@ import (
 
 	"github.com/getsentry/sentry-go"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Client wraps the Sentry SDK with event minimization. When disabled (enabled=false),

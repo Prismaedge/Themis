@@ -79,9 +79,9 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--guardrail-url", default="http://127.0.0.1:9081/evaluate")
     args = parser.parse_args()
-    token = os.environ.get("ATLAS_MANAGEMENT_TOKEN")
+    token = os.environ.get("THEMIS_MANAGEMENT_TOKEN")
     if not token:
-        parser.error("ATLAS_MANAGEMENT_TOKEN is required")
+        parser.error("THEMIS_MANAGEMENT_TOKEN is required")
     cases = json.loads(args.cases.read_text(encoding='utf-8'))
     if args.split == "expanded":
         selected = [case for case in cases if case["split"] in {"multilingual", "ambiguous", "soc_public", "risk"}]

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/transport"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/transport"
 )
 
 // textHeavyBody builds n bytes of uncompressed text in the shape of an ordinary

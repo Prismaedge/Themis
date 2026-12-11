@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func TestInjectionDecodeWideUnicodeBody(t *testing.T) {

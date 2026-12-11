@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/report/compliance"
+	"github.com/Prismaedge/Themis/agent/internal/report/compliance"
 )
 
 func TestNewAttestation(t *testing.T) {

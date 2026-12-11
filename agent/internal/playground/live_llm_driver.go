@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground/llmagent"
+	"github.com/Prismaedge/Themis/agent/internal/playground/llmagent"
 )
 
 // modelTurnRunner runs one visitor message as a single agent turn and streams the

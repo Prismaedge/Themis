@@ -6,8 +6,8 @@ package audit
 import (
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
-	scannerpkg "github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
+	scannerpkg "github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // LogWSOpen logs a WebSocket proxy connection establishment.

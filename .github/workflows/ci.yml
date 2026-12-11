@@ -17,12 +17,12 @@ jobs:
         with:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.sum
-      - name: Test Atlas inspection boundary
-        run: go test -count=1 ./atlas ./cmd/atlas
+      - name: Test Themis inspection boundary
+        run: go test -count=1 ./themis ./cmd/themis
       - name: Build Windows agent
-        run: go build -o atlas-agent.exe ./cmd/atlas
+        run: go build -o themis-agent.exe ./cmd/themis
       - name: Check executable
-        run: .\atlas-agent.exe version
+        run: .\themis-agent.exe version
 
   management:
     runs-on: ubuntu-latest
@@ -39,3 +39,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  observability:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: observability/package-lock.json
+      - run: npm ci
+      - run: npm run validate

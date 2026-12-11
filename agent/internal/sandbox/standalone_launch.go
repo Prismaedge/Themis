@@ -23,7 +23,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/Prismaedge/Atlas/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/guard"
 )
 
 // standaloneProxyConnectionConfig controls how one accepted bridge connection

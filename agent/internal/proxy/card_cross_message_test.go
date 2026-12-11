@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cardtest"
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestCardJSONCrossMessageViews(t *testing.T) {

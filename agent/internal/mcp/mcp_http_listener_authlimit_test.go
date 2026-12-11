@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/authlimit"
+	"github.com/Prismaedge/Themis/agent/internal/authlimit"
 )
 
 // TestHTTPListener_FailedBearerAttemptsAreRateLimited pins the reverse

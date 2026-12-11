@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/guard"
 )
 
 // ErrUnavailable indicates that a sandbox layer is not supported on the

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/launchcontract"
+	"github.com/Prismaedge/Themis/agent/internal/launchcontract"
 )
 
 func TestPrintEnvironmentFormats(t *testing.T) {

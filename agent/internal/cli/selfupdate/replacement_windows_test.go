@@ -20,8 +20,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	releasetrust "github.com/Prismaedge/Atlas/agent/internal/release"
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	releasetrust "github.com/Prismaedge/Themis/agent/internal/release"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 const windowsHelperMode = "PIPELOCK_TEST_SELFUPDATE_MODE"

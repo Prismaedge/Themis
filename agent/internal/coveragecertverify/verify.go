@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/coveragecert"
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/endproof"
-	"github.com/Prismaedge/Atlas/agent/internal/securefile"
-	"github.com/Prismaedge/Atlas/agent/internal/signingflag"
+	"github.com/Prismaedge/Themis/agent/internal/coveragecert"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/endproof"
+	"github.com/Prismaedge/Themis/agent/internal/securefile"
+	"github.com/Prismaedge/Themis/agent/internal/signingflag"
 )
 
 const maxCertificateBytes int64 = 1 << 20

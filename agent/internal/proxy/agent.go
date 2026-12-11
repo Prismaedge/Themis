@@ -3,12 +3,12 @@
 
 package proxy
 
-import "github.com/Prismaedge/Atlas/agent/internal/identitykey"
+import "github.com/Prismaedge/Themis/agent/internal/identitykey"
 
 import (
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
 )
 
 // agentAnonymous is the fallback agent name when no header/query/context

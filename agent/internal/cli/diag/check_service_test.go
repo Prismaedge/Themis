@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/serviceenv"
+	"github.com/Prismaedge/Themis/agent/internal/serviceenv"
 )
 
 func TestCheckServiceUsesIsolatedValidator(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/authlimit"
+	"github.com/Prismaedge/Themis/agent/internal/authlimit"
 )
 
 func scanRequest(t *testing.T, remoteAddr, authorization string) *http.Request {

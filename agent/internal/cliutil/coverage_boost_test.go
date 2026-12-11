@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/gitprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/gitprotect"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // ---------- suppress.go ----------

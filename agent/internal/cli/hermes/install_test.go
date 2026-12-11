@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 )
 
 // fullOpts builds installOptions wired entirely under tmp so tests never touch

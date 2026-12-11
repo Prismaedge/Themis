@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // Compiled regexes (package-level, compiled once).

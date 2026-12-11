@@ -4,7 +4,7 @@
 package audit
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/eventcatalog"
+	"github.com/Prismaedge/Themis/agent/internal/eventcatalog"
 )
 
 // EventType describes the kind of audit event.

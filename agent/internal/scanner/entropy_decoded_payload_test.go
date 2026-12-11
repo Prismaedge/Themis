@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Entropy measures what a URL carries, not how it is written. A base64

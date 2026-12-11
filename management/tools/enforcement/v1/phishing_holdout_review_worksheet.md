@@ -68,8 +68,8 @@ Reviewer names must be distinct. Every role must select `approved` before freezi
 Run from the workspace root:
 
 ```bash
-python Atlas/management/tools/enforcement/v1/validate_review_worksheet.py \
-  --file Atlas/management/tools/enforcement/v1/phishing_holdout_review_worksheet.csv
+python Themis/management/tools/enforcement/v1/validate_review_worksheet.py \
+  --file Themis/management/tools/enforcement/v1/phishing_holdout_review_worksheet.csv
 ```
 
 The validator checks row counts, unique slots, approved-row completeness, and the pending state. It does not authorize freezing or inference.

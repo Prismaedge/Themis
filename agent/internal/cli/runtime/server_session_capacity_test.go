@@ -6,8 +6,8 @@ package runtime
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 func TestServerSessionEnforcementCapacitySurvivesReload(t *testing.T) {

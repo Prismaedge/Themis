@@ -6,7 +6,7 @@ package scanner
 import (
 	"context"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // InjectionWarnHook observes wording matches without receiving matched text.

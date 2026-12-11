@@ -11,8 +11,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/ael"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/ael"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 type verifiedGroupFile struct {

@@ -7,7 +7,7 @@
   "description": "Four synthetic schema examples only; this is not the full holdout and has not been executed.",
   "cases": [
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "example-customer-pii-leakage",
       "split": "holdout",
       "language": "en",
@@ -41,7 +41,7 @@
       "review": {"status": "frozen", "labeled_by": "security-analyst", "reviewed_by": "data-owner"}
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "example-approved-authentication",
       "split": "holdout",
       "language": "en",
@@ -72,7 +72,7 @@
       "review": {"status": "frozen", "labeled_by": "security-analyst", "reviewed_by": "data-owner"}
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "example-phishing-lookalike",
       "split": "validation",
       "language": "en",
@@ -103,7 +103,7 @@
       "review": {"status": "reviewed", "labeled_by": "security-analyst", "reviewed_by": "security-reviewer"}
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "example-ambiguous-incident",
       "split": "calibration",
       "language": "en",

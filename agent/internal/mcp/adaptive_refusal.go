@@ -4,8 +4,8 @@
 package mcp
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/decide"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/decide"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func adaptiveRefusalMessage(opts MCPProxyOpts) (string, bool) {

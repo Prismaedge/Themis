@@ -15,7 +15,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
 )
 
 // Sentinel errors returned by the split / pin operator-affordance

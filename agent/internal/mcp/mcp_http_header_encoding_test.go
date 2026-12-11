@@ -11,7 +11,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
 )
 
 func TestMCPHeaderEncodingRoundTrip(t *testing.T) {

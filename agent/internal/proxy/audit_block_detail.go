@@ -4,8 +4,8 @@
 package proxy
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // auditDetailFromResult bridges scanner.Result classification onto the

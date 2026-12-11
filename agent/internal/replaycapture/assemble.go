@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	auditpacket "github.com/Prismaedge/Atlas/agent/sdk/audit-packet"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	auditpacket "github.com/Prismaedge/Themis/agent/sdk/audit-packet"
 )
 
 // Safe, synthetic constants stamped into the (unsigned) Audit Packet envelope.

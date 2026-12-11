@@ -21,8 +21,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
 )
 
 // methodOverrideHeaders are the headers some frameworks honor to tunnel a

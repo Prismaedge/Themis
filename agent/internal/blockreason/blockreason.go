@@ -29,7 +29,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receiptcontent"
+	"github.com/Prismaedge/Themis/agent/internal/receiptcontent"
 )
 
 // HTTP response headers emitted on every block.

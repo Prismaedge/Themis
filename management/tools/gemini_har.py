@@ -41,7 +41,7 @@ def redact(text: str) -> str:
     for pattern, replacement in REDACTIONS:
         text = pattern.sub(replacement, text)
     if len(text) > MAX_CONTENT:
-        text = text[:MAX_CONTENT] + "\n[Content truncated by Atlas HAR import]"
+        text = text[:MAX_CONTENT] + "\n[Content truncated by Themis HAR import]"
     return text
 
 
@@ -358,7 +358,7 @@ def main() -> int:
     parser.add_argument("har", type=Path)
     parser.add_argument("--endpoint-id", default=os.environ.get("COMPUTERNAME", "HAR-IMPORT"))
     parser.add_argument("--output", type=Path, help="Write redacted events to this JSON file")
-    parser.add_argument("--management-url", help="Optional Atlas Management base URL")
+    parser.add_argument("--management-url", help="Optional Themis Management base URL")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", args.endpoint_id):
         parser.error("endpoint ID must contain only letters, numbers, dots, underscores, or hyphens")
@@ -371,9 +371,9 @@ def main() -> int:
         if not events:
             print("No confirmed chat messages found; nothing imported.")
             return 2
-        token = os.environ.get("ATLAS_MANAGEMENT_TOKEN", "")
+        token = os.environ.get("THEMIS_MANAGEMENT_TOKEN", "")
         if not token:
-            parser.error("ATLAS_MANAGEMENT_TOKEN is required for import")
+            parser.error("THEMIS_MANAGEMENT_TOKEN is required for import")
         imported, duplicates = import_events(events, args.management_url, token)
         print(f"Management import complete: {imported} new, {duplicates} duplicate(s).")
     elif not events:

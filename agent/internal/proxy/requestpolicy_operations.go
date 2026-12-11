@@ -11,8 +11,8 @@ import (
 	"mime"
 	"mime/multipart"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/reqpolicy"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/reqpolicy"
 )
 
 // multipartOperationsMaxBytes caps the bytes read from a multipart "operations"

@@ -9,7 +9,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestExtractFromToolsList(t *testing.T) {

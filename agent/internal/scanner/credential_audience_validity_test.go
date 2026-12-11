@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func validityGrant(t *testing.T, nbf, exp int64, mutate func(map[string]any)) string {

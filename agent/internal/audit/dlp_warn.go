@@ -4,8 +4,8 @@
 package audit
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/eventcatalog"
-	scannerpkg "github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/eventcatalog"
+	scannerpkg "github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 const (

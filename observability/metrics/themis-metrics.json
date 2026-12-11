@@ -1,0 +1,208 @@
+{
+  "schema_version": "themis.telemetry_metrics.v1",
+  "service": "themis",
+  "metrics": [
+    {
+      "name": "themis_inspection_flows_total",
+      "type": "counter",
+      "unit": "flows",
+      "description": "Mediated flows completing Engine.Inspect by final verdict and attribution class.",
+      "labels": [
+        { "name": "transport", "cardinality": "low" },
+        { "name": "direction", "cardinality": "low" },
+        { "name": "verdict", "cardinality": "low" },
+        { "name": "attribution_class", "cardinality": "low", "description": "approved, shadow_ai or unclassified; never raw provider or process identity." }
+      ]
+    },
+    {
+      "name": "themis_inspection_duration_seconds",
+      "type": "histogram",
+      "unit": "s",
+      "description": "End-to-end Engine.Inspect latency, excluding asynchronous evidence delivery.",
+      "labels": [
+        { "name": "transport", "cardinality": "low" },
+        { "name": "direction", "cardinality": "low" }
+      ],
+      "buckets": [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+      "slo": { "objective": 0.95, "window": "30d", "percentile": 0.95 }
+    },
+    {
+      "name": "themis_analyzer_duration_seconds",
+      "type": "histogram",
+      "unit": "s",
+      "description": "External analyzer call latency by analyzer and classified outcome.",
+      "labels": [
+        { "name": "analyzer", "cardinality": "low" },
+        { "name": "outcome", "cardinality": "low" }
+      ],
+      "buckets": [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30]
+    },
+    {
+      "name": "themis_analyzer_failures_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Analyzer failures without raw error bodies or analyzed content.",
+      "labels": [
+        { "name": "analyzer", "cardinality": "low" },
+        { "name": "failure_class", "cardinality": "low" }
+      ]
+    },
+    {
+      "name": "themis_evidence_delivery_attempts_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Evidence sink delivery attempts by sink and outcome.",
+      "labels": [
+        { "name": "sink", "cardinality": "low" },
+        { "name": "outcome", "cardinality": "low" }
+      ]
+    },
+    {
+      "name": "themis_evidence_delivery_duration_seconds",
+      "type": "histogram",
+      "unit": "s",
+      "description": "Evidence sink delivery latency by sink and outcome.",
+      "labels": [
+        { "name": "sink", "cardinality": "low" },
+        { "name": "outcome", "cardinality": "low" }
+      ],
+      "buckets": [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+      "slo": { "objective": 0.99, "window": "30d" }
+    },
+    {
+      "name": "themis_evidence_queue_depth",
+      "type": "gauge",
+      "unit": "events",
+      "description": "Current asynchronous or offline evidence queue depth by sink.",
+      "labels": [{ "name": "sink", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_evidence_dropped_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Evidence events dropped for a classified reason; content is never included.",
+      "labels": [
+        { "name": "sink", "cardinality": "low" },
+        { "name": "reason", "cardinality": "low" }
+      ]
+    },
+    {
+      "name": "themis_evidence_replay_age_seconds",
+      "type": "gauge",
+      "unit": "s",
+      "description": "Age of the oldest event awaiting offline replay by sink.",
+      "labels": [{ "name": "sink", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_management_ingested_events_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Management event ingestion results without event identifiers as labels.",
+      "labels": [{ "name": "outcome", "cardinality": "low", "description": "accepted, duplicate, enriched or rejected." }]
+    },
+    {
+      "name": "themis_management_ingestion_lag_seconds",
+      "type": "gauge",
+      "unit": "s",
+      "description": "Difference between event occurrence and successful management persistence.",
+      "labels": []
+    },
+    {
+      "name": "themis_management_http_request_duration_seconds",
+      "type": "histogram",
+      "unit": "s",
+      "description": "Management API latency using route templates, never raw request paths.",
+      "labels": [
+        { "name": "route", "cardinality": "low" },
+        { "name": "method", "cardinality": "low" },
+        { "name": "status_class", "cardinality": "low" }
+      ],
+      "buckets": [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+    },
+    {
+      "name": "themis_store_write_failures_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Classified JSONL, PostgreSQL, S3 or ClickHouse persistence failures.",
+      "labels": [
+        { "name": "store", "cardinality": "low" },
+        { "name": "operation", "cardinality": "low" }
+      ]
+    },
+    {
+      "name": "themis_endpoint_last_seen_timestamp_seconds",
+      "type": "gauge",
+      "unit": "s",
+      "description": "Unix timestamp of the latest endpoint heartbeat or accepted evidence event.",
+      "labels": [{ "name": "endpoint_id", "cardinality": "bounded", "max_values": 10000 }]
+    },
+    {
+      "name": "themis_policy_apply_failures_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Signed policy application failures by classified reason.",
+      "labels": [{ "name": "reason", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_clickhouse_projection_lag_seconds",
+      "type": "gauge",
+      "unit": "s",
+      "description": "Lag between committed PostgreSQL events and their ClickHouse projection.",
+      "labels": [{ "name": "projection", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_clickhouse_projection_errors_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "ClickHouse projection failures by projection and classified reason.",
+      "labels": [
+        { "name": "projection", "cardinality": "low" },
+        { "name": "reason", "cardinality": "low" }
+      ]
+    }
+  ],
+  "alert_rules": [
+    {
+      "name": "ThemisEvidenceQueueGrowing",
+      "expr": "min_over_time(themis_evidence_queue_depth[10m]) > 100",
+      "for": "15m",
+      "severity": "warning",
+      "summary": "Evidence queues remain above 100 events; inspect sink health and offline replay."
+    },
+    {
+      "name": "ThemisEvidenceDrops",
+      "expr": "increase(themis_evidence_dropped_total[5m]) > 0",
+      "for": "1m",
+      "severity": "critical",
+      "summary": "Evidence is being dropped; investigate queue capacity and destination availability."
+    },
+    {
+      "name": "ThemisAnalyzerFailureRate",
+      "expr": "sum(rate(themis_analyzer_failures_total[5m])) / sum(rate(themis_inspection_flows_total[5m])) > 0.05",
+      "for": "10m",
+      "severity": "warning",
+      "summary": "Analyzer failures exceed 5% of inspected flows."
+    },
+    {
+      "name": "ThemisManagementIngestionLag",
+      "expr": "themis_management_ingestion_lag_seconds > 60",
+      "for": "10m",
+      "severity": "warning",
+      "summary": "Management persistence is more than 60 seconds behind event occurrence."
+    },
+    {
+      "name": "ThemisEndpointStale",
+      "expr": "time() - themis_endpoint_last_seen_timestamp_seconds > 180",
+      "for": "10m",
+      "severity": "warning",
+      "summary": "An endpoint has not sent a heartbeat or evidence event for more than three minutes."
+    },
+    {
+      "name": "ThemisClickHouseProjectionLag",
+      "expr": "themis_clickhouse_projection_lag_seconds > 300",
+      "for": "10m",
+      "severity": "warning",
+      "summary": "The ClickHouse analytics projection is more than five minutes behind committed events."
+    }
+  ]
+}

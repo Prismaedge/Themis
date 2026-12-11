@@ -4,7 +4,7 @@
 package audit
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
 )
 
 // AuthorityVerification carries non-secret facts about an external grant

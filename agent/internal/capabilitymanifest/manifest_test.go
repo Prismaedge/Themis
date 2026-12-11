@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli"
+	"github.com/Prismaedge/Themis/agent/internal/cli"
 )
 
 func TestManifestParity(t *testing.T) {

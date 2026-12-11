@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/termsafe"
+	"github.com/Prismaedge/Themis/agent/internal/termsafe"
 )
 
 // Decision represents the operator's choice for a threat.

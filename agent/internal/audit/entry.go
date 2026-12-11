@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envelope"
+	"github.com/Prismaedge/Themis/agent/internal/envelope"
 	"github.com/rs/zerolog"
 	"golang.org/x/net/http2"
 )

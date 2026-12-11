@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/projectscan"
-	"github.com/Prismaedge/Atlas/agent/internal/sarif"
+	"github.com/Prismaedge/Themis/agent/internal/projectscan"
+	"github.com/Prismaedge/Themis/agent/internal/sarif"
 	"github.com/spf13/cobra"
 )
 

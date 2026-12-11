@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // A rejected cache entry must not acquire a second payload owner in terminal

@@ -22,7 +22,7 @@ import (
 	logspb "go.opentelemetry.io/proto/otlp/logs/v1"
 	respb "go.opentelemetry.io/proto/otlp/resource/v1"
 
-	"github.com/Prismaedge/Atlas/agent/internal/testwait"
+	"github.com/Prismaedge/Themis/agent/internal/testwait"
 )
 
 var errOTLPAccountingTest = errors.New("otlp accounting test failure")

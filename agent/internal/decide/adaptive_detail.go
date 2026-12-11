@@ -6,8 +6,8 @@ package decide
 import (
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // AdaptiveBlockDetail explains an adaptive decision without including request

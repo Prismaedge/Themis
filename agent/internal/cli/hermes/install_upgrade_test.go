@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+	"github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 )
 
 func TestMCPOnlyInstallReplacesForeignWrapper(t *testing.T) {

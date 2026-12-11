@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // testRand is a deterministic splitmix64 sequence, so every generated corpus

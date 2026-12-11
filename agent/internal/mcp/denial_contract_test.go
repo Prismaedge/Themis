@@ -21,8 +21,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestMCPDenialCatalog(t *testing.T) {
@@ -193,7 +193,7 @@ func denialSourceViolations(file *ast.File, info *types.Info, fset *token.FileSe
 						report(node, "wire method reference bypasses denial/forwarding adapter")
 					}
 				}
-				if object, ok := info.ObjectOf(node.Sel).(*types.Func); ok && object.Pkg() != nil && object.Pkg().Path() == "github.com/Prismaedge/Atlas/agent/internal/audit" && slices.Contains([]string{"LogBlocked", "LogBlockedDetail", "LogMCPBlocked"}, object.Name()) && name != "finishMCPDenial" {
+				if object, ok := info.ObjectOf(node.Sel).(*types.Func); ok && object.Pkg() != nil && object.Pkg().Path() == "github.com/Prismaedge/Themis/agent/internal/audit" && slices.Contains([]string{"LogBlocked", "LogBlockedDetail", "LogMCPBlocked"}, object.Name()) && name != "finishMCPDenial" {
 					report(node, "canonical MCP block reference bypasses finalizer")
 				}
 
@@ -208,17 +208,17 @@ func denialSourceViolations(file *ast.File, info *types.Info, fset *token.FileSe
 				}
 				pkg := object.Pkg().Path()
 				if name == "RunHTTPListenerProxy" && slices.Contains([]string{"Write", "WriteHeader"}, object.Name()) {
-					if typ := info.TypeOf(selector.X); typ == nil || typ.String() != "*github.com/Prismaedge/Atlas/agent/internal/mcp.mcpListenerDenialWriter" {
+					if typ := info.TypeOf(selector.X); typ == nil || typ.String() != "*github.com/Prismaedge/Themis/agent/internal/mcp.mcpListenerDenialWriter" {
 						report(node, "listener delivery bypasses admission adapter")
 					}
 				}
 				if pkg == "net/http" && object.Name() == "Error" && name == "RunHTTPListenerProxy" {
-					if typ := info.TypeOf(node.Args[0]); typ == nil || typ.String() != "*github.com/Prismaedge/Atlas/agent/internal/mcp.mcpListenerDenialWriter" {
+					if typ := info.TypeOf(node.Args[0]); typ == nil || typ.String() != "*github.com/Prismaedge/Themis/agent/internal/mcp.mcpListenerDenialWriter" {
 						report(node, "listener error bypasses admission adapter")
 					}
 				}
 
-				if pkg == "github.com/Prismaedge/Atlas/agent/internal/audit" && slices.Contains([]string{"LogBlocked", "LogBlockedDetail", "LogMCPBlocked"}, object.Name()) && name != "finishMCPDenial" {
+				if pkg == "github.com/Prismaedge/Themis/agent/internal/audit" && slices.Contains([]string{"LogBlocked", "LogBlockedDetail", "LogMCPBlocked"}, object.Name()) && name != "finishMCPDenial" {
 					report(node, "canonical MCP block emission bypasses finalizer")
 				}
 				if object.Name() == "WriteMessage" && !denialFile {
@@ -267,11 +267,11 @@ func denialSourceViolations(file *ast.File, info *types.Info, fset *token.FileSe
 					break
 				}
 				switch types.Unalias(typ).String() {
-				case "github.com/Prismaedge/Atlas/agent/internal/mcp.mcpDenial", "github.com/Prismaedge/Atlas/agent/internal/mcp.mcpTerminalDecision":
+				case "github.com/Prismaedge/Themis/agent/internal/mcp.mcpDenial", "github.com/Prismaedge/Themis/agent/internal/mcp.mcpTerminalDecision":
 					if !denialFile {
 						report(node, "terminal identity constructed outside denial adapters")
 					}
-				case "github.com/Prismaedge/Atlas/agent/internal/mcp.mcpDenialAudit":
+				case "github.com/Prismaedge/Themis/agent/internal/mcp.mcpDenialAudit":
 					if len(node.Elts) > 0 && !slices.Contains([]string{"denial.go", "audit.go"}, filepath.Base(fset.Position(fn.Pos()).Filename)) {
 						report(node, "descriptor constructed outside kind-specific classifier")
 					}
@@ -351,7 +351,7 @@ func loadDenialSource(t *testing.T, tags string, platform ...string) denialSourc
 			t.Fatal(err)
 		}
 		exports[pkg.ImportPath] = pkg.Export
-		if pkg.ImportPath == "github.com/Prismaedge/Atlas/agent/internal/mcp" {
+		if pkg.ImportPath == "github.com/Prismaedge/Themis/agent/internal/mcp" {
 			source.Dir, source.GoFiles, source.ImportPath = pkg.Dir, pkg.GoFiles, pkg.ImportPath
 		}
 	}
@@ -395,14 +395,14 @@ func TestMCPDenialSourceContract(t *testing.T) {
 // Aliasing both the import and receiver type must not evade the source guard.
 func TestMCPDenialSourceContractRejectsAliasedLogger(t *testing.T) {
 	pkg := loadDenialSource(t, "")
-	auditPackage, err := pkg.imports.Import("github.com/Prismaedge/Atlas/agent/internal/audit")
+	auditPackage, err := pkg.imports.Import("github.com/Prismaedge/Themis/agent/internal/audit")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, source := range []string{
-		`package mcp; import a "github.com/Prismaedge/Atlas/agent/internal/audit"; func bypass(l *a.Logger, c a.LogContext) { l.LogBlocked(c,"mcp_input_dlp","test") }`,
-		`package mcp; import a "github.com/Prismaedge/Atlas/agent/internal/audit"; func bypass(l *a.Logger, c a.LogContext) { f:=l.LogBlocked; f(c,"mcp_input_dlp","test") }`,
-		`package mcp; import renamed "github.com/Prismaedge/Atlas/agent/internal/audit"; type alias = renamed.Logger; func bypass(l *alias, c renamed.LogContext) { l.LogMCPBlocked(c,"mcp_input_dlp","test",renamed.BlockDetail{}) }`,
+		`package mcp; import a "github.com/Prismaedge/Themis/agent/internal/audit"; func bypass(l *a.Logger, c a.LogContext) { l.LogBlocked(c,"mcp_input_dlp","test") }`,
+		`package mcp; import a "github.com/Prismaedge/Themis/agent/internal/audit"; func bypass(l *a.Logger, c a.LogContext) { f:=l.LogBlocked; f(c,"mcp_input_dlp","test") }`,
+		`package mcp; import renamed "github.com/Prismaedge/Themis/agent/internal/audit"; type alias = renamed.Logger; func bypass(l *alias, c renamed.LogContext) { l.LogMCPBlocked(c,"mcp_input_dlp","test",renamed.BlockDetail{}) }`,
 	} {
 		fset := token.NewFileSet()
 		file, err := parser.ParseFile(fset, "bypass.go", source, 0)
@@ -411,7 +411,7 @@ func TestMCPDenialSourceContractRejectsAliasedLogger(t *testing.T) {
 		}
 		info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Uses: map[*ast.Ident]types.Object{}, Defs: map[*ast.Ident]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}}
 		checker := types.Config{Importer: denialTestImporter{pkg: auditPackage}}
-		if _, err := checker.Check("github.com/Prismaedge/Atlas/agent/internal/mcp", fset, []*ast.File{file}, info); err != nil {
+		if _, err := checker.Check("github.com/Prismaedge/Themis/agent/internal/mcp", fset, []*ast.File{file}, info); err != nil {
 			t.Fatal(err)
 		}
 		if len(denialSourceViolations(file, info, fset)) == 0 {
@@ -427,9 +427,9 @@ func (i denialTestImporter) Import(string) (*types.Package, error) { return i.pk
 func TestMCPDenialSourceContractRejectsDirectWire(t *testing.T) {
 	pkg := loadDenialSource(t, "")
 	for _, source := range []string{
-		`package mcp; import renamed "github.com/Prismaedge/Atlas/agent/internal/mcp/transport"; func bypass(w renamed.MessageWriter) error { return w.WriteMessage([]byte("denied")) }`,
-		`package mcp; import renamed "github.com/Prismaedge/Atlas/agent/internal/mcp/transport"; type alias=renamed.MessageWriter; func bypass(w alias) error { return w.WriteMessage([]byte("denied")) }`,
-		`package mcp; import renamed "github.com/Prismaedge/Atlas/agent/internal/mcp/transport"; func bypass(w renamed.MessageWriter) error { send := w.WriteMessage; return send([]byte("denied")) }`,
+		`package mcp; import renamed "github.com/Prismaedge/Themis/agent/internal/mcp/transport"; func bypass(w renamed.MessageWriter) error { return w.WriteMessage([]byte("denied")) }`,
+		`package mcp; import renamed "github.com/Prismaedge/Themis/agent/internal/mcp/transport"; type alias=renamed.MessageWriter; func bypass(w alias) error { return w.WriteMessage([]byte("denied")) }`,
+		`package mcp; import renamed "github.com/Prismaedge/Themis/agent/internal/mcp/transport"; func bypass(w renamed.MessageWriter) error { send := w.WriteMessage; return send([]byte("denied")) }`,
 	} {
 		fset := token.NewFileSet()
 		file, err := parser.ParseFile(fset, "bypass.go", source, 0)
@@ -438,7 +438,7 @@ func TestMCPDenialSourceContractRejectsDirectWire(t *testing.T) {
 		}
 		info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Uses: map[*ast.Ident]types.Object{}, Defs: map[*ast.Ident]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}}
 		checker := types.Config{Importer: pkg.imports}
-		if _, err := checker.Check("github.com/Prismaedge/Atlas/agent/internal/mcp", fset, []*ast.File{file}, info); err != nil {
+		if _, err := checker.Check("github.com/Prismaedge/Themis/agent/internal/mcp", fset, []*ast.File{file}, info); err != nil {
 			t.Fatal(err)
 		}
 		if len(denialSourceViolations(file, info, fset)) == 0 {
@@ -474,7 +474,7 @@ func TestMCPDenialSourceContractRejectsHandoffAndListenerBypass(t *testing.T) {
 			}
 			info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Uses: map[*ast.Ident]types.Object{}, Defs: map[*ast.Ident]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}}
 			checker := types.Config{Importer: pkg.imports}
-			if _, err := checker.Check("github.com/Prismaedge/Atlas/agent/internal/mcp", fset, []*ast.File{file}, info); err != nil {
+			if _, err := checker.Check("github.com/Prismaedge/Themis/agent/internal/mcp", fset, []*ast.File{file}, info); err != nil {
 				t.Fatal(err)
 			}
 			if len(denialSourceViolations(file, info, fset)) == 0 {

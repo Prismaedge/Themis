@@ -7,8 +7,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
 
 // IsBlankInjectionView uses the wording checker's matching normalization to

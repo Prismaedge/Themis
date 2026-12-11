@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/session"
+	"github.com/Prismaedge/Themis/agent/internal/session"
 )
 
 // fullyPopulatedActionRecordV1 sets every signed field, including the nested

@@ -10,10 +10,10 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/aggregate"
-	contractcompile "github.com/Prismaedge/Atlas/agent/internal/contract/inference/compile"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/aggregate"
+	contractcompile "github.com/Prismaedge/Themis/agent/internal/contract/inference/compile"
 )
 
 func reviewCmd() *cobra.Command {

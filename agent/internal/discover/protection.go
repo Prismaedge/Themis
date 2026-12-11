@@ -3,7 +3,7 @@
 
 package discover
 
-import "github.com/Prismaedge/Atlas/agent/internal/mcpwrap"
+import "github.com/Prismaedge/Themis/agent/internal/mcpwrap"
 
 // Evidence distinguishes a verified wrapper from a verified client launch.
 // Unverified executable identities also explain whether the operator needs to

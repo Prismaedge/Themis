@@ -8,7 +8,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // TestIsInfrastructureError covers the classifier for every defined

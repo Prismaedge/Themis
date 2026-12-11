@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidence/completeness"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/evidence/completeness"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
 )
 
 // Scorecard state constants. There is intentionally no aggregate

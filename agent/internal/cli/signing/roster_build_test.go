@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // rosterBuildFixture seeds a working root + activation + compile key triple

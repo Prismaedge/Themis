@@ -14,7 +14,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // ReceiptVersion is the current receipt envelope schema version.

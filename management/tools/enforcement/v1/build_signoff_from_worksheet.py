@@ -70,7 +70,7 @@ def main():
         })
     candidate = {
         "signoff_id": args.signoff_id,
-        "schema_version": "atlas-holdout-signoff-v1",
+        "schema_version": "themis-holdout-signoff-v1",
         "plan_version": "1.0.0",
         "corpus_version": "1.0.0",
         "target_case_set_version": args.target_case_set_version,

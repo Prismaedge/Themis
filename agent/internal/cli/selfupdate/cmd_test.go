@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	releasetrust "github.com/Prismaedge/Atlas/agent/internal/release"
+	releasetrust "github.com/Prismaedge/Themis/agent/internal/release"
 )
 
 func TestCmd_Construction(t *testing.T) {

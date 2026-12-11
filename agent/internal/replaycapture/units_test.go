@@ -12,11 +12,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
-	auditpacket "github.com/Prismaedge/Atlas/agent/sdk/audit-packet"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
+	auditpacket "github.com/Prismaedge/Themis/agent/sdk/audit-packet"
 )
 
 func TestAddVerdict_AllBuckets(t *testing.T) {

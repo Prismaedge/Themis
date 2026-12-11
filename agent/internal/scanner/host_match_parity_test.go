@@ -6,8 +6,8 @@ package scanner
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
 )
 
 // Validation approves a host pattern by NORMALIZING it; these lists then store

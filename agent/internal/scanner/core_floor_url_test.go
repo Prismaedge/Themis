@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // TestScanURLCoreFloor pins the standalone core floor check: it finds a core

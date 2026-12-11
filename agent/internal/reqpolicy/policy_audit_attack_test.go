@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 func attackMatcher(t *testing.T, parse, opaque string, rules ...config.RequestPolicyRule) *Matcher {

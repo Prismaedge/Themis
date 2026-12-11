@@ -6,8 +6,8 @@ package runtime
 import (
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtimeconfig"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtimeconfig"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // emitResolveInfoLogs writes the operator-facing notices that correspond

@@ -8,7 +8,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/Prismaedge/Atlas/agent/internal/digestorigin"
+	"github.com/Prismaedge/Themis/agent/internal/digestorigin"
 )
 
 // ExecutionProof binds the kernel result to the exact invocation whose helper

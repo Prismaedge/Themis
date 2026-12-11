@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground/livechat"
+	"github.com/Prismaedge/Themis/agent/internal/playground/livechat"
 )
 
 func TestReleaseDestroyDeadlineRetainsCapacityAndRetries(t *testing.T) {

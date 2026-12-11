@@ -13,10 +13,10 @@ import (
 	"io"
 	"reflect"
 
-	"github.com/Prismaedge/Atlas/agent/internal/ael"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/ael"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // VerifyGroupShardHead derives a close head from one complete on-disk shard.

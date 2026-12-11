@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emitformat"
+	"github.com/Prismaedge/Themis/agent/internal/emitformat"
 )
 
 const (

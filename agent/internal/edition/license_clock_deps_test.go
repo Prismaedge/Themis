@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	clockHookPkg     = "github.com/Prismaedge/Atlas/agent/internal/edition/internal/clockhook"
-	licenseClockTest = "github.com/Prismaedge/Atlas/agent/internal/edition/licenseclocktest"
-	editionPkg       = "github.com/Prismaedge/Atlas/agent/internal/edition"
+	clockHookPkg     = "github.com/Prismaedge/Themis/agent/internal/edition/internal/clockhook"
+	licenseClockTest = "github.com/Prismaedge/Themis/agent/internal/edition/licenseclocktest"
+	editionPkg       = "github.com/Prismaedge/Themis/agent/internal/edition"
 )
 
 // guardedGOOS are the release targets; file-level GOOS constraints can add

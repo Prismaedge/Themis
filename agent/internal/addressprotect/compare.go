@@ -6,7 +6,7 @@ package addressprotect
 import (
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Verdict represents the result of comparing a detected address against the allowlist.

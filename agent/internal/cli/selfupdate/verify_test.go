@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	releasetrust "github.com/Prismaedge/Atlas/agent/internal/release"
+	releasetrust "github.com/Prismaedge/Themis/agent/internal/release"
 )
 
 func TestRunCommand_ReleaseKeyringRefusal(t *testing.T) {

@@ -6,8 +6,8 @@ package proxy
 import (
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
 )
 
 // receiptReasonExemptOverCapUnscanned is the outcome-receipt close reason for a

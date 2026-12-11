@@ -1,13 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "urn:prismaedge:atlas:holdout-review-signoff:v1",
-  "title": "Atlas holdout review signoff v1",
+  "$id": "urn:prismaedge:themis:holdout-review-signoff:v1",
+  "title": "Themis holdout review signoff v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["signoff_id", "schema_version", "plan_version", "corpus_version", "target_case_set_version", "decision", "execution_authorized", "reviewed_holdout_sha256", "reviewed_case_ids", "independent_case_ids", "reviewers", "language_reviews", "signed_at"],
   "properties": {
     "signoff_id": {"type": "string", "pattern": "^review-[a-z0-9-]{3,80}$"},
-    "schema_version": {"const": "atlas-holdout-signoff-v1"},
+    "schema_version": {"const": "themis-holdout-signoff-v1"},
     "plan_version": {"const": "1.0.0"},
     "corpus_version": {"const": "1.0.0"},
     "target_case_set_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},

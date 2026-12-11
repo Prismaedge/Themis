@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/session"
+	"github.com/Prismaedge/Themis/agent/internal/cli/session"
 )
 
 // The admin CLI (internal/cli/session, checkConfigPerms) refuses a config file

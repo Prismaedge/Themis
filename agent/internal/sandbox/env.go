@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envcontrol"
+	"github.com/Prismaedge/Themis/agent/internal/envcontrol"
 )
 
 const syntheticPath = "/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin"

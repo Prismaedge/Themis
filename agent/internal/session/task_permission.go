@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/hitl"
+	"github.com/Prismaedge/Themis/agent/internal/hitl"
 )
 
 const (

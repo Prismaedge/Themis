@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/reqpolicy"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/reqpolicy"
 )
 
 // A malformed wildcard in a block rule is a FAIL-OPEN, and validator-level

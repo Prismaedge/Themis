@@ -8,7 +8,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sigv4scope"
+	"github.com/Prismaedge/Themis/agent/internal/sigv4scope"
 )
 
 // A classPattern associates a secret class with a compiled regex that

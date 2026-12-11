@@ -16,7 +16,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/localservice"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/localservice"
 )
 
 // Schemes an mcp_identities entry may match.

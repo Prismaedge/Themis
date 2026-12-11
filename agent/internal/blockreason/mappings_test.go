@@ -6,7 +6,7 @@ package blockreason_test
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
 )
 
 // TestSeverityFor_FullVocabulary pins the Reason -> Severity table for every

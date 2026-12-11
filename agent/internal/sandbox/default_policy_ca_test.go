@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/guard"
+	"github.com/Prismaedge/Themis/agent/internal/guard"
 )
 
 // The default sandbox grants /etc/ssl/ and /etc/pki/ as directories, which

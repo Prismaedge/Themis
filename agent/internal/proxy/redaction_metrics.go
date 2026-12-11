@@ -4,8 +4,8 @@
 package proxy
 
 import (
-	"github.com/Prismaedge/Atlas/agent/internal/metrics"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/metrics"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 func recordBodyRedactionMetrics(m *metrics.Metrics, transport, agent string, report *redact.Report) {

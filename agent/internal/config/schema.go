@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emitformat"
-	"github.com/Prismaedge/Atlas/agent/internal/extract"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/emitformat"
+	"github.com/Prismaedge/Themis/agent/internal/extract"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // Mode constants for Pipelock operating modes.
@@ -443,7 +443,7 @@ type Config struct {
 	Version                  int                     `yaml:"version"`
 	Mode                     string                  `yaml:"mode"`           // strict, balanced, audit
 	Enforce                  *bool                   `yaml:"enforce"`        // nil = true (default); false = detect & log without blocking
-	ObserveCore              bool                    `yaml:"-" json:"-"`     // Atlas runtime-only: observe completed core findings without disabling scans or fail-closed inspection errors
+	ObserveCore              bool                    `yaml:"-" json:"-"`     // Themis runtime-only: observe completed core findings without disabling scans or fail-closed inspection errors
 	ExplainBlocks            *bool                   `yaml:"explain_blocks"` // nil = false (default); true = include hints in block responses
 	APIAllowlist             []string                `yaml:"api_allowlist"`
 	Suppress                 []SuppressEntry         `yaml:"suppress"`

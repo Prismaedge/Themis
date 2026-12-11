@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	testModulePath    = "github.com/Prismaedge/Atlas/agent"
+	testModulePath    = "github.com/Prismaedge/Themis/agent"
 	testModuleDigest  = "sha256:abc123"
 	testModulePath2   = "golang.org/x/crypto"
 	testModuleDigest2 = "sha256:def456"

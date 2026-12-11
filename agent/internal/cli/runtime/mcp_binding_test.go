@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
 )
 
 func fakeLookup(env map[string]string) func(string) (string, bool) {

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/aggregate"
-	"github.com/Prismaedge/Atlas/agent/internal/contract/inference/emit"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/aggregate"
+	"github.com/Prismaedge/Themis/agent/internal/contract/inference/emit"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 type testSigner struct {

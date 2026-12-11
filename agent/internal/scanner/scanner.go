@@ -30,18 +30,18 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Prismaedge/Atlas/agent/internal/checker/selection"
+	"github.com/Prismaedge/Themis/agent/internal/checker/selection"
 
 	"golang.org/x/net/idna"
 	"golang.org/x/net/publicsuffix"
 
-	"github.com/Prismaedge/Atlas/agent/internal/addressprotect"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonnumber"
-	"github.com/Prismaedge/Atlas/agent/internal/normalize"
-	"github.com/Prismaedge/Atlas/agent/internal/reqpolicy"
-	"github.com/Prismaedge/Atlas/agent/internal/seedprotect"
+	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
+	"github.com/Prismaedge/Themis/agent/internal/normalize"
+	"github.com/Prismaedge/Themis/agent/internal/reqpolicy"
+	"github.com/Prismaedge/Themis/agent/internal/seedprotect"
 )
 
 // Scanner label constants. These values flow into Prometheus metrics

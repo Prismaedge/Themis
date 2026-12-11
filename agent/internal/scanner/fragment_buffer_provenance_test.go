@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/identitykey"
+	"github.com/Prismaedge/Themis/agent/internal/identitykey"
 )
 
 func appendFragmentWithSource(t *testing.T, fb *FragmentBuffer, owner identitykey.CEEIdentity, stream identitykey.CEEStream, source, payload []byte, sc *Scanner) []DLPMatch {

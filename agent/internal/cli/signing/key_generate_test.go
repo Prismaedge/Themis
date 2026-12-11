@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestKeyGenerate_WritesValidKeyFile(t *testing.T) {

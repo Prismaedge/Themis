@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/aarp"
-	"github.com/Prismaedge/Atlas/agent/internal/jcs"
+	"github.com/Prismaedge/Themis/agent/internal/aarp"
+	"github.com/Prismaedge/Themis/agent/internal/jcs"
 	"golang.org/x/text/unicode/norm"
 )
 

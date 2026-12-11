@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/diag"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cli/diag"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // Trust-gap regression tests for the schema-v2 evidence-integrity contract.

@@ -1,8 +1,8 @@
-# Atlas architecture
+# Themis architecture
 
 ## Design goal
 
-Atlas uses one deep inspection module rather than exposing separate scanner, attribution, session, redaction, and evidence steps to every caller. Callers submit a mediated flow and receive one final decision.
+Themis uses one deep inspection module rather than exposing separate scanner, attribution, session, redaction, and evidence steps to every caller. Callers submit a mediated flow and receive one final decision.
 
 ```text
 Browser / installed AI application / MCP client
@@ -10,7 +10,7 @@ Browser / installed AI application / MCP client
              configured mediation
                     |
         +-----------v------------+
-        | Atlas Engine.Inspect   |
+        | Themis Engine.Inspect   |
         |                        |
         | validate + attribute   |
         | Pipelock URL/DLP/rules |
@@ -23,7 +23,7 @@ Browser / installed AI application / MCP client
                     |
        +------------+-------------+
        |                          |
- AI Firewall                 Atlas Management
+ AI Firewall                 Themis Management
                                + Dashboard and Shadow AI
                                + Incidents and policies
                                + Endpoints and conversations
@@ -32,23 +32,23 @@ Browser / installed AI application / MCP client
 ## Public inspection boundary
 
 ```go
-engine, err := atlas.NewEngine(atlas.Options{
+engine, err := themis.NewEngine(themis.Options{
     Mode: "balanced",
-    RulesDir: `C:\ProgramData\Atlas\rules\published`,
-    Analyzers: []atlas.Analyzer{presidio, guardrail},
-    Sinks: []atlas.EvidenceSink{firewall, management},
+    RulesDir: `C:\ProgramData\Themis\rules\published`,
+    Analyzers: []themis.Analyzer{presidio, guardrail},
+    Sinks: []themis.EvidenceSink{firewall, management},
     FailClosed: true,
 })
 if err != nil { /* handle startup failure */ }
 defer engine.Close()
 
-decision, err := engine.Inspect(ctx, atlas.Flow{
+decision, err := engine.Inspect(ctx, themis.Flow{
     SessionID: "optional-stable-session",
-    Transport: atlas.TransportHTTP,
-    Direction: atlas.DirectionOutbound,
+    Transport: themis.TransportHTTP,
+    Direction: themis.DirectionOutbound,
     URL: "https://api.deepseek.com/v1/chat/completions",
     Text: submittedText,
-    Peer: atlas.LocalPeer{ProcessID: pid},
+    Peer: themis.LocalPeer{ProcessID: pid},
 })
 ```
 
@@ -80,4 +80,4 @@ The current management tier is a local foundation. Production deployment still r
 
 ## Known integration boundary
 
-`atlas-agent serve` exposes the unified inspection boundary. `atlas-agent run` and `atlas-agent mcp` expose Pipelock mediation. A future connector should forward each mediated protocol flow into `Engine.Inspect` and enforce the returned verdict without duplicating session or scanner logic. Until that connector is complete, do not describe the standalone proxy commands as exporting Atlas-attributed evidence or applying Presidio/Guardrail decisions.
+`themis-agent serve` exposes the unified inspection boundary. `themis-agent run` and `themis-agent mcp` expose Pipelock mediation. A future connector should forward each mediated protocol flow into `Engine.Inspect` and enforce the returned verdict without duplicating session or scanner logic. Until that connector is complete, do not describe the standalone proxy commands as exporting Themis-attributed evidence or applying Presidio/Guardrail decisions.

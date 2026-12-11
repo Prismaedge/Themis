@@ -13,7 +13,7 @@ import (
 
 	"github.com/getsentry/sentry-go"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 const (
@@ -239,8 +239,8 @@ func TestScrubEvent_AllowlistPayloadShape(t *testing.T) {
 				Stacktrace: &sentry.Stacktrace{
 					Frames: []sentry.Frame{
 						{
-							Function:    "github.com/Prismaedge/Atlas/agent/internal/cli/runtime.runProxy",
-							Module:      "github.com/Prismaedge/Atlas/agent/internal/cli/runtime",
+							Function:    "github.com/Prismaedge/Themis/agent/internal/cli/runtime.runProxy",
+							Module:      "github.com/Prismaedge/Themis/agent/internal/cli/runtime",
 							Filename:    "/home/developer/project/internal/cli/runtime/mcp.go",
 							AbsPath:     "/home/developer/project/internal/cli/runtime/mcp.go",
 							Lineno:      1115,

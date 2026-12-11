@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // rosterRef captures the two ways a deployment pins its trust roots: a roster

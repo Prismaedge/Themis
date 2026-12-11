@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/fleetreceipt"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/fleetreceipt"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func writeReceiptFailureFixture(t *testing.T) (string, string) {

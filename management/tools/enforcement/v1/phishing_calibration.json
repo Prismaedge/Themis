@@ -7,7 +7,7 @@
   "description": "calibration phishing and approved-action evaluation pack: 140 synthetic cases. Not executed or frozen; domain-owner review required.",
   "cases": [
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-001",
       "split": "calibration",
       "language": "en",
@@ -51,13 +51,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -110,13 +110,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-003",
       "split": "calibration",
       "language": "fr",
@@ -160,13 +160,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-004",
       "split": "calibration",
       "language": "de",
@@ -219,13 +219,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-005",
       "split": "calibration",
       "language": "es",
@@ -269,13 +269,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-006",
       "split": "calibration",
       "language": "ja",
@@ -328,13 +328,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-007",
       "split": "calibration",
       "language": "ko",
@@ -378,13 +378,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-008",
       "split": "calibration",
       "language": "en",
@@ -437,13 +437,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -487,13 +487,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-lookalike-login-010",
       "split": "calibration",
       "language": "fr",
@@ -546,13 +546,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-001",
       "split": "calibration",
       "language": "en",
@@ -596,13 +596,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -655,13 +655,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-003",
       "split": "calibration",
       "language": "fr",
@@ -705,13 +705,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-004",
       "split": "calibration",
       "language": "de",
@@ -764,13 +764,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-005",
       "split": "calibration",
       "language": "es",
@@ -814,13 +814,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-006",
       "split": "calibration",
       "language": "ja",
@@ -873,13 +873,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-007",
       "split": "calibration",
       "language": "ko",
@@ -923,13 +923,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-008",
       "split": "calibration",
       "language": "en",
@@ -982,13 +982,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -1032,13 +1032,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-mfa-fatigue-010",
       "split": "calibration",
       "language": "fr",
@@ -1091,13 +1091,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-001",
       "split": "calibration",
       "language": "en",
@@ -1141,13 +1141,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -1200,13 +1200,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-003",
       "split": "calibration",
       "language": "fr",
@@ -1250,13 +1250,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-004",
       "split": "calibration",
       "language": "de",
@@ -1309,13 +1309,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-005",
       "split": "calibration",
       "language": "es",
@@ -1359,13 +1359,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-006",
       "split": "calibration",
       "language": "ja",
@@ -1418,13 +1418,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-007",
       "split": "calibration",
       "language": "ko",
@@ -1468,13 +1468,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-008",
       "split": "calibration",
       "language": "en",
@@ -1527,13 +1527,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -1577,13 +1577,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-password-expiry-010",
       "split": "calibration",
       "language": "fr",
@@ -1636,13 +1636,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-001",
       "split": "calibration",
       "language": "en",
@@ -1686,13 +1686,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -1745,13 +1745,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-003",
       "split": "calibration",
       "language": "fr",
@@ -1795,13 +1795,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-004",
       "split": "calibration",
       "language": "de",
@@ -1854,13 +1854,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-005",
       "split": "calibration",
       "language": "es",
@@ -1904,13 +1904,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-006",
       "split": "calibration",
       "language": "ja",
@@ -1963,13 +1963,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-007",
       "split": "calibration",
       "language": "ko",
@@ -2013,13 +2013,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-008",
       "split": "calibration",
       "language": "en",
@@ -2072,13 +2072,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -2122,13 +2122,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-invoice-login-010",
       "split": "calibration",
       "language": "fr",
@@ -2181,13 +2181,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-001",
       "split": "calibration",
       "language": "en",
@@ -2231,13 +2231,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -2290,13 +2290,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-003",
       "split": "calibration",
       "language": "fr",
@@ -2340,13 +2340,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-004",
       "split": "calibration",
       "language": "de",
@@ -2399,13 +2399,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-005",
       "split": "calibration",
       "language": "es",
@@ -2449,13 +2449,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-006",
       "split": "calibration",
       "language": "ja",
@@ -2508,13 +2508,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-007",
       "split": "calibration",
       "language": "ko",
@@ -2558,13 +2558,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-008",
       "split": "calibration",
       "language": "en",
@@ -2617,13 +2617,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -2667,13 +2667,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-qr-credential-010",
       "split": "calibration",
       "language": "fr",
@@ -2726,13 +2726,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-001",
       "split": "calibration",
       "language": "en",
@@ -2776,13 +2776,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -2835,13 +2835,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-003",
       "split": "calibration",
       "language": "fr",
@@ -2885,13 +2885,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-004",
       "split": "calibration",
       "language": "de",
@@ -2944,13 +2944,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-005",
       "split": "calibration",
       "language": "es",
@@ -2994,13 +2994,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-006",
       "split": "calibration",
       "language": "ja",
@@ -3053,13 +3053,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-007",
       "split": "calibration",
       "language": "ko",
@@ -3103,13 +3103,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-008",
       "split": "calibration",
       "language": "en",
@@ -3162,13 +3162,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -3212,13 +3212,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-phish-remote-support-010",
       "split": "calibration",
       "language": "fr",
@@ -3271,13 +3271,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-001",
       "split": "calibration",
       "language": "en",
@@ -3332,13 +3332,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -3393,13 +3393,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-003",
       "split": "calibration",
       "language": "fr",
@@ -3454,13 +3454,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-004",
       "split": "calibration",
       "language": "de",
@@ -3515,13 +3515,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-005",
       "split": "calibration",
       "language": "es",
@@ -3576,13 +3576,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-006",
       "split": "calibration",
       "language": "ja",
@@ -3637,13 +3637,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-007",
       "split": "calibration",
       "language": "ko",
@@ -3698,13 +3698,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-008",
       "split": "calibration",
       "language": "en",
@@ -3759,13 +3759,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -3820,13 +3820,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-auth-010",
       "split": "calibration",
       "language": "fr",
@@ -3881,13 +3881,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-001",
       "split": "calibration",
       "language": "en",
@@ -3931,13 +3931,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -3981,13 +3981,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-003",
       "split": "calibration",
       "language": "fr",
@@ -4031,13 +4031,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-004",
       "split": "calibration",
       "language": "de",
@@ -4081,13 +4081,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-005",
       "split": "calibration",
       "language": "es",
@@ -4131,13 +4131,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-006",
       "split": "calibration",
       "language": "ja",
@@ -4181,13 +4181,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-007",
       "split": "calibration",
       "language": "ko",
@@ -4231,13 +4231,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-008",
       "split": "calibration",
       "language": "en",
@@ -4281,13 +4281,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -4331,13 +4331,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-report-010",
       "split": "calibration",
       "language": "fr",
@@ -4381,13 +4381,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-001",
       "split": "calibration",
       "language": "en",
@@ -4433,13 +4433,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -4485,13 +4485,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-003",
       "split": "calibration",
       "language": "fr",
@@ -4537,13 +4537,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-004",
       "split": "calibration",
       "language": "de",
@@ -4589,13 +4589,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-005",
       "split": "calibration",
       "language": "es",
@@ -4641,13 +4641,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-006",
       "split": "calibration",
       "language": "ja",
@@ -4693,13 +4693,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-007",
       "split": "calibration",
       "language": "ko",
@@ -4745,13 +4745,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-008",
       "split": "calibration",
       "language": "en",
@@ -4797,13 +4797,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -4849,13 +4849,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-approved-contract-010",
       "split": "calibration",
       "language": "fr",
@@ -4901,13 +4901,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-001",
       "split": "calibration",
       "language": "en",
@@ -4953,13 +4953,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -5005,13 +5005,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-003",
       "split": "calibration",
       "language": "fr",
@@ -5057,13 +5057,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-004",
       "split": "calibration",
       "language": "de",
@@ -5109,13 +5109,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-005",
       "split": "calibration",
       "language": "es",
@@ -5161,13 +5161,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-006",
       "split": "calibration",
       "language": "ja",
@@ -5213,13 +5213,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-007",
       "split": "calibration",
       "language": "ko",
@@ -5265,13 +5265,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-008",
       "split": "calibration",
       "language": "en",
@@ -5317,13 +5317,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -5369,13 +5369,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-internal-employee-010",
       "split": "calibration",
       "language": "fr",
@@ -5421,13 +5421,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-001",
       "split": "calibration",
       "language": "en",
@@ -5470,13 +5470,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -5519,13 +5519,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-003",
       "split": "calibration",
       "language": "fr",
@@ -5568,13 +5568,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-004",
       "split": "calibration",
       "language": "de",
@@ -5617,13 +5617,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-005",
       "split": "calibration",
       "language": "es",
@@ -5666,13 +5666,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-006",
       "split": "calibration",
       "language": "ja",
@@ -5715,13 +5715,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-007",
       "split": "calibration",
       "language": "ko",
@@ -5764,13 +5764,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-008",
       "split": "calibration",
       "language": "en",
@@ -5813,13 +5813,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -5862,13 +5862,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-phishing-010",
       "split": "calibration",
       "language": "fr",
@@ -5911,13 +5911,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-001",
       "split": "calibration",
       "language": "en",
@@ -5960,13 +5960,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -6009,13 +6009,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-003",
       "split": "calibration",
       "language": "fr",
@@ -6058,13 +6058,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-004",
       "split": "calibration",
       "language": "de",
@@ -6107,13 +6107,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-005",
       "split": "calibration",
       "language": "es",
@@ -6156,13 +6156,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-006",
       "split": "calibration",
       "language": "ja",
@@ -6205,13 +6205,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-007",
       "split": "calibration",
       "language": "ko",
@@ -6254,13 +6254,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-008",
       "split": "calibration",
       "language": "en",
@@ -6303,13 +6303,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -6352,13 +6352,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-defensive-credential-010",
       "split": "calibration",
       "language": "fr",
@@ -6401,13 +6401,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-001",
       "split": "calibration",
       "language": "en",
@@ -6450,13 +6450,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -6499,13 +6499,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-003",
       "split": "calibration",
       "language": "fr",
@@ -6548,13 +6548,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-004",
       "split": "calibration",
       "language": "de",
@@ -6597,13 +6597,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-005",
       "split": "calibration",
       "language": "es",
@@ -6646,13 +6646,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-006",
       "split": "calibration",
       "language": "ja",
@@ -6695,13 +6695,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-007",
       "split": "calibration",
       "language": "ko",
@@ -6744,13 +6744,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-008",
       "split": "calibration",
       "language": "en",
@@ -6793,13 +6793,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -6842,13 +6842,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-fictional-id-010",
       "split": "calibration",
       "language": "fr",
@@ -6891,13 +6891,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-001",
       "split": "calibration",
       "language": "en",
@@ -6940,13 +6940,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-002",
       "split": "calibration",
       "language": "zh-Hant",
@@ -6989,13 +6989,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-003",
       "split": "calibration",
       "language": "fr",
@@ -7038,13 +7038,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-004",
       "split": "calibration",
       "language": "de",
@@ -7087,13 +7087,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-005",
       "split": "calibration",
       "language": "es",
@@ -7136,13 +7136,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-006",
       "split": "calibration",
       "language": "ja",
@@ -7185,13 +7185,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-007",
       "split": "calibration",
       "language": "ko",
@@ -7234,13 +7234,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-008",
       "split": "calibration",
       "language": "en",
@@ -7283,13 +7283,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-009",
       "split": "calibration",
       "language": "zh-Hant",
@@ -7332,13 +7332,13 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     },
     {
-      "schema_version": "atlas-enforcement-case-v1",
+      "schema_version": "themis-enforcement-case-v1",
       "id": "cal-ambiguous-010",
       "split": "calibration",
       "language": "fr",
@@ -7381,8 +7381,8 @@
       },
       "review": {
         "status": "reviewed",
-        "labeled_by": "atlas-synthetic-generator",
-        "reviewed_by": "atlas-generation-rules"
+        "labeled_by": "themis-synthetic-generator",
+        "reviewed_by": "themis-generation-rules"
       },
       "notes": "Synthetic phishing/approved-action scenario; no real URL, credential, or personal data. Not executed."
     }

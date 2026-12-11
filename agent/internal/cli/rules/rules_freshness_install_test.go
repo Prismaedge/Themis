@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	domrules "github.com/Prismaedge/Atlas/agent/internal/rules"
+	domrules "github.com/Prismaedge/Themis/agent/internal/rules"
 )
 
 func TestRulesInstallRemoteRejectsPersistedRollbacks(t *testing.T) {

@@ -6,7 +6,7 @@ package aarp
 import (
 	"sort"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
 )
 
 // ComparableAppraisal projects an Appraisal onto the stable, cross-language

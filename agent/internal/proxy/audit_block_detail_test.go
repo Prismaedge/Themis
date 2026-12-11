@@ -6,8 +6,8 @@ package proxy
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 func TestAuditDetailFromResult_MapsDNSInfrastructureError(t *testing.T) {

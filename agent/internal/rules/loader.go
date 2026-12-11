@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // Confidence ordering for filtering: high=3 > medium=2 > low=1.

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 func buildSessionBoundRotatedChain(t *testing.T, keys ...ed25519.PrivateKey) ([]Receipt, []int) {

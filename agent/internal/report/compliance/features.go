@@ -10,7 +10,7 @@ package compliance
 const (
 	frameworkOWASPMCPTop10     = "owasp_mcp_top_10"
 	frameworkOWASPAgenticTop10 = "owasp_agentic_top_10"
-	frameworkMITREATLAS        = "mitre_atlas"
+	frameworkMITRETHEMIS        = "mitre_themis"
 	frameworkEUAIAct           = "eu_ai_act"
 	frameworkNISTAIRMF         = "nist_ai_rmf"
 	frameworkHIPAASecurity     = "hipaa_security"

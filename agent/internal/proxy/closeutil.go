@@ -10,7 +10,7 @@ import (
 	"net"
 	"os"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
 )
 
 // safeClose calls Close on c and logs any error via the audit logger.

@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/dialfallback"
+	"github.com/Prismaedge/Themis/agent/internal/dialfallback"
 )
 
 func testItem() Item {

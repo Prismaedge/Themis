@@ -6,7 +6,7 @@ package diag
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // diagnose reports what the runtime would actually do. The runtime loads a

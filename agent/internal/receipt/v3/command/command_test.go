@@ -14,7 +14,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/receipt/v3"
+	"github.com/Prismaedge/Themis/agent/internal/receipt/v3"
 )
 
 const (

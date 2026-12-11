@@ -20,8 +20,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Prismaedge/Atlas/agent/internal/launchcontract"
-	"github.com/Prismaedge/Atlas/agent/internal/processexec"
+	"github.com/Prismaedge/Themis/agent/internal/launchcontract"
+	"github.com/Prismaedge/Themis/agent/internal/processexec"
 )
 
 // RunInit is the entry point for the MCP sandbox-init child process.

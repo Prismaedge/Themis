@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
-	scannerpkg "github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
+	scannerpkg "github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 type contentFieldMode int

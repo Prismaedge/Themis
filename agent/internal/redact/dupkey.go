@@ -7,7 +7,7 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // checkNoDuplicateKeys is the package-internal wrapper used by RewriteJSON.

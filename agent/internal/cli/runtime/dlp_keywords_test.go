@@ -6,8 +6,8 @@ package runtime
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/proxy"
 )
 
 func TestDLPKeywordsReloadRestrictions(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // The encoded-value decoders drop bytes outside their alphabet, so a '#'

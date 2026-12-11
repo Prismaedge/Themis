@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/jsonrpc"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/jsonrpc"
 )
 
 // gitBuiltins is the output of `git --list-cmds=builtins` from Git 2.56.0, the

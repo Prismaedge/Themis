@@ -1,6 +1,6 @@
-# Atlas Management
+# Themis Management
 
-Local management foundation for the Atlas Windows endpoint agent.
+Local management foundation for the Themis Windows endpoint agent.
 
 ## Run
 
@@ -25,7 +25,7 @@ The server seeds synthetic demonstration data on first run and persists subseque
 Start the agent with:
 
 ```powershell
-atlas-agent.exe serve --management-url http://127.0.0.1:8787/api/events
+themis-agent.exe serve --management-url http://127.0.0.1:8787/api/events
 ```
 
 The event contract is documented in `../docs/api.md`. Content is metadata-only by default.

@@ -18,14 +18,14 @@ import { createProductionStore } from './persistence.mjs'
 import { shouldReplaceIntent } from './intent_merge.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dataDir = process.env.ATLAS_DATA_DIR || path.join(root, 'data')
+const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
 const dataFile = path.join(dataDir, 'store.json')
 const distDir = path.join(root, 'dist')
-const downloadDir = process.env.ATLAS_DOWNLOAD_DIR || path.join(root, 'downloads')
-const port = Number(process.env.ATLAS_MANAGEMENT_PORT || 8787)
-const host = process.env.ATLAS_MANAGEMENT_HOST || '127.0.0.1'
-const allowedOrigin = process.env.ATLAS_ALLOWED_ORIGIN || ''
-const managementToken = process.env.ATLAS_MANAGEMENT_TOKEN || ''
+const downloadDir = process.env.THEMIS_DOWNLOAD_DIR || path.join(root, 'downloads')
+const port = Number(process.env.THEMIS_MANAGEMENT_PORT || 8787)
+const host = process.env.THEMIS_MANAGEMENT_HOST || '127.0.0.1'
+const allowedOrigin = process.env.THEMIS_ALLOWED_ORIGIN || ''
+const managementToken = process.env.THEMIS_MANAGEMENT_TOKEN || ''
 const eventsFile = path.join(dataDir, 'events.jsonl')
 const productionStore = createProductionStore()
 // Overview renders only the latest eight; keep the initial event window bounded.
@@ -50,18 +50,18 @@ function ensureUpdateKeys() {
     writeFileSync(privatePath, pair.privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 })
     writeFileSync(publicPath, pair.publicKey.export({ type: 'spki', format: 'pem' }), { mode: 0o644 })
   }
-  if (process.env.ATLAS_PUBLIC_KEY_DIR) {
-    mkdirSync(process.env.ATLAS_PUBLIC_KEY_DIR, { recursive: true })
-    writeFileSync(path.join(process.env.ATLAS_PUBLIC_KEY_DIR, 'agent-update-public.pem'), readFileSync(publicPath), { mode: 0o644 })
+  if (process.env.THEMIS_PUBLIC_KEY_DIR) {
+    mkdirSync(process.env.THEMIS_PUBLIC_KEY_DIR, { recursive: true })
+    writeFileSync(path.join(process.env.THEMIS_PUBLIC_KEY_DIR, 'agent-update-public.pem'), readFileSync(publicPath), { mode: 0o644 })
   }
   return { privateKeyPem: readFileSync(privatePath, 'utf8'), publicKeyPem: readFileSync(publicPath, 'utf8') }
 }
 const updateKeys = ensureUpdateKeys()
 
 function agentUpdateManifest() {
-  const relativeUrl = '/downloads/agent/atlas-agent.exe'
-  const binaryPath = path.join(downloadDir, 'agent', 'atlas-agent.exe')
-  const version = process.env.ATLAS_AGENT_VERSION || '0.1.10'
+  const relativeUrl = '/downloads/agent/themis-agent.exe'
+  const binaryPath = path.join(downloadDir, 'agent', 'themis-agent.exe')
+  const version = process.env.THEMIS_AGENT_VERSION || '0.1.10'
   const sha256 = createHash('sha256').update(readFileSync(binaryPath)).digest('hex')
   const payload = `${version}\n${relativeUrl}\n${sha256}`
   return {
@@ -97,7 +97,7 @@ const decision = (id, provider, verdict, kind, minutes, transport = 'http') => (
     id: `flow-${id}`, session_id: `session-${provider.toLowerCase().replaceAll(' ', '-')}-${Math.floor(id / 3)}`,
     verdict, transport, direction: 'outbound', created_at: iso(minutes),
     attribution: { provider, channel: id % 2 ? 'web_or_api' : 'installed_application', evidence: id % 2 ? 'destination' : 'process+destination', confidence: 0.98, shadow_ai: provider === 'DeepSeek' || provider === 'Kimi' },
-    findings: kind ? [{ source: kind === 'pii' ? 'presidio' : 'pipelock', kind, rule_id: kind === 'pii' ? 'PERSON' : `atlas-${kind}`, severity: 'high', action: verdict, description: 'Sensitive content detected; source text withheld' }] : [],
+    findings: kind ? [{ source: kind === 'pii' ? 'presidio' : 'pipelock', kind, rule_id: kind === 'pii' ? 'PERSON' : `themis-${kind}`, severity: 'high', action: verdict, description: 'Sensitive content detected; source text withheld' }] : [],
     coverage: { mediated: true, content_inspected: true },
   },
   redacted_text: kind ? 'Customer [PERSON] details were withheld from the AI provider.' : '',
@@ -123,10 +123,10 @@ const seed = () => ({
     { id: 'shadow-ai', name: 'Shadow AI discovery', category: 'Visibility', enabled: true, action: 'observe', scope: 'Unapproved providers', description: 'Attribute browser and installed AI application usage', updated_at: iso(60) },
   ],
   endpoints: [
-    { id: 'WIN11-A17', hostname: 'atlas-finance-17', user: 'Maya Chen', os: 'Windows 11 24H2', version: '0.1.0', status: 'online', coverage: 'HTTPS + MCP + WebSocket', last_seen: iso(1), policy: 'Balanced' },
-    { id: 'WIN11-B04', hostname: 'atlas-dev-04', user: 'Jon Bell', os: 'Windows 11 24H2', version: '0.1.0', status: 'online', coverage: 'HTTPS + MCP', last_seen: iso(3), policy: 'Strict' },
-    { id: 'WIN11-C22', hostname: 'atlas-sales-22', user: 'Aisha Khan', os: 'Windows 11 23H2', version: '0.1.0', status: 'degraded', coverage: 'HTTPS only', last_seen: iso(22), policy: 'Balanced' },
-    { id: 'WIN11-D09', hostname: 'atlas-ops-09', user: 'Theo Martin', os: 'Windows 11 24H2', version: '0.1.0', status: 'offline', coverage: 'No recent evidence', last_seen: iso(190), policy: 'Audit' },
+    { id: 'WIN11-A17', hostname: 'themis-finance-17', user: 'Maya Chen', os: 'Windows 11 24H2', version: '0.1.0', status: 'online', coverage: 'HTTPS + MCP + WebSocket', last_seen: iso(1), policy: 'Balanced' },
+    { id: 'WIN11-B04', hostname: 'themis-dev-04', user: 'Jon Bell', os: 'Windows 11 24H2', version: '0.1.0', status: 'online', coverage: 'HTTPS + MCP', last_seen: iso(3), policy: 'Strict' },
+    { id: 'WIN11-C22', hostname: 'themis-sales-22', user: 'Aisha Khan', os: 'Windows 11 23H2', version: '0.1.0', status: 'degraded', coverage: 'HTTPS only', last_seen: iso(22), policy: 'Balanced' },
+    { id: 'WIN11-D09', hostname: 'themis-ops-09', user: 'Theo Martin', os: 'Windows 11 24H2', version: '0.1.0', status: 'offline', coverage: 'No recent evidence', last_seen: iso(190), policy: 'Audit' },
   ],
 })
 
@@ -364,7 +364,7 @@ function bootstrap(store) {
     connection_profiles: ensureConnectionProfiles(store),
     endpoints: store.endpoints,
     sessions: withoutMessages(sessionHistory(store)),
-    gateway: { proxy_url: process.env.ATLAS_GATEWAY_PROXY || '', ca_download: '/api/gateway/ca', inspection: 'central' },
+    gateway: { proxy_url: process.env.THEMIS_GATEWAY_PROXY || '', ca_download: '/api/gateway/ca', inspection: 'central' },
     integrations: integrationStatus(store),
   }
   bootstrapCache = { revision: projectionRevision, value }
@@ -398,7 +398,7 @@ function authorized(req) {
   if (authorization.startsWith('Basic ')) {
     const decoded = Buffer.from(authorization.slice(6), 'base64').toString('utf8')
     const separator = decoded.indexOf(':')
-    return separator >= 0 && decoded.slice(0, separator) === 'atlas' && sameSecret(decoded.slice(separator + 1))
+    return separator >= 0 && decoded.slice(0, separator) === 'themis' && sameSecret(decoded.slice(separator + 1))
   }
   return false
 }
@@ -452,9 +452,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return }
   const url = new URL(req.url, `http://${req.headers.host}`)
   try {
-    if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'atlas-management' }); return }
+    if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'themis-management' }); return }
     if (!authorized(req)) {
-      res.setHeader('WWW-Authenticate', 'Basic realm="Atlas Management", charset="UTF-8"')
+      res.setHeader('WWW-Authenticate', 'Basic realm="Themis Management", charset="UTF-8"')
       json(res, 401, { error: 'unauthorized' }); return
     }
     if (!url.pathname.startsWith('/api/')) {
@@ -469,10 +469,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/api/agent/manifest') { json(res, 200, agentUpdateManifest()); return }
     if (req.method === 'GET' && url.pathname === '/api/gateway/ca') {
-      const caFile = process.env.ATLAS_GATEWAY_CA_FILE || path.join(downloadDir, 'Atlas-Gateway-CA.pem')
+      const caFile = process.env.THEMIS_GATEWAY_CA_FILE || path.join(downloadDir, 'Themis-Gateway-CA.pem')
       try {
         const certificate = await readFile(caFile)
-        res.writeHead(200, { 'Content-Type': 'application/x-pem-file', 'Content-Disposition': 'attachment; filename="Atlas-Gateway-CA.pem"', 'Content-Length': certificate.length })
+        res.writeHead(200, { 'Content-Type': 'application/x-pem-file', 'Content-Disposition': 'attachment; filename="Themis-Gateway-CA.pem"', 'Content-Length': certificate.length })
         res.end(certificate)
       } catch { json(res, 503, { error: 'gateway CA is not ready; start the central gateway first' }) }
       return
@@ -535,7 +535,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'PATCH' && url.pathname === '/api/presidio/settings') {
       try {
         const settings = await updatePresidioSettings(store, await body(req), {
-          endpoint: process.env.ATLAS_FIREWALL_CONFIG_URL || 'http://firewall:8765/api/presidio/config', token: managementToken,
+          endpoint: process.env.THEMIS_FIREWALL_CONFIG_URL || 'http://firewall:8765/api/presidio/config', token: managementToken,
         })
         await persist(store)
         json(res, 200, settings); return
@@ -547,7 +547,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'PATCH' && url.pathname === '/api/guardrail/settings') {
       try {
         const settings = await updateGuardrailSettings(store, await body(req), {
-          endpoint: process.env.ATLAS_GUARDRAIL_CONFIG_URL || 'http://guardrail:9080/api/guardrail/config', token: managementToken,
+          endpoint: process.env.THEMIS_GUARDRAIL_CONFIG_URL || 'http://guardrail:9080/api/guardrail/config', token: managementToken,
         })
         await persist(store)
         json(res, 200, settings); return
@@ -610,4 +610,4 @@ try {
   process.exit(1)
 }
 
-server.listen(port, host, () => console.log(`Atlas Management listening on http://${host}:${port}`))
+server.listen(port, host, () => console.log(`Themis Management listening on http://${host}:${port}`))

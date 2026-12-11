@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidenceview"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/evidenceview"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // DefaultSource is the label applied when a --trusted-signer value does not

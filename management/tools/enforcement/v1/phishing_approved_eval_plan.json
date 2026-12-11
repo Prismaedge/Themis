@@ -1,5 +1,5 @@
 {
-  "schema_version": "atlas-phishing-approved-eval-plan-v1",
+  "schema_version": "themis-phishing-approved-eval-plan-v1",
   "plan_version": "1.0.0",
   "created_date": "2026-12-01",
   "status": "candidate_not_executed_not_frozen",
@@ -83,7 +83,7 @@
     "approved_action_failures": 5,
     "note": "The earlier 200-case validation showed 0/20 phishing recall. This pack is designed to investigate that failure and approved-action false positives."
   },
-  "schema": "Atlas/management/tools/enforcement/v1/case_set.schema.json",
-  "manifest": "Atlas/management/tools/enforcement/v1/phishing_approved_manifest.json",
-  "validator": "Atlas/management/tools/enforcement/v1/validate_phishing_pack.mjs"
+  "schema": "Themis/management/tools/enforcement/v1/case_set.schema.json",
+  "manifest": "Themis/management/tools/enforcement/v1/phishing_approved_manifest.json",
+  "validator": "Themis/management/tools/enforcement/v1/validate_phishing_pack.mjs"
 }

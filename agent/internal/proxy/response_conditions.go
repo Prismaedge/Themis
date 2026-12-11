@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/blockreason"
+	"github.com/Prismaedge/Themis/agent/internal/blockreason"
 )
 
 // applyFullResponsePolicy prepares an outbound request when headers are supplied,

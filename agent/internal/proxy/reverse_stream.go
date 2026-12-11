@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
 )
 
 // reverseStreamBody observes read failures without replacing them: the stdlib

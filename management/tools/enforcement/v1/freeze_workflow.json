@@ -1,5 +1,5 @@
 {
-  "workflow_version": "atlas-holdout-freeze-workflow-v1",
+  "workflow_version": "themis-holdout-freeze-workflow-v1",
   "plan_version": "1.0.0",
   "status": "defined_not_executed",
   "execution_allowed": false,

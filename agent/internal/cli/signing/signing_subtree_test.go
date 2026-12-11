@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract"
-	domsigning "github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/contract"
+	domsigning "github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 // Deterministic ed25519 seeds for roster test fixtures, split per G101 lint.

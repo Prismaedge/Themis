@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
 )
 
 func TestAuditSinkDeliveryFailureIsExposedByPrometheus(t *testing.T) {

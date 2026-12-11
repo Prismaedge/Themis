@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 func TestHistoryProgressInsideFileAndCancellation(t *testing.T) {

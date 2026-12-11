@@ -11,7 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Prismaedge/Atlas/agent/internal/processexec"
+	"github.com/Prismaedge/Themis/agent/internal/processexec"
 )
 
 func launch(_ *cobra.Command, args, environment []string) error {

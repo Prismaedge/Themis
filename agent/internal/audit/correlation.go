@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Prismaedge/Atlas/agent/internal/emit"
-	scannerpkg "github.com/Prismaedge/Atlas/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/emit"
+	scannerpkg "github.com/Prismaedge/Themis/agent/internal/scanner"
 )
 
 // FieldCorrelationID is the emitted-event field that carries the value of the

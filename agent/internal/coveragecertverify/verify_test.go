@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	"github.com/Prismaedge/Atlas/agent/internal/coveragecert"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/coveragecert"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func writeCoverageCertVerifyFixture(t *testing.T) (certFile, pubHex string) {

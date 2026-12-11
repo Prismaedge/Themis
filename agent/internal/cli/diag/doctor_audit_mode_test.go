@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 const mcpAuditModeDoctorDetail = "some configured MCP request block and ask actions are observed; other checks, floors, limits, redirect, defer and responses still apply"

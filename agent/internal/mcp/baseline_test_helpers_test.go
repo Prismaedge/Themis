@@ -6,7 +6,7 @@ package mcp
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/tools"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/tools"
 )
 
 func requireKnownTools(t testing.TB, baseline *tools.ToolBaseline, names []string) {

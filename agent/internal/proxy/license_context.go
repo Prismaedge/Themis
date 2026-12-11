@@ -8,7 +8,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/edition"
+	"github.com/Prismaedge/Themis/agent/internal/edition"
 )
 
 var errAgentLicenseRevoked = errors.New("agent license revoked")

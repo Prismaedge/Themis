@@ -11,8 +11,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
-	"github.com/Prismaedge/Atlas/agent/internal/verification"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/verification"
 )
 
 func TestNativeVerificationProgressAndCancellation(t *testing.T) {

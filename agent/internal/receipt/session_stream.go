@@ -6,7 +6,7 @@ package receipt
 import (
 	"errors"
 
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // WalkReceiptsFromSessionDir reads receipts in the same order and under the

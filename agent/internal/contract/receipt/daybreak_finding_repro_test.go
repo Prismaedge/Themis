@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	receipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	receipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 )
 
 func TestDaybreak_RelabeledSignerFailsWhenPinnedKeyBindsSignerKeyID(t *testing.T) {

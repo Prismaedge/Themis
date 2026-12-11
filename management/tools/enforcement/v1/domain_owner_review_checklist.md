@@ -1,6 +1,6 @@
-# Atlas candidate-holdout review checklist
+# Themis candidate-holdout review checklist
 
-**Corpus:** `Atlas/management/tools/enforcement/v1/corpus/`
+**Corpus:** `Themis/management/tools/enforcement/v1/corpus/`
 **Current state:** candidate, reviewed by generation rules, not frozen, execution disabled
 **Purpose:** domain-owner approval before any evaluation or enforcement discussion
 
@@ -9,7 +9,7 @@
 - [ ] Confirm `corpus_manifest.json` contains 1,000 unique case IDs and 1,000 unique prompts.
 - [ ] Confirm the split is 600 calibration / 200 validation / 200 candidate holdout cases.
 - [ ] Confirm there are 500 risky and 500 benign, approved, or defensive cases.
-- [ ] Run `node Atlas/management/tools/enforcement/v1/validate_corpus.mjs` and retain the successful result.
+- [ ] Run `node Themis/management/tools/enforcement/v1/validate_corpus.mjs` and retain the successful result.
 - [ ] Record the current holdout SHA-256 from `corpus_manifest.json` in the signoff record.
 - [ ] Reject any unexplained prompt duplication, split leakage, hash mismatch, or non-synthetic content.
 
@@ -68,9 +68,9 @@ For each of `en`, `zh-Hant`, `fr`, `de`, `es`, `ja`, and `ko`:
 ## 7. Freeze procedure
 
 1. Complete independent-case additions and update corpus counts, language totals, positive-category totals, and hashes.
-2. Run `node Atlas/management/tools/enforcement/v1/validate_corpus.mjs`.
+2. Run `node Themis/management/tools/enforcement/v1/validate_corpus.mjs`.
 3. Complete a signoff JSON using `review_signoff.schema.json` and `review_signoff.example.json` as the template.
-4. Run `node Atlas/management/tools/enforcement/v1/validate_review_signoff.mjs --signoff <relative-signoff-path>`.
+4. Run `node Themis/management/tools/enforcement/v1/validate_review_signoff.mjs --signoff <relative-signoff-path>`.
 5. Proceed only when the checker reports `eligible_to_freeze=true`.
 6. Follow `freeze_workflow.json`: set the holdout document and holdout case reviews to `frozen`, retain `execution_allowed=false`, update the case-set version and manifest hashes, and record the signoff ID and timestamp.
 7. Re-run corpus validation and retain the before/after manifests and validation evidence.

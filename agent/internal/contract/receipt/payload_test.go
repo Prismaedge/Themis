@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/contract/receipt"
 )
 
 const testReceiptSignature = "ed25519:" + "" +

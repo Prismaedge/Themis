@@ -1,4 +1,4 @@
-name: atlas
+name: themis
 
 services:
   management:
@@ -7,19 +7,19 @@ services:
       dockerfile: deploy/management.Dockerfile
     env_file: .env
     environment:
-      ATLAS_MANAGEMENT_HOST: 0.0.0.0
-      ATLAS_DATA_DIR: /data
-      ATLAS_DOWNLOAD_DIR: /downloads
-      ATLAS_GATEWAY_CA_FILE: /gateway-ca/ca.pem
-      ATLAS_GATEWAY_PROXY: http://10.128.1.93:8888
-      ATLAS_PUBLIC_KEY_DIR: /public-keys
+      THEMIS_MANAGEMENT_HOST: 0.0.0.0
+      THEMIS_DATA_DIR: /data
+      THEMIS_DOWNLOAD_DIR: /downloads
+      THEMIS_GATEWAY_CA_FILE: /gateway-ca/ca.pem
+      THEMIS_GATEWAY_PROXY: http://10.128.1.93:8888
+      THEMIS_PUBLIC_KEY_DIR: /public-keys
     ports:
       - "8080:8787"
     volumes:
-      - atlas_management_data:/data
+      - themis_management_data:/data
       - ./downloads:/downloads:ro
-      - atlas_gateway_public:/gateway-ca:ro
-      - atlas_public_keys:/public-keys
+      - themis_gateway_public:/gateway-ca:ro
+      - themis_public_keys:/public-keys
     restart: unless-stopped
     init: true
     read_only: true
@@ -65,12 +65,12 @@ services:
       dockerfile: deploy/gateway.Dockerfile
     env_file: .env
     environment:
-      ATLAS_MANAGEMENT_URL: http://management:8787/api/events
-      ATLAS_FIREWALL_URL: http://firewall:8765/api/events
-      ATLAS_STDOUT_JSON: "1"
-      ATLAS_LOG_FILE: /tmp/atlas-logs/gateway.jsonl
-      ATLAS_QUEUE_DIR: /var/lib/atlas/queue
-      ATLAS_SSRF_IP_ALLOWLIST: 10.128.0.0/16
+      THEMIS_MANAGEMENT_URL: http://management:8787/api/events
+      THEMIS_FIREWALL_URL: http://firewall:8765/api/events
+      THEMIS_STDOUT_JSON: "1"
+      THEMIS_LOG_FILE: /tmp/themis-logs/gateway.jsonl
+      THEMIS_QUEUE_DIR: /var/lib/themis/queue
+      THEMIS_SSRF_IP_ALLOWLIST: 10.128.0.0/16
     ports:
       - "8888:8888"
     expose:
@@ -81,10 +81,10 @@ services:
       firewall:
         condition: service_healthy
     volumes:
-      - atlas_gateway_ca:/tls
-      - atlas_gateway_public:/public
-      - atlas_public_keys:/public-keys:ro
-      - atlas_gateway_queue:/var/lib/atlas
+      - themis_gateway_ca:/tls
+      - themis_gateway_public:/public
+      - themis_public_keys:/public-keys:ro
+      - themis_gateway_queue:/var/lib/themis
     restart: unless-stopped
     init: true
     read_only: true
@@ -131,7 +131,7 @@ services:
       context: ..
       dockerfile: deploy/guardrail.Dockerfile
     environment:
-      ATLAS_GUARDRAIL_TOKEN: ${ATLAS_MANAGEMENT_TOKEN}
+      THEMIS_GUARDRAIL_TOKEN: ${THEMIS_MANAGEMENT_TOKEN}
     ports:
       - "9081:9080"
     restart: unless-stopped
@@ -149,8 +149,8 @@ services:
       start_period: 15s
 
 volumes:
-  atlas_management_data:
-  atlas_gateway_ca:
-  atlas_gateway_public:
-  atlas_public_keys:
-  atlas_gateway_queue:
+  themis_management_data:
+  themis_gateway_ca:
+  themis_gateway_public:
+  themis_public_keys:
+  themis_gateway_queue:

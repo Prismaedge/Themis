@@ -7,7 +7,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
 )
 
 // This file is the ONLY exported surface the containment-conformance

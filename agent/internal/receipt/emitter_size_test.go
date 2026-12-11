@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 func TestEmitterOversizedRecorderLineKeepsReceiptChainPosition(t *testing.T) {

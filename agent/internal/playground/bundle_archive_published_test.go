@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/playground"
+	"github.com/Prismaedge/Themis/agent/internal/playground"
 )
 
 func TestArchiveRunForPublishedReplay_SealsAndVerifiesDelegatedRun(t *testing.T) {

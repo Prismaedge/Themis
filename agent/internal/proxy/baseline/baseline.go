@@ -27,9 +27,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/Prismaedge/Atlas/agent/internal/atomicfile"
-	appconfig "github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/atomicfile"
+	appconfig "github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 )
 
 // safeAgentKeyRe restricts agent keys to alphanumeric, hyphens, underscores,

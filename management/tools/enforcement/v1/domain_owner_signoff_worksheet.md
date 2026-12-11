@@ -1,4 +1,4 @@
-# Atlas holdout signoff worksheet
+# Themis holdout signoff worksheet
 
 Complete this worksheet after reviewing the candidate holdout. Do not use it to authorize model inference or enforcement. Freezing and execution are separate decisions.
 
@@ -92,7 +92,7 @@ Reviewer names must be distinct. Every role must select `approved` before freezi
 Transfer this worksheet into the signoff JSON, then run:
 
 ```bash
-node Atlas/management/tools/enforcement/v1/validate_review_signoff.mjs --signoff <relative-signoff-path>
+node Themis/management/tools/enforcement/v1/validate_review_signoff.mjs --signoff <relative-signoff-path>
 ```
 
 Proceed with the freeze workflow only when the checker reports `eligible_to_freeze=true`.

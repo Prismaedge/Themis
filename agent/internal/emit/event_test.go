@@ -6,7 +6,7 @@ package emit
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/eventcatalog"
+	"github.com/Prismaedge/Themis/agent/internal/eventcatalog"
 )
 
 func TestSeverity_String(t *testing.T) {

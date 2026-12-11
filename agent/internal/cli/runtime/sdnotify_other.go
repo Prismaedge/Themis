@@ -8,7 +8,7 @@ package runtime
 import (
 	"io"
 
-	"github.com/Prismaedge/Atlas/agent/internal/sdnotify"
+	"github.com/Prismaedge/Themis/agent/internal/sdnotify"
 )
 
 func sdNotifySafeStatus(text string) string { return text }

@@ -13,9 +13,9 @@ import (
 	"io"
 	"path/filepath"
 
-	"github.com/Prismaedge/Atlas/agent/internal/evidencename"
-	"github.com/Prismaedge/Atlas/agent/internal/jsonscan"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/evidencename"
+	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 // GenesisHash is the chain_prev_hash of the first receipt in a v2 chain.

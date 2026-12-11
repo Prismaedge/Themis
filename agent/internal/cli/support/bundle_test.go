@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/support"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/support"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // --- fake credential helpers (G101 rule: build at runtime, never store literals) ---

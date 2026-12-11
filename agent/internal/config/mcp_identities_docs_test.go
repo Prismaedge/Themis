@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/localservice"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/localservice"
 )
 
 const (

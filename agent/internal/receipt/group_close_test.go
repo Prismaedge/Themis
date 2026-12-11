@@ -14,10 +14,10 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/ael"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	contractreceipt "github.com/Prismaedge/Atlas/agent/internal/contract/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	"github.com/Prismaedge/Themis/agent/internal/ael"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	contractreceipt "github.com/Prismaedge/Themis/agent/internal/contract/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 type closeErrorReader struct{ err error }

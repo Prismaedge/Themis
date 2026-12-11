@@ -6,7 +6,7 @@ package sandbox
 import (
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/envcontrol"
+	"github.com/Prismaedge/Themis/agent/internal/envcontrol"
 )
 
 func TestIsDangerousEnvKey(t *testing.T) {

@@ -13,9 +13,9 @@ import (
 
 	readability "github.com/go-shiori/go-readability"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/scanner"
-	"github.com/Prismaedge/Atlas/agent/internal/shield"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/shield"
 )
 
 // fetchResponseSurface is the fetch representation shared by retention and

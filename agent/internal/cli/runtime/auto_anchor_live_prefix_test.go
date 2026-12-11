@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	anchorpkg "github.com/Prismaedge/Atlas/agent/internal/anchor"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/receipt"
-	"github.com/Prismaedge/Atlas/agent/internal/recorder"
+	anchorpkg "github.com/Prismaedge/Themis/agent/internal/anchor"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/receipt"
+	"github.com/Prismaedge/Themis/agent/internal/recorder"
 )
 
 func TestAutoAnchorLivePrefixAppends(t *testing.T) {

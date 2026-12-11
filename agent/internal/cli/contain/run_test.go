@@ -18,12 +18,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cliutil"
-	posturepkg "github.com/Prismaedge/Atlas/agent/internal/posture"
-	"github.com/Prismaedge/Atlas/agent/internal/posturebinding"
-	"github.com/Prismaedge/Atlas/agent/internal/signing"
+	"github.com/Prismaedge/Themis/agent/internal/cliutil"
+	posturepkg "github.com/Prismaedge/Themis/agent/internal/posture"
+	"github.com/Prismaedge/Themis/agent/internal/posturebinding"
+	"github.com/Prismaedge/Themis/agent/internal/signing"
 )
 
 func TestWarnCustomPostureOutput(t *testing.T) {

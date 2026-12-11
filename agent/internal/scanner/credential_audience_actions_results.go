@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/destination"
+	"github.com/Prismaedge/Themis/agent/internal/destination"
 )
 
 // githubActionsResultsHosts are the exact results storage accounts published by

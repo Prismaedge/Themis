@@ -1,7 +1,7 @@
 _format_version: '2.1'
 _transform: true
 consumers:
-  - username: atlas
+  - username: themis
   - username: anon
     keyauth_credentials:
       - key: $SUPABASE_ANON_KEY
@@ -14,7 +14,7 @@ acls:
   - consumer: service_role
     group: admin
 basicauth_credentials:
-  - consumer: atlas
+  - consumer: themis
     username: $DASHBOARD_USERNAME
     password: $DASHBOARD_PASSWORD
 services:

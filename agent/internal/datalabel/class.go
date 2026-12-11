@@ -5,7 +5,7 @@
 // internal scanner findings.
 package datalabel
 
-import "github.com/Prismaedge/Atlas/agent/internal/redact"
+import "github.com/Prismaedge/Themis/agent/internal/redact"
 
 // DataClass is a closed, receipt-facing label synthesized from internal DLP
 // classes. These labels are never parsed from agent payloads.

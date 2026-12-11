@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
-	"github.com/Prismaedge/Atlas/agent/internal/report/attestation"
-	"github.com/Prismaedge/Atlas/agent/internal/report/compliance"
+	"github.com/Prismaedge/Themis/agent/internal/cli/audit"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/report/attestation"
+	"github.com/Prismaedge/Themis/agent/internal/report/compliance"
 )
 
 // ---------- writeManifest ----------

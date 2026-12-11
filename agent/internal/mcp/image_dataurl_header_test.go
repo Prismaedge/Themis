@@ -12,7 +12,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
 // TestScanRequest_ImageDataURLHeaderParameter covers a tools/call argument

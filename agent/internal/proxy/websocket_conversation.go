@@ -6,12 +6,12 @@ package proxy
 import (
 	"context"
 
-	"github.com/Prismaedge/Atlas/agent/internal/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
-	"github.com/Prismaedge/Atlas/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/audit"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/config"
 )
 
-// observeWSConversationFrame bridges completed relay messages into Atlas's
+// observeWSConversationFrame bridges completed relay messages into Themis's
 // existing decoder and redaction boundary. It does not write raw content to the
 // Pipelock audit log; the observer discards non-chat telemetry.
 func (r *wsRelay) observeWSConversationFrame(ctx context.Context, direction string, msg []byte) {

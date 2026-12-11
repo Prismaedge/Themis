@@ -8,10 +8,10 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/audit"
-	"github.com/Prismaedge/Atlas/agent/internal/cli/diag"
-	"github.com/Prismaedge/Atlas/agent/internal/discover"
-	"github.com/Prismaedge/Atlas/agent/internal/report/compliance"
+	"github.com/Prismaedge/Themis/agent/internal/cli/audit"
+	"github.com/Prismaedge/Themis/agent/internal/cli/diag"
+	"github.com/Prismaedge/Themis/agent/internal/discover"
+	"github.com/Prismaedge/Themis/agent/internal/report/compliance"
 )
 
 // Schema and scoring version constants.

@@ -1,8 +1,8 @@
-# Atlas local API contracts
+# Themis local API contracts
 
 ## Agent inspection API
 
-Default address: `127.0.0.1:8765`. Set `ATLAS_API_TOKEN` to require `Authorization: Bearer <token>` on inspection requests.
+Default address: `127.0.0.1:8765`. Set `THEMIS_API_TOKEN` to require `Authorization: Bearer <token>` on inspection requests.
 
 ### `GET /health`
 
@@ -72,11 +72,11 @@ Default address: `127.0.0.1:8787`.
 
 ### `POST /api/events`
 
-Accepts one Atlas `Event`. Required fields are `event_id`, `endpoint_id`, `decision.verdict`, and `decision.attribution.provider`. Duplicate event IDs are acknowledged without being appended.
+Accepts one Themis `Event`. Required fields are `event_id`, `endpoint_id`, `decision.verdict`, and `decision.attribution.provider`. Duplicate event IDs are acknowledged without being appended.
 
 The agent always clears `decision.redacted_text` in exported evidence. Top-level `redacted_text` is omitted unless the agent was started with `--include-redacted-content`.
 
-The agent supplies `ATLAS_MANAGEMENT_TOKEN` as a bearer token. Management enforces this token when configured; the Docker deployment requires it. Events also create or update the corresponding endpoint record.
+The agent supplies `THEMIS_MANAGEMENT_TOKEN` as a bearer token. Management enforces this token when configured; the Docker deployment requires it. Events also create or update the corresponding endpoint record.
 
 ### `POST /api/endpoints/heartbeat`
 

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/cli/runtimeconfig"
+	"github.com/Prismaedge/Themis/agent/internal/cli/runtimeconfig"
 )
 
 // runHookCLI feeds stdin to a fresh hook subcommand and returns the parsed

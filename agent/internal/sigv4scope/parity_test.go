@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
-	"github.com/Prismaedge/Atlas/agent/internal/sigv4scope"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/sigv4scope"
 )
 
 func TestScopeAndRedactorCredentialScopeParity(t *testing.T) {

@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Prismaedge/Atlas/agent/internal/config"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/identity"
-	"github.com/Prismaedge/Atlas/agent/internal/mcp/localservice"
+	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/mcp"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/identity"
+	"github.com/Prismaedge/Themis/agent/internal/mcp/localservice"
 )
 
 const (

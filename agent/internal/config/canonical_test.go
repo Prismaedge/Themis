@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Atlas/agent/internal/datalabel"
-	"github.com/Prismaedge/Atlas/agent/internal/redact"
+	"github.com/Prismaedge/Themis/agent/internal/datalabel"
+	"github.com/Prismaedge/Themis/agent/internal/redact"
 )
 
 // Test-local constants for envelope signing field values that repeat

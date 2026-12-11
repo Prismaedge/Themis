@@ -6,7 +6,7 @@ package mcp
 import (
 	"context"
 
-	"github.com/Prismaedge/Atlas/agent/internal/capture"
+	"github.com/Prismaedge/Themis/agent/internal/capture"
 )
 
 // identifiedCaptureObserver preserves Pipelock's declared or verified upstream
