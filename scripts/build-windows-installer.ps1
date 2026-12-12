@@ -3,12 +3,13 @@ param(
     [string]$ISCC = 'ISCC.exe',
     [string]$SignTool = 'signtool.exe',
     [string]$Go = 'go',
+    [string]$Version = '0.1.21',
     [string]$CertificateSubject = 'Themis Test Code Signing',
-    [string]$ManagementUrl = 'http://10.128.1.93:8080/api/events',
-    [string]$PresidioUrl = 'http://10.128.1.93:5002',
-    [string]$GuardrailUrl = 'http://10.128.1.93:9081/evaluate',
-    [string]$FirewallUrl = 'http://10.128.1.93:9090/api/events',
-    [string]$GatewayProxy = 'http://10.128.1.93:8888',
+    [string]$ManagementUrl = 'http://10.128.1.93:8081/api/events',
+    [string]$PresidioUrl = 'http://10.128.1.93:5003',
+    [string]$GuardrailUrl = 'http://10.128.1.93:9082/evaluate',
+    [string]$FirewallUrl = 'http://10.128.1.93:9091/api/events',
+    [string]$GatewayProxy = 'http://10.128.1.93:8889',
     [switch]$CreateTestCertificate,
     [switch]$EnableClipboardSensor,
     [switch]$EnableUSBSensor,
@@ -39,10 +40,23 @@ if (-not $SkipSigning) {
         }
         Export-Certificate -Cert $certificate -FilePath (Join-Path $outputDir 'Themis-Test-Code-Signing.cer') | Out-Null
     }
-    & $SignTool sign /fd SHA256 /n $CertificateSubject $binary
-    if ($LASTEXITCODE -ne 0) { throw 'Themis agent signing failed.' }
-    & $SignTool sign /fd SHA256 /n $CertificateSubject $numbatBinary
-    if ($LASTEXITCODE -ne 0) { throw 'Numbat sidecar signing failed.' }
+    if (-not $certificate) {
+        $certificate = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Where-Object Subject -EQ "CN=$CertificateSubject" | Select-Object -First 1
+    }
+    function Invoke-ThemisSigning([string]$Path) {
+        $signToolCommand = Get-Command $SignTool -ErrorAction SilentlyContinue
+        if ($signToolCommand) {
+            & $SignTool sign /fd SHA256 /n $CertificateSubject $Path
+            if ($LASTEXITCODE -ne 0) { throw "Signing failed: $Path" }
+            return
+        }
+        if (-not $certificate) { throw "No signing certificate found: $CertificateSubject" }
+        $signature = Set-AuthenticodeSignature -FilePath $Path -Certificate $certificate -HashAlgorithm SHA256
+        $testTrustWarning = $CreateTestCertificate -and $signature.SignerCertificate -and $signature.StatusMessage -like '*root certificate which is not trusted*'
+        if ($signature.Status -ne 'Valid' -and -not $testTrustWarning) { throw "Signing failed for ${Path}: $($signature.StatusMessage)" }
+    }
+    Invoke-ThemisSigning $binary
+    Invoke-ThemisSigning $numbatBinary
 }
 $numbatHash = (Get-FileHash $numbatBinary -Algorithm SHA256).Hash.ToLower()
 Set-Content -LiteralPath (Join-Path $numbatDir 'SHA256SUMS') -Value "$numbatHash  numbat.exe" -Encoding ascii
@@ -51,13 +65,12 @@ $script = Join-Path $repo 'installer\themis.iss'
 $clipboardSensorEnabled = if ($EnableClipboardSensor) { 'true' } else { 'false' }
 $usbSensorEnabled = if ($EnableUSBSensor) { 'true' } else { 'false' }
 $packageSuffix = if ($EnableClipboardSensor -or $EnableUSBSensor) { '-NativeSensors' } else { '' }
-& $ISCC "/DThemisDefaultManagementUrl=$ManagementUrl" "/DThemisDefaultPresidioUrl=$PresidioUrl" "/DThemisDefaultGuardrailUrl=$GuardrailUrl" "/DThemisDefaultFirewallUrl=$FirewallUrl" "/DThemisDefaultGatewayProxy=$GatewayProxy" "/DThemisEnableClipboardSensor=$clipboardSensorEnabled" "/DThemisEnableUSBSensor=$usbSensorEnabled" "/DThemisPackageSuffix=$packageSuffix" $script
+& $ISCC "/DThemisAppVersion=$Version" "/DThemisDefaultManagementUrl=$ManagementUrl" "/DThemisDefaultPresidioUrl=$PresidioUrl" "/DThemisDefaultGuardrailUrl=$GuardrailUrl" "/DThemisDefaultFirewallUrl=$FirewallUrl" "/DThemisDefaultGatewayProxy=$GatewayProxy" "/DThemisEnableClipboardSensor=$clipboardSensorEnabled" "/DThemisEnableUSBSensor=$usbSensorEnabled" "/DThemisPackageSuffix=$packageSuffix" $script
 if ($LASTEXITCODE -ne 0) { throw 'Themis installer compilation failed.' }
 
-$setup = Join-Path $outputDir "Themis-Endpoint-Agent-0.1.18-Windows-x64$packageSuffix.exe"
+$setup = Join-Path $outputDir "Themis-Endpoint-Agent-$Version-Windows-x64$packageSuffix.exe"
 if (-not $SkipSigning) {
-    & $SignTool sign /fd SHA256 /n $CertificateSubject $setup
-    if ($LASTEXITCODE -ne 0) { throw 'Themis installer signing failed.' }
+    Invoke-ThemisSigning $setup
     Get-AuthenticodeSignature $binary, $numbatBinary, $setup | Select-Object Path, Status, SignerCertificate
 }
 Write-Output "Installer created: $setup"

@@ -68,7 +68,7 @@ const updateKeys = ensureUpdateKeys()
 function agentUpdateManifest() {
   const relativeUrl = '/downloads/agent/themis-agent.exe'
   const binaryPath = path.join(downloadDir, 'agent', 'themis-agent.exe')
-  const version = process.env.THEMIS_AGENT_VERSION || '0.1.18'
+  const version = process.env.THEMIS_AGENT_VERSION || '0.1.21'
   const sha256 = createHash('sha256').update(readFileSync(binaryPath)).digest('hex')
   const payload = `${version}\n${relativeUrl}\n${sha256}`
   return {

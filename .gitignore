@@ -1,6 +1,8 @@
 # Windows binaries and local build output
 agent/*.exe
 agent/*.dll
+third_party/numbat/*.exe
+browser-extension/package/
 management/dist/
 management/downloads/
 management/node_modules/

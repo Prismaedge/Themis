@@ -31,7 +31,7 @@ The Inno Setup package includes the signed agent, published rules, tray launcher
 
 `-CreateTestCertificate` uses a self-signed certificate named `Themis Test Code Signing`. The package is signed, but Windows reports its publisher as untrusted until the exported test certificate is explicitly trusted. Use an organization OV/EV certificate for production instead; do not distribute the test private key.
 
-The output is `installer/output/Themis-Endpoint-Agent-0.1.18-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
+The output is `installer/output/Themis-Endpoint-Agent-0.1.21-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8081/api/events`; override it with `-ManagementUrl` when building for another server.
 
 Native clipboard and USB sensors remain disabled by default. Build an acceptance package with `-EnableClipboardSensor` and/or `-EnableUSBSensor`; those switches pass `-ClipboardSensor` and `-USBSensor` to the installed tray agent. Do not enable them fleet-wide before their acceptance records pass.
 
@@ -93,7 +93,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:8765/v1/inspect -Method Post -Headers $h
 
 ## Central gateway mediation
 
-Version 0.1.10 enrolls Windows into the central gateway at `10.128.1.93:8888`. The installer downloads the public gateway CA through authenticated Management, verifies its Themis identity, adds it to the machine root trust store, and sets the current user's Windows proxy. Local Pipelock mediation and local CA generation are disabled in this mode; the endpoint retains only tray/status, heartbeat, update, and enrollment functions.
+Version 0.1.10 enrolls Windows into the central gateway at `10.128.1.93:8889`. The installer downloads the public gateway CA through authenticated Management, verifies its Themis identity, adds it to the machine root trust store, and sets the current user's Windows proxy. Local Pipelock mediation and local CA generation are disabled in this mode; the endpoint retains only tray/status, heartbeat, update, and enrollment functions.
 
 Pause/resume changes the current user's gateway proxy enrollment. It does not stop the shared gateway or affect other endpoints. Use `-DisableBrowserMediation` for heartbeat/API-only installation. Uninstall restores the original proxy settings, including across upgrades, and removes the gateway CA by thumbprint. Restart Chrome or Edge after enrollment.
 

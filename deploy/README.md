@@ -2,11 +2,11 @@
 
 Themis runs five services on the private management host:
 
-- **Themis Management**: authenticated dashboard and API on `8080`.
-- **Themis central Pipelock gateway**: browser HTTP/HTTPS/WebSocket proxy on `8888`; health is internal-only.
-- **Themis AI Firewall**: analyzer-only orchestration, finding correlation, and asynchronous evidence enrichment on `9090`.
-- **Microsoft Presidio Analyzer**: confidence-scored PII/PHI analysis on `5002`.
-- **Themis AI Guardrail**: independent semantic-challenger boundary on `9081`; the default is explicitly `shadow`/`semantic_unconfigured` until a model is configured.
+- **Themis Management**: authenticated dashboard and API on `8081`.
+- **Themis central Pipelock gateway**: browser HTTP/HTTPS/WebSocket proxy on `8889`; health is internal-only.
+- **Themis AI Firewall**: analyzer-only orchestration, finding correlation, and asynchronous evidence enrichment on `9091`.
+- **Microsoft Presidio Analyzer**: confidence-scored PII/PHI analysis on `5003`.
+- **Themis AI Guardrail**: independent semantic-challenger boundary on `9082`; the default is explicitly `shadow`/`semantic_unconfigured` until a model is configured.
 
 Pipelock traffic mediation, provider attribution, and policy enforcement run on the server, not the Windows endpoint. AI Firewall does not repeat native Pipelock scans. It forwards the original safe provider, host, MCP method, existing findings, and policy version to analyzers. Presidio enriches individual events immediately. A bounded session coordinator then debounces traffic and sends the latest outbound prompt with response-completion metadata as one completed turn to Guardrail; generated response bodies are not sent for intent inference, and partial streaming chunks never become separate model jobs. Updates reuse the original event IDs and timestamped intent cannot overwrite declared or newer purpose. The thin endpoint package supplies tray/status controls, heartbeat, gateway proxy enrollment, and trusted-CA installation. It does not start a local Pipelock listener in gateway mode.
 
@@ -31,8 +31,8 @@ The active source directory is `/home/tsupport/Themis`:
 ```sh
 /home/tsupport/Themis/themis-service.sh start
 /home/tsupport/Themis/themis-service.sh status
-curl http://127.0.0.1:8080/api/health
-curl http://127.0.0.1:9090/health
+curl http://127.0.0.1:8081/api/health
+curl http://127.0.0.1:9091/health
 cd /home/tsupport/Themis/deploy && docker compose exec -T gateway wget -q -O - http://127.0.0.1:8766/health
 ```
 
@@ -48,19 +48,19 @@ docker compose logs -f gateway
 
 JSON connection events contain the timestamp, socket-derived endpoint IP, request ID, provider, hostname, transport, direction, session ID, and verdict. URL paths/query strings, cookies, authorization values, bodies, matched secrets, raw reasons/errors, and raw prompts/responses are excluded. Native Pipelock audit output is passed through the same field allowlist. Routine TLS-interception notices are suppressed; expected disconnects are informational; handshake failures and scanner categories use safe diagnostic codes. `tls_passthrough` confirms a bypassed hostname without inner HTTP logs. Docker rotation is capped at five 20 MB files.
 
-Only private, loopback, and link-local socket peers can use the proxy; forwarding headers do not alter this check. Restrict host port `8888` to the endpoint VLAN with host/network firewall rules as well. No public proxy exposure is supported.
+Only private, loopback, and link-local socket peers can use the proxy; forwarding headers do not alter this check. Restrict host port `8889` to the endpoint VLAN with host/network firewall rules as well. No public proxy exposure is supported.
 
 ## Endpoint enrollment
 
-Place `Themis-Endpoint-Agent-0.1.18-Windows-x64.exe` and `Themis-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8080` with username `themis` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
+Place `Themis-Endpoint-Agent-0.1.21-Windows-x64.exe` and `Themis-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8081` with username `themis` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
 
-The installer obtains the public central CA from authenticated `GET /api/gateway/ca`, verifies its Themis identity, installs it into the machine root store, and sets the Windows proxy to `10.128.1.93:8888`. Management remains in the proxy bypass list. The CA private key stays in the server-only `themis_gateway_ca` volume.
+The installer obtains the public central CA from authenticated `GET /api/gateway/ca`, verifies its Themis identity, installs it into the machine root store, and sets the Windows proxy to `10.128.1.93:8889`. Management remains in the proxy bypass list. The CA private key stays in the server-only `themis_gateway_ca` volume.
 
 Existing endpoints running local Pipelock require this one-time enrollment migration. Later policy and connection-profile changes are signed by Management and hot-reloaded by the gateway. Uninstallation restores the previous proxy configuration and removes the enrolled gateway CA by thumbprint.
 
 ## Managed browser upload enforcement
 
-Management 0.1.18 builds and signs one Chrome/Edge CRX from the production extension manifest and built files. Set `THEMIS_MANAGEMENT_PUBLIC_URL=http://10.128.1.93:8080` (or the appropriate external base URL) so the update manifest is reachable by endpoints. The Management image uses Node 26 for the pinned `crx` 6 runtime.
+Management 0.1.21 builds and signs one Chrome/Edge CRX from the production extension manifest and built files. Set `THEMIS_MANAGEMENT_PUBLIC_URL=http://10.128.1.93:8081` (or the appropriate external base URL) so the update manifest is reachable by endpoints. The Management image uses Node 26 for the pinned `crx` 6 runtime.
 
 The Windows installer authenticates `/api/browser-sensor/metadata`, registers the exact extension origin, and writes `<id>;<manifest-url>` to Chrome and Edge `ExtensionInstallForcelist`. Browsers install on their next launch; installation never restarts an existing browser. Only `/browser-sensor/manifest.xml` and `/browser-sensor/themis-browser-sensor.crx` are public. Metadata and all other Management/download routes retain authentication.
 
