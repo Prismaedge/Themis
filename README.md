@@ -1,4 +1,7 @@
-# Themis
+<div align="center">
+  <img src="docs/assets/themis-logo.png" alt="Themis logo" width="96" />
+  <h1>Themis</h1>
+</div>
 
 Themis is a Windows 11-first AI endpoint security foundation. It inspects **mediated** HTTP, MCP, and WebSocket content for secret leakage, prompt injection, and MCP tool poisoning; attributes traffic to common AI providers; and exports privacy-safe evidence to an AI Firewall or the included management console.
 
