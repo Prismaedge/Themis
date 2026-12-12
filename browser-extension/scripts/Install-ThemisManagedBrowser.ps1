@@ -108,8 +108,11 @@ try {
     $headerSize = [BitConverter]::ToUInt32($crxBytes, 8)
     $zipOffset = 12 + [int]$headerSize
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zipStream = [IO.MemoryStream]::new($crxBytes, $zipOffset, $crxBytes.Length - $zipOffset)
-    $archive = [IO.Compression.ZipFile]::OpenRead($zipStream)
+    Add-Type -AssemblyName System.IO.Compression
+    $zipStream = New-Object System.IO.MemoryStream
+    $zipStream.Write($crxBytes, $zipOffset, $crxBytes.Length - $zipOffset)
+    $zipStream.Position = 0
+    $archive = [IO.Compression.ZipArchive]::new($zipStream, [IO.Compression.ZipArchiveMode]::Read)
     foreach ($entry in $archive.Entries) {
         $destination = Join-Path $sensorDir $entry.FullName
         New-Item -ItemType Directory -Path (Split-Path $destination -Parent) -Force | Out-Null
