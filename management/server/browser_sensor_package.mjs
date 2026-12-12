@@ -45,14 +45,18 @@ export async function ensurePrivateKey(dataDir) {
   return readFile(keyPath, 'utf8')
 }
 
-async function packageLayout(sourceDir) {
+export async function packageLayout(sourceDir) {
   const manifest = JSON.parse(await readFile(path.join(sourceDir, 'manifest.json'), 'utf8'))
   if (manifest.manifest_version !== 3 || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error('invalid browser sensor manifest')
   const scripts = [manifest.background?.service_worker, ...(manifest.content_scripts || []).flatMap((item) => item.js || [])].filter(Boolean)
+  const icons = Object.values(manifest.icons || {})
   for (const relative of scripts) {
     if (!/^dist\/[a-z0-9._-]+$/i.test(relative)) throw new Error('invalid browser sensor script path')
   }
-  return { manifest, files: ['manifest.json', ...new Set([...scripts, 'dist/pdf.worker.mjs'])] }
+  for (const relative of icons) {
+    if (typeof relative !== 'string' || !/^assets\/[a-z0-9._-]+$/i.test(relative)) throw new Error('invalid browser sensor icon path')
+  }
+  return { manifest, files: ['manifest.json', ...new Set([...scripts, ...icons, 'dist/pdf.worker.mjs'])] }
 }
 
 async function sourceFingerprint(sourceDir, files) {
@@ -94,7 +98,11 @@ async function ensureBrowserSensorPackageInternal() {
   const staging = await mkdtemp(path.join(tmpdir(), 'themis-browser-sensor-'))
   try {
     await mkdir(path.join(staging, 'dist'), { recursive: true })
-    for (const relative of files.slice(1)) await copyFile(path.join(sourceDir, relative), path.join(staging, relative))
+    for (const relative of files.slice(1)) {
+      const destination = path.join(staging, relative)
+      await mkdir(path.dirname(destination), { recursive: true })
+      await copyFile(path.join(sourceDir, relative), destination)
+    }
     manifest.update_url = new URL('manifest.xml', codebase).toString()
     await writeFile(path.join(staging, 'manifest.json'), JSON.stringify(manifest))
     const { crx, updateXML } = await buildPackage(staging, privateKeyPem, codebase)

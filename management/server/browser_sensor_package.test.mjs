@@ -4,7 +4,10 @@ import { createHash } from 'node:crypto'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ensureBrowserSensorPackage } from './browser_sensor_package.mjs'
+import { fileURLToPath } from 'node:url'
+import { ensureBrowserSensorPackage, packageLayout } from './browser_sensor_package.mjs'
+
+const directory = path.dirname(fileURLToPath(import.meta.url))
 
 test('CRX package identity and digest remain stable', async (t) => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'themis-browser-package-'))
@@ -24,4 +27,15 @@ test('CRX package identity and digest remain stable', async (t) => {
   assert.match(update, /themis-browser-sensor\.crx/)
   assert.ok(update.includes(`appid="${first.id}"`) || update.includes(`appid='${first.id}'`))
   assert.ok(update.includes(`version="${first.version}"`) || update.includes(`version='${first.version}'`))
+})
+
+
+test('every declared extension icon exists and is included in the package layout', async () => {
+  const sourceDir = path.resolve(directory, '../../browser-extension')
+  const { files } = await packageLayout(sourceDir)
+  for (const relative of ['assets/icon-16.png', 'assets/icon-32.png', 'assets/icon-48.png', 'assets/icon-128.png']) {
+    assert.ok(files.includes(relative), `${relative} is missing from package layout`)
+    const content = await readFile(path.join(sourceDir, relative))
+    assert.ok(content.length > 0, `${relative} is empty`)
+  }
 })
