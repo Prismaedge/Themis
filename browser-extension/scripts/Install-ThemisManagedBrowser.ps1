@@ -47,10 +47,10 @@ function Set-ThemisManagedBrowserPolicy {
     try {
         foreach ($target in $targets) {
             if (-not (Test-Path -LiteralPath $target.Path)) { New-Item -Path $target.Path -Force | Out-Null }
-            $previous[$target.Path] = (Get-ItemProperty -Path $target.Path).'1'
+            $previous[$target.Path] = (Get-ItemProperty -Path $target.Path).ThemisBrowserSensor
         }
         foreach ($target in $targets) {
-            Set-ItemProperty -Path $target.Path -Name '1' -Value $target.Value
+            Set-ItemProperty -Path $target.Path -Name 'ThemisBrowserSensor' -Value $target.Value
         }
     } catch {
         foreach ($target in $targets) {
@@ -62,6 +62,21 @@ function Set-ThemisManagedBrowserPolicy {
             }
         }
         throw
+    }
+}
+
+function Receive-ThemisBrowserPackage {
+    param(
+        [Parameter(Mandatory = $true)][string]$PackageUrl,
+        [Parameter(Mandatory = $true)][string]$Destination,
+        [Parameter(Mandatory = $true)][string]$ExpectedSha256
+    )
+    if ($ExpectedSha256 -notmatch '^[a-f0-9]{64}$') { throw 'The expected browser package digest is invalid.' }
+    Invoke-WebRequest -Uri $PackageUrl -OutFile $Destination
+    $actualSha256 = (Get-FileHash -LiteralPath $Destination -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actualSha256 -ne $ExpectedSha256) {
+        Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
+        throw 'The downloaded browser package digest does not match Management metadata.'
     }
 }
 
@@ -88,6 +103,7 @@ try {
     $sensorDir = Join-Path $localRoot 'browser-sensor-unpacked'
     New-Item -ItemType Directory -Path $sensorDir -Force | Out-Null
     $crxPath = Join-Path $env:TEMP ("themis-browser-sensor-" + [Guid]::NewGuid().ToString('N') + '.crx')
+    Receive-ThemisBrowserPackage -PackageUrl $policy.PackageUrl -Destination $crxPath -ExpectedSha256 $policy.Sha256
     $crxBytes = [IO.File]::ReadAllBytes($crxPath)
     $headerSize = [BitConverter]::ToUInt32($crxBytes, 8)
     $zipOffset = 12 + [int]$headerSize
