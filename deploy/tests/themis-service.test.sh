@@ -31,4 +31,8 @@ case "$log" in
   *'up -d --no-deps --no-build management'*) ;;
   *) printf 'Management recreation command missing: %s\n' "$log" >&2; exit 1 ;;
 esac
+if ! grep -Fq 'COPY --from=browser-build --chown=themis:themis /browser-extension/assets /browser-extension/assets' "$root/deploy/management.Dockerfile"; then
+  printf 'Management image is missing browser icon assets.\n' >&2
+  exit 1
+fi
 printf 'Supabase-aware Management recreation command verified.\n'
