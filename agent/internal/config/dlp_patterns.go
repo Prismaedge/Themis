@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Prismaedge/Themis/agent/internal/hkid"
 	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 )
 
@@ -558,6 +559,8 @@ var defaultDLPPatternSet = []DLPPattern{
 	// assignments and space-split evasions (PROVIDER _ TOKEN =
 	// realsecret).
 	{Name: "Environment Variable Secret", Regex: `(?-i:[A-Z][A-Z0-9]*[_-](?:SECRET(?:[_-]ACCESS)?[_-]?KEY|SECRET|PASSWORD|PASSWD|TOKEN|API[_-]?KEY))\b\s*=\s*[A-Za-z0-9_+/=~.-]\S{7,}`, Severity: SeverityHigh},
+
+	{Name: "Hong Kong Identity Card", Regex: hkid.Pattern, Severity: SeverityHigh, Validator: ValidatorHKID},
 
 	// Financial identifiers - validated with post-match checksums to minimize
 	// false positives. Credit card regex is intentionally broad (any 15-19

@@ -17,7 +17,7 @@ type providerSignature struct {
 }
 
 var providerCatalog = []providerSignature{
-	{provider: "Gemini", hosts: []string{"gemini.google.com", "aistudio.google.com", "generativelanguage.googleapis.com", "geminiweb-pa.clients6.google.com", "signaler-pa.clients6.google.com"}, processes: []string{"gemini.exe"}},
+	{provider: "Gemini", hosts: []string{"gemini.google.com", "aistudio.google.com", "generativelanguage.googleapis.com", "geminiweb-pa.clients6.google.com", "signaler-pa.clients6.google.com", "push.clients6.google.com"}, processes: []string{"gemini.exe"}},
 	{provider: "Microsoft Copilot", hosts: []string{"copilot.com", "copilot.microsoft.com", "copilot.cloud.microsoft", "api.githubcopilot.com", "copilot.github.com", "substrate.office.com", "go.trouter.skype.com"}, processes: []string{"copilot.exe"}},
 	{provider: "DeepSeek", hosts: []string{"chat.deepseek.com", "api.deepseek.com", "cdn.deepseek.com"}, processes: []string{"deepseek.exe"}},
 	{provider: "Grok", hosts: []string{"grok.com", "x.ai", "api.x.ai"}, processes: []string{"grok.exe"}},

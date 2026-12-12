@@ -107,7 +107,9 @@ function matchesFilters(event, intent, classification, destination, filters) {
   return true
 }
 
-export function buildBehavior(events, filters = {}) {
+import { endpointUserFor } from './identity.mjs'
+
+export function buildBehavior(events, filters = {}, endpointUsers = new Map()) {
   const flows = new Map()
   const sessions = new Map()
   const options = { providers: new Set(), endpoints: new Set(), intents: new Set(), classifications: new Set(), destinations: new Set() }
@@ -143,6 +145,7 @@ export function buildBehavior(events, filters = {}) {
       if (level === 'high' || level === 'critical') session.flagged = true
     }
 
+    const endpointUser = endpointUserFor(event, endpointUsers)
     for (const classification of classifications) {
       if (!matchesFilters(event, intent, classification, destination, filters)) continue
       if (classification !== 'No sensitive data') session.sensitive = true
@@ -150,15 +153,16 @@ export function buildBehavior(events, filters = {}) {
       const flow = flows.get(key) || {
         id: key, intent: intent.label, intent_origin: intent.origin, intent_confidence: intent.confidence,
         classification, destination, severity: 'other', event_count: 0, last_seen: event.occurred_at,
-        providers: new Set(), endpoints: new Set(), references: new Map(),
+        providers: new Set(), endpoints: new Set(), users: new Set(), references: new Map(),
       }
       flow.event_count += 1
       flow.last_seen = flow.last_seen > event.occurred_at ? flow.last_seen : event.occurred_at
       flow.providers.add(provider)
       flow.endpoints.add(endpointID)
+      flow.users.add(endpointUser)
       for (const finding of findings) flow.severity = higherSeverity(flow.severity, severity(finding.severity))
       const reference = flow.references.get(sessionKey) || {
-        id: sessionID, endpoint_id: endpointID, provider, last_seen: event.occurred_at,
+        id: sessionID, endpoint_id: endpointID, endpoint_user: endpointUser, provider, last_seen: event.occurred_at,
         intent_origin: intent.origin, intent_confidence: intent.confidence,
       }
       reference.last_seen = reference.last_seen > event.occurred_at ? reference.last_seen : event.occurred_at
@@ -186,7 +190,7 @@ export function buildBehavior(events, filters = {}) {
       id: flow.id, intent: flow.intent, intent_origin: flow.intent_origin, intent_confidence: flow.intent_confidence,
       classification: flow.classification, destination: flow.destination, severity: flow.severity,
       session_count: flow.references.size, event_count: flow.event_count, last_seen: flow.last_seen,
-      providers: [...flow.providers].sort(), endpoints: [...flow.endpoints].sort(),
+      providers: [...flow.providers].sort(), endpoints: [...flow.endpoints].sort(), users: [...flow.users].sort(),
       session_refs: [...flow.references.values()].sort((a, b) => b.last_seen.localeCompare(a.last_seen)).slice(0, maxReferencesPerFlow),
       session_refs_truncated: flow.references.size > maxReferencesPerFlow,
     })),

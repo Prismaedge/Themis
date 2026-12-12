@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "agent_version": "0.1.18",
+  "sensor_rollout": {
+    "clipboard_flag": "--clipboard-sensor",
+    "usb_flag": "--usb-sensor",
+    "installer_default": "disabled",
+    "acceptance_package": "Themis-Endpoint-Agent-0.1.18-Windows-x64-NativeSensors.exe",
+    "acceptance_package_sha256": "a39a7395370015bc3a855f685684e73a51fbe31882f51d81ba83cf93be270284",
+    "default_package_sha256": "11d329edb4ef572db9eddece44c87dc4305860654d4a83ae843fbfb82d4eab13",
+    "signing_identity": "Themis Test Code Signing",
+    "windows_trust": "untrusted_self_signed"
+  },
+  "endpoint": {
+    "installed": true,
+    "task_state": "Running",
+    "local_health": "ok",
+    "clipboard_enabled": true,
+    "usb_enabled": true,
+    "managed_browser_policy_present": true
+  },
+  "clipboard_acceptance": {
+    "status": "passed",
+    "event_type": "clipboard.copy",
+    "transport": "clipboard",
+    "verdict": "allow",
+    "raw_content_in_evidence": false,
+    "clipboard_restored": true,
+    "checked_at": "2026-12-09T17:23:59.9546500Z"
+  },
+  "usb_acceptance": {
+    "status": "pending_valid_usb_device",
+    "activity_seen": false,
+    "raw_content_in_evidence": false,
+    "reason": "The supplied virtual E: volume was classified as Fixed, not USB/removable, and produced no USB device-arrival event. No hardware event was simulated or claimed.",
+    "attempts": 2,
+    "last_attempt_at": "2026-12-09T18:09:59.3100147Z"
+  },
+  "evidence_files": {
+    "clipboard": "evidence/native-clipboard-acceptance.json",
+    "usb": "evidence/native-usb-acceptance.json"
+  }
+}

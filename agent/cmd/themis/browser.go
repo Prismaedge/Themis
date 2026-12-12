@@ -92,7 +92,7 @@ func startBrowserMediator(ctx context.Context, engine *themis.Engine, opts *agen
 				"component": "gateway", "endpoint_id": record.EndpointID, "request_id": record.RequestID,
 				"provider": record.Provider, "hostname": record.Hostname, "transport": record.Transport,
 				"direction": record.Direction, "session_id": record.SessionID, "verdict": record.Verdict,
-				"conversation": record.Conversation,
+				"conversation": record.Conversation, "finding_count": record.FindingCount, "finding_rules": record.FindingRules,
 			})
 		}
 	}
@@ -231,7 +231,7 @@ func policyPipelockAction(action string) string {
 }
 
 var mandatoryGatewayPassthrough = []string{"*.cloudflare.com", "*.msauth.net", "*.msftauth.net", "browser.events.data.microsoft.com"}
-var defaultCopilotInspectionDomains = []string{"copilot.com", "copilot.microsoft.com", "copilot.cloud.microsoft", "substrate.office.com", "go.trouter.skype.com", "ms-sso.copilot.com", "ms-sso.copilot.microsoft.com"}
+var defaultCopilotInspectionDomains = []string{"copilot.com", "copilot.microsoft.com", "copilot.cloud.microsoft", "substrate.office.com", "go.trouter.skype.com", "ms-sso.copilot.com", "ms-sso.copilot.microsoft.com", "graph.microsoft.com"}
 
 // requiredGatewayPassthrough is independent of editable connection profiles:
 // these Microsoft authentication, Cloudflare challenge, and telemetry endpoints

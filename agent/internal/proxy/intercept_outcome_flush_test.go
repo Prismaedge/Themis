@@ -67,6 +67,7 @@ func TestInterceptOutcomeResponseFlushBeforeReceipt(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				cleanupReceiptShardSetForTest(t, shards)
 				opening, _ := shards.Opening()
 				v2 := make([]*proxydecision.Emitter, len(opening.Shards))
 				for i, shard := range opening.Shards {
@@ -345,7 +346,7 @@ func TestInterceptTunnelOutcomeFlushStalledClient(t *testing.T) {
 	rph := newReceiptProxyHelper(t)
 	t.Cleanup(func() { _ = rph.rec.Close() })
 	observed := make(chan receipt.ActionRecord, 1)
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder: rph.rec, PrivKey: rph.priv, ConfigHash: coverageTestConfigHash,
 		Principal: coverageTestPrincipal, Actor: coverageTestActor,
 		OnReceipt: func(rcpt *receipt.Receipt) {

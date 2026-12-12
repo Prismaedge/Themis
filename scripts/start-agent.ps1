@@ -28,6 +28,8 @@ foreach ($entry in $tokenMap.GetEnumerator()) {
         [Environment]::SetEnvironmentVariable($entry.Value, "$value", 'Process')
     }
 }
+if ($config.numbat_spool) { [Environment]::SetEnvironmentVariable('THEMIS_NUMBAT_SPOOL', [string]$config.numbat_spool, 'Process') }
+if ($config.numbat_version) { [Environment]::SetEnvironmentVariable('THEMIS_NUMBAT_VERSION', [string]$config.numbat_version, 'Process') }
 
 & $config.binary_path @($config.arguments)
 $agentExitCode = $LASTEXITCODE

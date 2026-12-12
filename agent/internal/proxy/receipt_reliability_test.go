@@ -36,7 +36,7 @@ func TestRequiredReceiptCallerCancellationDoesNotRecordFailure(t *testing.T) {
 	t.Cleanup(func() { _ = rec.Close() })
 	p := &Proxy{metrics: metrics.New()}
 	p.cfgPtr.Store(cfg)
-	e := receipt.NewEmitter(receipt.EmitterConfig{
+	e := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder: rec, PrivKey: key, Principal: coverageTestPrincipal, Actor: coverageTestActor, Metrics: p.metrics,
 	})
 	if e == nil || e.InitError() != nil {

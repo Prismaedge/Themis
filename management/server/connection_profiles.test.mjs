@@ -19,6 +19,20 @@ test('Copilot profile has targeted Cloudflare and Microsoft authentication bypas
   assert.deepEqual(gemini.inspection_domains.slice(0, 2), ['gemini.google.com', 'geminiweb-pa.clients6.google.com'])
 })
 
+test('Gemini upload host is included and migrated into signed conversation scope', () => {
+  const store = { connection_profiles: [{ id: 'gemini', provider: 'Gemini', enabled: true, inspection_mode: 'conversation', inspection_domains: ['gemini.google.com'], inspection_urls: ['https://gemini.google.com/*'], bypass_domains: [], bypass_urls: [], updated_at: '2026-12-04T00:00:00Z' }] }
+  const gemini = signedConnectionProfiles(store).find((profile) => profile.id === 'gemini')
+  assert.ok(gemini.inspection_domains.includes('push.clients6.google.com'))
+  assert.ok(!gemini.bypass_domains.includes('push.clients6.google.com'))
+})
+
+test('existing Copilot profiles add Graph resumable-upload binding without broad SharePoint interception', () => {
+  const store = { connection_profiles: [{ id: 'copilot', enabled: true, inspection_mode: 'conversation', inspection_domains: ['copilot.com'], bypass_domains: [], bypass_urls: [] }] }
+  const profile = signedConnectionProfiles(store).find((item) => item.id === 'copilot')
+  assert.ok(profile.inspection_domains.includes('graph.microsoft.com'))
+  assert.ok(!profile.inspection_domains.includes('*.sharepoint.com'))
+})
+
 test('Profile updates validate scope and persist enablement', () => {
   const store = {}
   const updated = updateConnectionProfile(store, 'copilot', { enabled: false, bypass_domains: ['*.cloudflare.com', '*.cloudflare.com'] })

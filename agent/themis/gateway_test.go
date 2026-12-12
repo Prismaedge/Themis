@@ -36,8 +36,9 @@ func TestGatewayConnectionUsesRealClientAndOmitsContent(t *testing.T) {
 	secret := "github_pat_this_must_not_appear_in_connection_logs"
 	observer.ObserveDLPVerdict(t.Context(), &capture.DLPVerdictRecord{
 		Subsurface: "forward", Transport: "http", SessionID: "10.128.1.194", RequestID: "req-central-1",
-		Request:      capture.CaptureRequest{Method: "POST", URL: "https://gemini.google.com/_/BardChatUi/data/batchexecute?private=query"},
-		ScannerInput: secret,
+		Request:           capture.CaptureRequest{Method: "POST", URL: "https://gemini.google.com/_/BardChatUi/data/batchexecute?private=query"},
+		EffectiveFindings: []capture.Finding{{Kind: capture.KindContentEntropy, PatternName: "body_entropy", Action: "warn"}},
+		ScannerInput:      secret,
 	})
 	if len(delivered) != 1 {
 		t.Fatalf("delivered events = %d", len(delivered))
@@ -53,6 +54,11 @@ func TestGatewayConnectionUsesRealClientAndOmitsContent(t *testing.T) {
 		t.Fatalf("incorrect connection metadata: %+v", record)
 	}
 	encoded, _ := json.Marshal(record)
+	for _, expected := range []string{`"finding_count":1`, `"finding_rules":["body_entropy"]`} {
+		if !strings.Contains(string(encoded), expected) {
+			t.Errorf("missing safe finding diagnostic %s: %s", expected, encoded)
+		}
+	}
 	for _, forbidden := range []string{secret, "private=query", "batchexecute", "authorization", "cookie"} {
 		if strings.Contains(strings.ToLower(string(encoded)), strings.ToLower(forbidden)) {
 			t.Fatalf("connection log contains %q: %s", forbidden, encoded)

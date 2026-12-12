@@ -185,6 +185,7 @@ func TestNewPersistentIssuerCookieStore_LoadFailureLogs(t *testing.T) {
 // --- load(): directory-permission, lookup, open, and fstat failure paths ---
 
 func TestLoad_DirectoryPermissionInvalid(t *testing.T) {
+	skipIfPermissionsBypassed(t)
 	base := t.TempDir()
 	dir := filepath.Join(base, "state")
 	validMode := os.FileMode(0o750)

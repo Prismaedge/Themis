@@ -8,12 +8,18 @@ const readText = (path) => readFileSync(new URL(path, base), 'utf8')
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false })
 addFormats(ajv)
+ajv.addSchema(readJson('schemas/observability/v1/activity.schema.json'))
 
 const validations = [
   {
     name: 'security event example',
     schema: readJson('schemas/observability/v1/security-event.schema.json'),
     instance: readJson('observability/examples/security-event.example.json'),
+  },
+  {
+    name: 'normalized activity example',
+    schema: readJson('schemas/observability/v1/activity.schema.json'),
+    instance: readJson('observability/examples/activity.example.json'),
   },
   {
     name: 'telemetry metric catalog',
@@ -24,7 +30,7 @@ const validations = [
 
 let failed = false
 for (const { name, schema, instance } of validations) {
-  const validate = ajv.compile(schema)
+  const validate = ajv.getSchema(schema.$id) || ajv.compile(schema)
   if (!validate(instance)) {
     failed = true
     console.error(`${name} failed:`)
@@ -36,7 +42,7 @@ for (const { name, schema, instance } of validations) {
   }
 }
 
-const catalog = validations[1].instance
+const catalog = validations[2].instance
 const metricNames = catalog.metrics.map((metric) => metric.name)
 const alertNames = catalog.alert_rules.map((rule) => rule.name)
 for (const [kind, names] of [['metric', metricNames], ['alert', alertNames]]) {

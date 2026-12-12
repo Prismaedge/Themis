@@ -1,11 +1,18 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS browser-build
+WORKDIR /browser-extension
+COPY browser-extension/package.json browser-extension/package-lock.json ./
+RUN npm ci
+COPY browser-extension/ ./
+RUN npm run build
+
+FROM node:26-alpine AS build
 WORKDIR /app/management
 COPY management/package.json management/package-lock.json ./
 RUN npm ci
 COPY management/ ./
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production \
     THEMIS_MANAGEMENT_HOST=0.0.0.0 \
     THEMIS_DATA_DIR=/data
@@ -19,6 +26,8 @@ RUN addgroup -S themis && adduser -S -G themis themis \
 COPY --from=build --chown=themis:themis /app/management/dist ./dist
 COPY --chown=themis:themis management/server ./server
 COPY --chown=themis:themis agent/themis/presidio-entities.json ./server/presidio-entities.json
+COPY --from=browser-build --chown=themis:themis /browser-extension/manifest.json /browser-extension/manifest.json
+COPY --from=browser-build --chown=themis:themis /browser-extension/dist /browser-extension/dist
 USER themis
 EXPOSE 8787
 VOLUME ["/data"]

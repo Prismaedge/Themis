@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "agent_version": "0.1.20",
+  "extension_version": "0.1.1",
+  "extension_id": "llcmpecncbfalefkahahbddhlnhgibgh",
+  "policy_version": "2026-12-10T17:41:41.542Z",
+  "inspection_failure_mode": "fail_open",
+  "production": {
+    "host": "10.128.1.93",
+    "management_health": "healthy",
+    "enabled_services_health": "passed",
+    "authenticated_console": "available",
+    "management_restart": "passed",
+    "extension_identity_stable": true,
+    "crx_digest_stable": true,
+    "crx_content_type": "application/x-chrome-extension",
+    "update_manifest_content_type": "application/xml",
+    "unrelated_download_status": 401,
+    "signing_key_mode": "0600",
+    "crx_sha256": "359ff40c2ed9ebcde6f2b8acde66ab532be5c143b743ce7cc5bd1591fd42834d",
+    "agent_sha256": "00edf570b1f80154c63f535756516c171a187e1ac4e3d8432ccc2bcf953b56ff"
+  },
+  "synthetic_browser_acceptance": {
+    "chrome": {
+      "status": "passed",
+      "scenarios_passed": 11
+    },
+    "edge": {
+      "status": "passed",
+      "scenarios_passed": 11
+    },
+    "outcomes": [
+      "benign_allow",
+      "confirmed_sensitive_block",
+      "file_select_and_drop",
+      "text_bearing_pdf",
+      "image_only_pdf_fail_open",
+      "image_only_pdf_fail_closed",
+      "pending_prompt_suppressed",
+      "native_outage_fail_open",
+      "native_outage_fail_closed",
+      "audit_never_blocks",
+      "single_replay"
+    ],
+    "raw_content_in_results": false
+  },
+  "managed_browser_installation": {
+    "status": "passed",
+    "accepted_method": "installer_bundled_unpacked_extension",
+    "endpoint_install_performed": true,
+    "chrome_enabled": true,
+    "edge_enabled": true,
+    "chrome_normal_restart_persistence": "passed",
+    "native_host_registration": "passed",
+    "native_host_allowed_origin": "chrome-extension://llcmpecncbfalefkahahbddhlnhgibgh/",
+    "local_agent_api_health": "passed",
+    "themis_forcelist_values_remaining": 0,
+    "unrelated_browser_policies_preserved": true,
+    "acceptance_scope_updated_by_owner": true,
+    "raw_content_in_results": false
+  },
+  "installer": {
+    "file": "Themis-Endpoint-Agent-0.1.20-Windows-x64.exe",
+    "sha256": "1ee076cdadc3a520ea0cdf51e7ffe44b0e8eaa1b9331c550744ecd408a3c4a55",
+    "signing_identity": "Themis Test Code Signing",
+    "windows_trust": "untrusted_self_signed"
+  },
+  "rollback": {
+    "source_backup": "managed-browser-20261208T195123Z",
+    "management_data_backup": "managed-browser-20261208T194907Z",
+    "previous_image_id_recorded": true,
+    "volumes_removed": false,
+    "native_host_locked_upgrade_regression": "passed",
+    "unrelated_native_host_process_preserved": true
+  },
+  "outside_release": [
+    "desktop_proxy_bypass_applications",
+    "kernel_file_system_blocking",
+    "ocr_for_image_only_documents",
+    "organization_trusted_code_signing_certificate"
+  ]
+}

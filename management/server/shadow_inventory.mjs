@@ -1,5 +1,8 @@
+import { endpointUserFor, endpointUserMap } from './identity.mjs'
+
 export function shadowInventory(store) {
   const cutoff = Date.now() - 30 * 24 * 3600_000
+  const endpointUsers = endpointUserMap(store.endpoints)
   const groups = new Map()
   for (const event of store.events) {
     const attribution = event.decision.attribution
@@ -11,6 +14,7 @@ export function shadowInventory(store) {
       provider: attribution.provider,
       service_name: serviceName,
       endpoint_id: event.endpoint_id,
+      endpoint_user: endpointUserFor(event, endpointUsers),
       channels: new Set(),
       transports: new Set(),
       evidence: new Set(),

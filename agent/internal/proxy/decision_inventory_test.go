@@ -198,7 +198,7 @@ func (o *inventoryObserver) receiptEmitter(t *testing.T, cfg *config.Config) *re
 		}
 	})
 	o.receipts = make(chan *receipt.Receipt, 32)
-	return receipt.NewEmitter(receipt.EmitterConfig{
+	return newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder: rec, PrivKey: key, ConfigHash: cfg.CanonicalPolicyHash(),
 		Principal: "inventory", Actor: "inventory",
 		OnReceipt: func(r *receipt.Receipt) {

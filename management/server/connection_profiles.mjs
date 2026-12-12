@@ -7,9 +7,9 @@ const requiredCopilotBypass = [
   ['*.msftauth.net', 'https://*.msftauth.net/*'],
   ['browser.events.data.microsoft.com', 'https://browser.events.data.microsoft.com/*'],
 ]
-const copilotInspectionDomains = ['copilot.com', 'copilot.microsoft.com', 'copilot.cloud.microsoft', 'substrate.office.com', 'go.trouter.skype.com', 'ms-sso.copilot.com', 'ms-sso.copilot.microsoft.com']
+const copilotInspectionDomains = ['copilot.com', 'copilot.microsoft.com', 'copilot.cloud.microsoft', 'substrate.office.com', 'go.trouter.skype.com', 'ms-sso.copilot.com', 'ms-sso.copilot.microsoft.com', 'graph.microsoft.com']
 const copilotInspectionURLs = ['https://copilot.com/chat/*', 'https://substrate.office.com/m365Copilot/Chathub/*']
-const geminiConversationDomains = ['gemini.google.com', 'geminiweb-pa.clients6.google.com']
+const geminiConversationDomains = ['gemini.google.com', 'geminiweb-pa.clients6.google.com', 'push.clients6.google.com']
 
 export function defaultConnectionProfiles() {
   const now = new Date().toISOString()
@@ -42,6 +42,10 @@ export function ensureConnectionProfiles(store) {
     for (const [domain, url] of [['*.cloudflare.com', 'https://*.cloudflare.com/*'], ...requiredCopilotBypass]) {
       if (!copilot.bypass_domains.includes(domain)) { copilot.bypass_domains.push(domain); migrated = true }
       if (!copilot.bypass_urls.includes(url)) { copilot.bypass_urls.push(url); migrated = true }
+    }
+    copilot.inspection_domains ||= []
+    for (const domain of ['graph.microsoft.com']) {
+      if (!copilot.inspection_domains.includes(domain)) { copilot.inspection_domains.push(domain); migrated = true }
     }
     if (migrated) copilot.updated_at = new Date().toISOString()
   }

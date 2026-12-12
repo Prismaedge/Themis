@@ -94,10 +94,21 @@ func ceeResultToFindings(res ceeResult) []capture.Finding {
 
 // bodyScanToFindings converts a BodyScanResult to capture findings.
 func bodyScanToFindings(r BodyScanResult) []capture.Finding {
-	if r.Clean {
-		return nil
-	}
 	var findings []capture.Finding
+	if r.Attachment != nil && (r.Attachment.Restricted || !r.Attachment.Complete) {
+		patternName := "attachment_inspection_incomplete"
+		severity := "high"
+		action := config.ActionWarn
+		if r.Attachment.Restricted {
+			patternName = "attachment_bulk_sensitive_data"
+			severity = "critical"
+			action = config.ActionBlock
+		}
+		findings = append(findings, capture.Finding{Kind: capture.KindDLP, PatternName: patternName, Severity: severity, Action: action, Attachment: r.Attachment})
+	}
+	if r.Clean {
+		return findings
+	}
 	for _, m := range r.DLPMatches {
 		findings = append(findings, capture.Finding{
 			Kind:        capture.KindDLP,

@@ -8,35 +8,50 @@ import { Empty, Panel } from './components/UI'
 import { Behavior as BehaviorRisks } from './views'
 import { dominantFlaggedFlow, severityColors } from './behaviorTakeaway'
 import { FlaggedSessionsRail, KeyTakeaway } from './BehaviorHighlight'
+import { behaviorLayoutClass, behaviorLinkOpacity, behaviorNodeColor, flowIDsForNode, flowIsHighlighted, horizontalRevealOffset, type BehaviorNodeStage } from './behaviorVisibility'
 const initialFilters = { provider: 'all', intent: 'all', classification: 'all', destination: 'all', severity: 'all' }
 
-type GraphNode = { name: string; stage: 'intent' | 'classification' | 'destination' }
+type GraphNode = { name: string; stage: BehaviorNodeStage }
 type GraphLink = { source: number; target: number; value: number; color: string; flowIDs: string[]; label: string }
+type NodePreview = { stage: BehaviorNodeStage; name: string }
 
-function FlowNode({ x = 0, y = 0, dx = 0, dy = 0, payload }: { x?: number; y?: number; dx?: number; dy?: number; payload?: GraphNode }) {
+function FlowNode({ x = 0, y = 0, dx = 0, dy = 0, payload, selected, previewNode, onPreviewNode, onClearPreview }: {
+  x?: number; y?: number; dx?: number; dy?: number; payload?: GraphNode; selected?: BehaviorFlow
+  previewNode?: NodePreview; onPreviewNode: (stage: BehaviorNodeStage, name: string) => void; onClearPreview: () => void
+}) {
   const destination = payload?.stage === 'destination'
   const label = payload?.name || ''
+  const nodeSelected = Boolean(payload && selected && selected[payload.stage] === payload.name)
+  const nodePreviewed = Boolean(payload && previewNode?.stage === payload.stage && previewNode.name === payload.name)
+  const nodeActive = nodeSelected || nodePreviewed
   const short = label.length > 30 ? `${label.slice(0, 29)}…` : label
-  return <g>
-    <rect x={x} y={y} width={Math.max(dx, 8)} height={Math.max(dy, 2)} rx={2} fill={payload?.stage === 'classification' ? '#64748b' : '#0f766e'} fillOpacity={0.72} />
-    <text x={destination ? x - 9 : x + Math.max(dx, 8) + 9} y={y + dy / 2} textAnchor={destination ? 'end' : 'start'} dominantBaseline="middle" fill="#213b40" fontSize={12}>
+  return <g
+    data-selected-node={nodeSelected ? 'true' : undefined} data-preview-node={nodePreviewed ? 'true' : undefined} data-stage={payload?.stage}
+    onMouseEnter={() => payload && onPreviewNode(payload.stage, payload.name)} onMouseLeave={onClearPreview}
+  >
+    <rect x={x} y={y} width={Math.max(dx, 8)} height={Math.max(dy, 2)} rx={2} fill={behaviorNodeColor(nodeActive)} fillOpacity={nodeActive ? 0.95 : 0.72} style={{ transition: 'fill 220ms ease, fill-opacity 220ms ease' }} />
+    <text x={destination ? x - 9 : x + Math.max(dx, 8) + 9} y={y + dy / 2} textAnchor={destination ? 'end' : 'start'} dominantBaseline="middle" fill={nodeActive ? '#f8fafc' : '#cbd5e1'} fontSize={12} style={{ transition: 'fill 220ms ease' }}>
       {short}<title>{label}</title>
     </text>
   </g>
 }
 
-function FlowLink({ sourceX = 0, sourceY = 0, sourceControlX = 0, targetX = 0, targetY = 0, targetControlX = 0, linkWidth = 1, payload, onSelect, selectedID }: {
+function FlowLink({ sourceX = 0, sourceY = 0, sourceControlX = 0, targetX = 0, targetY = 0, targetControlX = 0, linkWidth = 1, payload, onSelect, selectedID, previewFlowIDs, onPreviewLinks, onClearPreview }: {
   sourceX?: number; sourceY?: number; sourceControlX?: number; targetX?: number; targetY?: number; targetControlX?: number; linkWidth?: number; payload?: GraphLink
-  onSelect: (flowIDs: string[]) => void; selectedID: string
+  onSelect: (flowIDs: string[]) => void; selectedID: string; previewFlowIDs: string[]
+  onPreviewLinks: (flowIDs: string[]) => void; onClearPreview: () => void
 }) {
-  const [active, setActive] = useState(false)
   const flowIDs = payload?.flowIDs || []
-  const highlighted = active || flowIDs.includes(selectedID)
+  const highlighted = flowIsHighlighted(flowIDs, selectedID, previewFlowIDs)
+  const previewed = flowIDs.some((id) => previewFlowIDs.includes(id))
   return <path d={`M${sourceX},${sourceY} C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`}
-    fill="none" pointerEvents="stroke" stroke={payload?.color || severityColors.other} strokeOpacity={highlighted ? 0.78 : 0.38} strokeWidth={Math.max(1, linkWidth)}
+    fill="none" pointerEvents="stroke" stroke={payload?.color || severityColors.other}
+    strokeOpacity={behaviorLinkOpacity(highlighted, Boolean(selectedID || previewFlowIDs.length))} strokeWidth={Math.max(1, linkWidth) + (highlighted ? 1.25 : 0)}
+    style={{ transition: 'stroke-opacity 220ms ease, stroke-width 220ms ease' }}
+    data-selected-flow={flowIDs.includes(selectedID) ? 'true' : undefined} data-preview-flow={previewed ? 'true' : undefined}
     role="button" tabIndex={0} aria-label={`Investigate ${payload?.label || 'behavior path'}`} className="cursor-pointer outline-none"
-    onClick={() => onSelect(flowIDs)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(flowIDs) } }}
-    onMouseEnter={() => setActive(true)} onMouseLeave={() => setActive(false)} onFocus={() => setActive(true)} onBlur={() => setActive(false)}>
+    onClick={() => { onClearPreview(); onSelect(flowIDs) }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onClearPreview(); onSelect(flowIDs) } }}
+    onMouseEnter={() => onPreviewLinks(flowIDs)} onMouseLeave={onClearPreview} onFocus={() => onPreviewLinks(flowIDs)} onBlur={onClearPreview}>
     <title>{payload?.label || 'Investigate behavior path'}</title>
   </path>
 }
@@ -97,8 +112,11 @@ export function BehaviorExplorer({ risks, query, onSession }: { risks: BehaviorR
   const [reload, setReload] = useState(0)
   const [display, setDisplay] = useState<'graph' | 'table'>('graph')
   const [selectedID, setSelectedID] = useState('')
+  const [previewFlowIDs, setPreviewFlowIDs] = useState<string[]>([])
+  const [previewNode, setPreviewNode] = useState<NodePreview>()
   const requestID = useRef(0)
   const closed = useRef(false)
+  const graphViewport = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async (currentFilters: BehaviorFilters) => {
     const currentRequest = ++requestID.current
@@ -119,6 +137,28 @@ export function BehaviorExplorer({ risks, query, onSession }: { risks: BehaviorR
   const takeaway = useMemo(() => dominantFlaggedFlow(visibleFlows), [visibleFlows])
   useEffect(() => { if (!closed.current) setSelectedID(takeaway?.id || '') }, [takeaway])
   const selected = visibleFlows.find((flow) => flow.id === selectedID)
+  const clearPreview = () => { setPreviewFlowIDs([]); setPreviewNode(undefined) }
+  const previewLinks = (flowIDs: string[]) => { setPreviewNode(undefined); setPreviewFlowIDs(flowIDs) }
+  const onPreviewNode = (stage: BehaviorNodeStage, name: string) => {
+    setPreviewNode({ stage, name })
+    setPreviewFlowIDs(flowIDsForNode(visibleFlows, stage, name))
+  }
+  useEffect(() => { setPreviewFlowIDs([]); setPreviewNode(undefined) }, [visibleFlows])
+  useEffect(() => {
+    if (display !== 'graph') return
+    const frame = requestAnimationFrame(() => {
+      const viewport = graphViewport.current
+      if (!selectedID) {
+        viewport?.scrollTo({ left: 0, behavior: 'smooth' })
+        return
+      }
+      const target = viewport?.querySelector('[data-selected-node="true"][data-stage="destination"]') || viewport?.querySelector('[data-selected-flow="true"]')
+      if (!viewport || !target) return
+      const offset = horizontalRevealOffset(viewport.getBoundingClientRect(), target.getBoundingClientRect())
+      if (offset) viewport.scrollTo({ left: viewport.scrollLeft + offset, behavior: 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [display, graph, selectedID, selected?.id])
   const update = (key: keyof typeof initialFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }))
   const filtersActive = Object.values(filters).some((value) => value !== 'all')
 
@@ -151,13 +191,20 @@ export function BehaviorExplorer({ risks, query, onSession }: { risks: BehaviorR
     </div>}>
       {loading && !data ? <div role="status" className="grid min-h-80 place-items-center text-sm text-slate-400">Loading redacted behavior evidence…</div> : visibleFlows.length ? <>
         <KeyTakeaway flow={takeaway} severity={filters.severity} onSeverity={(value) => update('severity', value)} />
-        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className={behaviorLayoutClass(Boolean(selected))}>
           <div className="min-w-0 overflow-hidden">
         {display === 'graph' ? <>
           <div className="hidden p-4 sm:block">
             <div className="grid grid-cols-3 gap-4 px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-slate-500"><span>Observed purpose</span><span className="text-center">Data classification</span><span className="text-right">Observed destination</span></div>
-            <div className="h-[440px] w-full" aria-label="Intent, sensitive-data classification, and destination flow graph">
-              <ResponsiveContainer width="100%" height="100%"><Sankey data={graph} node={<FlowNode />} link={<FlowLink selectedID={selectedID} onSelect={(flowIDs) => { closed.current = false; setSelectedID(flowIDs[0] || '') }} />} nodeWidth={9} nodePadding={22} margin={{ top: 12, right: 160, bottom: 12, left: 160 }} iterations={24} /></ResponsiveContainer>
+            <div ref={graphViewport} className="h-[440px] w-full overflow-x-auto overflow-y-hidden" aria-label="Intent, sensitive-data classification, and destination flow graph">
+              <div className="h-full min-w-[720px]">
+                <ResponsiveContainer width="100%" height="100%"><Sankey
+                  data={graph}
+                  node={<FlowNode selected={selected} previewNode={previewNode} onPreviewNode={onPreviewNode} onClearPreview={clearPreview} />}
+                  link={<FlowLink selectedID={selectedID} previewFlowIDs={previewFlowIDs} onPreviewLinks={previewLinks} onClearPreview={clearPreview} onSelect={(flowIDs) => { closed.current = false; setSelectedID(flowIDs[0] || '') }} />}
+                  nodeWidth={9} nodePadding={22} margin={{ top: 12, right: 160, bottom: 12, left: 160 }} iterations={24}
+                /></ResponsiveContainer>
+              </div>
             </div>
             <label className="mx-auto block max-w-3xl text-xs font-medium text-slate-400">Select a complete path to investigate
               <select value={selectedID} onChange={(event) => { closed.current = false; setSelectedID(event.target.value) }} className="mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-[#0e1d28] px-3 text-sm text-slate-200">

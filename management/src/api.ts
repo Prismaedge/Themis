@@ -1,4 +1,4 @@
-import type { BehaviorResponse, Bootstrap, ConnectionProfile, GuardrailModelConfig, GuardrailSettings, IncidentPage, Policy, PresidioSettings, Session } from './types'
+import type { BehaviorResponse, Bootstrap, BrowserSensorSettings, ChannelPolicy, ConnectionProfile, GuardrailModelConfig, GuardrailSettings, IncidentPage, Policy, PresidioSettings, Session } from './types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options?.headers } })
@@ -23,7 +23,10 @@ export const api = {
   presidioCatalog: () => request<{ name: string; label: string; default_mode: 'balanced' | 'strict' }[]>('/api/presidio/catalog'),
   updatePresidioSettings: (patch: Partial<Pick<PresidioSettings, 'contextual_mode' | 'person_mode' | 'minimum_score' | 'entities'>>) => request<PresidioSettings>('/api/presidio/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
   updateGuardrailSettings: (patch: Partial<GuardrailModelConfig>) => request<GuardrailSettings>('/api/guardrail/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
+  updateBrowserSensorSettings: (patch: { inspection_failure_mode: 'fail_open' | 'fail_closed' }) => request<BrowserSensorSettings>('/api/browser-sensor/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
   updatePolicy: (id: string, patch: Partial<Pick<Policy, 'enabled' | 'action'>>) => request<Policy>(`/api/policies/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  createChannelPolicy: (input: Partial<Omit<ChannelPolicy, 'id' | 'updated_at'>> & { name: string; channel: string }) => request<ChannelPolicy>('/api/channel-policies', { method: 'POST', body: JSON.stringify(input) }),
+  updateChannelPolicy: (id: string, patch: Partial<Pick<ChannelPolicy, 'enabled' | 'action' | 'activity_actions' | 'entity_categories' | 'endpoint_users' | 'endpoint_groups' | 'providers' | 'destinations' | 'warning_text' | 'policy_url' | 'override_allowed' | 'override_reason_required'>>) => request<ChannelPolicy>(`/api/channel-policies/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   updateConnectionProfile: (id: string, patch: Partial<Pick<ConnectionProfile, 'enabled' | 'inspection_mode' | 'inspection_domains' | 'inspection_urls' | 'bypass_domains' | 'bypass_urls'>>) => request<ConnectionProfile>(`/api/connection-profiles/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   incidents: ({ status = 'open', page = 1, pageSize = 50, query = '' }: { status?: string; page?: number; pageSize?: number; query?: string } = {}) => {
     const parameters = new URLSearchParams({ status, page: String(page), page_size: String(pageSize), query })

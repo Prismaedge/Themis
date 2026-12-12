@@ -712,7 +712,7 @@ func newRequestPolicyReceiptEmitter(t *testing.T, cfg *config.Config, m receipt.
 		t.Fatalf("recorder.New: %v", err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: cfg.CanonicalPolicyHash(),
@@ -1043,7 +1043,7 @@ func TestRequestPolicy_RedirectHopReceiptUsesRedirectSnapshotPolicyHash(t *testi
 	if err != nil {
 		t.Fatalf("recorder.New: %v", err)
 	}
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: oldCfg.Hash(),

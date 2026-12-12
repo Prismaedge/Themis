@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Prismaedge/Themis/agent/internal/cardtest"
 	"github.com/gobwas/ws"
 	"github.com/gobwas/ws/wsutil"
-	"github.com/Prismaedge/Themis/agent/internal/cardtest"
 
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"

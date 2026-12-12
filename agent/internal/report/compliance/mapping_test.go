@@ -43,7 +43,7 @@ func TestCatalog_ReturnsFrameworks(t *testing.T) {
 	wantOrder := []string{
 		"owasp_mcp_top_10",
 		"owasp_agentic_top_10",
-		"mitre_themis",
+		"mitre_atlas",
 		"eu_ai_act",
 		"nist_ai_rmf",
 		"hipaa_security",

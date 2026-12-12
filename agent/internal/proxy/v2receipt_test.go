@@ -270,7 +270,7 @@ func newDualEmitFixtureWithConfig(t *testing.T, redact bool, cfg *config.Config)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
 
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder: rec, PrivKey: priv, ConfigHash: "test-hash",
 		Principal: "local", Actor: "pipelock",
 	})
@@ -283,12 +283,12 @@ func newDualEmitFixtureWithConfig(t *testing.T, redact bool, cfg *config.Config)
 	if v1 == nil || v2 == nil {
 		t.Fatal("emitter construction returned nil")
 	}
-
 	p, err := New(cfg, audit.NewNop(), sc, metrics.New(),
 		WithRecorder(rec), WithReceiptEmitter(v1), WithV2ReceiptEmitter(v2))
 	if err != nil {
 		t.Fatalf("proxy.New: %v", err)
 	}
+	cleanupProxyReceiptEmitterForTest(t, p)
 	t.Cleanup(p.Close)
 
 	return &dualEmitFixture{p: p, rec: rec, dir: dir, pub: pub, kid: signer.KeyID()}
@@ -306,9 +306,11 @@ func TestBuildReceiptEmitterRejectsUncertainV2Head(t *testing.T) {
 	}
 	cfg := *f.p.CurrentConfig()
 	cfg.FlightRecorder.SigningKeyPath = keyPath
-	if _, err := f.p.buildReceiptEmitter(&cfg); err != nil {
+	healthyStage, err := f.p.buildReceiptEmitter(&cfg)
+	if err != nil {
 		t.Fatalf("healthy emitter could not stage reload: %v", err)
 	}
+	cleanupNativeAELForTest(t, healthyStage.emitter)
 	f.rec.SetSyncForTest(func(*os.File) error { return errors.New("injected sync failure") })
 	d, ok := v2DecisionFromOpts(receipt.EmitOpts{
 		Transport: TransportForward, Target: "https://api.vendor.example/a", Verdict: config.ActionAllow,
@@ -327,6 +329,7 @@ func TestBuildReceiptEmitterRejectsUncertainV2Head(t *testing.T) {
 	if err != nil {
 		t.Fatalf("stage after a failed stream: %v", err)
 	}
+	cleanupNativeAELForTest(t, stage.emitter)
 	if !stage.tornRecovery {
 		t.Fatal("staging continued a run whose sync failed")
 	}
@@ -433,7 +436,7 @@ func TestDualEmit_DisabledWhenNoV2Emitter(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
 	p, err := New(cfg, audit.NewNop(), sc, metrics.New(), WithRecorder(rec), WithReceiptEmitter(v1))
 	if err != nil {
 		t.Fatalf("proxy.New: %v", err)
@@ -539,7 +542,7 @@ func TestDualEmit_HotReloadPreservesV2Chain(t *testing.T) {
 	cfg.FlightRecorder.SigningKeyPath = keyPath
 	sc := scanner.MustNew(cfg)
 
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
 	signer := proxydecision.NewKeyedSigner(priv)
 	v2 := proxydecision.NewEmitter(proxydecision.EmitterConfig{
 		Recorder: rec, Signer: signer, Principal: "local", Actor: "pipelock",
@@ -629,7 +632,7 @@ func TestDualEmit_SameKeyReloadReusesV2EmitterSoStalePointerCannotFork(t *testin
 	cfg := config.Defaults()
 	cfg.Internal = nil
 	cfg.FlightRecorder.SigningKeyPath = keyPath
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
 	signer := proxydecision.NewKeyedSigner(priv)
 	v2 := proxydecision.NewEmitter(proxydecision.EmitterConfig{
 		Recorder: rec, Signer: signer, Principal: "local", Actor: "pipelock",
@@ -715,7 +718,7 @@ func TestDualEmit_SameKeyReloadUsesUpdatedPolicyHash(t *testing.T) {
 	cfg := config.Defaults()
 	cfg.Internal = nil
 	cfg.FlightRecorder.SigningKeyPath = keyPath
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder: rec, PrivKey: priv, ConfigHash: cfg.Hash(),
 		Principal: "local", Actor: "pipelock",
 	})

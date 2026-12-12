@@ -13,11 +13,23 @@
 #ifndef ThemisDefaultGatewayProxy
 #define ThemisDefaultGatewayProxy "http://10.128.1.93:8888"
 #endif
+#ifndef ThemisEnableClipboardSensor
+#define ThemisEnableClipboardSensor "false"
+#endif
+#ifndef ThemisEnableUSBSensor
+#define ThemisEnableUSBSensor "false"
+#endif
+#ifndef ThemisPackageSuffix
+#define ThemisPackageSuffix ""
+#endif
+#ifndef ThemisAppVersion
+#define ThemisAppVersion "0.1.21"
+#endif
 
 [Setup]
 AppId={{6F7B76D3-54AC-4EB6-AB06-77C0E7798E4D}
 AppName=Themis Endpoint Agent
-AppVersion=0.1.10
+AppVersion={#ThemisAppVersion}
 AppPublisher=Prismaedge
 AppPublisherURL=https://github.com/Prismaedge/Themis
 DefaultDirName={commonappdata}\Themis\Setup
@@ -27,7 +39,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 OutputDir=output
-OutputBaseFilename=Themis-Endpoint-Agent-0.1.10-Windows-x64
+OutputBaseFilename=Themis-Endpoint-Agent-{#ThemisAppVersion}-Windows-x64{#ThemisPackageSuffix}
 SetupIconFile=..\agent\cmd\themis\assets\themis.ico
 UninstallDisplayIcon={app}\agent\themis-agent.exe
 Compression=lzma2
@@ -37,8 +49,16 @@ WizardStyle=modern
 [Files]
 Source: "..\agent\themis-agent.exe"; DestDir: "{app}\agent"; Flags: ignoreversion signcheck
 Source: "..\scripts\install-windows.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\scripts\agent-arguments.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\scripts\start-agent.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\scripts\uninstall-windows.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\scripts\stop-agent.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\scripts\install-numbat.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
+Source: "..\browser-extension\scripts\Install-ThemisManagedBrowser.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
+Source: "..\browser-extension\scripts\Remove-ThemisManagedBrowser.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
+Source: "..\browser-extension\scripts\Register-ThemisNativeHost.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
+Source: "..\browser-extension\package\*"; DestDir: "{app}\browser-extension\package"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\third_party\numbat\*"; DestDir: "{app}\numbat"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\rules\published\*"; DestDir: "{app}\rules\published"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [UninstallRun]
@@ -76,8 +96,31 @@ begin
   end;
 end;
 
+function StopExistingThemisAgent: String;
+var
+  ResultCode: Integer;
+  StopScript: String;
+begin
+  Result := '';
+  try
+    ExtractTemporaryFile('stop-agent.ps1');
+    StopScript := ExpandConstant('{tmp}\stop-agent.ps1');
+    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+      '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + StopScript + '"',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+      Result := 'Unable to stop the running Themis endpoint before replacement.';
+  except
+    Result := 'Themis endpoint stop failed: ' + GetExceptionMessage;
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
+  Result := StopExistingThemisAgent;
+  if Result <> '' then
+  begin
+    exit;
+  end;
   if SaveStringToFile(ExpandConstant('{tmp}\themis-management-token'), ManagementPage.Values[1], False) then
     Result := ''
   else
@@ -99,9 +142,13 @@ begin
       ExpandConstant('{app}\scripts\install-windows.ps1') + '" -BinaryPath "' +
       ExpandConstant('{app}\agent\themis-agent.exe') + '" -RulesDir "' +
       ExpandConstant('{app}\rules\published') + '" -ManagementUrl "' +
-      ManagementPage.Values[0] + '" -PresidioUrl "{#ThemisDefaultPresidioUrl}"' +
+      ManagementPage.Values[0] + '" -NumbatSourceDir "' + ExpandConstant('{app}\numbat') + '" -PresidioUrl "{#ThemisDefaultPresidioUrl}"' +
       ' -GuardrailUrl "{#ThemisDefaultGuardrailUrl}" -FirewallUrl "{#ThemisDefaultFirewallUrl}" -GatewayProxy "{#ThemisDefaultGatewayProxy}" -ManagementTokenFile "' +
       ExpandConstant('{tmp}\themis-management-token') + '" -Start';
+    if '{#ThemisEnableClipboardSensor}' = 'true' then
+      Params := Params + ' -ClipboardSensor';
+    if '{#ThemisEnableUSBSensor}' = 'true' then
+      Params := Params + ' -USBSensor';
     if not ExecAndCaptureOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
       Params, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode, Output) or (ResultCode <> 0) then
     begin

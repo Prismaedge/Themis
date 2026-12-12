@@ -40,7 +40,7 @@ func tornTailProxy(t *testing.T, required bool) (*Proxy, *config.Config, string,
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Session: session, ConfigHash: "baseline", Principal: "local", Actor: "pipelock"})
+	e := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Session: session, ConfigHash: "baseline", Principal: "local", Actor: "pipelock"})
 	if err := e.InitError(); err != nil {
 		t.Fatal(err)
 	}
@@ -59,6 +59,7 @@ func tornTailProxy(t *testing.T, required bool) (*Proxy, *config.Config, string,
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupProxyReceiptEmitterForTest(t, p)
 	files, err := filepath.Glob(filepath.Join(dir, "evidence-*.jsonl"))
 	if err != nil || len(files) != 1 {
 		t.Fatalf("files=%v err=%v", files, err)

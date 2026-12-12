@@ -250,11 +250,13 @@ func geminiFindID(value any, prefix string) string {
 func geminiProcessSessionMessages(record observedRecord, target *url.URL) []geminiMessage {
 	channel := target.Query().Get("SID")
 	if channel == "" {
+		geminiProcessTrace(record, "missing_sid")
 		return nil
 	}
 	if record.surface == capture.SurfaceDLP && strings.EqualFold(record.request.Method, "POST") {
 		form, err := url.ParseQuery(record.text)
 		if err != nil {
+			geminiProcessTrace(record, "form_error")
 			return nil
 		}
 		prompt := ""
@@ -271,6 +273,7 @@ func geminiProcessSessionMessages(record observedRecord, target *url.URL) []gemi
 				break
 			}
 		}
+		geminiChannelTrace(record, "request", channel, len(form), len(prompt))
 		if prompt == "" {
 			// Unknown processSession schemas are not user prompts. Never promote a
 			// longest-printable transport fragment into conversation evidence.
@@ -282,11 +285,14 @@ func geminiProcessSessionMessages(record observedRecord, target *url.URL) []gemi
 		return []geminiMessage{{channelID: channel, requestID: record.requestID, direction: DirectionOutbound, text: prompt, conversation: true, deferSession: true}}
 	}
 	if record.surface != capture.SurfaceResponse || !strings.EqualFold(record.request.Method, "GET") {
+		geminiProcessTrace(record, "ignored")
 		return nil
 	}
 	var messages []geminiMessage
 	seen := make(map[string]struct{})
-	for _, data := range geminiProcessChunks(record.text) {
+	chunks := geminiProcessChunks(record.text)
+	sessions := 0
+	for _, data := range chunks {
 		for _, message := range geminiProcessResponses(data) {
 			key := message.sessionID + "\x00" + message.requestID + "\x00" + message.text
 			if _, exists := seen[key]; exists {
@@ -295,9 +301,13 @@ func geminiProcessSessionMessages(record observedRecord, target *url.URL) []gemi
 			seen[key] = struct{}{}
 			message.channelID = channel
 			message.conversation = true
+			if message.sessionID != "" {
+				sessions++
+			}
 			messages = append(messages, message)
 		}
 	}
+	geminiChannelTrace(record, "response", channel, len(chunks), len(messages), sessions)
 	return messages
 }
 

@@ -16,8 +16,10 @@ This directory defines the target event and metric contracts for the proposed Th
 | Path | Purpose |
 | --- | --- |
 | `schemas/observability/v1/security-event.schema.json` | Versioned privacy-safe security-event contract |
+| `schemas/observability/v1/activity.schema.json` | Normalized endpoint activity contract matching `ActivitySchemaV1` |
 | `schemas/observability/v1/telemetry-metrics.schema.json` | Metric catalog and alert-rule contract |
 | `observability/examples/security-event.example.json` | Valid example event with correlation metadata |
+| `observability/examples/activity.example.json` | Valid browser-upload activity with metadata-only artifact evidence |
 | `observability/metrics/themis-metrics.json` | Concrete metric names, types, units, labels, histograms, SLOs, and alerts |
 | `observability/clickhouse/001_analytics.sql` | Event table, hourly rollups, retention, and example queries |
 | `observability/tools/validate.mjs` | JSON Schema validation plus uniqueness and privacy checks |
@@ -38,6 +40,8 @@ High-cardinality identifiers belong in the event contract:
 - `decision.session_id` for session and conversation analysis.
 - `correlation.trace_id` and `span_id` for telemetry correlation.
 - `correlation.request_id` for gateway/Management correlation.
+
+The security-event contract also accepts the newer `clipboard`, `usb`, `file`, `print`, and `desktop` transports. Optional `activity`, `browser_evidence`, `sensor`, `attachment`, and `policy_override` objects carry bounded metadata, digests, coverage, and reason codes only. The standalone activity schema mirrors the normalized `ActivitySchemaV1` channel and action enums; no raw source content is added to either contract.
 
 ## Operational metrics
 

@@ -3,7 +3,7 @@ import { readFile, writeFile, appendFile, mkdir, rename } from 'node:fs/promises
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, createReadStream } from 'node:fs'
 import readline from 'node:readline'
 import path from 'node:path'
-import { timingSafeEqual, generateKeyPairSync, sign as signPayload, createHash } from 'node:crypto'
+import { timingSafeEqual, generateKeyPairSync, sign as signPayload, createHash, createPublicKey } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { stageConversationImport } from './conversation_import.mjs'
 import { ensureConnectionProfiles, signedConnectionProfiles, updateConnectionProfile } from './connection_profiles.mjs'
@@ -12,10 +12,17 @@ import { buildSessions } from './sessions.mjs'
 import { buildBehavior } from './behavior.mjs'
 import { getPresidioSettings, updatePresidioSettings } from './presidio_settings.mjs'
 import { getGuardrailSettings, updateGuardrailSettings } from './guardrail_settings.mjs'
+import { getBrowserSensorSettings, updateBrowserSensorSettings } from './browser_sensor_settings.mjs'
+import { channelPolicies, createChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
+import { canonicalBrowserPolicyForSignature } from './browser_policy.mjs'
+import { ensureBrowserSensorPackage, ensurePrivateKey, extensionId } from './browser_sensor_package.mjs'
 import { presidioCatalog } from './presidio_entities.mjs'
 import { incidentPage } from './incidents.mjs'
 import { createProductionStore } from './persistence.mjs'
 import { shouldReplaceIntent } from './intent_merge.mjs'
+import { numbatMetrics } from './numbat_metrics.mjs'
+import { endpointUserFor, endpointUserMap, normalizeEndpointIPs } from './identity.mjs'
+import { reconcileBrowserEvents } from './browser_correlation.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -61,7 +68,7 @@ const updateKeys = ensureUpdateKeys()
 function agentUpdateManifest() {
   const relativeUrl = '/downloads/agent/themis-agent.exe'
   const binaryPath = path.join(downloadDir, 'agent', 'themis-agent.exe')
-  const version = process.env.THEMIS_AGENT_VERSION || '0.1.10'
+  const version = process.env.THEMIS_AGENT_VERSION || '0.1.18'
   const sha256 = createHash('sha256').update(readFileSync(binaryPath)).digest('hex')
   const payload = `${version}\n${relativeUrl}\n${sha256}`
   return {
@@ -71,17 +78,33 @@ function agentUpdateManifest() {
   }
 }
 
+function signedBrowserSensorManifest(store, version) {
+  const value = { inspection_failure_mode: getBrowserSensorSettings(store).inspection_failure_mode }
+  const payload = `${version}\n${JSON.stringify(value)}`
+  return {
+    browser_sensor: value,
+    browser_sensor_payload: payload,
+    browser_sensor_signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+  }
+}
+
 function signedPolicyManifest(store) {
-  const policies = store.policies.map((policy) => ({ id: policy.id, enabled: policy.enabled, action: policy.action }))
+  const policies = store.policies.map(canonicalBrowserPolicyForSignature)
   const profiles = signedConnectionProfiles(store)
-  const version = [...store.policies, ...ensureConnectionProfiles(store)].reduce((latest, item) => item.updated_at > latest ? item.updated_at : latest, '')
+  const channelPolicyValues = signedChannelPolicies(store)
+  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
   const payload = `${version}\n${JSON.stringify(policies)}`
   const profilesPayload = `${version}\n${JSON.stringify(profiles)}`
+  const channelPayload = `${version}\n${JSON.stringify(channelPolicyValues)}`
   return {
     version, policies, payload,
     profiles, profiles_payload: profilesPayload,
+    channel_policies: channelPolicyValues,
+    channel_policies_payload: channelPayload,
+    channel_policies_signature: signPayload(null, Buffer.from(channelPayload), updateKeys.privateKeyPem).toString('base64'),
     profiles_signature: signPayload(null, Buffer.from(profilesPayload), updateKeys.privateKeyPem).toString('base64'),
     signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+    ...signedBrowserSensorManifest(store, version),
     signature_algorithm: 'ed25519',
   }
 }
@@ -247,6 +270,18 @@ function mergeEventEvidence(existing, incoming) {
   return true
 }
 
+function browserCorrelationUpdates(previous, next) {
+  const before = new Map()
+  for (const event of previous) {
+    const evidence = event.decision?.browser_evidence
+    if (evidence) before.set(event.event_id, JSON.stringify(evidence))
+  }
+  return next.filter((event) => {
+    const evidence = event.decision?.browser_evidence
+    return evidence && before.has(event.event_id) && before.get(event.event_id) !== JSON.stringify(evidence)
+  })
+}
+
 function metrics(store) {
   const recent = store.events.filter((e) => Date.parse(e.occurred_at) >= Date.now() - 24 * 3600_000)
   const shadow = new Set(recent.filter((e) => e.decision.attribution.shadow_ai).map((e) => `${e.endpoint_id}:${e.decision.attribution.provider}:${e.decision.attribution.service_name || ''}`))
@@ -266,16 +301,19 @@ function metrics(store) {
     shadow_ai: shadow.size,
     protected_endpoints: store.endpoints.filter((e) => e.status === 'online').length,
     redactions: recent.filter((e) => e.decision.verdict === 'redact').length,
+    numbat: numbatMetrics(recent),
     series: hours,
   }
 }
 
 function registerEndpoint(store, enrollment) {
   store.endpoints ||= []
-  const existing = store.endpoints.find((endpoint) => endpoint.id === enrollment.endpoint_id)
+  const addresses = normalizeEndpointIPs(enrollment.ip_addresses)
+  const existing = store.endpoints.find((endpoint) => endpoint.id === enrollment.endpoint_id || endpoint.ip_addresses?.includes(enrollment.endpoint_id))
   const endpoint = existing || { id: enrollment.endpoint_id }
   endpoint.hostname = enrollment.hostname || endpoint.hostname || enrollment.endpoint_id
   endpoint.user = enrollment.user || endpoint.user || 'Unassigned'
+  if (enrollment.ip_addresses !== undefined) endpoint.ip_addresses = addresses
   endpoint.os = enrollment.os || endpoint.os || 'Windows'
   endpoint.version = enrollment.version || endpoint.version || 'unknown'
   endpoint.status = enrollment.status === 'ok' ? 'online' : (enrollment.status || 'online')
@@ -283,16 +321,24 @@ function registerEndpoint(store, enrollment) {
   endpoint.last_seen = enrollment.last_seen || new Date().toISOString()
   endpoint.policy = enrollment.policy_hash ? `sha256:${enrollment.policy_hash.slice(0, 12)}` : (endpoint.policy || 'Unknown')
   if (!existing) store.endpoints.push(endpoint)
+  for (const candidate of store.endpoints) {
+    if (candidate !== endpoint && addresses.includes(candidate.id)) {
+      candidate.user = endpoint.user
+      candidate.alias_of = endpoint.id
+      candidate.last_seen = endpoint.last_seen
+    }
+  }
   return endpoint
 }
 
 function behaviorAnalytics(store) {
   const recent = store.events.filter((event) => Date.parse(event.occurred_at) >= Date.now() - 24 * 3600_000)
+  const endpointUsers = endpointUserMap(store.endpoints)
   const groups = new Map()
   for (const event of recent) {
     const provider = event.decision.attribution.provider
     const key = `${event.endpoint_id}:${provider}`
-    const group = groups.get(key) || { endpoint_id: event.endpoint_id, provider, events: 0, blocked: 0, redactions: 0, sessions: new Set(), shadow_ai: false, last_seen: event.occurred_at }
+    const group = groups.get(key) || { endpoint_id: event.endpoint_id, endpoint_user: endpointUserFor(event, endpointUsers), provider, events: 0, blocked: 0, redactions: 0, sessions: new Set(), shadow_ai: false, last_seen: event.occurred_at }
     group.events += 1
     if (event.decision.verdict === 'block') group.blocked += 1
     if (event.decision.verdict === 'redact') group.redactions += 1
@@ -309,7 +355,7 @@ function behaviorAnalytics(store) {
     if (group.shadow_ai) { score += 10; reasons.push('Shadow AI provider') }
     if (group.sessions.size >= 10) { score += 10; reasons.push('Elevated session volume') }
     return {
-      endpoint_id: group.endpoint_id, provider: group.provider, score: Math.min(100, score),
+      endpoint_id: group.endpoint_id, endpoint_user: group.endpoint_user, provider: group.provider, score: Math.min(100, score),
       risk: score >= 50 ? 'high' : score >= 20 ? 'medium' : 'low', reasons,
       events: group.events, blocked: group.blocked, redactions: group.redactions,
       sessions: group.sessions.size, last_seen: group.last_seen,
@@ -341,7 +387,7 @@ function integrationStatus(store) {
 }
 
 function sessionHistory(store) {
-  if (sessionHistoryCache.revision !== projectionRevision) sessionHistoryCache = { revision: projectionRevision, value: buildSessions(store.events) }
+  if (sessionHistoryCache.revision !== projectionRevision) sessionHistoryCache = { revision: projectionRevision, value: buildSessions(store.events, endpointUserMap(store.endpoints)) }
   return sessionHistoryCache.value
 }
 
@@ -351,15 +397,18 @@ function withoutMessages(items) {
 
 function bootstrap(store) {
   if (bootstrapCache.revision === projectionRevision) return bootstrapCache.value
+  const endpointUsers = endpointUserMap(store.endpoints)
   const value = {
     updated_at: store.updated_at,
     metrics: metrics(store),
     behavior: behaviorAnalytics(store),
     shadow_ai_inventory: shadowInventory(store),
-    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents),
+    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents).map((event) => ({ ...event, endpoint_user: endpointUserFor(event, endpointUsers) })),
     incident_page: incidentPage(store, { status: 'open', page: 1, pageSize: 50 }, projectionRevision),
     policies: store.policies,
+    channel_policies: channelPolicies(store),
     presidio_settings: getPresidioSettings(store),
+    browser_sensor_settings: getBrowserSensorSettings(store),
     guardrail_settings: getGuardrailSettings(store),
     connection_profiles: ensureConnectionProfiles(store),
     endpoints: store.endpoints,
@@ -453,6 +502,21 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`)
   try {
     if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'themis-management' }); return }
+    if (req.method === 'GET' && url.pathname === '/browser-sensor/public-key') {
+      const privateKeyPem = await ensurePrivateKey(dataDir)
+      json(res, 200, { id: extensionId(privateKeyPem), public_key: createPublicKey(privateKeyPem).export({ type: 'spki', format: 'der' }).toString('base64'), crx_url: '/browser-sensor/themis-browser-sensor.crx' })
+      return
+    }
+    if (req.method === 'GET' && (url.pathname === '/browser-sensor/manifest.xml' || url.pathname === '/browser-sensor/themis-browser-sensor.crx')) {
+      const metadata = await ensureBrowserSensorPackage()
+      const isManifest = url.pathname === '/browser-sensor/manifest.xml'
+      const content = await readFile(isManifest ? metadata.manifestPath : metadata.crxPath)
+      res.writeHead(200, {
+        'Content-Type': isManifest ? 'application/xml' : 'application/x-chrome-extension',
+        'Content-Length': content.length, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      })
+      res.end(content); return
+    }
     if (!authorized(req)) {
       res.setHeader('WWW-Authenticate', 'Basic realm="Themis Management", charset="UTF-8"')
       json(res, 401, { error: 'unauthorized' }); return
@@ -483,7 +547,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/behavior') {
       const filters = Object.fromEntries(['provider', 'endpoint_id', 'intent', 'classification', 'destination', 'severity'].map((key) => [key, url.searchParams.get(key) || '']))
       const cacheKey = `${projectionRevision}:${JSON.stringify(filters)}`
-      if (behaviorCache.key !== cacheKey) behaviorCache = { key: cacheKey, value: buildBehavior(store.events, filters) }
+      if (behaviorCache.key !== cacheKey) behaviorCache = { key: cacheKey, value: buildBehavior(store.events, filters, endpointUserMap(store.endpoints)) }
       json(res, 200, behaviorCache.value); return
     }
     const historyMatch = url.pathname.match(/^\/api\/(sessions|conversations)\/([^/]+)$/)
@@ -520,12 +584,19 @@ const server = http.createServer(async (req, res) => {
       const existing = store.events.find((item) => item.event_id === event.event_id)
       if (existing) {
         if (!mergeEventEvidence(existing, event)) { json(res, 200, { accepted: true, duplicate: true }); return }
+        const before = store.events
+        const reconciled = reconcileBrowserEvents(store.events.filter((item) => item.event_id !== existing.event_id), existing, store.endpoints)
+        pendingEvents.push(...browserCorrelationUpdates(before, reconciled))
+        store.events = reconciled
         // Append the enriched event version so restart recovery keeps the analysis.
         pendingEvents.push(existing)
         await persist(store)
         json(res, 202, { accepted: true, duplicate: true, enriched: true, event_id: existing.event_id }); return
       }
-      store.events.push(event)
+      const before = store.events
+      const reconciled = reconcileBrowserEvents(store.events, event, store.endpoints)
+      pendingEvents.push(...browserCorrelationUpdates(before, reconciled))
+      store.events = reconciled
       registerEndpoint(store, { endpoint_id: event.endpoint_id, last_seen: event.occurred_at, policy_hash: event.policy_hash, coverage: `${String(event.decision.transport).toUpperCase()} mediated inspection` })
       await persist(store)
       json(res, 202, { accepted: true, event_id: event.event_id }); return
@@ -541,6 +612,20 @@ const server = http.createServer(async (req, res) => {
         json(res, 200, settings); return
       } catch (error) {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid Presidio settings' }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/browser-sensor/settings') { json(res, 200, getBrowserSensorSettings(store)); return }
+    if (req.method === 'GET' && url.pathname === '/api/browser-sensor/metadata') {
+      const metadata = await ensureBrowserSensorPackage()
+      json(res, 200, { id: metadata.id, version: metadata.version, sha256: metadata.sha256, minimum_agent_version: process.env.THEMIS_BROWSER_SENSOR_MIN_AGENT_VERSION || '0.1.18' }); return
+    }
+    if (req.method === 'PATCH' && url.pathname === '/api/browser-sensor/settings') {
+      try {
+        const settings = updateBrowserSensorSettings(store, await body(req))
+        await persist(store)
+        json(res, 200, settings); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid browser sensor settings' }); return
       }
     }
     if (req.method === 'GET' && url.pathname === '/api/guardrail/settings') { json(res, 200, getGuardrailSettings(store)); return }
@@ -564,6 +649,26 @@ const server = http.createServer(async (req, res) => {
         json(res, 200, profile); return
       } catch (error) {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid connection profile' }); return
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/channel-policies') {
+      try {
+        const policy = createChannelPolicy(store, await body(req))
+        await persist(store)
+        json(res, 201, policy); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid channel policy' }); return
+      }
+    }
+    const channelPolicyMatch = url.pathname.match(/^\/api\/channel-policies\/([a-z0-9-]+)$/)
+    if (req.method === 'PATCH' && channelPolicyMatch) {
+      try {
+        const policy = updateChannelPolicy(store, channelPolicyMatch[1], await body(req))
+        if (!policy) { json(res, 404, { error: 'channel policy not found' }); return }
+        await persist(store)
+        json(res, 200, policy); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid channel policy' }); return
       }
     }
     const policyMatch = url.pathname.match(/^\/api\/policies\/([a-z0-9-]+)$/)

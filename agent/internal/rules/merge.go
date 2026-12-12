@@ -86,6 +86,7 @@ var compiledStandardDLPNames = map[string]bool{
 	"Google OAuth Client ID":            true,
 	"Credential in URL":                 true,
 	"Environment Variable Secret":       true,
+	"Hong Kong Identity Card":           true,
 	"Credit Card Number":                true,
 	"IBAN":                              true,
 	// secret-pattern expansion (standard tier; "GCP Service

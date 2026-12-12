@@ -60,7 +60,7 @@ func TestProxy_ReloadKeepsComputedPolicyHashOutOfReceiptDetector(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = rec.Close() }()
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, ConfigHash: cfg.CanonicalPolicyHash(), Principal: "local", Actor: "pipelock"})
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, ConfigHash: cfg.CanonicalPolicyHash(), Principal: "local", Actor: "pipelock"})
 	if emitter.InitError() != nil {
 		t.Fatal(emitter.InitError())
 	}

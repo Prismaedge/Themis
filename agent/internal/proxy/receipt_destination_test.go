@@ -69,7 +69,7 @@ func TestReceiptDestinationContent(t *testing.T) {
 					t.Fatal(err)
 				}
 				t.Cleanup(func() { _ = rec.Close() })
-				v1 := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
+				v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
 				if err := v1.EmitSessionOpen(); err != nil {
 					t.Fatal(err)
 				}
@@ -210,7 +210,7 @@ func TestReceiptDestinationOriginFormRejection(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Principal: "local", Actor: "pipelock"})
 	if err := v1.EmitSessionOpen(); err != nil {
 		t.Fatal(err)
 	}

@@ -228,7 +228,7 @@ func acquireGroupOwner(dir string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	locked, err := tryLockEvidenceFileForExpiry(f)
+	locked, err := tryLockReceiptGroupOwner(f)
 	if err != nil || !locked {
 		_ = f.Close()
 		if err != nil {

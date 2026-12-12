@@ -63,6 +63,7 @@ func newMarkerGroup(t *testing.T, mkV2 func(*recorder.Recorder) proxydecision.Re
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupReceiptShardSetForTest(t, shards)
 	open, _ := shards.Opening()
 	v2 := make([]*proxydecision.Emitter, 2)
 	for i, shard := range open.Shards {
@@ -360,7 +361,7 @@ func TestReceiptRefusalLogOmitsRequestText(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	e := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: key, ConfigHash: strings.Repeat("a", 64), Principal: "local", Actor: "pipelock"})
+	e := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: key, ConfigHash: strings.Repeat("a", 64), Principal: "local", Actor: "pipelock"})
 	if e == nil || e.InitError() != nil {
 		t.Fatalf("emitter: %v", e.InitError())
 	}

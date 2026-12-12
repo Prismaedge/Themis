@@ -18,6 +18,7 @@ installer/output/
 !deploy/.env.example
 *.local
 *.log
+/*.har
 
 # Editor and operating-system files
 .DS_Store

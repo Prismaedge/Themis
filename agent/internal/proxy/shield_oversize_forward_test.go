@@ -50,7 +50,7 @@ func TestForwardProxy_ShieldOversize_BlocksWithTheExplainingReason(t *testing.T)
 	if err != nil {
 		t.Fatalf("recorder.New: %v", err)
 	}
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",

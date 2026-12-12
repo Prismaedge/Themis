@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gobwas/ws"
-	"github.com/gobwas/ws/wsutil"
 	"github.com/Prismaedge/Themis/agent/internal/audit"
 	"github.com/Prismaedge/Themis/agent/internal/cardtest"
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/metrics"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/gobwas/ws"
+	"github.com/gobwas/ws/wsutil"
 )
 
 func cardTransportCases() []cardtest.JSONCase {

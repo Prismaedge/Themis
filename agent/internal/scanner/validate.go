@@ -12,6 +12,7 @@ import (
 
 	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
 	"github.com/Prismaedge/Themis/agent/internal/config"
+	"github.com/Prismaedge/Themis/agent/internal/hkid"
 	"github.com/Prismaedge/Themis/agent/internal/jsonnumber"
 	"github.com/Prismaedge/Themis/agent/internal/normalize"
 )
@@ -24,6 +25,7 @@ import (
 var DLPValidators = map[string]func(string) bool{
 	config.ValidatorLuhn:  validateLuhn,
 	config.ValidatorMod97: validateMod97,
+	config.ValidatorHKID:  hkid.Valid,
 	config.ValidatorABA:   validateABA,
 	config.ValidatorWIF:   validateWIF,
 	config.ValidatorDEA:   validateDEA,

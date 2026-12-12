@@ -7,6 +7,7 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -26,7 +27,7 @@ import (
 // counter and the tunnel counter, then returns without a receipt. A
 // blocklisted host is dialed, and the proxy writes 200 only after that dial
 // returns. Delivery is the upstream accept, not the status alone. The audit
-// events are anomaly, then tunnel_open and tunnel_close once the relay ends.
+// events are anomaly and tls_passthrough, then tunnel_open and tunnel_close.
 // The kill switch answers 503 with kill_switch_deny and
 // does not write a block receipt.
 func TestAuditModeConnectRefusals(t *testing.T) {
@@ -44,7 +45,7 @@ func TestAuditModeConnectRefusals(t *testing.T) {
 		},
 		{
 			name: "blocklisted host", blocklist: true,
-			want: auditModeObservation{status: http.StatusOK, delivered: true, events: "anomaly,tunnel_open,tunnel_close"},
+			want: auditModeObservation{status: http.StatusOK, delivered: true, events: "anomaly,tls_passthrough,tunnel_open,tunnel_close"},
 		},
 		{
 			name: "kill switch", kill: true,
@@ -73,6 +74,9 @@ func TestAuditModeConnectRefusals(t *testing.T) {
 						_ = conn.Close()
 						return
 					}
+					// Drain the relayed ClientHello before closing; an immediate close
+					// can surface as a reset on Windows instead of an ordinary EOF.
+					_, _ = io.Copy(io.Discard, conn)
 					_ = conn.Close()
 				}
 			}()

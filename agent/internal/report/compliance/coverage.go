@@ -17,7 +17,7 @@ func Catalog() []Framework {
 	return []Framework{
 		OWASPMCPTop10(),
 		OWASPAgenticTop10(),
-		MITRETHEMIS(),
+		MITREATLAS(),
 		EUAIAct(),
 		NISTAIRMF(),
 		HIPAASecurityRule(),

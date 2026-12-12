@@ -31,6 +31,7 @@ import (
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/receipt"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/secperm"
 )
 
 // errIssuerAllowTargetInvalid is returned under require_receipts when an
@@ -290,7 +291,7 @@ func (s *issuerBoundCookieStore) load(now time.Time) error {
 	if err != nil {
 		return err
 	}
-	if !info.Mode().IsRegular() || info.Mode().Perm() != 0o600 || info.Size() > issuerCookieMaxStateBytes {
+	if !info.Mode().IsRegular() || (secperm.Enforced && info.Mode().Perm() != 0o600) || info.Size() > issuerCookieMaxStateBytes {
 		return errors.New("state file type, permissions, or size invalid")
 	}
 	f, err := os.Open(filepath.Clean(path))
@@ -302,7 +303,7 @@ func (s *issuerBoundCookieStore) load(now time.Time) error {
 	if err != nil {
 		return err
 	}
-	if !os.SameFile(info, opened) || opened.Mode().Perm() != 0o600 {
+	if !os.SameFile(info, opened) || (secperm.Enforced && opened.Mode().Perm() != 0o600) {
 		return errors.New("issuer cookie state changed during open")
 	}
 	raw, err := io.ReadAll(io.LimitReader(f, issuerCookieMaxStateBytes+1))
@@ -356,7 +357,7 @@ func issuerCookieCheckDir(dir string) error {
 	if err != nil {
 		return err
 	}
-	if !info.IsDir() || info.Mode().Perm()&^0o750 != 0 {
+	if !info.IsDir() || secperm.TooPermissive(info.Mode().Perm(), 0o027) {
 		return fmt.Errorf("issuer cookie state directory permissions invalid: %s", info.Mode().Perm())
 	}
 	return nil

@@ -6,7 +6,7 @@ package proxy
 import (
 	"net/http"
 	"net/url"
-	"path/filepath"
+	"path"
 	"strings"
 
 	"github.com/Prismaedge/Themis/agent/internal/audit"
@@ -122,13 +122,13 @@ func gitPushRepoPatternMatch(pattern, value string) (bool, error) {
 	if len(parts) == 2 && parts[1] == "*" && strings.HasPrefix(value, parts[0]+"/") {
 		return true, nil
 	}
-	// filepath.Match reports a malformed pattern only when matching reaches
-	// the bad part. Check the whole pattern first, so an entry that can't be
-	// evaluated is never counted as an ordinary mismatch.
+	// path.Match gives repository paths identical slash semantics on every OS.
+	// Check the whole pattern first, so an entry that can't be evaluated is
+	// never counted as an ordinary mismatch.
 	if !config.GitPushPatternWellFormed(pattern) {
-		return false, filepath.ErrBadPattern
+		return false, path.ErrBadPattern
 	}
-	return filepath.Match(pattern, value)
+	return path.Match(pattern, value)
 }
 
 // auditEnforcementOff reports that both the admitted config and the live

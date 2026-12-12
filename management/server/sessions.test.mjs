@@ -86,3 +86,193 @@ test('analyzer availability warnings are separated from security finding counts'
   assert.equal(session.analysis_warnings[0].kind, 'analyzer_unavailable')
   assert.equal(session.behavior.classifications[0].label, 'No sensitive data')
 })
+
+test('session findings preserve sanitized attachment evidence', () => {
+  const request = message('request-attachment', 'copilot:attachment', 'outbound', '2020-01-01T01:00:00Z', 'Redacted attachment prompt')
+  const evidence = {
+    format: 'csv', complete: true, coverage: 'full', size_bytes: 19933635, sha256: 'synthetic-hash', rows: 100000, restricted: true,
+    sensitive_columns: [{ column_index: 6, categories: ['government_identifier'], nonempty_values: 100000, pattern_matches: { hkid_shape: 100000 } }],
+  }
+  request.decision.findings = [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'attachment_bulk_sensitive_data', severity: 'critical', action: 'observe', description: 'Restricted attachment detected', attachment: evidence }]
+  const session = buildSessions([request])[0]
+  assert.deepEqual(session.findings[0].attachment, evidence)
+  assert.ok(!JSON.stringify(session.behavior).includes('synthetic-hash'))
+})
+
+test('Gemini attachment-only evidence joins the nearest conversation without a blank message', () => {
+  const prompt = message('request-prompt', 'c_0123456789abcdef', 'outbound', '2020-01-01T01:05:00Z', 'Redacted Gemini prompt')
+  prompt.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  prompt.decision.findings = []
+  const evidence = { format: 'zip', complete: false, coverage: 'partial', size_bytes: 251378, sha256: 'synthetic-archive', rows: 322450, restricted: true }
+  const upload = {
+    event_id: 'evt-upload', endpoint_id: prompt.endpoint_id, occurred_at: '2020-01-01T01:01:00Z',
+    decision: {
+      id: 'request-upload', session_id: 'gateway|10.128.1.194', verdict: 'allow', transport: 'http', direction: 'outbound',
+      attribution: { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 },
+      findings: [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'attachment_bulk_sensitive_data', severity: 'critical', action: 'observe', data_categories: ['customer_data'], sensitivity: 'restricted', movement_context: 'external_ai_upload', attachment: evidence }],
+    },
+  }
+  const sessions = buildSessions([upload, prompt])
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, 'c_0123456789abcdef')
+  assert.equal(sessions[0].message_count, 1)
+  assert.equal(sessions[0].finding_count, 1)
+  assert.deepEqual(sessions[0].findings[0].attachment, evidence)
+  assert.equal(sessions[0].behavior.coverage, 'observed_messages_and_attachments')
+})
+
+test('Gemini attachment correlation excludes socket telemetry even when it is nearer', () => {
+  const intended = message('request-intended', 'c_0123456789abcdef', 'outbound', '2026-12-04T12:21:12.092702692Z', 'Redacted intended prompt')
+  intended.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  intended.decision.findings = []
+  const socket = message('request-socket', '10.128.1.194', 'outbound', '2026-12-04T12:20:31.707668864Z', 'Mislabeled socket content')
+  socket.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  socket.decision.findings = []
+  const evidence = { format: 'zip', complete: false, coverage: 'partial', size_bytes: 251378, sha256: 'synthetic-archive', rows: 322450, restricted: true }
+  const upload = {
+    event_id: 'evt-upload-ambiguous', endpoint_id: intended.endpoint_id, occurred_at: '2026-12-04T12:20:30.949828524Z',
+    decision: {
+      id: 'request-upload-ambiguous', session_id: intended.endpoint_id, verdict: 'allow', transport: 'http', direction: 'outbound',
+      attribution: { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 },
+      findings: [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'attachment_bulk_sensitive_data', severity: 'critical', action: 'observe', attachment: evidence }],
+    },
+  }
+  const sessions = buildSessions([upload, socket, intended])
+  const intendedSession = sessions.find((item) => item.id === intended.decision.session_id)
+  const socketSession = sessions.find((item) => item.id === socket.decision.session_id)
+  assert.equal(intendedSession.finding_count, 1)
+  assert.deepEqual(intendedSession.findings[0].attachment, evidence)
+  assert.equal(socketSession.finding_count, 0)
+})
+
+test('structured attachment evidence leads generic session observations', () => {
+  const prompt = message('request-prompt-priority', 'c_fedcba9876543210', 'outbound', '2026-12-04T12:21:12.092702692Z', 'Redacted Gemini prompt')
+  prompt.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  prompt.decision.findings = [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'body_entropy', severity: 'high', action: 'observe', description: 'Generic opaque-content observation' }]
+  const evidence = { format: 'zip', complete: false, coverage: 'partial', size_bytes: 251378, sha256: 'synthetic-archive', rows: 322450, restricted: true }
+  const upload = {
+    event_id: 'evt-upload-priority', endpoint_id: prompt.endpoint_id, occurred_at: '2026-12-04T12:20:30.949828524Z',
+    decision: {
+      id: 'request-upload-priority', session_id: prompt.endpoint_id, verdict: 'allow', transport: 'http', direction: 'outbound',
+      attribution: { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 },
+      findings: [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'attachment_bulk_sensitive_data', severity: 'critical', action: 'observe', attachment: evidence }],
+    },
+  }
+  const session = buildSessions([prompt, upload])[0]
+  assert.equal(session.finding_count, 2)
+  assert.equal(session.findings[0].rule_id, 'attachment_bulk_sensitive_data')
+  assert.equal(session.findings[1].rule_id, 'body_entropy')
+})
+
+test('session projection normalizes duplicate categories in retained attachment evidence', () => {
+  const request = message('request-legacy-attachment', 'copilot:legacy-attachment', 'outbound', '2020-01-01T01:00:00Z', 'Redacted attachment prompt')
+  request.decision.findings = [{
+    source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'attachment_bulk_sensitive_data', severity: 'critical', action: 'observe',
+    attachment: { format: 'csv', complete: true, coverage: 'full', size_bytes: 1000, sha256: 'synthetic', rows: 150, restricted: true,
+      sensitive_columns: [{ column_index: 3, categories: ['email_address', 'email_address'], nonempty_values: 150 }] },
+  }]
+  const session = buildSessions([request])[0]
+  assert.deepEqual(session.findings[0].attachment.sensitive_columns[0].categories, ['email_address'])
+})
+
+test('Copilot attachment-only evidence joins the nearest conversation UUID', () => {
+  const sessionID = 'd3140d4b-12ab-4029-8e85-cb64e8f304ee'
+  const prompt = message('copilot-prompt', sessionID, 'outbound', '2026-12-05T10:46:29Z', 'Redacted Copilot prompt')
+  prompt.decision.findings = []
+  const evidence = { format: 'csv', complete: true, coverage: 'full', size_bytes: 19933635, sha256: 'synthetic-copilot-csv', rows: 100000, restricted: true }
+  const upload = {
+    event_id: 'evt-copilot-upload', endpoint_id: prompt.endpoint_id, occurred_at: '2026-12-05T10:45:57Z',
+    decision: {
+      id: 'request-copilot-upload', session_id: prompt.endpoint_id, verdict: 'allow', transport: 'http', direction: 'outbound',
+      attribution: { provider: 'Microsoft Copilot', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 },
+      findings: [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'attachment_bulk_sensitive_data', severity: 'critical', action: 'observe', data_categories: ['customer_data'], sensitivity: 'restricted', movement_context: 'external_ai_upload', attachment: evidence }],
+    },
+  }
+  const sessions = buildSessions([upload, prompt])
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, sessionID)
+  assert.equal(sessions[0].message_count, 1)
+  assert.deepEqual(sessions[0].findings[0].attachment, evidence)
+  assert.equal(sessions[0].behavior.coverage, 'observed_messages_and_attachments')
+})
+
+test('endpoint-scoped sessions remain isolated by provider', () => {
+  const copilot = message('copilot-fallback', '10.128.1.194', 'outbound', '2026-12-05T10:45:57Z', 'Copilot content')
+  const gemini = message('gemini-fallback', '10.128.1.194', 'outbound', '2026-12-05T10:45:58Z', 'Gemini content')
+  gemini.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  const sessions = buildSessions([copilot, gemini])
+  assert.equal(sessions.length, 2)
+  assert.equal(sessions.find((item) => item.provider === 'Microsoft Copilot').message_count, 1)
+  assert.equal(sessions.find((item) => item.provider === 'Gemini').message_count, 1)
+})
+
+test('Copilot telemetry, search, state, and form payloads do not become conversations', () => {
+  const telemetry = message('telemetry', '10.128.1.194', 'outbound', '2026-12-05T10:45:57Z', '{"events":[{"name":"upload"}]}')
+  const search = message('search', '10.128.1.194', 'outbound', '2026-12-05T10:45:58Z', '{"EntityRequests":[]}')
+  const state = message('state', '10.128.1.194', 'outbound', '2026-12-05T10:45:59Z', '{"state":{"conversationId":"d3140d4b-12ab-4029-8e85-cb64e8f304ee"}}')
+  const form = message('form', '10.128.1.194', 'outbound', '2026-12-05T10:46:00Z', 'fieldA=1&fieldB=2')
+  const chat = message('chat', 'copilot:one', 'outbound', '2026-12-05T10:46:01Z', 'Redacted user prompt')
+  const sessions = buildSessions([telemetry, search, state, form, chat])
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, 'copilot:one')
+  assert.equal(sessions[0].message_count, 1)
+})
+
+function browserObservationEvent(overrides = {}) {
+  return {
+    event_id: 'browser-observation-1', endpoint_id: '10.128.1.194', occurred_at: '2026-12-05T10:45:58Z',
+    decision: {
+      id: 'browser-decision-1', session_id: 'browser:attempt-1', verdict: 'allow', transport: 'http', direction: 'outbound',
+      attribution: { provider: 'Gemini', channel: 'browser_extension', evidence: 'native_messaging', confidence: 0.98 },
+      findings: [],
+      browser_evidence: {
+        attempt_id: 'attempt-1', artifact_id: 'artifact-1', provider: 'gemini', action: 'submit', artifact_kind: 'prompt',
+        extension_version: '0.1.0', content_sha256: 'synthetic-prompt', coverage: 'full', reason_code: 'ok',
+        correlation_state: 'unmatched', captured_at: '2026-12-05T10:45:57Z', completed_at: '2026-12-05T10:45:58Z',
+        ...overrides,
+      },
+    },
+  }
+}
+
+test('matched browser observation joins network primary without a duplicate session', () => {
+  const prompt = message('network-prompt', 'c_0123456789abcdef', 'outbound', '2026-12-05T10:46:01Z', 'Redacted Gemini prompt')
+  prompt.event_id = 'network-primary'
+  prompt.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  prompt.decision.findings = []
+  const browser = browserObservationEvent({ correlation_state: 'matched', matched_event_id: 'network-primary' })
+  const sessions = buildSessions([browser, prompt])
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, 'c_0123456789abcdef')
+  assert.equal(sessions[0].browser_observations.length, 1)
+  assert.equal(sessions[0].browser_observations[0].correlation_state, 'matched')
+})
+
+test('unmatched browser prompt remains separate from the nearest conversation', () => {
+  const prompt = message('network-nearest', 'c_0123456789abcdef', 'outbound', '2026-12-05T10:46:01Z', 'Redacted Gemini prompt')
+  prompt.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  prompt.decision.findings = []
+  const browser = browserObservationEvent()
+  const sessions = buildSessions([browser, prompt])
+  assert.equal(sessions.length, 2)
+  const observation = sessions.find((item) => item.id === 'browser:attempt-1')
+  assert.ok(observation)
+  assert.equal(observation.browser_observations.length, 1)
+  assert.equal(observation.browser_observations[0].correlation_state, 'unmatched')
+  assert.equal(observation.behavior.coverage, 'browser_observation_only')
+})
+
+test('matched browser evidence uses the network primary endpoint identity', () => {
+  const prompt = message('network-prompt', 'c_0123456789abcdef', 'outbound', '2026-12-05T10:46:01Z', 'Redacted Gemini prompt')
+  prompt.event_id = 'network-primary'
+  prompt.endpoint_id = '10.128.1.100'
+  prompt.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
+  prompt.decision.findings = []
+  const browser = browserObservationEvent({ correlation_state: 'matched', matched_event_id: 'network-primary' })
+  browser.endpoint_id = 'NGHKPC1002'
+  const sessions = buildSessions([browser, prompt])
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, 'c_0123456789abcdef')
+  assert.equal(sessions[0].endpoint_id, '10.128.1.100')
+  assert.equal(sessions[0].browser_observations.length, 1)
+})

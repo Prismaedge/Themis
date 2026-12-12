@@ -45,38 +45,118 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* Themis daylight operations theme. These semantic tokens keep the existing
-   console components consistent while presenting an analytical light surface. */
-:root {
-  --canvas: oklch(0.972 0.006 205);
-  --surface: oklch(0.991 0.003 195);
-  --surface-subtle: oklch(0.955 0.009 200);
-  --surface-hover: oklch(0.932 0.014 200);
-  --header: oklch(0.265 0.045 215);
-  --header-raised: oklch(0.32 0.05 215);
-  --text-primary: oklch(0.275 0.025 215);
-  --text-secondary: oklch(0.39 0.025 215);
-  --text-muted: oklch(0.47 0.021 215);
-  --themis-border: oklch(0.875 0.015 205);
-  --border-strong: oklch(0.79 0.022 205);
-  --accent: oklch(0.50 0.09 183);
-  --accent-soft: oklch(0.93 0.035 183);
+/* Adaptive Graphite + Cyan. Brand accents stay separate from findings. */
+:root, :root[data-theme='light'] {
+  --canvas: #f7f9fc;
+  --surface: #ffffff;
+  --surface-subtle: #f0f4f8;
+  --surface-hover: #e6edf4;
+  --header: #0f172a;
+  --header-raised: #1e293b;
+  --text-primary: #172033;
+  --text-secondary: #526075;
+  --text-muted: #526075;
+  --themis-border: #d8e0ea;
+  --border-strong: #b9c5d3;
+  --accent: #0e7490;
+  --accent-soft: #e0f2fe;
   --background: 195 20% 97%;
   --foreground: 205 30% 18%;
-  --card: 195 20% 99%;
+  --card: 0 0% 100%;
   --card-foreground: 205 30% 18%;
-  --popover: 195 20% 99%;
+  --popover: 0 0% 100%;
   --popover-foreground: 205 30% 18%;
-  --primary: 183 55% 31%;
-  --primary-foreground: 195 30% 98%;
-  --secondary: 200 18% 94%;
-  --secondary-foreground: 205 30% 22%;
-  --muted: 200 18% 94%;
-  --muted-foreground: 205 15% 38%;
-  --accent-foreground: 183 55% 31%;
-  --border: 205 18% 84%;
-  --input: 205 18% 80%;
-  --ring: 183 55% 38%;
+  --primary: #0e7490;
+  --primary-foreground: #f8fafc;
+  --secondary: #e8edf3;
+  --secondary-foreground: #172033;
+  --muted: #e8edf3;
+  --muted-foreground: #526075;
+  --accent-foreground: #0e7490;
+  --border: #d8e0ea;
+  --input: #b9c5d3;
+  --ring: #0e7490;
+  --severity-critical: #b91c1c;
+  --severity-high: #c2410c;
+  --severity-medium: #a16207;
+  --severity-low: #0f766e;
+  --severity-other: #52666b;
+}
+
+:root[data-theme='dark'] {
+  --canvas: #0b1220;
+  --surface: #111827;
+  --surface-subtle: #172033;
+  --surface-hover: #1f2a3d;
+  --header: #020617;
+  --header-raised: #0f172a;
+  --text-primary: #e5e7eb;
+  --text-secondary: #94a3b8;
+  --text-muted: #94a3b8;
+  --themis-border: #263449;
+  --border-strong: #3b4a61;
+  --accent: #22d3ee;
+  --accent-soft: #164e63;
+  --background: 222 47% 6%;
+  --foreground: 210 20% 92%;
+  --card: 221 39% 10%;
+  --card-foreground: 210 20% 92%;
+  --popover: 221 39% 10%;
+  --popover-foreground: 210 20% 92%;
+  --primary: #22d3ee;
+  --primary-foreground: #082f3b;
+  --secondary: #1e293b;
+  --secondary-foreground: #e5e7eb;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent-foreground: #22d3ee;
+  --border: #263449;
+  --input: #3b4a61;
+  --ring: #22d3ee;
+  --severity-critical: #f87171;
+  --severity-high: #fb923c;
+  --severity-medium: #fbbf24;
+  --severity-low: #2dd4bf;
+  --severity-other: #94a3b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    --canvas: #0b1220;
+    --surface: #111827;
+    --surface-subtle: #172033;
+    --surface-hover: #1f2a3d;
+    --header: #020617;
+    --header-raised: #0f172a;
+    --text-primary: #e5e7eb;
+    --text-secondary: #94a3b8;
+    --text-muted: #94a3b8;
+    --themis-border: #263449;
+    --border-strong: #3b4a61;
+    --accent: #22d3ee;
+    --accent-soft: #164e63;
+    --background: 222 47% 6%;
+    --foreground: 210 20% 92%;
+    --card: 221 39% 10%;
+    --card-foreground: 210 20% 92%;
+    --popover: 221 39% 10%;
+    --popover-foreground: 210 20% 92%;
+    --primary: #22d3ee;
+    --primary-foreground: #082f3b;
+    --secondary: #1e293b;
+    --secondary-foreground: #e5e7eb;
+    --muted: #1e293b;
+    --muted-foreground: #94a3b8;
+    --accent-foreground: #22d3ee;
+    --border: #263449;
+    --input: #3b4a61;
+    --ring: #22d3ee;
+    --severity-critical: #f87171;
+    --severity-high: #fb923c;
+    --severity-medium: #fbbf24;
+    --severity-low: #2dd4bf;
+    --severity-other: #94a3b8;
+  }
 }
 
 html, body { background: var(--canvas); }
@@ -94,8 +174,8 @@ body { color: var(--text-primary); }
 [class~="text-slate-300"] { color: var(--text-secondary); }
 [class~="text-slate-400"], [class~="text-slate-500"], [class~="text-slate-600"] { color: var(--text-muted); }
 [class~="text-teal-200"], [class~="text-teal-300"] { color: var(--accent); }
-[class~="text-red-200"], [class~="text-red-300"] { color: oklch(0.50 0.16 15); }
-[class~="text-amber-200"], [class~="text-amber-300"] { color: oklch(0.48 0.11 80); }
+[class~="text-red-200"], [class~="text-red-300"] { color: var(--severity-critical); }
+[class~="text-amber-200"], [class~="text-amber-300"] { color: var(--severity-medium); }
 
 [class~="border-slate-800/80"], [class~="border-slate-800/70"], [class~="border-slate-800/40"],
 [class~="border-slate-700/70"], [class~="border-slate-700/60"], [class~="border-slate-700/50"],
@@ -104,8 +184,8 @@ body { color: var(--text-primary); }
 [class~="divide-slate-800"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--themis-border); }
 
 [class~="bg-teal-300/10"], [class~="bg-teal-300/[0.04]"], [class~="bg-teal-300/[0.07]"] { background-color: var(--accent-soft); }
-[class~="bg-red-400/10"], [class~="bg-red-400/15"] { background-color: oklch(0.95 0.035 15); }
-[class~="bg-amber-400/15"], [class~="bg-amber-300/[0.04]"] { background-color: oklch(0.955 0.04 90); }
+[class~="bg-red-400/10"], [class~="bg-red-400/15"], [class~="bg-red-400/[0.045]"] { background-color: color-mix(in srgb, var(--severity-critical) 12%, var(--surface)); }
+[class~="bg-amber-400/15"], [class~="bg-amber-300/[0.04]"] { background-color: color-mix(in srgb, var(--severity-medium) 12%, var(--surface)); }
 [class~="hover:bg-slate-800/60"]:hover, [class~="hover:bg-slate-800/40"]:hover,
 [class~="hover:bg-slate-800/35"]:hover, [class~="hover:bg-slate-800"]:hover { background-color: var(--surface-hover); }
 [class~="hover:text-slate-100"]:hover, [class~="hover:text-slate-200"]:hover { color: var(--text-primary); }

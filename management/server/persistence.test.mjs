@@ -7,6 +7,7 @@ class RecordingPool {
   async query(sql, parameters = []) {
     if (sql.startsWith('SELECT payload FROM themis_state')) return { rows: this.state ? [{ payload: this.state }] : [] }
     if (sql.startsWith('SELECT payload FROM themis_events')) return { rows: [...this.events.values()].map((payload) => ({ payload })) }
+    if (sql.startsWith('SELECT event_id FROM themis_events')) return { rows: [...this.events.keys()].map((event_id) => ({ event_id })) }
     if (sql.startsWith('INSERT INTO themis_state')) this.state = parameters[0]
     if (sql.startsWith('INSERT INTO themis_events')) {
       this.events.set(parameters[0], parameters[3])
@@ -89,4 +90,32 @@ test('Postgres recovery does not replace newer persistent settings with stale lo
   })
   assert.equal(loaded.connection_profiles[0].inspection_mode, 'conversation')
   assert.equal(loaded.presidio_settings.minimum_score, 0.7)
+})
+
+test('Postgres recovery imports JSONL events missing from an already-migrated store', async (t) => {
+  const pool = new RecordingPool()
+  const store = new PersistentStore({ pool })
+  t.after(() => store.close())
+  pool.state = { themis_legacy_migrated: true, events: [] }
+  const retained = { event_id: 'evt-retained', endpoint_id: 'WIN11-TEST', occurred_at: '2026-11-25T01:00:00Z', decision: { verdict: 'allow' } }
+  const recovered = { event_id: 'evt-recovered', endpoint_id: 'WIN11-TEST', occurred_at: '2026-12-04T01:00:00Z', decision: { verdict: 'allow' } }
+  pool.events.set(retained.event_id, retained)
+  const loaded = await store.load({ version: 1, policies: [], endpoints: [], events: [retained, recovered] })
+  assert.deepEqual(new Set(loaded.events.map((event) => event.event_id)), new Set(['evt-retained', 'evt-recovered']))
+  assert.equal(pool.upserts, 1, 'only the missing JSONL event should be inserted')
+  assert.equal(pool.commits, 1)
+})
+
+test('Postgres adapter normalizes JSONB-unsupported Unicode without mutating evidence', async (t) => {
+  const pool = new RecordingPool()
+  const store = new PersistentStore({ pool })
+  t.after(() => store.close())
+  const event = {
+    event_id: 'evt-unicode', endpoint_id: 'WIN11-TEST', occurred_at: '2026-12-04T01:00:00Z',
+    decision: { verdict: 'allow' }, redacted_text: 'lone\uD800 null\u0000 valid 😀',
+  }
+  await store.save({ events: [event] }, [event])
+  const persisted = pool.events.get(event.event_id)
+  assert.equal(persisted.redacted_text, 'lone� null� valid 😀')
+  assert.equal(event.redacted_text, 'lone\uD800 null\u0000 valid 😀')
 })

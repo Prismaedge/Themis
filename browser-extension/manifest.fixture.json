@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Themis Browser Sensor Fixture",
+  "version": "0.1.0",
+  "description": "Deterministic local fixture for the Themis browser sensor.",
+  "permissions": ["nativeMessaging", "storage"],
+  "background": {
+    "service_worker": "dist/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1:8766/*"],
+      "js": ["dist/fixture-content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["dist/pdf.worker.mjs"],
+      "matches": ["http://127.0.0.1:8766/*"]
+    }
+  ]
+}

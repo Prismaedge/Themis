@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-themis-provider="gemini">
+<head><meta charset="utf-8"><title>Themis Gemini Fixture</title></head>
+<body>
+  <h1>Themis Gemini enforcement fixture</h1>
+  <div id="editor" contenteditable="true" role="textbox">Synthetic benchmark prompt</div>
+  <input id="upload" type="file" multiple>
+  <div id="drop">Drop target</div>
+  <button id="submit" type="button" aria-label="Send message">Send message</button>
+  <output id="result">Waiting for observations</output>
+  <script>
+    const output = document.querySelector('#result')
+    new MutationObserver(() => { output.textContent = document.documentElement.dataset.themisObservation || 'Waiting for observations' })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-themis-observation'] })
+    function providerReceived(files) {
+      void fetch('/__provider-receipt', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'gemini', received_file: true, outcome: 'received', file_count: files.length }),
+      }).catch(() => undefined)
+    }
+    document.querySelector('#upload').addEventListener('change', (event) => providerReceived(event.target.files))
+    document.querySelector('#drop').addEventListener('drop', (event) => providerReceived(event.dataTransfer.files))
+    function dispatchFiles(files, input = false) {
+      const transfer = new DataTransfer()
+      for (const file of files) transfer.items.add(file)
+      if (input) {
+        const target = document.querySelector('#upload')
+        target.files = transfer.files
+        target.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }))
+      } else {
+        document.querySelector('#drop').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }))
+      }
+    }
+    async function runScenario() {
+      const scenario = new URLSearchParams(location.search).get('scenario') || 'benign'
+      if (scenario === 'none') return
+      if (scenario === 'text-pdf' || scenario === 'image-only') {
+        const name = scenario === 'text-pdf' ? 'text-bearing.pdf' : 'image-only.pdf'
+        const response = await fetch(`/${name}`)
+        dispatchFiles([new File([await response.arrayBuffer()], name, { type: 'application/pdf' })])
+        return
+      }
+      if (scenario === 'pending') {
+        dispatchFiles([new File(['message\n' + 'synthetic pending fixture\n'.repeat(10000)], 'pending.csv', { type: 'text/csv' })])
+        document.querySelector('#submit').click()
+        return
+      }
+      const sensitive = scenario === 'sensitive' || scenario === 'sensitive-input'
+      const content = sensitive
+        ? 'customer_id,aws_key,ssn\n1,AKIAIOSFODNN7EXAMPLE,123-45-6789\n'
+        : 'message\nSynthetic benign fixture\n'
+      dispatchFiles([new File([content], sensitive ? 'sensitive.csv' : 'benign.csv', { type: 'text/csv' })], scenario === 'sensitive-input')
+    }
+    function waitForThemis() {
+      if (document.documentElement.dataset.themisReady === 'true') void runScenario()
+      else setTimeout(waitForThemis, 100)
+    }
+    waitForThemis()
+  </script>
+</body>
+</html>

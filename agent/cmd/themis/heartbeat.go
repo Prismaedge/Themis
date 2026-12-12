@@ -7,32 +7,92 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
-	"runtime"
+	"os/user"
+	"sort"
 	"strings"
 	"time"
 
 	"github.com/Prismaedge/Themis/agent/themis"
 )
 
+var currentOSUser = func() (string, error) {
+	current, err := user.Current()
+	if err != nil {
+		return "", err
+	}
+	return current.Username, nil
+}
+
+func endpointUser() string {
+	if username, err := currentOSUser(); err == nil && strings.TrimSpace(username) != "" {
+		return strings.TrimSpace(username)
+	}
+	domain := strings.TrimSpace(os.Getenv("USERDOMAIN"))
+	username := strings.TrimSpace(os.Getenv("USERNAME"))
+	if domain != "" && username != "" {
+		return domain + `\` + username
+	}
+	return username
+}
+
+func normalizeEndpointIPs(addresses []string) []string {
+	seen := make(map[string]bool)
+	var normalized []string
+	for _, address := range addresses {
+		ip, _, err := net.ParseCIDR(address)
+		if err != nil {
+			ip = net.ParseIP(address)
+		}
+		if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() || !ip.IsPrivate() {
+			continue
+		}
+		value := ip.String()
+		if !seen[value] {
+			seen[value] = true
+			normalized = append(normalized, value)
+		}
+	}
+	sort.Strings(normalized)
+	return normalized
+}
+
+func endpointIPs() []string {
+	addresses, err := net.InterfaceAddrs()
+	if err != nil {
+		return nil
+	}
+	values := make([]string, 0, len(addresses))
+	for _, address := range addresses {
+		values = append(values, address.String())
+	}
+	return normalizeEndpointIPs(values)
+}
+
+func endpointCoverage() string {
+	return "HTTPS + MCP + WebSocket"
+}
+
 func startManagementHeartbeat(ctx context.Context, opts *agentFlags, engine *themis.Engine) {
 	if opts.managementURL == "" || opts.gatewayMode {
 		return
 	}
 	hostname, _ := os.Hostname()
+	endpointAccount := endpointUser()
+	endpointAddresses := endpointIPs()
 	endpoint := managementEndpointURL(opts.managementURL, "/api/endpoints/heartbeat")
 	client := &http.Client{Timeout: 5 * time.Second}
-	coverage := "HTTP + MCP + WebSocket inspection API"
-	if opts.gatewayProxy != "" {
-		coverage = "Central gateway: " + opts.gatewayProxy
-	}
+	coverage := endpointCoverage()
+	platform := platformDescription()
 	send := func() {
 		body, _ := json.Marshal(map[string]any{
 			"endpoint_id": hostname, "hostname": hostname, "version": agentVersion,
-			"os": runtime.GOOS, "status": "ok", "last_seen": time.Now().UTC(),
-			"policy_hash": engine.PolicyHash(), "coverage": coverage,
+			"user": endpointAccount, "ip_addresses": endpointAddresses,
+			"os": platform, "status": "ok", "last_seen": time.Now().UTC(),
+			"policy_hash": engine.PolicyHash(), "coverage": coverage, "numbat": numbatSensorHealth(),
 		})
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 		if err != nil {

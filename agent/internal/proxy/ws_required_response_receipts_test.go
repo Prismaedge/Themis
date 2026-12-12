@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gobwas/ws"
-	"github.com/gobwas/ws/wsutil"
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/receipt"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/gobwas/ws"
+	"github.com/gobwas/ws/wsutil"
 )
 
 type receiptFrameConn struct {

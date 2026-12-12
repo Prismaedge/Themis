@@ -101,6 +101,11 @@ health() {
 }
 
 case "${1:-}" in
+  recreate-management)
+    # Build is intentionally separate. Preserve the active Supabase/semantic
+    # Compose model while replacing only Management and its existing volumes.
+    "${COMPOSE[@]}" up -d --no-deps --no-build management
+    ;;
   start)
     # No build is performed and no volume is deleted or recreated manually.
     "${COMPOSE[@]}" up -d --no-build
@@ -130,10 +135,10 @@ case "${1:-}" in
     "${COMPOSE[@]}" logs --tail "$lines"
     ;;
   help|--help|-h)
-    echo 'Usage: themis-service.sh {start|stop|restart|status|health|logs [lines]}'
+    echo 'Usage: themis-service.sh {recreate-management|start|stop|restart|status|health|logs [lines]}'
     ;;
   *)
-    echo 'Usage: themis-service.sh {start|stop|restart|status|health|logs [lines]}' >&2
+    echo 'Usage: themis-service.sh {recreate-management|start|stop|restart|status|health|logs [lines]}' >&2
     exit 2
     ;;
 esac

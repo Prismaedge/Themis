@@ -26,6 +26,8 @@ type ConnectionRecord struct {
 	SessionID    string
 	Verdict      Verdict
 	Conversation bool
+	FindingCount int      `json:"finding_count"`
+	FindingRules []string `json:"finding_rules,omitempty"`
 }
 
 // GatewayEndpointID recovers the socket-derived endpoint identity used by
@@ -44,6 +46,12 @@ func gatewayConnection(event Event, captureSession, rawURL string) ConnectionRec
 	if parsed, err := url.Parse(rawURL); err == nil {
 		host = parsed.Hostname()
 	}
+	rules := make([]string, 0, len(event.Decision.Findings))
+	for _, finding := range event.Decision.Findings {
+		if finding.RuleID != "" {
+			rules = append(rules, finding.RuleID)
+		}
+	}
 	return ConnectionRecord{
 		Timestamp: event.OccurredAt, EndpointID: event.EndpointID,
 		RequestID: event.Decision.ID, Provider: event.Decision.Attribution.Provider,
@@ -51,6 +59,7 @@ func gatewayConnection(event Event, captureSession, rawURL string) ConnectionRec
 		Direction: event.Decision.Direction, SessionID: event.Decision.SessionID,
 		Verdict:      event.Decision.Verdict,
 		Conversation: strings.Contains(event.Decision.Coverage.Note, "Decoded AI chat"),
+		FindingCount: len(event.Decision.Findings), FindingRules: rules,
 	}
 }
 

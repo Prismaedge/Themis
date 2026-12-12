@@ -446,7 +446,7 @@ func TestProxy_ReloadEnvelopeFailurePreservesReceiptEmitter(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = rec.Close() })
 
-	initialReceiptEmitter := receipt.NewEmitter(receipt.EmitterConfig{
+	initialReceiptEmitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    receiptPrivA,
 		ConfigHash: "hash-a",

@@ -213,10 +213,10 @@ func TestCoverageSummaries_PreservesOrder(t *testing.T) {
 
 // Test each individual framework constructor for data integrity.
 
-func TestMITRETHEMIS_ControlDetails(t *testing.T) {
-	f := MITRETHEMIS()
+func TestMITREATLAS_ControlDetails(t *testing.T) {
+	f := MITREATLAS()
 	if f.URL == "" {
-		t.Error("THEMIS framework should have a URL")
+		t.Error("ATLAS framework should have a URL")
 	}
 
 	// Verify every control has an ID and Name.

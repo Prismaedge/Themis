@@ -8,6 +8,17 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      ;(() => {
+        const saved = window.localStorage.getItem('themis-theme')
+        const theme = ['system', 'light', 'dark'].includes(saved) ? saved : 'system'
+        document.documentElement.dataset.theme = theme
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.style.colorScheme = theme === 'system'
+          ? (systemDark ? 'dark' : 'light')
+          : theme
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

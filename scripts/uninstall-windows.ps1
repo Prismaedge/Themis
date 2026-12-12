@@ -11,11 +11,22 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 $taskName = 'Themis Agent'
-Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+$installRoot = Join-Path $env:ProgramData 'Themis'
+$stopScript = Join-Path $installRoot 'stop-agent.ps1'
+if (Test-Path -LiteralPath $stopScript) {
+    & $stopScript -TaskName $taskName -ConfigPath (Join-Path $installRoot 'agent.json') -InstallRoot $installRoot
+} else {
+    Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+}
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
-Write-Host 'Themis startup task removed.'
+Write-Host 'Themis startup task and running agent stopped.'
 
-$configPath = Join-Path $env:ProgramData 'Themis\agent.json'
+$managedBrowserRemoval = Join-Path $installRoot 'Remove-ThemisManagedBrowser.ps1'
+if (Test-Path -LiteralPath $managedBrowserRemoval) {
+    & $managedBrowserRemoval
+}
+
+$configPath = Join-Path $installRoot 'agent.json'
 if (Test-Path $configPath) {
     $config = Get-Content $configPath -Raw | ConvertFrom-Json
     if ($config.gateway_ca_thumbprint) {
@@ -31,12 +42,21 @@ if (Test-Path $configPath) {
     }
 }
 
+$numbatBinary = Join-Path $installRoot 'numbat\numbat.exe'
+$numbatUninstaller = Join-Path $installRoot 'install-numbat.ps1'
+$numbatSpool = Join-Path $env:LOCALAPPDATA 'Themis\numbat\records.ndjson'
+if ((Test-Path -LiteralPath $numbatBinary) -and (Test-Path -LiteralPath $numbatUninstaller)) {
+    try { & $numbatUninstaller -NumbatBinary $numbatBinary -SpoolPath $numbatSpool -Action Uninstall }
+    catch { Write-Warning 'Numbat hook cleanup did not complete cleanly.' }
+}
+
 if ($RemoveData) {
-    $installRoot = Join-Path $env:ProgramData 'Themis'
     if (Test-Path -LiteralPath $installRoot) {
         Remove-Item -LiteralPath $installRoot -Recurse -Force
         Write-Host "Removed $installRoot"
     }
+    $numbatData = Split-Path -Parent $numbatSpool
+    if (Test-Path -LiteralPath $numbatData) { Remove-Item -LiteralPath $numbatData -Recurse -Force }
 } else {
     Write-Host 'Binary, rules, and protected configuration were retained.'
 }

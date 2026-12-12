@@ -29,6 +29,7 @@ import (
 	"time"
 
 	"github.com/Prismaedge/Themis/agent/internal/addressprotect"
+	"github.com/Prismaedge/Themis/agent/internal/attachment"
 	"github.com/Prismaedge/Themis/agent/internal/audit"
 	"github.com/Prismaedge/Themis/agent/internal/blockreason"
 	"github.com/Prismaedge/Themis/agent/internal/config"
@@ -691,6 +692,8 @@ func (r BodyScanResult) IsEntropyOnly() bool {
 
 // BodyScanResult describes the outcome of scanning a request body or headers.
 type BodyScanResult struct {
+	// Attachment carries sanitized metadata for the first recognized AI upload artifact.
+	Attachment *attachment.Evidence
 	// ScanError preserves ResponseScanResult.ScanError for incomplete scans.
 	ScanError string
 	// FileInspectionIncomplete names a recognized upload that was not fully read.
@@ -815,6 +818,9 @@ type BodyScanRequest struct {
 	// Host is the upstream hostname being forwarded to, used for allowlist
 	// matching. Empty disables allowlist behavior (strict everywhere).
 	Host string
+	// AttachmentHost optionally selects the provider artifact-inspection profile
+	// independently of Host, which remains the real policy destination.
+	AttachmentHost string
 	// Path is the upstream request path, used for provider parser selection.
 	Path string
 	// EntropyRoutePath is the escaped upstream path used only for exact entropy
@@ -861,6 +867,13 @@ type BodyScanRequest struct {
 	SigV4CredentialRoutes    []config.RequestBodySigV4CredentialRoute
 }
 
+func (req BodyScanRequest) attachmentHost() string {
+	if req.AttachmentHost != "" {
+		return req.AttachmentHost
+	}
+	return req.Host
+}
+
 // compressedRequestRewriteReason refuses a compressed request whose scanned
 // bytes differ from the decoded body. The original compressed bytes cannot
 // be updated in place, and this path does not re-encode.
@@ -874,6 +887,15 @@ const compressedRequestRewriteReason = "compressed request body would be rewritt
 // Fail-closed: oversized bodies, unsupported codings, and bodies that cannot
 // be decoded completely are always blocked.
 func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final BodyScanResult) {
+	var attachmentData []byte
+	defer func() {
+		if len(attachmentData) == 0 || !isAIAttachmentHost(req.attachmentHost()) {
+			return
+		}
+		evidence := attachment.Inspect(ctx, attachmentData, attachment.Options{MaxBytes: req.MaxBytes, ContentType: req.ContentType})
+		final.Attachment = &evidence
+	}()
+	req.MaxBytes = aiAttachmentBodyBudget(req.attachmentHost(), req.MaxBytes)
 	var audienceAllows []scanner.CredentialAudienceAllow
 	defer func() {
 		final.CredentialAudienceMismatches = scanner.TextDLPCredentialAudienceMismatches(final.DLPMatches, req.suppressTarget(), req.audienceSurface())
@@ -926,6 +948,7 @@ func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final 
 		}
 		return nil, result
 	}
+	attachmentData = raw
 	if len(req.Trailer) != 0 {
 		// A Trailer header is hop-by-hop, but removing that header does not clear
 		// Request.Trailer. The values become available only after the body drain
@@ -964,6 +987,7 @@ func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final 
 		}
 		wire = raw
 		buf = decoded
+		attachmentData = buf
 	}
 	// Copied only for a decoded coding so an identity body is not duplicated
 	// before redaction replaces buf.
@@ -1132,6 +1156,9 @@ func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final 
 			Reason: dlpExtracted.Err,
 		}
 	}
+	if len(dlpExtracted.FileParts) > 0 {
+		attachmentData = selectAttachmentPart(ctx, dlpExtracted.FileParts, attachment.Options{MaxBytes: req.MaxBytes, ContentType: req.ContentType})
+	}
 	// An archive reader takes the same bytes as a file. A decoded form keeps
 	// its fields and also gets the raw view that an unstructured body already
 	// has. Multipart parts and preamble are handled by upload inspection. The
@@ -1198,11 +1225,19 @@ func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final 
 	// Scan each extracted string individually (catches per-field encoded secrets).
 	disabledDLP := bodyDLPDisabledSet(req.DisablePatterns)
 	var matches []scanner.TextDLPMatch
-	for _, view := range bodyDLPExtractionViews(buf, dlpExtracted, fileTexts) {
-		if ctx.Err() != nil {
-			break
+	mediaType, _, _ := mime.ParseMediaType(req.ContentType)
+	multipartCSV := isAIAttachmentHost(req.attachmentHost()) && mediaType == "multipart/form-data" && len(dlpExtracted.FileParts) > 0 && len(dlpExtracted.FileParts[0]) > 1<<20
+	largeArtifact := isAIAttachmentHost(req.attachmentHost()) && (len(buf) > 1<<20 || fileinspect.Kind(buf) != "" || multipartCSV)
+	if largeArtifact {
+		views := bodyDLPExtractionViews(buf, dlpExtracted, fileTexts)
+		matches = append(matches, scanLargeBodyDLPViews(ctx, req.Scanner, views, req.suppressTarget(), req.Suppress, disabledDLP, allowEmbeddedSigV4, onDropped, audienceSurface, collectAudienceAllow)...)
+	} else {
+		for _, view := range bodyDLPExtractionViews(buf, dlpExtracted, fileTexts) {
+			if ctx.Err() != nil {
+				break
+			}
+			matches = append(matches, scanBodyTextViewsForDLPWithAudience(ctx, req.Scanner, view, req.suppressTarget(), req.Suppress, disabledDLP, allowEmbeddedSigV4, onDropped, audienceSurface, collectAudienceAllow)...)
 		}
-		matches = append(matches, scanBodyTextViewsForDLPWithAudience(ctx, req.Scanner, view, req.suppressTarget(), req.Suppress, disabledDLP, allowEmbeddedSigV4, onDropped, audienceSurface, collectAudienceAllow)...)
 	}
 	if ctx.Err() == nil {
 		matches = append(matches, scanProviderOpaqueTextsForDLPWithAudience(ctx, req.Scanner, dlpExtracted.ProviderOpaqueTexts, req.suppressTarget(), req.Suppress, disabledDLP, allowEmbeddedSigV4, onDropped, audienceSurface, collectAudienceAllow)...)
@@ -1251,13 +1286,21 @@ func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final 
 	if !websocketCarrier {
 		injectionCtx = scanner.WithInjectionSurface(ctx, config.InjectionSurfaceHTTPRequestBody)
 	}
-	for _, text := range texts {
-		injectionResult := req.Scanner.ScanResponseOutbound(injectionCtx, text)
-		if injectionResult.Failed() {
-			return stopIncompleteBodyScan(result, injectionResult.ScanError)
+	if largeArtifact {
+		matches, scanErr := scanLargeBodyInjection(injectionCtx, req.Scanner, texts)
+		if scanErr != "" {
+			return stopIncompleteBodyScan(result, scanErr)
 		}
-		if !injectionResult.Clean {
-			result.InjectionMatches = append(result.InjectionMatches, injectionResult.Matches...)
+		result.InjectionMatches = append(result.InjectionMatches, matches...)
+	} else {
+		for _, text := range texts {
+			injectionResult := req.Scanner.ScanResponseOutbound(injectionCtx, text)
+			if injectionResult.Failed() {
+				return stopIncompleteBodyScan(result, injectionResult.ScanError)
+			}
+			if !injectionResult.Clean {
+				result.InjectionMatches = append(result.InjectionMatches, injectionResult.Matches...)
+			}
 		}
 	}
 
@@ -1274,24 +1317,26 @@ func scanRequestBody(ctx context.Context, req BodyScanRequest) (_ []byte, final 
 		result.InjectionMatches = mergeJoinedInjectionMatches(result.InjectionMatches, inOrderInjection, sortedInjection, fieldInjection)
 		return stopIncompleteBodyScan(result, scanErr)
 	}
-	injectionResult := req.Scanner.ScanResponseOutbound(injectionCtx, joinedInOrder)
-	if injectionResult.Failed() {
-		return stopIncompleteBodyScan(result, injectionResult.ScanError)
-	}
-	if !injectionResult.Clean {
-		inOrderInjection = injectionResult.Matches
-	}
-
-	// Sort to ensure deterministic ordering for DLP (Go map iteration in
-	// non-JSON body parsers and query maps can otherwise vary).
 	sorted := sortedBodyTexts(texts)
 	joined := strings.Join(sorted, "\n")
-	injectionResult = req.Scanner.ScanResponseOutbound(injectionCtx, joined)
-	if injectionResult.Failed() {
-		return stopJoinedScan(injectionResult.ScanError)
-	}
-	if !injectionResult.Clean {
-		sortedInjection = injectionResult.Matches
+	if hasIndependentBodyTexts(texts) {
+		injectionResult := req.Scanner.ScanResponseOutbound(injectionCtx, joinedInOrder)
+		if injectionResult.Failed() {
+			return stopIncompleteBodyScan(result, injectionResult.ScanError)
+		}
+		if !injectionResult.Clean {
+			inOrderInjection = injectionResult.Matches
+		}
+
+		// Sort to ensure deterministic ordering for DLP (Go map iteration in
+		// non-JSON body parsers and query maps can otherwise vary).
+		injectionResult = req.Scanner.ScanResponseOutbound(injectionCtx, joined)
+		if injectionResult.Failed() {
+			return stopJoinedScan(injectionResult.ScanError)
+		}
+		if !injectionResult.Clean {
+			sortedInjection = injectionResult.Matches
+		}
 	}
 	// Tokens and regions must not interrupt a split phrase that a narrower
 	// view detects. Preserve the field-only joins and the token-bearing part
@@ -1532,6 +1577,10 @@ func extractBodyTextForDLP(body []byte, req BodyScanRequest) bodyDLPTextExtracti
 		return bodyDLPTextExtraction{GenericTexts: regionTexts, MultipartFields: multipartFields, MultipartRegions: hasRegions, MultipartPreamble: preamble, MultipartEpilogue: epilogue, DLPFieldGroups: fieldGroups, HeaderTokens: m.Tokens, Texts: regionTexts, FileParts: files}
 	}
 	if mediaType != contentTypeJSON && !strings.HasSuffix(mediaType, "+json") {
+		if isAIAttachmentHost(req.attachmentHost()) && fileinspect.Kind(body) != "" {
+			texts := []string{string(body)}
+			return bodyDLPTextExtraction{GenericTexts: texts, Texts: texts}
+		}
 		texts, errText := extractBodyText(body, req)
 		return bodyDLPTextExtraction{GenericTexts: texts, Texts: texts, Err: errText}
 	}
@@ -1927,6 +1976,12 @@ type bodyDLPViews struct {
 	rawDocument string
 }
 
+// hasIndependentBodyTexts prevents duplicate joined scans of one complete
+// document. Multi-field joins remain mandatory for split-secret detection.
+func hasIndependentBodyTexts(texts []string) bool {
+	return len(texts) > 1
+}
+
 func bodyDLPExtractionViews(body []byte, extracted bodyDLPTextExtraction, fileTexts []string) []bodyDLPViews {
 	views := []bodyDLPViews{{texts: extracted.Texts, cards: extracted.CardTexts, atoms: extracted.Atoms, rawJSON: bodyJSONCardView(body, extracted.Atoms), rawDocument: extracted.RawDocument}}
 	for _, fields := range extracted.DLPFieldGroups {
@@ -2041,7 +2096,7 @@ func scanBodyTextViewsForDLPWithAudience(ctx context.Context, sc *scanner.Scanne
 		}
 	}
 	runBodyDLPViewScans(scanOrdered, scanRaw, func() {
-		if ctx.Err() != nil {
+		if !hasIndependentBodyTexts(texts) || ctx.Err() != nil {
 			return
 		}
 		indices := make([]int, len(texts))

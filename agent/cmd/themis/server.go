@@ -19,16 +19,24 @@ type localInspectionServer struct {
 	engine        *themis.Engine
 	server        *http.Server
 	managementURL string
+	browser       http.Handler
 	paused        atomic.Bool
 }
 
 func newLocalInspectionServer(listen string, engine *themis.Engine, opts *agentFlags) *localInspectionServer {
 	local := &localInspectionServer{engine: engine, managementURL: opts.managementURL}
+	local.browser = newBrowserObservationHandler(engine, local)
 	mux := http.NewServeMux()
+	mux.Handle("POST /v1/browser/observations", local.browser)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		status := "ok"
+		browserStatus := "available"
+		if apiTokenFromEnvironment() == "" {
+			browserStatus = "unavailable"
+		}
 		if local.Paused() {
 			status = "paused"
+			browserStatus = "paused"
 		}
 		service := "themis-agent"
 		if opts.gatewayMode {
@@ -38,6 +46,7 @@ func newLocalInspectionServer(listen string, engine *themis.Engine, opts *agentF
 			"status": status, "service": service, "version": agentVersion,
 			"policy_hash": engine.PolicyHash(), "management_server": local.managementURL,
 			"gateway_proxy": opts.gatewayProxy, "local_mediation": opts.browserListen != "" && opts.gatewayProxy == "",
+			"numbat": numbatSensorHealth(), "browser_sensor": browserStatus,
 		})
 	})
 	mux.HandleFunc("POST /v1/inspect", func(w http.ResponseWriter, r *http.Request) {

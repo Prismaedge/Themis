@@ -217,10 +217,12 @@ $target = $env:THEMIS_UPDATE_TARGET
 $staged = $env:THEMIS_UPDATE_STAGED
 $root = Split-Path $target
 $backup = Join-Path $root 'themis-agent.backup.exe'
+$stop = Join-Path $root 'stop-agent.ps1'
 $log = Join-Path $root 'logs\update.log'
 New-Item -ItemType Directory -Path (Split-Path $log) -Force | Out-Null
-"$(Get-Date -Format o) Waiting for Themis agent to stop" | Out-File $log -Append
-Start-Sleep -Seconds 2
+"$(Get-Date -Format o) Stopping Themis agent before replacement" | Out-File $log -Append
+if (-not (Test-Path $stop)) { throw 'Themis stop helper is missing; update aborted without replacing the binary.' }
+& $stop -ConfigPath (Join-Path $root 'agent.json') -InstallRoot $root
 Copy-Item $target $backup -Force
 Copy-Item $staged $target -Force
 "$(Get-Date -Format o) Replacement copied; starting Themis Agent task" | Out-File $log -Append
@@ -231,6 +233,7 @@ for ($i = 0; $i -lt 30; $i++) {
   try { $health = Invoke-RestMethod -Uri 'http://127.0.0.1:8765/health' -TimeoutSec 2; if ($health.status -eq 'ok') { $healthy = $true; break } } catch {}
 }
 if (-not $healthy) {
+  & $stop -ConfigPath (Join-Path $root 'agent.json') -InstallRoot $root
   Copy-Item $backup $target -Force
   Start-ScheduledTask -TaskName 'Themis Agent'
   "$(Get-Date -Format o) Update failed; backup restored" | Out-File $log -Append

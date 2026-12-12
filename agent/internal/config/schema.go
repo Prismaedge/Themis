@@ -95,6 +95,7 @@ const (
 const (
 	ValidatorLuhn  = "luhn"
 	ValidatorMod97 = "mod97"
+	ValidatorHKID  = "hkid"
 	ValidatorABA   = "aba"
 	ValidatorWIF   = "wif"
 	ValidatorDEA   = "dea"

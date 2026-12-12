@@ -47,6 +47,7 @@ type observedRecord struct {
 	transport   string
 	sessionID   string
 	requestID   string
+	provider    string
 	request     capture.CaptureRequest
 	findings    []capture.Finding
 	rawFindings []capture.Finding
@@ -61,7 +62,14 @@ func (o *MediationObserver) ObserveResponseVerdict(ctx context.Context, rec *cap
 	o.export(ctx, observedRecord{surface: capture.SurfaceResponse, subsurface: rec.Subsurface, transport: rec.Transport, sessionID: rec.SessionID, requestID: rec.RequestID, request: rec.Request, findings: rec.EffectiveFindings, rawFindings: rec.RawFindings, action: rec.EffectiveAction, text: string(rec.WirePayload)})
 }
 func (o *MediationObserver) ObserveDLPVerdict(ctx context.Context, rec *capture.DLPVerdictRecord) {
-	o.export(ctx, observedRecord{surface: capture.SurfaceDLP, subsurface: rec.Subsurface, transport: rec.Transport, sessionID: rec.SessionID, requestID: rec.RequestID, request: rec.Request, findings: rec.EffectiveFindings, rawFindings: rec.RawFindings, action: rec.EffectiveAction, text: rec.ScannerInput})
+	findings := rec.EffectiveFindings
+	if len(findings) == 0 {
+		// Existing body-scan producers retain post-scanner findings in RawFindings
+		// and do not populate a separate effective subset. Preserve that evidence
+		// rather than silently discarding attachments and DLP observations.
+		findings = rec.RawFindings
+	}
+	o.export(ctx, observedRecord{surface: capture.SurfaceDLP, subsurface: rec.Subsurface, transport: rec.Transport, sessionID: rec.SessionID, requestID: rec.RequestID, provider: rec.Provider, request: rec.Request, findings: findings, rawFindings: rec.RawFindings, action: rec.EffectiveAction, text: rec.ScannerInput})
 }
 func (o *MediationObserver) ObserveCEEVerdict(ctx context.Context, rec *capture.CEERecord) {
 	o.export(ctx, observedRecord{surface: capture.SurfaceCEE, subsurface: rec.Subsurface, transport: rec.Transport, sessionID: rec.SessionID, requestID: rec.RequestID, request: rec.Request, findings: rec.EffectiveFindings, rawFindings: rec.RawFindings, action: rec.EffectiveAction})
@@ -95,11 +103,14 @@ func (o *MediationObserver) export(ctx context.Context, record observedRecord) {
 	}
 	for _, message := range messages {
 		if message.deferSession {
+			geminiProcessTrace(record, "defer", len(message.text))
 			o.deferGeminiMessage(record, message)
 			continue
 		}
 		if message.channelID != "" && message.sessionID != "" {
-			for _, pending := range o.takeGeminiPending(message.channelID, message.sessionID) {
+			pending := o.takeGeminiPending(message.channelID, message.sessionID)
+			geminiProcessTrace(record, "flush", len(pending))
+			for _, pending := range pending {
 				o.exportOne(ctx, pending.record, pending.message)
 			}
 		}
@@ -161,7 +172,9 @@ func (o *MediationObserver) expireGeminiPending() []deferredGeminiMessage {
 }
 
 func (o *MediationObserver) exportOne(ctx context.Context, record observedRecord, message geminiMessage) {
-	if o.duplicate(record, message) {
+	duplicate := o.duplicate(record, message)
+	geminiProcessTrace(record, "export", len(message.text), traceFlag(message.conversation), traceFlag(duplicate))
+	if duplicate {
 		return
 	}
 	requestID := message.requestID
@@ -173,6 +186,9 @@ func (o *MediationObserver) exportOne(ctx context.Context, record observedRecord
 		flow.Host = parsed.Hostname()
 	}
 	attribution := attributeFlow(flow, o.Engine.approved)
+	if record.provider != "" {
+		attribution = Attribution{Provider: record.provider, ServiceName: record.provider, Channel: "web_or_api", Evidence: "copilot_resumable_upload", Confidence: 0.98, ShadowAI: !o.Engine.approved[record.provider]}
+	}
 	verdict := VerdictAllow
 	if strings.EqualFold(record.action, capture.ActionBlock) {
 		verdict = VerdictBlock
@@ -195,12 +211,26 @@ func (o *MediationObserver) exportOne(ctx context.Context, record observedRecord
 		Findings: mediatedFindings(record.findings), CreatedAt: createdAt,
 		Coverage: Coverage{Mediated: true, ContentInspected: record.surface != capture.SurfaceURL, Note: note, SkipEnrichment: message.conversation && message.direction == DirectionInbound && !message.final && isCopilotMediation(record)},
 	}
+	if message.conversation && message.direction == DirectionOutbound && message.text != "" {
+		decision.ContentFingerprint = BrowserPromptFingerprint(message.text)
+	}
 	if attribution.Provider == "Unclassified" && !message.conversation && len(decision.Findings) == 0 {
 		return
 	}
 	deepAnalysis := analysisEligible(record, attribution)
 	if message.conversation {
 		deepAnalysis = message.text != "" && len(message.text) <= 256<<10
+	}
+	if !message.conversation {
+		for _, finding := range decision.Findings {
+			if finding.Attachment != nil {
+				// Structured artifact inspection is complete at the proxy boundary.
+				// Never run text analyzers over raw archives or export their bytes as
+				// redacted conversation content.
+				deepAnalysis = false
+				break
+			}
+		}
 	}
 	if deepAnalysis && len(o.Engine.analyzers) > 0 {
 		o.Engine.runAnalyzers(ctx, flow, attribution, &decision)
@@ -290,7 +320,7 @@ func (o *MediationObserver) duplicate(record observedRecord, message geminiMessa
 		return false
 	}
 	digest := sha256.Sum256([]byte(message.text))
-	key := requestID + "\x00" + string(message.direction) + "\x00" + string(digest[:])
+	key := requestID + "\x00" + record.subsurface + "\x00" + string(message.direction) + "\x00" + string(digest[:])
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	if len(o.seen) >= 10000 {
@@ -359,8 +389,21 @@ func mediatedTransport(transport, subsurface string) Transport {
 }
 
 func mediatedFindings(found []capture.Finding) []Finding {
+	structuredAttachment := false
+	for _, item := range found {
+		if item.Attachment != nil && item.Attachment.Format != "" && item.Attachment.Format != "txt" && item.Attachment.Format != "binary" {
+			structuredAttachment = true
+			break
+		}
+	}
 	findings := make([]Finding, 0, len(found))
 	for _, item := range found {
+		if structuredAttachment && item.Kind == capture.KindContentEntropy {
+			// A recognized archive/document already has structured inspection and
+			// incomplete-coverage evidence. Its generic carrier-entropy warning is
+			// redundant in the exported session; proxy metrics remain unchanged.
+			continue
+		}
 		kind := item.Kind
 		switch item.Kind {
 		case capture.KindDLP, capture.KindURL, capture.KindContentEntropy, capture.KindAddressProtection:
@@ -385,7 +428,17 @@ func mediatedFindings(found []capture.Finding) []Finding {
 		if action == "" {
 			action = "block"
 		}
-		findings = append(findings, Finding{Source: "pipelock", Kind: kind, RuleID: ruleID, Severity: severity, Action: action, Description: "Pipelock mediation finding; matched content withheld", AttackMappings: captureAttackMappings(item)})
+		finding := Finding{Source: "pipelock", Kind: kind, RuleID: ruleID, Severity: severity, Action: action, Description: "Pipelock mediation finding; matched content withheld", AttackMappings: captureAttackMappings(item), Attachment: item.Attachment}
+		if item.Attachment != nil {
+			finding.MovementContext = "external_ai_upload"
+			finding.DataCategories = attachmentDataCategories(item.Attachment)
+			if item.Attachment.Restricted {
+				finding.Sensitivity = "restricted"
+				finding.Confidence = 0.95
+				finding.ConfidenceBasis = "structured_attachment_detectors"
+			}
+		}
+		findings = append(findings, finding)
 	}
 	return findings
 }

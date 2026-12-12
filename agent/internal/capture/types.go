@@ -10,6 +10,8 @@ package capture
 import (
 	"context"
 	"encoding/json"
+
+	"github.com/Prismaedge/Themis/agent/internal/attachment"
 )
 
 // CaptureSchemaV1 is the current CaptureSummary schema version.
@@ -273,6 +275,8 @@ type Finding struct {
 	Encoded string `json:"encoded,omitempty"`
 	// MatchText is a truncated excerpt of the matched text.
 	MatchText string `json:"match_text,omitempty"`
+	// Attachment contains sanitized artifact evidence only; never raw file content.
+	Attachment *attachment.Evidence `json:"attachment,omitempty"`
 	// Chain is the chain sequence label for chain detection findings.
 	Chain string `json:"chain,omitempty"`
 	// AddrVerdict is the address protection verdict string.
@@ -404,6 +408,9 @@ type DLPVerdictRecord struct {
 	ConfigHash        string
 	Agent             string
 	Profile           string
+	// Provider is an optional trusted producer hint for mediated upload flows
+	// whose storage hostname differs from the AI provider that owns the file.
+	Provider string
 	// ActionClass is the canonical learn-and-lock action verb (read, derive,
 	// write, delegate, authorize, spend, commit, actuate, unclassified) at scan
 	// time, populated by callers that classify inline. Empty string means the

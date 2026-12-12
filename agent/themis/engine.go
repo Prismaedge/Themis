@@ -31,6 +31,7 @@ type Options struct {
 	Mode                   string
 	RulesDir               string
 	EndpointID             string
+	EndpointUser           string
 	ApprovedProviders      []string
 	Analyzers              []Analyzer
 	Sinks                  []EvidenceSink
@@ -46,13 +47,18 @@ type sessionState struct {
 }
 
 type Engine struct {
+	cfg                    *config.Config
 	scanner                *scanner.Scanner
 	toolConfig             *mcptools.ToolScanConfig
 	analyzers              []Analyzer
 	sinks                  []EvidenceSink
 	approved               map[string]bool
 	endpointID             string
+	endpointUser           string
 	policyHash             string
+	browserPolicy          BrowserPolicy
+	channelPolicies        []ChannelPolicy
+	channelPolicyVersion   string
 	policyMu               sync.RWMutex
 	analyzerTimeout        time.Duration
 	failClosed             bool
@@ -105,8 +111,9 @@ func NewEngine(opts Options) (*Engine, error) {
 		timeout = 5 * time.Second
 	}
 	return &Engine{
-		scanner: core, toolConfig: toolConfig, analyzers: opts.Analyzers, sinks: opts.Sinks,
-		approved: approved, endpointID: opts.EndpointID, policyHash: cfg.CanonicalPolicyHash(),
+		cfg: cfg, scanner: core, toolConfig: toolConfig, analyzers: opts.Analyzers, sinks: opts.Sinks,
+		approved: approved, endpointID: opts.EndpointID, endpointUser: opts.EndpointUser, policyHash: cfg.CanonicalPolicyHash(),
+		browserPolicy:   BrowserPolicy{Action: "observe", FailureMode: "fail_open"},
 		analyzerTimeout: timeout, failClosed: opts.FailClosed, observeOnly: observeOnly,
 		includeRedactedContent: opts.IncludeRedactedContent, now: time.Now,
 		sessions: make(map[string]*sessionState),
@@ -205,6 +212,25 @@ func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
 			Note: "Only content submitted through this inspection boundary is covered."},
 		CreatedAt: e.now().UTC(), RedactedText: flow.Text,
 	}
+	if flow.Activity != nil {
+		activity := *flow.Activity
+		decision.Activity = &activity
+		decision.Sensor = &SensorEvidence{
+			Name: "themis-native", Version: activity.SchemaName(), RecordType: "activity",
+			EventType: string(activity.Channel) + "." + string(activity.Action), ContentBytes: len(flow.Text),
+		}
+		decision.Coverage = Coverage{Mediated: false, ContentInspected: flow.Text != "", Note: "Endpoint-local activity; enforcement depends on the channel adapter"}
+		if activity.Artifact != nil {
+			decision.ContentFingerprint = activity.Artifact.ContentSHA256
+		}
+		decision.Attribution.Channel = string(activity.Channel)
+		decision.Attribution.Evidence = "normalized_activity"
+		decision.Attribution.IdentitySource = flow.IdentitySource
+		if decision.Attribution.Provider == "Unclassified" && activity.Provider != "" && activity.Provider != "Unclassified" {
+			decision.Attribution.Provider = activity.Provider
+			decision.Attribution.Confidence = 0.85
+		}
+	}
 	e.trackSession(flow.SessionID, decision.Attribution.Provider)
 
 	scanText := flow.Text
@@ -271,7 +297,7 @@ func uniqueFindings(findings []Finding) []Finding {
 
 func validateFlow(flow Flow) error {
 	switch flow.Transport {
-	case TransportHTTP, TransportMCP, TransportWebSocket:
+	case TransportHTTP, TransportMCP, TransportWebSocket, TransportClipboard, TransportUSB, TransportFile, TransportPrint, TransportDesktop:
 	default:
 		return fmt.Errorf("unsupported transport %q", flow.Transport)
 	}
@@ -280,8 +306,8 @@ func validateFlow(flow Flow) error {
 	default:
 		return fmt.Errorf("unsupported direction %q", flow.Direction)
 	}
-	if flow.URL == "" && flow.Host == "" && flow.Text == "" {
-		return errors.New("flow requires a URL, host, or text payload")
+	if flow.URL == "" && flow.Host == "" && flow.Text == "" && flow.Activity == nil {
+		return errors.New("flow requires a URL, host, text payload, or normalized activity")
 	}
 	return nil
 }

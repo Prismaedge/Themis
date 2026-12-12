@@ -1465,6 +1465,9 @@ func TestSessionState_OnEntryRecovery(t *testing.T) {
 	sess.currentThreshold = 40.0
 	sess.threatScore = 20.0
 	sess.atBlockAll = true
+	// Use a deterministic prior timestamp: some platforms can return the same
+	// time for creation and immediate recovery, making After() inherently flaky.
+	sess.lastActivity = time.Now().Add(-time.Hour)
 	frozenActivity := sess.lastActivity
 	sess.mu.Unlock()
 

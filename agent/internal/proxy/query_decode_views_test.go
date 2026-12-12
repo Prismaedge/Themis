@@ -18,11 +18,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/gobwas/ws"
-	"github.com/gobwas/ws/wsutil"
 	"github.com/Prismaedge/Themis/agent/internal/audit"
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/gobwas/ws"
+	"github.com/gobwas/ws/wsutil"
 )
 
 func queryViewsCredential() string { return "ghp_" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" }

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "activity_id": "2b8734e2-66ad-4e88-9e7f-1f356b33a6c2",
+  "occurred_at": "2026-12-12T08:30:00.000Z",
+  "endpoint_id": "WIN11-A17",
+  "endpoint_user": "EXAMPLE\\demo.user",
+  "provider": "Unclassified",
+  "channel": "browser_upload",
+  "action": "upload",
+  "process": {
+    "name": "msedge.exe",
+    "pid": 1234
+  },
+  "destination": {
+    "service": "DeepSeek",
+    "host": "chat.deepseek.com"
+  },
+  "artifact": {
+    "media_type": "application/pdf",
+    "file_extension": ".pdf",
+    "declared_size": 20480,
+    "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "behavior": {
+    "window_file_count": 1,
+    "window_bytes": 20480,
+    "files_per_minute": 1,
+    "active_sessions": 1,
+    "mass_transfer": false,
+    "after_hours": false,
+    "large_transfer": false,
+    "reason_codes": ["single_upload"]
+  },
+  "inspection": {
+    "status": "observed",
+    "reason_code": "metadata_only"
+  },
+  "policy_version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+}

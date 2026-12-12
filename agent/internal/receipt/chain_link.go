@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Prismaedge/Themis/agent/internal/directorysync"
 	"github.com/Prismaedge/Themis/agent/internal/evidencename"
 	"github.com/Prismaedge/Themis/agent/internal/jsonscan"
 	"github.com/Prismaedge/Themis/agent/internal/recorder"
@@ -327,12 +328,7 @@ func writeSyncClose(f *os.File, body []byte) error {
 }
 
 func syncDir(dir string) error {
-	d, err := os.Open(filepath.Clean(dir))
-	if err != nil {
-		return err
-	}
-	defer func() { _ = d.Close() }()
-	return d.Sync()
+	return directorysync.Sync(dir)
 }
 
 // linkRequest carries what publishPredecessorLink needs about the successor.

@@ -52,11 +52,21 @@ Only private, loopback, and link-local socket peers can use the proxy; forwardin
 
 ## Endpoint enrollment
 
-Place `Themis-Endpoint-Agent-0.1.10-Windows-x64.exe` and `Themis-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8080` with username `themis` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
+Place `Themis-Endpoint-Agent-0.1.18-Windows-x64.exe` and `Themis-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8080` with username `themis` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
 
 The installer obtains the public central CA from authenticated `GET /api/gateway/ca`, verifies its Themis identity, installs it into the machine root store, and sets the Windows proxy to `10.128.1.93:8888`. Management remains in the proxy bypass list. The CA private key stays in the server-only `themis_gateway_ca` volume.
 
 Existing endpoints running local Pipelock require this one-time enrollment migration. Later policy and connection-profile changes are signed by Management and hot-reloaded by the gateway. Uninstallation restores the previous proxy configuration and removes the enrolled gateway CA by thumbprint.
+
+## Managed browser upload enforcement
+
+Management 0.1.18 builds and signs one Chrome/Edge CRX from the production extension manifest and built files. Set `THEMIS_MANAGEMENT_PUBLIC_URL=http://10.128.1.93:8080` (or the appropriate external base URL) so the update manifest is reachable by endpoints. The Management image uses Node 26 for the pinned `crx` 6 runtime.
+
+The Windows installer authenticates `/api/browser-sensor/metadata`, registers the exact extension origin, and writes `<id>;<manifest-url>` to Chrome and Edge `ExtensionInstallForcelist`. Browsers install on their next launch; installation never restarts an existing browser. Only `/browser-sensor/manifest.xml` and `/browser-sensor/themis-browser-sensor.crx` are public. Metadata and all other Management/download routes retain authentication.
+
+Start with `secret-egress` in **Observe** and `inspection_failure_mode=fail_open`. Under **Firewall policies → Browser upload inspection failure mode**, select **Fail closed** only after synthetic and endpoint acceptance. Fail-open/fail-closed applies to unsupported, incomplete, paused, timed-out, or unavailable inspection under block policy; observe mode never blocks. Supported suffixes are `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.pdf`, `.txt`, and `.csv`. Legacy Office requires installed Office for bounded read-only extraction. No OCR is performed.
+
+Back up `/data/browser-sensor-private.pem` in the Management volume without exposing it. Losing that key changes the extension identity and requires a new managed rollout. Rollback removes only the matching Themis force-list/native-host values; preserve unrelated browser policies and all Management/Supabase/semantic volumes. Desktop proxy-bypass applications and kernel file-system blocking are outside this release.
 
 ## Policies and Sessions
 

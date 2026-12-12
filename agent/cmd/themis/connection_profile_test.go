@@ -75,7 +75,8 @@ func TestSignedConnectionProfileManifestVerification(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	policies := []signedPolicyItem{{ID: "secret-egress", Enabled: true, Action: "observe"}}
+	allowContinue, failClosed := true, true
+	policies := []signedPolicyItem{{ID: "secret-egress", Enabled: true, Action: "block", BrowserContinue: &allowContinue, BrowserFailClosed: &failClosed}}
 	profiles := []signedConnectionProfile{{ID: "copilot", Provider: "Microsoft Copilot", Enabled: true, BypassDomains: []string{"*.cloudflare.com"}, BypassURLs: []string{"https://*.cloudflare.com/*"}}}
 	manifest := signedPolicyManifest{Version: "profile-v1", Policies: policies, Profiles: profiles}
 	manifest.Payload = manifest.Version + "\n" + mustJSON(manifest.Policies)
@@ -99,6 +100,16 @@ func TestSignedConnectionProfileManifestVerification(t *testing.T) {
 	}
 }
 
+func TestDefaultCopilotInspectionDomainsIncludeGraphBinding(t *testing.T) {
+	got := connectionInspectionDomains(nil)
+	if !slices.Contains(got, "graph.microsoft.com") {
+		t.Fatal("built-in Copilot scope does not include Graph upload-session binding")
+	}
+	if slices.Contains(got, "*.sharepoint.com") {
+		t.Fatal("built-in Copilot scope broadly includes SharePoint")
+	}
+}
+
 func TestConnectionInspectionDomainsUsesConversationScope(t *testing.T) {
 	profiles := []signedConnectionProfile{
 		{ID: "copilot", Enabled: true, InspectionMode: "conversation", InspectionDomains: []string{"copilot.com", "substrate.office.com"}},
@@ -114,5 +125,14 @@ func TestConnectionInspectionDomainsUsesConversationScope(t *testing.T) {
 	profiles[1].Enabled = false
 	if got := connectionInspectionDomains(profiles); len(got) != 0 {
 		t.Fatalf("disabled conversation scope still inspects hosts: %#v", got)
+	}
+}
+
+func TestSignedSecretEgressProjectsBrowserPolicy(t *testing.T) {
+	allowContinue, failClosed := true, true
+	policies := []signedPolicyItem{{ID: "secret-egress", Enabled: true, Action: "block", BrowserContinue: &allowContinue, BrowserFailClosed: &failClosed}}
+	projected := browserPolicyFor(policies)
+	if projected.Action != "block" || !projected.AllowContinue || !projected.FailClosed {
+		t.Fatalf("browser policy=%+v", projected)
 	}
 }

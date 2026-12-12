@@ -315,7 +315,7 @@ func TestOutcomeResponseFlushEarlyReturns(t *testing.T) {
 			rph := newReceiptProxyHelper(t)
 			t.Cleanup(func() { _ = rph.rec.Close() })
 			observed := make(chan receipt.ActionRecord, 1)
-			rph.emitter = receipt.NewEmitter(receipt.EmitterConfig{
+			rph.emitter = newReceiptEmitterForTest(t, receipt.EmitterConfig{
 				Recorder: rph.rec, PrivKey: rph.priv, ConfigHash: coverageTestConfigHash,
 				Principal: coverageTestPrincipal, Actor: coverageTestActor,
 				OnReceipt: func(rcpt *receipt.Receipt) {

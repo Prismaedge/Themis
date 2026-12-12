@@ -93,6 +93,7 @@ func dlpAgentTrafficFixtures(t *testing.T) map[string]string {
 		"Google OAuth Client ID":             "123456-" + strings.Repeat("V", 32) + ".apps.googleusercontent.com",
 		"Credential in URL":                  "?token=" + strings.Repeat("W", 12),
 		"Environment Variable Secret":        "SERVICE_API_KEY=" + strings.Repeat("X", 12),
+		"Hong Kong Identity Card":            "A123456" + "(3)",
 		"Credit Card Number":                 "4111" + "1111" + "1111" + "1111",
 		"IBAN":                               "DE89" + "3704" + "0044" + "0532" + "0130" + "00",
 		"Ethereum Address":                   "0x" + strings.Repeat("cd", 20),

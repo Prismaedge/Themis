@@ -37,7 +37,7 @@ func guardrailAnalysisTimeout() time.Duration {
 type firewallService struct {
 	engine     *themis.Engine
 	presidio   *themis.PresidioAnalyzer
-	management *themis.HTTPEvidenceSink
+	management themis.EvidenceSink
 	sessions   *sessionCoordinator
 	queue      chan themis.Event
 	token      string
@@ -69,10 +69,18 @@ func main() {
 		log.Fatal(err)
 	}
 	defer engine.Close()
+	managementSink := &themis.HTTPEvidenceSink{SinkName: "themis_management", URL: managementURL, BearerToken: managementToken, Client: &http.Client{Timeout: 60 * time.Second}}
+	queuedManagement, err := themis.WithOfflineQueue(managementSink)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if closer, ok := queuedManagement.(interface{ Close() error }); ok {
+		defer func() { _ = closer.Close() }()
+	}
 	service := &firewallService{
 		engine:     engine,
 		presidio:   presidio,
-		management: &themis.HTTPEvidenceSink{SinkName: "themis_management", URL: managementURL, BearerToken: managementToken},
+		management: queuedManagement,
 		queue:      make(chan themis.Event, firewallQueueSize), token: managementToken,
 	}
 	service.sessions = newSessionCoordinator(guardrail, service.management, defaultSessionDebounce)
@@ -188,7 +196,7 @@ func (s *firewallService) process(event themis.Event) {
 	}
 	if err := s.management.Record(ctx, event); err != nil {
 		s.failures.Add(1)
-		log.Printf("Themis event delivery failed: event_id=%s", event.EventID)
+		log.Printf("Themis event delivery failed: event_id=%s error=%v", event.EventID, err)
 	} else if firewallNeedsEnrichment(event) && s.sessions != nil {
 		s.sessions.Submit(event)
 	}

@@ -38,7 +38,7 @@ test('Copilot and Gemini behavior paths use only redacted metadata and explicit 
   assert.equal(outbound.classification, 'Government IDs')
   assert.equal(outbound.session_count, 1)
   assert.deepEqual(outbound.session_refs[0], {
-    id: 'gemini-session', endpoint_id: 'WIN11-TEST', provider: 'Gemini', last_seen: at(0), intent_origin: 'declared', intent_confidence: 1,
+    id: 'gemini-session', endpoint_id: 'WIN11-TEST', endpoint_user: 'Unassigned', provider: 'Gemini', last_seen: at(0), intent_origin: 'declared', intent_confidence: 1,
   })
   const inbound = result.flows.find((flow) => flow.destination === 'Endpoint browser' && flow.providers.includes('Microsoft Copilot'))
   assert.equal(inbound.classification, 'Personal data')

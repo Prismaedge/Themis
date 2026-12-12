@@ -671,6 +671,7 @@ type Proxy struct {
 	approver             *hitl.Approver
 	a2aCardBaseline      *mcp.CardBaseline // Agent Card drift detection across requests
 	captureObs           capture.CaptureObserver
+	copilotUploads       *copilotResumableTracker
 	ingressGuard         func(*http.Request) bool
 	sizeExemptScanBudget sizeExemptScanBudget
 	recorder             *recorder.Recorder                    // flight recorder for tamper-evident evidence (nil = disabled)
@@ -879,6 +880,7 @@ func New(cfg *config.Config, logger *audit.Logger, sc *scanner.Scanner, m *metri
 		logger:          logger,
 		metrics:         m,
 		startTime:       time.Now(),
+		copilotUploads:  newCopilotResumableTracker(),
 		a2aCardBaseline: mcp.NewCardBaseline(1000), // 1000-entry LRU for Agent Card drift detection
 	}
 	for _, opt := range opts {

@@ -40,6 +40,15 @@ func tray(args []string) error {
 	defer cancel()
 	startManagementHeartbeat(ctx, opts, engine)
 	startAgentUpdater(ctx, opts)
+	startNumbatSensor(ctx, opts)
+	clipboardSensor := startClipboardSensor(ctx, opts, engine)
+	if clipboardSensor != nil {
+		defer clipboardSensor.Close()
+	}
+	usbSensor := startUSBSensor(ctx, opts, engine)
+	if usbSensor != nil {
+		defer usbSensor.Close()
+	}
 	browser, err := startBrowserMediator(ctx, engine, opts)
 	if err != nil {
 		return err

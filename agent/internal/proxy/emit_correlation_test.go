@@ -17,8 +17,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gobwas/ws"
-	"github.com/gobwas/ws/wsutil"
 	"github.com/Prismaedge/Themis/agent/internal/audit"
 	"github.com/Prismaedge/Themis/agent/internal/certgen"
 	"github.com/Prismaedge/Themis/agent/internal/config"
@@ -26,6 +24,8 @@ import (
 	"github.com/Prismaedge/Themis/agent/internal/metrics"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
 	"github.com/Prismaedge/Themis/agent/internal/testwait"
+	"github.com/gobwas/ws"
+	"github.com/gobwas/ws/wsutil"
 )
 
 const (

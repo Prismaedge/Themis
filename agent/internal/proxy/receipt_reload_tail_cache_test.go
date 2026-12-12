@@ -38,7 +38,7 @@ func TestReceiptReloadRejectsTamperInPreviouslyVerifiedShard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Session: session, ConfigHash: "baseline", Principal: "local", Actor: "pipelock"})
+	e := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: priv, Session: session, ConfigHash: "baseline", Principal: "local", Actor: "pipelock"})
 	if err := e.InitError(); err != nil {
 		t.Fatal(err)
 	}

@@ -7,7 +7,7 @@ function flow(id: string, severity: BehaviorFlow['severity'], sessions: number, 
   return {
     id, intent: 'Developing software features', intent_origin: 'declared', intent_confidence: 1,
     classification, destination: 'Laptops', severity, session_count: sessions, event_count: sessions,
-    last_seen: '2026-12-03T00:00:00Z', providers: ['Microsoft Copilot'], endpoints: ['WIN11-TEST'],
+    last_seen: '2026-12-03T00:00:00Z', providers: ['Microsoft Copilot'], endpoints: ['WIN11-TEST'], users: [],
     session_refs: [], session_refs_truncated: false,
   }
 }

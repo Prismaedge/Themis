@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gobwas/ws"
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/gobwas/ws"
 )
 
 type reloadingPartialReader struct {

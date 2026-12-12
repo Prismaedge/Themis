@@ -216,34 +216,58 @@ const (
 	redirectDeniedTestDestination = "https://blocked.vendor.example"
 )
 
-// extractReceiptsFromDir reads all JSONL files from dir and returns parsed receipts.
+// extractReceiptsFromDir reads ordinary receipt JSONL files from dir. Native
+// AEL streams use signed base64url records and require their own verifier.
 func extractReceiptsFromDir(t *testing.T, dir string) []receipt.Receipt {
 	t.Helper()
-	entries, err := os.ReadDir(filepath.Clean(dir))
+	paths, err := receiptFilePaths(dir)
 	if err != nil {
-		t.Fatalf("ReadDir: %v", err)
+		t.Fatalf("receipt file discovery: %v", err)
 	}
 	var all []receipt.Receipt
-	for _, de := range entries {
-		if de.IsDir() || !strings.HasSuffix(de.Name(), ".jsonl") {
+	for _, path := range paths {
+		if isNativeAELRecordPath(dir, path) {
 			continue
 		}
 		// The recorder may still be appending: a stable read refuses a file
 		// that changed underneath it. That is a retry, not a test failure; any
 		// other error fails now.
-		path := filepath.Join(dir, de.Name())
 		var receipts []receipt.Receipt
 		var rErr error
 		testwait.For(t, waitForReceiptTimeout, func() bool {
 			receipts, rErr = receipt.ExtractReceipts(path)
 			return !errors.Is(rErr, recorder.ErrEvidenceChanged)
-		}, "stable read of %s", de.Name())
+		}, "stable read of %s", filepath.Base(path))
 		if rErr != nil {
-			t.Fatalf("ExtractReceipts(%s): %v", de.Name(), rErr)
+			t.Fatalf("ExtractReceipts(%s): %v", path, rErr)
 		}
 		all = append(all, receipts...)
 	}
 	return all
+}
+
+func isNativeAELRecordPath(root, path string) bool {
+	rel, err := filepath.Rel(root, path)
+	if err != nil {
+		return false
+	}
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	return len(parts) == 4 && parts[0] == "ael" && parts[1] != "" && parts[2] == "recorders" && parts[3] == "pipelock.jsonl"
+}
+
+func receiptFilePaths(dir string) ([]string, error) {
+	var paths []string
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || !entry.Type().IsRegular() || !strings.HasSuffix(entry.Name(), ".jsonl") {
+			return nil
+		}
+		paths = append(paths, path)
+		return nil
+	})
+	return paths, err
 }
 
 // waitForReceiptTimeout caps how long waitForReceiptOrTimeout polls the
@@ -263,12 +287,9 @@ const waitForReceiptTimeout = 2 * time.Second
 func waitForReceiptOrTimeout(t *testing.T, dir string) {
 	t.Helper()
 	testwait.For(t, waitForReceiptTimeout, func() bool {
-		entries, _ := os.ReadDir(filepath.Clean(dir))
-		for _, e := range entries {
-			if e.IsDir() || !strings.HasSuffix(e.Name(), ".jsonl") {
-				continue
-			}
-			info, err := e.Info()
+		paths, _ := receiptFilePaths(dir)
+		for _, path := range paths {
+			info, err := os.Stat(path)
 			if err == nil && info.Size() > 0 {
 				return true
 			}
@@ -295,15 +316,14 @@ func newCoverageEmitter(t *testing.T, dir string) (*receipt.Emitter, *recorder.R
 	if err != nil {
 		t.Fatalf("recorder.New: %v", err)
 	}
-	t.Cleanup(func() { _ = rec.Close() })
-
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: coverageTestConfigHash,
 		Principal:  coverageTestPrincipal,
 		Actor:      coverageTestActor,
 	})
+	t.Cleanup(func() { _ = rec.Close() })
 
 	return emitter, rec, pubKey
 }
@@ -1193,7 +1213,7 @@ func newReceiptProxyHelperWithRedactor(t *testing.T, m *metrics.Metrics, redacto
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: coverageTestConfigHash,
@@ -1201,6 +1221,7 @@ func newReceiptProxyHelperWithRedactor(t *testing.T, m *metrics.Metrics, redacto
 		Actor:      coverageTestActor,
 		Metrics:    m,
 	})
+	t.Cleanup(func() { _ = rec.Close() })
 
 	return &receiptProxyHelper{
 		dir:     dir,

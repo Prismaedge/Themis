@@ -1,0 +1,13 @@
+Numbat is bundled as an unmodified, monitor-only endpoint sidecar.
+
+Upstream: https://github.com/perplexityai/numbat
+Pinned commit: ddca6969e42d0dd3e1e30238ab01d5c66ac1d145
+Reported binary version: numbat dev+ddca6969e42d (schema 0.5.0)
+License: Apache License 2.0
+
+Themis integration code invokes the unmodified Numbat CLI and normalizes its
+local NDJSON output. Numbat does not provide Themis entropy detection; Themis
+performs entropy classification locally. No Numbat enforcement hooks or HTTP
+shipper are enabled by this package.
+
+See LICENSE and THIRD_PARTY_LICENSES.txt for upstream and dependency notices.

@@ -55,7 +55,7 @@ type sessionTurnSnapshot struct {
 
 type sessionCoordinator struct {
 	analyzer   *themis.GuardrailAnalyzer
-	management *themis.HTTPEvidenceSink
+	management themis.EvidenceSink
 	debounce   time.Duration
 	maxWait    time.Duration
 	mu         sync.Mutex
@@ -71,7 +71,7 @@ type sessionCoordinator struct {
 	dropped    atomic.Uint64
 }
 
-func newSessionCoordinator(analyzer *themis.GuardrailAnalyzer, management *themis.HTTPEvidenceSink, debounce time.Duration) *sessionCoordinator {
+func newSessionCoordinator(analyzer *themis.GuardrailAnalyzer, management themis.EvidenceSink, debounce time.Duration) *sessionCoordinator {
 	if debounce <= 0 {
 		debounce = defaultSessionDebounce
 	}

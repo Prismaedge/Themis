@@ -17,11 +17,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/gobwas/ws"
 	"github.com/Prismaedge/Themis/agent/internal/audit"
 	"github.com/Prismaedge/Themis/agent/internal/config"
 	"github.com/Prismaedge/Themis/agent/internal/normalize"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/gobwas/ws"
 )
 
 func TestURLUserinfoOutboundCancellation(t *testing.T) {

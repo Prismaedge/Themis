@@ -58,7 +58,7 @@ func newRotationFixture(t *testing.T) rotationFixture {
 		t.Fatalf("recorder.New: %v", err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{Recorder: rec, PrivKey: privA, ConfigHash: "hash-a", Principal: "local", Actor: "pipelock"})
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{Recorder: rec, PrivKey: privA, ConfigHash: "hash-a", Principal: "local", Actor: "pipelock"})
 	if err := v1.EmitSessionOpen(); err != nil {
 		t.Fatalf("EmitSessionOpen A: %v", err)
 	}
@@ -78,6 +78,7 @@ func newRotationFixture(t *testing.T) rotationFixture {
 	if err != nil {
 		t.Fatalf("proxy.New: %v", err)
 	}
+	cleanupProxyReceiptEmitterForTest(t, p)
 	t.Cleanup(p.Close)
 	return rotationFixture{p: p, cfg: cfg, rec: rec, recDir: recDir, keyPathB: keyPathB, v1: v1, v2: v2}
 }

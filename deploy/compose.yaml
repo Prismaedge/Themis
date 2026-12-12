@@ -13,6 +13,7 @@ services:
       THEMIS_GATEWAY_CA_FILE: /gateway-ca/ca.pem
       THEMIS_GATEWAY_PROXY: http://10.128.1.93:8888
       THEMIS_PUBLIC_KEY_DIR: /public-keys
+      THEMIS_MANAGEMENT_PUBLIC_URL: ${THEMIS_MANAGEMENT_PUBLIC_URL:-http://10.128.1.93:8080}
     ports:
       - "8080:8787"
     volumes:
@@ -40,6 +41,8 @@ services:
       context: ..
       dockerfile: deploy/firewall.Dockerfile
     env_file: .env
+    environment:
+      THEMIS_QUEUE_DIR: /var/lib/themis/queue
     ports:
       - "9090:8765"
     depends_on:
@@ -50,6 +53,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      - themis_firewall_queue:/var/lib/themis
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     healthcheck:
@@ -154,3 +159,4 @@ volumes:
   themis_gateway_public:
   themis_public_keys:
   themis_gateway_queue:
+  themis_firewall_queue:

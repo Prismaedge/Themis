@@ -76,7 +76,7 @@ func TestProxy_ReceiptEmission_FetchBlock(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-config-hash",
@@ -192,7 +192,7 @@ func TestProxy_ReceiptEmission_FetchAllow(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",
@@ -580,7 +580,7 @@ func TestProxy_ReloadRemovesReceiptEmitter(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "initial-hash",
@@ -746,7 +746,7 @@ fetch_proxy:
 	cfg.Internal = nil
 	cfg.SSRF.IPAllowlist = []string{"127.0.0.0/8", "::1/128"}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: cfg.Hash(),
@@ -766,6 +766,7 @@ fetch_proxy:
 	if pErr != nil {
 		t.Fatalf("proxy.New: %v", pErr)
 	}
+	cleanupProxyReceiptEmitterForTest(t, p)
 	defer func() { _ = rec.Close() }()
 
 	beforeEmitter := p.receiptEmitterPtr.Load()
@@ -844,6 +845,9 @@ fetch_proxy:
 
 func TestProxy_ReloadSessionOpenEmitFailurePreservesLiveEmitter(t *testing.T) {
 	t.Parallel()
+	// The scenario requires a pre-write raw-escrow failure caused by directory
+	// permissions; Windows does not enforce that Unix failure mechanism.
+	skipIfPermissionsBypassed(t)
 
 	recDir := t.TempDir()
 	keyDir := t.TempDir()
@@ -905,7 +909,7 @@ fetch_proxy:
 	cfg.BehavioralBaseline.ProfileDir = t.TempDir()
 	cfg.BehavioralBaseline.DeviationAction = config.ActionBlock
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: cfg.Hash(),
@@ -928,6 +932,7 @@ fetch_proxy:
 	if pErr != nil {
 		t.Fatalf("proxy.New: %v", pErr)
 	}
+	cleanupProxyReceiptEmitterForTest(t, p)
 	defer func() { _ = rec.Close() }()
 
 	beforeEmitter := p.receiptEmitterPtr.Load()
@@ -1105,7 +1110,7 @@ func TestProxy_ReloadReceiptEmitter_UpdatesHash(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "hash-v1",
@@ -1208,7 +1213,7 @@ func TestProxy_ReloadSameSigningKeyReusesEmitterSoStaleHeartbeatCannotFork(t *te
 	}
 	t.Cleanup(func() { _ = rec.Close() })
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "hash-v1",
@@ -1317,7 +1322,7 @@ func TestProxy_ReloadRotatesSigningKey(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitterA := receipt.NewEmitter(receipt.EmitterConfig{
+	emitterA := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    privA,
 		ConfigHash: "hash-a",
@@ -1517,7 +1522,7 @@ func TestProxy_ReceiptEmission_PostFetchResponseScan(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",
@@ -1620,7 +1625,7 @@ func TestProxy_ReceiptEmission_PostFetchResponseSize(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",
@@ -1711,7 +1716,7 @@ func TestProxy_ReceiptEmission_PostFetchShieldOversize(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",
@@ -1835,7 +1840,7 @@ func TestProxy_ReceiptEmission_ForwardResponseSize(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = rec.Close() })
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",
@@ -1954,7 +1959,7 @@ func TestProxy_ReceiptEmission_ForwardSizeExemptResponseScanBlock(t *testing.T) 
 	}
 	t.Cleanup(func() { _ = rec.Close() })
 
-	emitter := receipt.NewEmitter(receipt.EmitterConfig{
+	emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",

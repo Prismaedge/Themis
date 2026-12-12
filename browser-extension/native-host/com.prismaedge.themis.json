@@ -1,0 +1,7 @@
+{
+  "name": "com.prismaedge.themis",
+  "description": "Themis Browser Sensor",
+  "path": "C:\\ProgramData\\Themis\\themis-native-host.exe",
+  "type": "stdio",
+  "allowed_origins": []
+}

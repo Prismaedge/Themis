@@ -36,7 +36,7 @@ export function FlaggedSessionsRail({ flow, onSession, onClose }: {
   onSession: (reference: SessionReference) => void
   onClose: () => void
 }) {
-  return <aside className="border-t border-slate-800 bg-[#09141d] xl:border-l xl:border-t-0" aria-label="Flagged sessions for selected behavior path">
+  return <aside className="animate-in fade-in slide-in-from-right-4 border-t border-slate-800 bg-[#09141d] duration-300 motion-reduce:animate-none xl:border-l xl:border-t-0" aria-label="Flagged sessions for selected behavior path">
     <div className="border-b border-slate-800 p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -63,7 +63,7 @@ export function FlaggedSessionsRail({ flow, onSession, onClose }: {
         <span className="flex items-start justify-between gap-3">
           <span className="min-w-0">
             <span className="block break-words text-sm font-medium leading-6 text-slate-200">{reference.provider} · {flow.intent}</span>
-            <span className="mt-1 block text-xs leading-5 text-slate-500">{reference.endpoint_id} · <Time value={reference.last_seen} /></span>
+            <span className="mt-1 block text-xs leading-5 text-slate-500">{reference.endpoint_user} · {reference.endpoint_id} · <Time value={reference.last_seen} /></span>
           </span>
           <span className="shrink-0 text-xs font-medium" style={{ color: severityColors[flow.severity] }}>1 session</span>
         </span>

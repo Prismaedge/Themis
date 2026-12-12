@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-06T02:42:13.854Z",
+  "events": [
+    {
+      "event_id": "evt-1",
+      "endpoint_id": "WIN11-B04",
+      "occurred_at": "2026-12-06T02:40:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-1",
+        "session_id": "session-gemini-0",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T02:40:13.854Z",
+        "attribution": {
+          "provider": "Gemini",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-2",
+      "endpoint_id": "WIN11-C22",
+      "occurred_at": "2026-12-06T02:34:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-2",
+        "session_id": "session-microsoft-copilot-0",
+        "verdict": "block",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T02:34:13.854Z",
+        "attribution": {
+          "provider": "Microsoft Copilot",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [
+          {
+            "source": "pipelock",
+            "kind": "secret_or_dlp",
+            "rule_id": "themis-secret_or_dlp",
+            "severity": "high",
+            "action": "block",
+            "description": "Sensitive content detected; source text withheld"
+          }
+        ],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": "Customer [PERSON] details were withheld from the AI provider."
+    },
+    {
+      "event_id": "evt-3",
+      "endpoint_id": "WIN11-D09",
+      "occurred_at": "2026-12-06T02:28:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-3",
+        "session_id": "session-deepseek-1",
+        "verdict": "redact",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T02:28:13.854Z",
+        "attribution": {
+          "provider": "DeepSeek",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": true
+        },
+        "findings": [
+          {
+            "source": "presidio",
+            "kind": "pii",
+            "rule_id": "PERSON",
+            "severity": "high",
+            "action": "redact",
+            "description": "Sensitive content detected; source text withheld"
+          }
+        ],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": "Customer [PERSON] details were withheld from the AI provider."
+    },
+    {
+      "event_id": "evt-4",
+      "endpoint_id": "WIN11-A17",
+      "occurred_at": "2026-12-06T02:23:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-4",
+        "session_id": "session-kimi-1",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T02:23:13.854Z",
+        "attribution": {
+          "provider": "Kimi",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": true
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-5",
+      "endpoint_id": "WIN11-B04",
+      "occurred_at": "2026-12-06T02:15:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-5",
+        "session_id": "session-gemini-1",
+        "verdict": "block",
+        "transport": "websocket",
+        "direction": "outbound",
+        "created_at": "2026-12-06T02:15:13.854Z",
+        "attribution": {
+          "provider": "Gemini",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [
+          {
+            "source": "pipelock",
+            "kind": "prompt_injection",
+            "rule_id": "themis-prompt_injection",
+            "severity": "high",
+            "action": "block",
+            "description": "Sensitive content detected; source text withheld"
+          }
+        ],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": "Customer [PERSON] details were withheld from the AI provider."
+    },
+    {
+      "event_id": "evt-6",
+      "endpoint_id": "WIN11-C22",
+      "occurred_at": "2026-12-06T02:08:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-6",
+        "session_id": "session-microsoft-copilot-2",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T02:08:13.854Z",
+        "attribution": {
+          "provider": "Microsoft Copilot",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-7",
+      "endpoint_id": "WIN11-D09",
+      "occurred_at": "2026-12-06T01:57:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-7",
+        "session_id": "session-deepseek-2",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T01:57:13.854Z",
+        "attribution": {
+          "provider": "DeepSeek",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": true
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-8",
+      "endpoint_id": "WIN11-A17",
+      "occurred_at": "2026-12-06T01:44:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-8",
+        "session_id": "session-kimi-2",
+        "verdict": "block",
+        "transport": "mcp",
+        "direction": "outbound",
+        "created_at": "2026-12-06T01:44:13.854Z",
+        "attribution": {
+          "provider": "Kimi",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": true
+        },
+        "findings": [
+          {
+            "source": "pipelock",
+            "kind": "tool_poison",
+            "rule_id": "themis-tool_poison",
+            "severity": "high",
+            "action": "block",
+            "description": "Sensitive content detected; source text withheld"
+          }
+        ],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": "Customer [PERSON] details were withheld from the AI provider."
+    },
+    {
+      "event_id": "evt-9",
+      "endpoint_id": "WIN11-B04",
+      "occurred_at": "2026-12-06T01:26:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-9",
+        "session_id": "session-gemini-3",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T01:26:13.854Z",
+        "attribution": {
+          "provider": "Gemini",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-10",
+      "endpoint_id": "WIN11-C22",
+      "occurred_at": "2026-12-06T01:09:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-10",
+        "session_id": "session-microsoft-copilot-3",
+        "verdict": "redact",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T01:09:13.854Z",
+        "attribution": {
+          "provider": "Microsoft Copilot",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [
+          {
+            "source": "presidio",
+            "kind": "pii",
+            "rule_id": "PERSON",
+            "severity": "high",
+            "action": "redact",
+            "description": "Sensitive content detected; source text withheld"
+          }
+        ],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": "Customer [PERSON] details were withheld from the AI provider."
+    },
+    {
+      "event_id": "evt-11",
+      "endpoint_id": "WIN11-D09",
+      "occurred_at": "2026-12-06T00:37:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-11",
+        "session_id": "session-deepseek-3",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-06T00:37:13.854Z",
+        "attribution": {
+          "provider": "DeepSeek",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": true
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-12",
+      "endpoint_id": "WIN11-A17",
+      "occurred_at": "2026-12-05T23:42:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-12",
+        "session_id": "session-kimi-4",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-05T23:42:13.854Z",
+        "attribution": {
+          "provider": "Kimi",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": true
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-13",
+      "endpoint_id": "WIN11-B04",
+      "occurred_at": "2026-12-05T22:42:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-13",
+        "session_id": "session-gemini-4",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-05T22:42:13.854Z",
+        "attribution": {
+          "provider": "Gemini",
+          "channel": "web_or_api",
+          "evidence": "destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    },
+    {
+      "event_id": "evt-14",
+      "endpoint_id": "WIN11-C22",
+      "occurred_at": "2026-12-05T21:22:13.854Z",
+      "policy_hash": "sha256:7f3a91c2",
+      "decision": {
+        "id": "flow-14",
+        "session_id": "session-microsoft-copilot-4",
+        "verdict": "allow",
+        "transport": "http",
+        "direction": "outbound",
+        "created_at": "2026-12-05T21:22:13.854Z",
+        "attribution": {
+          "provider": "Microsoft Copilot",
+          "channel": "installed_application",
+          "evidence": "process+destination",
+          "confidence": 0.98,
+          "shadow_ai": false
+        },
+        "findings": [],
+        "coverage": {
+          "mediated": true,
+          "content_inspected": true
+        }
+      },
+      "redacted_text": ""
+    }
+  ],
+  "policies": [
+    {
+      "id": "secret-egress",
+      "name": "Secret egress protection",
+      "category": "DLP",
+      "enabled": true,
+      "action": "observe",
+      "scope": "All endpoints",
+      "description": "Pipelock core and signed secret-detection rules",
+      "updated_at": "2026-12-06T02:30:13.854Z"
+    },
+    {
+      "id": "prompt-injection",
+      "name": "Prompt injection defense",
+      "category": "AI Guardrail",
+      "enabled": true,
+      "action": "observe",
+      "scope": "All AI traffic",
+      "description": "Inbound and outbound injection inspection",
+      "updated_at": "2026-12-06T02:24:13.854Z"
+    },
+    {
+      "id": "tool-poisoning",
+      "name": "MCP tool poisoning",
+      "category": "Firewall",
+      "enabled": true,
+      "action": "observe",
+      "scope": "MCP sessions",
+      "description": "Tool description, drift, and provenance controls",
+      "updated_at": "2026-12-06T02:18:13.854Z"
+    },
+    {
+      "id": "pii-redaction",
+      "name": "PII redaction",
+      "category": "Presidio",
+      "enabled": true,
+      "action": "observe",
+      "scope": "Outbound prompts",
+      "description": "Redact detected PII before external delivery",
+      "updated_at": "2026-12-06T02:07:13.854Z"
+    },
+    {
+      "id": "shadow-ai",
+      "name": "Shadow AI discovery",
+      "category": "Visibility",
+      "enabled": true,
+      "action": "observe",
+      "scope": "Unapproved providers",
+      "description": "Attribute browser and installed AI application usage",
+      "updated_at": "2026-12-06T01:42:13.854Z"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "WIN11-A17",
+      "hostname": "themis-finance-17",
+      "user": "Maya Chen",
+      "os": "Windows 11 24H2",
+      "version": "0.1.0",
+      "status": "online",
+      "coverage": "HTTPS + MCP + WebSocket",
+      "last_seen": "2026-12-06T02:41:13.854Z",
+      "policy": "Balanced"
+    },
+    {
+      "id": "WIN11-B04",
+      "hostname": "themis-dev-04",
+      "user": "Jon Bell",
+      "os": "Windows 11 24H2",
+      "version": "0.1.0",
+      "status": "online",
+      "coverage": "HTTPS + MCP",
+      "last_seen": "2026-12-06T02:39:13.854Z",
+      "policy": "Strict"
+    },
+    {
+      "id": "WIN11-C22",
+      "hostname": "themis-sales-22",
+      "user": "Aisha Khan",
+      "os": "Windows 11 23H2",
+      "version": "0.1.0",
+      "status": "degraded",
+      "coverage": "HTTPS only",
+      "last_seen": "2026-12-06T02:20:13.854Z",
+      "policy": "Balanced"
+    },
+    {
+      "id": "WIN11-D09",
+      "hostname": "themis-ops-09",
+      "user": "Theo Martin",
+      "os": "Windows 11 24H2",
+      "version": "0.1.0",
+      "status": "offline",
+      "coverage": "No recent evidence",
+      "last_seen": "2026-12-05T23:32:13.854Z",
+      "policy": "Audit"
+    }
+  ]
+}

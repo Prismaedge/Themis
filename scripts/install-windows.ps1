@@ -7,6 +7,7 @@ param(
     [string]$GuardrailUrl = '',
     [string]$FirewallUrl = '',
     [string]$GatewayProxy = 'http://10.128.1.93:8888',
+    [string]$NumbatSourceDir = '',
     [string]$ApprovedProviders = '',
     [string]$ManagementToken = '',
     [string]$ManagementTokenFile = '',
@@ -16,6 +17,9 @@ param(
     [switch]$IncludeRedactedContent,
     [switch]$DisableConversationContent,
     [switch]$DisableBrowserMediation,
+    [switch]$DisableNumbat,
+    [switch]$ClipboardSensor,
+    [switch]$USBSensor,
     [switch]$Start
 )
 
@@ -28,6 +32,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 $scriptRoot = $PSScriptRoot
 if (-not $scriptRoot) { $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition }
+. (Join-Path $scriptRoot 'agent-arguments.ps1')
 if (-not $BinaryPath) {
     if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
     $BinaryPath = Join-Path $scriptRoot '..\agent\themis-agent.exe'
@@ -62,12 +67,32 @@ $installRoot = Join-Path $env:ProgramData 'Themis'
 $installedRules = Join-Path $installRoot 'rules\published'
 $installedBinary = Join-Path $installRoot 'themis-agent.exe'
 $installedLauncher = Join-Path $installRoot 'start-agent.ps1'
+$installedStop = Join-Path $installRoot 'stop-agent.ps1'
+$installedNumbatDir = Join-Path $installRoot 'numbat'
+$installedNumbatBinary = Join-Path $installedNumbatDir 'numbat.exe'
+$numbatSpool = Join-Path $env:LOCALAPPDATA 'Themis\numbat\records.ndjson'
+$numbatVersion = ''
 $configPath = Join-Path $installRoot 'agent.json'
+if (-not $DisableNumbat) {
+    if (-not $NumbatSourceDir) { $NumbatSourceDir = Join-Path $PSScriptRoot '..\third_party\numbat' }
+    $NumbatSourceDir = (Resolve-Path -LiteralPath $NumbatSourceDir).Path
+}
 
 New-Item -ItemType Directory -Path $installRoot, $installedRules -Force | Out-Null
+& (Join-Path $PSScriptRoot 'stop-agent.ps1') -ConfigPath $configPath -InstallRoot $installRoot
 Copy-Item -LiteralPath $BinaryPath -Destination $installedBinary -Force
 Copy-Item -Path (Join-Path $RulesDir '*') -Destination $installedRules -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'start-agent.ps1') -Destination $installedLauncher -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'stop-agent.ps1') -Destination $installedStop -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'install-numbat.ps1') -Destination (Join-Path $installRoot 'install-numbat.ps1') -Force
+foreach ($browserScript in @('Install-ThemisManagedBrowser.ps1', 'Remove-ThemisManagedBrowser.ps1', 'Register-ThemisNativeHost.ps1')) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\browser-extension\scripts\$browserScript") -Destination (Join-Path $installRoot $browserScript) -Force
+}
+if (-not $DisableNumbat) {
+    New-Item -ItemType Directory -Path $installedNumbatDir -Force | Out-Null
+    Copy-Item -Path (Join-Path $NumbatSourceDir '*') -Destination $installedNumbatDir -Recurse -Force
+    $numbatVersion = (& $installedNumbatBinary --version | Select-Object -First 1)
+}
 
 $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
 $tokenBytes = New-Object byte[] 32
@@ -75,7 +100,7 @@ $rng.GetBytes($tokenBytes)
 $apiToken = ($tokenBytes | ForEach-Object { $_.ToString('x2') }) -join ''
 $rng.Dispose()
 
-$arguments = @('tray', '--listen', '127.0.0.1:8765', '--rules', $installedRules, '--mode', $Mode)
+$arguments = @(New-ThemisAgentArguments -RulesDir $installedRules -Mode $Mode -ClipboardSensor:$ClipboardSensor -USBSensor:$USBSensor)
 $proxyBackup = $null
 $gatewayCAThumbprint = ''
 if (-not $DisableBrowserMediation) {
@@ -155,11 +180,23 @@ $config = [ordered]@{
     gateway_ca_thumbprint = $gatewayCAThumbprint
     arguments = $arguments
 }
+if (-not $DisableNumbat) {
+    $config['numbat_spool'] = $numbatSpool
+    $config['numbat_version'] = $numbatVersion
+}
 $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encoding UTF8
 
 # Protect the local API token and agent configuration.
 & icacls.exe $installRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Themis installation directory.' }
+if (-not $DisableNumbat) {
+    & icacls.exe $installedNumbatDir /grant:r "$($identity.Name):(OI)(CI)RX" | Out-Null
+    try {
+        & (Join-Path $PSScriptRoot 'install-numbat.ps1') -NumbatBinary $installedNumbatBinary -SpoolPath $numbatSpool -Action Install
+    } catch {
+        Write-Warning "Themis installed, but Numbat hook setup is degraded: $($_.Exception.Message)"
+    }
+}
 
 # Tray icons require an interactive desktop, not a SYSTEM startup session.
 $taskName = 'Themis Agent'
@@ -170,6 +207,9 @@ $taskPrincipal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType In
 $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Themis tray icon and local AI endpoint inspection API' | Out-Null
 if ($Start) { Start-ScheduledTask -TaskName $taskName }
+if ($ManagementUrl) {
+    & (Join-Path $installRoot 'Install-ThemisManagedBrowser.ps1') -ManagementUrl $ManagementUrl -ManagementToken $ManagementToken -AgentBinary $installedBinary
+}
 
 Write-Host "Themis installed at $installRoot"
 Write-Host "Local API token and arguments: $configPath"

@@ -1,5 +1,22 @@
 import { createHash } from 'node:crypto'
 import pg from 'pg'
+
+// PostgreSQL JSONB rejects NUL and unpaired UTF-16 surrogates produced by
+// lossy provider decoding. Normalize a copy at the persistence boundary; valid
+// Unicode (including surrogate pairs) and the caller's original event remain
+// unchanged.
+function jsonbSafeString(value) {
+  return value.replaceAll('\u0000', '�').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, (match) => match.length === 2 ? match : '�')
+}
+
+function jsonbSafeValue(value) {
+  if (typeof value === 'string') return jsonbSafeString(value)
+  if (Array.isArray(value)) return value.map(jsonbSafeValue)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [jsonbSafeString(key), jsonbSafeValue(item)]))
+  }
+  return value
+}
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 
 function reconcileRecords(persistent = [], recovered = []) {
@@ -63,6 +80,14 @@ export class PersistentStore {
     // Reconnection must not replace newer local console changes with stale
     // database metadata. Persist the timestamp-reconciled winner before serving.
     await this.saveMetadata(recovered)
+    // A later fallback to JSONL may have retained events created after the last
+    // Supabase migration. Import only IDs absent from Postgres before selecting
+    // the authoritative recovered history; existing enriched Postgres records
+    // win over stale local copies with the same ID.
+    const existingEvents = await this.pool.query('SELECT event_id FROM themis_events')
+    const existingIDs = new Set(existingEvents.rows.map((row) => row.event_id))
+    const missingEvents = (legacyStore.events || []).filter((event) => event.event_id && !existingIDs.has(event.event_id))
+    await this.appendEvents(missingEvents)
     const events = await this.pool.query('SELECT payload FROM themis_events ORDER BY occurred_at ASC')
     return { ...recovered, events: events.rows.map((row) => row.payload) }
   }
@@ -84,7 +109,7 @@ export class PersistentStore {
       await client.query('BEGIN')
       for (const event of events) {
         if (!event.event_id || !event.endpoint_id || !event.occurred_at) throw new Error('event identity and timestamp are required')
-        await client.query(`INSERT INTO themis_events (event_id, endpoint_id, occurred_at, payload) VALUES ($1, $2, $3, $4) ON CONFLICT (event_id) DO UPDATE SET payload = EXCLUDED.payload, endpoint_id = EXCLUDED.endpoint_id, occurred_at = EXCLUDED.occurred_at, updated_at = now()`, [event.event_id, event.endpoint_id, event.occurred_at, event])
+        await client.query(`INSERT INTO themis_events (event_id, endpoint_id, occurred_at, payload) VALUES ($1, $2, $3, $4) ON CONFLICT (event_id) DO UPDATE SET payload = EXCLUDED.payload, endpoint_id = EXCLUDED.endpoint_id, occurred_at = EXCLUDED.occurred_at, updated_at = now()`, [event.event_id, event.endpoint_id, event.occurred_at, jsonbSafeValue(event)])
       }
       await client.query('COMMIT')
       // Archive only committed evidence; a rolled-back event must not appear

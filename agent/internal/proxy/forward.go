@@ -700,7 +700,7 @@ func (p *Proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 	// Admission reads the same trust-graded session as the adaptive writer.
 	// Request-controlled names fold to the source IP, so rotating a name cannot
 	// select a fresh airlock lane.
-	shouldIntercept := shouldInterceptHost(host, cfg)
+	shouldIntercept := shouldInterceptHost(host, cfg) || (p.copilotUploads != nil && p.copilotUploads.shouldInterceptHost(captureSessionKey(agent, clientIP), host))
 	connectAirlockSessions := retainAirlockSessions(nil, connectRec, sr.recorder, postCEERec, p.airlockSessionForIdentity(cfg, agent, clientIP, id.Auth))
 	if !shouldIntercept {
 		for _, connectSess := range connectAirlockSessions {
@@ -1650,7 +1650,28 @@ func (p *Proxy) handleForwardHTTP(w http.ResponseWriter, r *http.Request) {
 		forwardInspected = inspected
 		forwardDecoded = decoded
 	}
-	if cfg.RequestBodyScanning.Enabled && r.Body != nil && r.Body != http.NoBody {
+	resumableHandled := false
+	if p != nil {
+		handled, blocked := p.inspectCopilotResumableRequest(r.Context(), w, r, copilotResumableRequestContext{
+			endpoint: captureSessionKey(agent, clientIP), endpointOriginal: captureSessionKeyOriginal(agent, clientIP),
+			agent: agent, profile: id.Profile, requestID: requestID, transport: "forward", cfg: cfg, scanner: sc, logContext: actx,
+			redaction: p.currentRedactionRuntimeFor(cfg),
+			onDropped: func(match scanner.TextDLPMatch, reason string) {
+				if p.logger != nil {
+					p.logger.LogDLPDropped(actx, match.PatternName, match.Severity, "body", reason)
+				}
+				p.metrics.RecordDLPDroppedMatch(match.PatternName, "body", reason)
+			},
+			onAudienceAllow: func(allow scanner.CredentialAudienceAllow) error {
+				return p.recordCredentialAudienceAllow(cfg, actx, allow, TransportForward, r.Method, targetURL, requestID, agent, selectedReceiptShard)
+			},
+		})
+		if blocked {
+			return
+		}
+		resumableHandled = handled
+	}
+	if cfg.RequestBodyScanning.Enabled && r.Body != nil && r.Body != http.NoBody && !resumableHandled {
 		bodyReq := BodyScanRequest{
 			AuditMode:        !cfg.EnforceEnabled(),
 			Body:             r.Body,
@@ -2641,6 +2662,12 @@ func (p *Proxy) handleForwardHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer safeClose(resp.Body, "resp.Body", p.logger)
+	if err := p.observeCopilotGraphResponse(captureSessionKey(agent, clientIP), r, resp); err != nil {
+		writeCopilotResumableBlock(w, requestID, blockreason.ParseError, "attachment_upload", "blocked: Copilot upload-session binding could not be inspected")
+		outcomeStatus = strconv.Itoa(http.StatusForbidden)
+		outcomeReason = "attachment_upload"
+		return
+	}
 	stripUpstreamPipelockNamespace(resp)
 	if !applyFullResponsePolicy(nil, resp) {
 		reason := fullResponseRefusal(resp)

@@ -1422,7 +1422,33 @@ func newInterceptHandler(
 			interceptInspected = inspected
 			interceptDecoded = decoded
 		}
-		if ic.Config.RequestBodyScanning.Enabled && r.Body != nil && r.Body != http.NoBody {
+		resumableHandled := false
+		if ic.Proxy != nil {
+			handled, blocked := ic.Proxy.inspectCopilotResumableRequest(r.Context(), w, r, copilotResumableRequestContext{
+				endpoint: captureSessionKey(ic.Agent, ic.ClientIP), endpointOriginal: captureSessionKeyOriginal(ic.Agent, ic.ClientIP),
+				agent: ic.Agent, profile: ic.Profile, requestID: ic.RequestID, transport: "connect", cfg: ic.Config, scanner: ic.Scanner, logContext: actx,
+				redaction: func() *redactionRuntime {
+					if ic.Redaction != nil {
+						return ic.Redaction
+					}
+					return ic.Proxy.currentRedactionRuntimeFor(ic.Config)
+				}(),
+				onDropped: func(match scanner.TextDLPMatch, reason string) {
+					if ic.Logger != nil {
+						ic.Logger.LogDLPDropped(actx, match.PatternName, match.Severity, "body", reason)
+					}
+					ic.Metrics.RecordDLPDroppedMatch(match.PatternName, "body", reason)
+				},
+				onAudienceAllow: func(allow scanner.CredentialAudienceAllow) error {
+					return ic.Proxy.recordCredentialAudienceAllow(ic.Config, actx, allow, TransportConnect, r.Method, targetURL, ic.RequestID, ic.Agent, ic.receiptShard)
+				},
+			})
+			if blocked {
+				return
+			}
+			resumableHandled = handled
+		}
+		if ic.Config.RequestBodyScanning.Enabled && r.Body != nil && r.Body != http.NoBody && !resumableHandled {
 			redaction := ic.Redaction
 			if redaction == nil {
 				if ic.Proxy != nil {
@@ -2399,6 +2425,13 @@ func newInterceptHandler(
 			return
 		}
 		defer resp.Body.Close() //nolint:errcheck // response body
+		if ic.Proxy != nil {
+			if err := ic.Proxy.observeCopilotGraphResponse(captureSessionKey(ic.Agent, ic.ClientIP), r, resp); err != nil {
+				writeCopilotResumableBlock(w, ic.RequestID, blockreason.ParseError, "attachment_upload", "blocked: Copilot upload-session binding could not be inspected")
+				emitBlockedPostRoundTripOutcome(http.StatusForbidden, "attachment_upload")
+				return
+			}
+		}
 
 		// Redirect evidence depends on delivered headers, not body completion.
 		// Keep a failed flush on the existing incomplete-stream outcome path.

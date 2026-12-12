@@ -35,9 +35,61 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "session_id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "verdict": { "enum": ["allow", "block", "redact"] },
-        "transport": { "enum": ["http", "mcp", "websocket"] },
+        "transport": { "enum": ["http", "mcp", "websocket", "clipboard", "usb", "file", "print", "desktop"] },
         "direction": { "enum": ["inbound", "outbound"] },
         "host": { "type": "string", "maxLength": 253, "description": "Hostname only; never a URL path or query string." },
+        "content_fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "browser_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attempt_id", "artifact_id", "provider", "action", "artifact_kind", "content_sha256", "size_bytes", "coverage", "correlation_state", "captured_at"],
+          "properties": {
+            "attempt_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "artifact_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "provider": { "type": "string", "maxLength": 128 },
+            "action": { "type": "string", "maxLength": 64 },
+            "artifact_kind": { "type": "string", "maxLength": 64 },
+            "extension_version": { "type": "string", "maxLength": 64 },
+            "content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "media_type": { "type": "string", "maxLength": 128 },
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "coverage": { "type": "string", "maxLength": 64 },
+            "reason_code": { "type": "string", "maxLength": 64 },
+            "correlation_state": { "type": "string", "maxLength": 64 },
+            "matched_event_id": { "type": "string", "maxLength": 128 },
+            "matched_attempt_id": { "type": "string", "maxLength": 128 },
+            "captured_at": { "type": "string", "format": "date-time" },
+            "completed_at": { "type": "string", "format": "date-time" }
+          }
+        },
+        "sensor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "record_type"],
+          "properties": {
+            "name": { "type": "string", "maxLength": 128 },
+            "version": { "type": "string", "maxLength": 64 },
+            "record_type": { "type": "string", "maxLength": 64 },
+            "event_type": { "type": "string", "maxLength": 64 },
+            "entropy_band": { "type": "string", "maxLength": 32 },
+            "content_bytes": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "activity": { "$ref": "./activity.schema.json" },
+        "policy_override": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy_id", "policy_version", "reason_code", "decided_at"],
+          "properties": {
+            "policy_id": { "type": "string", "maxLength": 128 },
+            "policy_version": { "type": "string", "maxLength": 128 },
+            "actor": { "type": "string", "maxLength": 256 },
+            "reason_code": { "type": "string", "maxLength": 64 },
+            "justification_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "justification_length": { "type": "integer", "minimum": 0 },
+            "decided_at": { "type": "string", "format": "date-time" }
+          }
+        },
         "tool_method": { "type": "string", "maxLength": 128 },
         "created_at": { "type": "string", "format": "date-time" },
         "latency_ms": { "type": "number", "minimum": 0 },
@@ -90,7 +142,39 @@
                     "attack_version": { "type": "string", "maxLength": 32 }
                   }
                 }
-              }
+              },
+              "attachment": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["format", "complete", "coverage", "size_bytes", "sha256", "restricted"],
+                  "properties": {
+                    "format": { "type": "string", "maxLength": 32 },
+                    "complete": { "type": "boolean" },
+                    "coverage": { "type": "string", "maxLength": 32 },
+                    "reason": { "type": "string", "maxLength": 256 },
+                    "size_bytes": { "type": "integer", "minimum": 0 },
+                    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                    "rows": { "type": "integer", "minimum": 0 },
+                    "restricted": { "type": "boolean" },
+                    "sensitive_columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["column_index", "nonempty_values"],
+                        "properties": {
+                          "column_index": { "type": "integer", "minimum": 0 },
+                          "categories": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+                          "nonempty_values": { "type": "integer", "minimum": 0 },
+                          "pattern_matches": {
+                            "type": "object",
+                            "additionalProperties": { "type": "integer", "minimum": 0 }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
             }
           }
         },

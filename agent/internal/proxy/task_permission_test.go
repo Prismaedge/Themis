@@ -740,7 +740,7 @@ func TestForwardRequiredReceiptQueuedScanCancellation(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = rec.Close() })
-			emitter := receipt.NewEmitter(receipt.EmitterConfig{
+			emitter := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 				Recorder: rec, PrivKey: priv, ConfigHash: coverageTestConfigHash,
 				Principal: coverageTestPrincipal, Actor: coverageTestActor, Metrics: p.metrics,
 			})

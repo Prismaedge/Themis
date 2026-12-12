@@ -23,6 +23,7 @@ import (
 	"github.com/Prismaedge/Themis/agent/internal/envelope"
 	"github.com/Prismaedge/Themis/agent/internal/metrics"
 	"github.com/Prismaedge/Themis/agent/internal/scanner"
+	"github.com/Prismaedge/Themis/agent/internal/secperm"
 )
 
 // Fixture credentials are assembled at runtime so no literal credential
@@ -193,6 +194,9 @@ func TestIssuerCookieDiskRoundTripAndFailures(t *testing.T) {
 		{name: "wrong permission", data: good, mode: 0o644},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.name == "wrong permission" {
+				skipIfPermissionsBypassed(t)
+			}
 			if err := os.WriteFile(path, tc.data, tc.mode); err != nil {
 				t.Fatal(err)
 			}
@@ -241,14 +245,20 @@ func TestIssuerCookieProxyRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("state file mode: %v, %v", info, err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if secperm.Enforced && info.Mode().Perm() != 0o600 {
+		t.Fatalf("state file mode: %v", info)
 	}
 	parent, err := os.Stat(filepath.Dir(path))
-	// The directory is created 0750 subject to the process umask, so assert
-	// the same bound the code enforces: nothing beyond 0750.
-	if err != nil || parent.Mode().Perm()&^0o750 != 0 {
-		t.Fatalf("state directory mode: %v, %v", parent, err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Windows mode bits do not represent the enforcing NTFS ACL. On Unix the
+	// directory remains bound to 0750 subject to the process umask.
+	if secperm.Enforced && parent.Mode().Perm()&^0o750 != 0 {
+		t.Fatalf("state directory mode: %v", parent)
 	}
 }
 
@@ -416,6 +426,7 @@ func TestIssuerCookieDiskEvictionScans(t *testing.T) {
 }
 
 func TestIssuerCookieWriteFailureDiscardsOldSnapshot(t *testing.T) {
+	skipIfPermissionsBypassed(t)
 	path := filepath.Join(t.TempDir(), "state", "issuer-cookies.json")
 	store := newIssuerBoundCookieStore()
 	store.path = path

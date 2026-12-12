@@ -289,7 +289,7 @@ func TestReverseEmitReceipt_V1FailureSkipsV2(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",
@@ -371,7 +371,7 @@ func TestReverseEmitReceipt_V1SuccessEmitsV2Sibling(t *testing.T) {
 		t.Fatalf("recorder.New: %v", err)
 	}
 	t.Cleanup(func() { _ = rec.Close() })
-	v1 := receipt.NewEmitter(receipt.EmitterConfig{
+	v1 := newReceiptEmitterForTest(t, receipt.EmitterConfig{
 		Recorder:   rec,
 		PrivKey:    priv,
 		ConfigHash: "test-hash",

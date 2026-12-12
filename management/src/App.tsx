@@ -7,6 +7,8 @@ import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, Pr
 import { Endpoints, Incidents, Integrations, Overview, Policies, ShadowAI } from './views'
 import { Sessions } from './Sessions'
 import { BehaviorExplorer } from './Behavior'
+import { ThemeSwitcher } from './ThemeSwitcher'
+import { useThemisTheme } from './useThemisTheme'
 
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -41,6 +43,7 @@ export default function App() {
   const [selectedIncident, setSelectedIncident] = useState<Incident>()
   const [sessionRequest, setSessionRequest] = useState<{ reference: SessionReference; nonce: number }>()
   const [mobileNav, setMobileNav] = useState(false)
+  const { preference, changePreference } = useThemisTheme()
 
   const refresh = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true)
@@ -89,6 +92,33 @@ export default function App() {
       setNotice('Guardrail model settings applied and persisted')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Guardrail model settings update failed') }
   }
+  const updateBrowserSensor = async (patch: { inspection_failure_mode: 'fail_open' | 'fail_closed' }) => {
+    try {
+      await api.updateBrowserSensorSettings(patch)
+      await refresh(true)
+      setNotice('Browser inspection failure mode applied and persisted')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Browser inspection setting update failed') }
+  }
+  const updateChannelPolicy = async (id: string, patch: Parameters<typeof api.updateChannelPolicy>[1]) => {
+    try {
+      await api.updateChannelPolicy(id, patch)
+      await refresh(true)
+      setNotice('Channel policy updated and signed for rollout')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Channel policy update failed')
+      throw cause
+    }
+  }
+  const createChannelPolicy = async (input: Parameters<typeof api.createChannelPolicy>[0]) => {
+    try {
+      await api.createChannelPolicy(input)
+      await refresh(true)
+      setNotice('DLP rule created and signed for rollout')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'DLP rule creation failed')
+      throw cause
+    }
+  }
   const resolveIncident = async (id: string) => {
     try {
       await api.resolveIncident(id)
@@ -109,6 +139,7 @@ export default function App() {
     <aside className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-800/80 bg-[#09141d] transition-transform md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="brand-band flex h-16 items-center justify-between border-b border-slate-800/70 px-5"><Brand/><button className="grid size-11 place-items-center text-slate-400 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20}/></button></div>
       <nav className="flex-1 space-y-1 px-3 py-5" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => navigate(id)} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition ${activeView === id ? 'bg-teal-300/10 font-medium text-teal-200' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'}`}><Icon size={18} strokeWidth={1.8}/><span>{label}</span>{id === 'incidents' && data && data.metrics.open_incidents > 0 && <span className="ml-auto rounded-full bg-red-400/15 px-2 py-0.5 text-[10px] text-red-300">{data.metrics.open_incidents}</span>}</button>)}</nav>
+      <ThemeSwitcher preference={preference} onChange={changePreference} />
       <div className="m-4 rounded-lg border border-slate-800 bg-[#0c1923] p-4"><div className="flex items-center gap-2 text-xs font-medium text-slate-300"><Activity size={15} className="text-teal-300"/>Local control plane</div><p className="mt-2 text-[11px] leading-5 text-slate-500">Management data persists on this machine. No public deployment configured.</p></div>
     </aside>
     {mobileNav && <button className="fixed inset-0 z-20 bg-black/60 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation overlay"/>}
@@ -117,7 +148,7 @@ export default function App() {
       <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-slate-800/70 bg-[#071018]/95 px-4 backdrop-blur md:px-7">
         <button className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={21}/></button>
         <div className="relative min-w-0 flex-1 md:max-w-md"><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, providers, endpoints…" aria-label="Search Themis data" className="min-h-11 w-full rounded-lg border border-slate-700/70 bg-[#0b1721] pl-10 pr-4 text-sm text-slate-200 placeholder:text-slate-600 focus:border-teal-300/50"/></div>
-        <a href="/downloads/Themis-Endpoint-Agent-0.1.10-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
+        <a href="/downloads/Themis-Endpoint-Agent-0.1.21-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
         <button onClick={() => void refresh()} className="grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Refresh data"><RefreshCw size={17} className={loading ? 'animate-spin' : ''}/></button>
         <button onClick={() => navigate('incidents')} className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Open incident notifications"><BellRing size={17}/>{data && data.metrics.open_incidents > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-red-400"/>}</button>
       </header>
@@ -129,7 +160,7 @@ export default function App() {
         {loading && !data ? <div className="grid min-h-80 place-items-center"><div className="flex items-center gap-3 text-sm text-slate-400"><LoaderCircle className="animate-spin text-teal-300"/>Loading Themis control plane…</div></div> : data ? <>
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
-          {activeView === 'policies' && <Policies policies={data.policies} connectionProfiles={data.connection_profiles} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdateProfile={(id, patch) => void updateProfile(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail}/>}
+          {activeView === 'policies' && <Policies policies={data.policies} channelPolicies={data.channel_policies} connectionProfiles={data.connection_profiles} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdateChannelPolicy={updateChannelPolicy} onCreateChannelPolicy={createChannelPolicy} onUpdateProfile={(id, patch) => void updateProfile(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}

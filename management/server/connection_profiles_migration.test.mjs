@@ -27,7 +27,7 @@ test('existing Gemini conversation profiles migrate the processSession backend w
     { id: 'deepseek', provider: 'DeepSeek', enabled: true, inspection_mode: 'discovery', inspection_domains: ['chat.deepseek.com'], inspection_urls: [], bypass_domains: [], bypass_urls: [], updated_at: '2020-01-01T00:00:00.000Z' },
   ] }
   const profiles = signedConnectionProfiles(store)
-  assert.deepEqual(profiles.find((profile) => profile.id === 'gemini').inspection_domains, ['gemini.google.com', 'aistudio.google.com', 'geminiweb-pa.clients6.google.com'])
+  assert.deepEqual(profiles.find((profile) => profile.id === 'gemini').inspection_domains, ['gemini.google.com', 'aistudio.google.com', 'geminiweb-pa.clients6.google.com', 'push.clients6.google.com'])
   assert.deepEqual(profiles.find((profile) => profile.id === 'deepseek').inspection_domains, ['chat.deepseek.com'])
   assert.ok(Date.parse(store.connection_profiles[0].updated_at) > Date.parse('2020-01-01T00:00:00.000Z'))
   const version = store.connection_profiles[0].updated_at

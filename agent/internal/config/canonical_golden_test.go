@@ -474,7 +474,9 @@ const (
 	// Re-bumped for TLS inspection-domain allowlisting, inspection-domain
 	// limiting, and WebSocket user-agent preservation. These are policy-semantic
 	// fields in the canonical view. ObserveCore remains excluded as runtime-only.
-	goldenHashDefaults = "996a9ce0877c6e4d9e4fe6aa22e2f212641ddef5458f45d545e0d25b64a15b89"
+	// Re-bumped for the checksum-validated Hong Kong Identity Card DLP pattern.
+	// The new default rule changes the canonical policy surface intentionally.
+	goldenHashDefaults = "a3d531de0b3955da99c2c5d95b1b819e5e67172f3ca0f3e0eb966b2b31e585c9"
 
 	// goldenHashRichConfig pins the hash for goldenRichYAML loaded via
 	// config.Load, post-ApplyDefaults + Validate. Covers a broad,
@@ -728,7 +730,9 @@ const (
 	// Re-bumped with goldenHashDefaults for the policy-semantic TLS inspection
 	// domain and WebSocket user-agent fields. Invariance under allowlist order
 	// and operational-field changes remains intact.
-	goldenHashRichConfig = "6fe1c0fc6fcb2fcb21fb2f457aefb0bd0bd28e3bd2e468ac6616fc8a5d5c4874"
+	// Re-bumped with goldenHashDefaults for the validated HKID rule; the rich
+	// fixture inherits the default DLP pattern set.
+	goldenHashRichConfig = "08a3bce59af531a53110dd84bc668c83d8248c33e9421da64bd93015a7cec979"
 )
 
 // goldenRichYAML is the canonical fixture for goldenHashRichConfig. It
@@ -1311,8 +1315,8 @@ func TestCanonicalPolicyHash_NewToolAdmissionVocabularyGolden(t *testing.T) {
 		// Gateway carrier, the publisher SDK Together host and the JWT sign-in
 		// bearer carrier, matching the default and rich-config goldens above.
 		// They inherit the RFC 9110 default URI limit of 8000 octets.
-		{name: "admit remains warn", admission: NewToolAdmit, wantHash: "2e5cfd12fde5a1b67d801124b67d5271d1a0732e22296886f3390ed4b76e0ba6"},
-		{name: "withhold remains block", admission: NewToolWithhold, wantHash: "8a843b58c296a2dc06c2bd8643dd068c5da2e514e72f187ccccc776573b55500"},
+		{name: "admit remains warn", admission: NewToolAdmit, wantHash: "fa325f45cd6eb266b80289f06a30d3096ae39209a86f52e72831505fb5cc5f72"},
+		{name: "withhold remains block", admission: NewToolWithhold, wantHash: "1a32f63864c10b7562a7a89a77b0caa0ef43603600f6a620c929e20b657f0a31"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

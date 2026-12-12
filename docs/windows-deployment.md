@@ -31,7 +31,9 @@ The Inno Setup package includes the signed agent, published rules, tray launcher
 
 `-CreateTestCertificate` uses a self-signed certificate named `Themis Test Code Signing`. The package is signed, but Windows reports its publisher as untrusted until the exported test certificate is explicitly trusted. Use an organization OV/EV certificate for production instead; do not distribute the test private key.
 
-The output is `installer/output/Themis-Endpoint-Agent-0.1.10-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
+The output is `installer/output/Themis-Endpoint-Agent-0.1.18-Windows-x64.exe`. The default Management URL is `http://10.128.1.93:8080/api/events`; override it with `-ManagementUrl` when building for another server.
+
+Native clipboard and USB sensors remain disabled by default. Build an acceptance package with `-EnableClipboardSensor` and/or `-EnableUSBSensor`; those switches pass `-ClipboardSensor` and `-USBSensor` to the installed tray agent. Do not enable them fleet-wide before their acceptance records pass.
 
 ## Install the local inspection agent
 
@@ -47,7 +49,7 @@ Run an elevated PowerShell from the repository root:
   -Start
 ```
 
-The default mode is `audit` with Pipelock `enforce=false`: findings are observed without blocking or modifying traffic. Use `-Mode balanced` or `-Mode strict` only after validation. Optional parameters include `-PresidioUrl`, `-GuardrailUrl`, `-FirewallUrl`, and `-FailClosed`.
+The default mode is `audit` with Pipelock `enforce=false`: findings are observed without blocking or modifying traffic. Use `-Mode balanced` or `-Mode strict` only after validation. Optional parameters include `-PresidioUrl`, `-GuardrailUrl`, `-FirewallUrl`, `-FailClosed`, `-ClipboardSensor`, and `-USBSensor`. Native clipboard and USB sensors require the interactive tray session and remain disabled unless explicitly requested.
 
 Redacted conversation export is enabled by default for the console. Pipelock matched text and analyzer offsets are redacted before export. Use `-DisableConversationContent` for metadata-only evidence.
 

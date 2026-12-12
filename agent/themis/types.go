@@ -7,6 +7,8 @@ package themis
 import (
 	"context"
 	"time"
+
+	"github.com/Prismaedge/Themis/agent/internal/attachment"
 )
 
 type Transport string
@@ -15,6 +17,11 @@ const (
 	TransportHTTP      Transport = "http"
 	TransportMCP       Transport = "mcp"
 	TransportWebSocket Transport = "websocket"
+	TransportClipboard Transport = "clipboard"
+	TransportUSB       Transport = "usb"
+	TransportFile      Transport = "file"
+	TransportPrint     Transport = "print"
+	TransportDesktop   Transport = "desktop"
 )
 
 type Direction string
@@ -63,6 +70,7 @@ type Flow struct {
 	IdentitySource   string            `json:"identity_source,omitempty"`
 	EvidenceFindings []Finding         `json:"evidence_findings,omitempty"`
 	PolicyHash       string            `json:"policy_hash,omitempty"`
+	Activity         *Activity         `json:"activity,omitempty"`
 }
 
 // GuardrailRequest is the wire contract between AI Firewall and the independent
@@ -122,19 +130,20 @@ type IntentAssessment struct {
 }
 
 type Finding struct {
-	Source          string          `json:"source"`
-	Kind            string          `json:"kind"`
-	RuleID          string          `json:"rule_id,omitempty"`
-	Severity        string          `json:"severity"`
-	Action          string          `json:"action"`
-	Description     string          `json:"description"`
-	Confidence      float64         `json:"confidence,omitempty"`
-	DataCategories  []string        `json:"data_categories,omitempty"`
-	Sensitivity     string          `json:"sensitivity,omitempty"`
-	MovementContext string          `json:"movement_context,omitempty"`
-	ConfidenceBasis string          `json:"confidence_basis,omitempty"`
-	PolicyVersion   string          `json:"policy_version,omitempty"`
-	AttackMappings  []AttackMapping `json:"attack_mappings,omitempty"`
+	Source          string               `json:"source"`
+	Kind            string               `json:"kind"`
+	RuleID          string               `json:"rule_id,omitempty"`
+	Severity        string               `json:"severity"`
+	Action          string               `json:"action"`
+	Description     string               `json:"description"`
+	Confidence      float64              `json:"confidence,omitempty"`
+	DataCategories  []string             `json:"data_categories,omitempty"`
+	Sensitivity     string               `json:"sensitivity,omitempty"`
+	MovementContext string               `json:"movement_context,omitempty"`
+	ConfidenceBasis string               `json:"confidence_basis,omitempty"`
+	PolicyVersion   string               `json:"policy_version,omitempty"`
+	AttackMappings  []AttackMapping      `json:"attack_mappings,omitempty"`
+	Attachment      *attachment.Evidence `json:"attachment,omitempty"`
 	matchStart      int
 	matchEnd        int
 	matchScoped     bool
@@ -170,22 +179,50 @@ type Coverage struct {
 	SkipEnrichment   bool   `json:"skip_enrichment,omitempty"`
 }
 
+// SensorEvidence describes endpoint-local sensor processing without retaining
+// the source content used for classification.
+type SensorEvidence struct {
+	Name         string `json:"name"`
+	Version      string `json:"version,omitempty"`
+	RecordType   string `json:"record_type"`
+	EventType    string `json:"event_type,omitempty"`
+	EntropyBand  string `json:"entropy_band,omitempty"`
+	ContentBytes int    `json:"content_bytes,omitempty"`
+}
+
+// PolicyOverride records an authorized user continuation past a signed warn
+// policy. Only the justification digest and length are stored, never raw text.
+type PolicyOverride struct {
+	PolicyID            string    `json:"policy_id"`
+	PolicyVersion       string    `json:"policy_version"`
+	Actor               string    `json:"actor,omitempty"`
+	ReasonCode          string    `json:"reason_code"`
+	JustificationSHA256 string    `json:"justification_sha256,omitempty"`
+	JustificationLength int       `json:"justification_length,omitempty"`
+	DecidedAt           time.Time `json:"decided_at"`
+}
+
 type Decision struct {
-	ID             string            `json:"id"`
-	SessionID      string            `json:"session_id,omitempty"`
-	Verdict        Verdict           `json:"verdict"`
-	Transport      Transport         `json:"transport"`
-	Direction      Direction         `json:"direction"`
-	Host           string            `json:"host,omitempty"`
-	ToolMethod     string            `json:"tool_method,omitempty"`
-	Attribution    Attribution       `json:"attribution"`
-	Intent         *IntentAssessment `json:"intent,omitempty"`
-	Findings       []Finding         `json:"findings"`
-	RedactedText   string            `json:"redacted_text,omitempty"`
-	Coverage       Coverage          `json:"coverage"`
-	DeliveryErrors []string          `json:"delivery_errors,omitempty"`
-	CreatedAt      time.Time         `json:"created_at"`
-	redactions     []Redaction
+	ID                 string            `json:"id"`
+	SessionID          string            `json:"session_id,omitempty"`
+	Verdict            Verdict           `json:"verdict"`
+	Transport          Transport         `json:"transport"`
+	Direction          Direction         `json:"direction"`
+	Host               string            `json:"host,omitempty"`
+	ContentFingerprint string            `json:"content_fingerprint,omitempty"`
+	BrowserEvidence    *BrowserEvidence  `json:"browser_evidence,omitempty"`
+	ToolMethod         string            `json:"tool_method,omitempty"`
+	Attribution        Attribution       `json:"attribution"`
+	Intent             *IntentAssessment `json:"intent,omitempty"`
+	Sensor             *SensorEvidence   `json:"sensor,omitempty"`
+	Activity           *Activity         `json:"activity,omitempty"`
+	PolicyOverride     *PolicyOverride   `json:"policy_override,omitempty"`
+	Findings           []Finding         `json:"findings"`
+	RedactedText       string            `json:"redacted_text,omitempty"`
+	Coverage           Coverage          `json:"coverage"`
+	DeliveryErrors     []string          `json:"delivery_errors,omitempty"`
+	CreatedAt          time.Time         `json:"created_at"`
+	redactions         []Redaction
 }
 
 type Event struct {

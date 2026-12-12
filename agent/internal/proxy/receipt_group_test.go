@@ -46,6 +46,9 @@ func newReceiptFailureGroup(t *testing.T) (*recorder.Recorder, *receipt.ReceiptS
 	if err != nil {
 		t.Fatal(err)
 	}
+	for _, emitter := range shards.Emitters() {
+		cleanupNativeAELForTest(t, emitter)
+	}
 	open, _ := shards.Opening()
 	v2 := make([]*proxydecision.Emitter, len(open.Shards))
 	for i, shard := range open.Shards {
@@ -256,6 +259,7 @@ func TestReceiptGroupPairsV1V2AndFailureMarkerOnAdmissionShard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupReceiptShardSetForTest(t, shards)
 	open, _ := shards.Opening()
 	v2 := make([]*proxydecision.Emitter, 2)
 	for i, shard := range open.Shards {
@@ -345,6 +349,7 @@ func TestRequiredReceiptGroupOutcomeFailureCancelsAfterResponse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupReceiptShardSetForTest(t, shards)
 	open, _ := shards.Opening()
 	v2 := make([]*proxydecision.Emitter, 2)
 	for i, shard := range open.Shards {
@@ -391,6 +396,7 @@ func TestRequiredReceiptGroupStickyV2FailureCancels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupReceiptShardSetForTest(t, shards)
 	open, _ := shards.Opening()
 	v2 := make([]*proxydecision.Emitter, 2)
 	for i, shard := range open.Shards {
@@ -441,6 +447,7 @@ func TestRequiredReceiptGroupNativeAELFailureCancelsAllShards(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupReceiptShardSetForTest(t, shards)
 	open, _ := shards.Opening()
 	v2 := make([]*proxydecision.Emitter, 2)
 	for i, shard := range open.Shards {
@@ -490,6 +497,7 @@ func TestRequiredReceiptGroupV2SizeRejectKeepsGroupHealthy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cleanupReceiptShardSetForTest(t, shards)
 	open, _ := shards.Opening()
 	writer := &sizeRejectGroupDecisionRecorder{}
 	v2 := make([]*proxydecision.Emitter, 2)

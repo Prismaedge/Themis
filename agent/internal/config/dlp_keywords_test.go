@@ -235,9 +235,9 @@ func TestDLPKeywordsLegacyPolicyHashGolden(t *testing.T) {
 	// Balanced mode without default patterns remains independent of changes
 	// to the built-in corpus.
 	for _, tc := range []struct{ body, want string }{
-		{keywordConfigYAML(""), "882fc3ea1fa59aa15d2ecf7c801383ae365b2f0047165e2ea2675322cb54d6ca"},
-		{"mode: balanced\n", "5e866dd425c2dadc51723d6bff9bf759ce2b6e5eeea82bae039761fb6398457e"},
-		{"mode: balanced\ndlp:\n  include_defaults: false\n", "7c959a3133c38f84225d738e1c293918fafcf1ae1d4efc9ee31798a830f06911"},
+		{keywordConfigYAML(""), "a931830b65ba18a68d646936bafdfaea2f051706d4f2023f370af596bd97bc4f"},
+		{"mode: balanced\n", "941e4bb1b766b1b1b9a12793d2c955d0ec645315b40a48d581f14e208872608a"},
+		{"mode: balanced\ndlp:\n  include_defaults: false\n", "30bac8368593237545fa1bad4f5593d4c9380ec419638a06f14a6f1e6e7d31d9"},
 	} {
 		cfg, err := LoadBytes([]byte(tc.body))
 		if err != nil {

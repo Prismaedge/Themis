@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Themis Browser Sensor",
+  "version": "0.1.1",
+  "description": "Local Gemini and Copilot prompt inspection and policy-enforced upload protection through the Themis endpoint.",
+  "permissions": ["nativeMessaging", "storage"],
+  "background": {
+    "service_worker": "dist/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://copilot.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://copilot.cloud.microsoft/*"
+      ],
+      "js": ["dist/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["dist/pdf.worker.mjs"],
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://copilot.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://copilot.cloud.microsoft/*"
+      ]
+    }
+  ]
+}

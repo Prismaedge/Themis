@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/schemas/observability/v1/activity.schema.json",
+  "title": "Themis Normalized Endpoint Activity v1",
+  "description": "Privacy-safe endpoint action matching themis.Activity SchemaV1. Raw content never belongs to this record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "activity_id", "occurred_at", "endpoint_id", "endpoint_user", "process", "provider", "channel", "action", "destination"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "activity_id": { "type": "string", "format": "uuid" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "endpoint_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "endpoint_user": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "provider": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "channel": { "enum": ["browser_upload", "browser_prompt", "clipboard", "file_access", "usb", "print", "desktop_app", "http", "mcp", "websocket"] },
+    "action": { "enum": ["select", "copy", "upload", "write", "print", "open", "connect", "disconnect", "submit", "tool_call"] },
+    "policy_version": { "type": "string", "maxLength": 128 },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 260, "pattern": "^[^/\\\\]+$" },
+        "pid": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "service": { "type": "string", "maxLength": 128 },
+        "host": { "type": "string", "maxLength": 253, "pattern": "^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$" },
+        "device_class": { "type": "string", "maxLength": 64 },
+        "mount_id": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "media_type": { "type": "string", "maxLength": 128 },
+        "file_extension": { "type": "string", "pattern": "^\\.[a-z0-9]{1,10}$" },
+        "declared_size": { "type": "integer", "minimum": 0, "maximum": 26214400 },
+        "content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window_file_count": { "type": "integer", "minimum": 0 },
+        "window_bytes": { "type": "integer", "minimum": 0 },
+        "files_per_minute": { "type": "number", "minimum": 0 },
+        "active_sessions": { "type": "integer", "minimum": 0 },
+        "mass_transfer": { "type": "boolean" },
+        "after_hours": { "type": "boolean" },
+        "large_transfer": { "type": "boolean" },
+        "reason_codes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["observed", "incomplete", "unsupported", "unavailable"] },
+        "reason_code": { "type": "string", "maxLength": 64 }
+      }
+    }
+  }
+}

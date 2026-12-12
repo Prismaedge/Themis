@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -21,7 +22,7 @@ import (
 )
 
 const (
-	agentVersion   = "0.1.10"
+	agentVersion   = "0.1.21"
 	maxRequestBody = 1 << 20
 )
 
@@ -52,6 +53,7 @@ func commandName(args []string) string {
 }
 
 func run(args []string) error {
+	args = nativeHostCommand(filepath.Base(os.Args[0]), args)
 	if len(args) == 0 {
 		usage()
 		return nil
@@ -63,6 +65,8 @@ func run(args []string) error {
 		return serve(args[1:])
 	case "tray":
 		return tray(args[1:])
+	case "native-host":
+		return serveNativeHost(args[1:])
 	case "run", "mcp", "tls":
 		os.Args = append([]string{"pipelock"}, args...)
 		return cli.Execute()
@@ -85,6 +89,7 @@ func usage() {
   themis inspect Read one Flow JSON object from stdin
   themis run     Start mediated HTTP/WebSocket proxy (Pipelock core)
   themis mcp     Start mediated MCP proxy (Pipelock core)
+  themis native-host Start the browser native-messaging shim
   themis version Print the agent version`)
 }
 
@@ -104,6 +109,8 @@ type agentFlags struct {
 	localAnalysis   bool
 	gatewayMode     bool
 	gatewayProxy    string
+	clipboardSensor bool
+	usbSensor       bool
 	approved        string
 }
 
@@ -125,13 +132,15 @@ func addAgentFlags(fs *flag.FlagSet) *agentFlags {
 	fs.BoolVar(&opts.includeContent, "include-redacted-content", false, "Export redacted conversation content")
 	fs.BoolVar(&opts.localAnalysis, "local-analysis", false, "Run Presidio and Guardrail locally instead of server-side")
 	fs.StringVar(&opts.approved, "approved-providers", "", "Comma-separated approved AI providers")
+	fs.BoolVar(&opts.clipboardSensor, "clipboard-sensor", false, "Enable the native clipboard DLP sensor in the interactive tray session")
+	fs.BoolVar(&opts.usbSensor, "usb-sensor", false, "Enable native USB session evidence in the interactive tray session")
 	return opts
 }
 
 func newEngine(opts *agentFlags) (*themis.Engine, error) {
 	hostname, _ := os.Hostname()
 	engineOpts := themis.Options{
-		Mode: opts.mode, RulesDir: opts.rulesDir, EndpointID: hostname,
+		Mode: opts.mode, RulesDir: opts.rulesDir, EndpointID: hostname, EndpointUser: endpointUser(),
 		FailClosed: opts.failClosed, IncludeRedactedContent: opts.includeContent,
 	}
 	for _, provider := range strings.Split(opts.approved, ",") {
@@ -145,17 +154,17 @@ func newEngine(opts *agentFlags) (*themis.Engine, error) {
 	if opts.localAnalysis && opts.guardrailURL != "" {
 		engineOpts.Analyzers = append(engineOpts.Analyzers, &themis.GuardrailAnalyzer{URL: opts.guardrailURL, BearerToken: os.Getenv("THEMIS_GUARDRAIL_TOKEN")})
 	}
-	if opts.gatewayProxy == "" {
-		if opts.firewallURL != "" {
-			token := os.Getenv("THEMIS_FIREWALL_TOKEN")
-			if token == "" {
-				token = os.Getenv("THEMIS_MANAGEMENT_TOKEN")
-			}
-			engineOpts.Sinks = append(engineOpts.Sinks, &themis.HTTPEvidenceSink{SinkName: "ai_firewall", URL: opts.firewallURL, BearerToken: token})
+	if opts.gatewayProxy == "" && opts.firewallURL != "" {
+		token := os.Getenv("THEMIS_FIREWALL_TOKEN")
+		if token == "" {
+			token = os.Getenv("THEMIS_MANAGEMENT_TOKEN")
 		}
-		if opts.managementURL != "" && !opts.gatewayMode {
-			engineOpts.Sinks = append(engineOpts.Sinks, &themis.HTTPEvidenceSink{SinkName: "themis_management", URL: opts.managementURL, BearerToken: os.Getenv("THEMIS_MANAGEMENT_TOKEN")})
-		}
+		engineOpts.Sinks = append(engineOpts.Sinks, &themis.HTTPEvidenceSink{SinkName: "ai_firewall", URL: opts.firewallURL, BearerToken: token})
+	}
+	if opts.managementURL != "" && !opts.gatewayMode {
+		// Browser evidence originates on this endpoint even when network mediation
+		// is delegated to the central gateway, so it still needs a Management sink.
+		engineOpts.Sinks = append(engineOpts.Sinks, &themis.HTTPEvidenceSink{SinkName: "themis_management", URL: opts.managementURL, BearerToken: os.Getenv("THEMIS_MANAGEMENT_TOKEN")})
 	}
 	for index, sink := range engineOpts.Sinks {
 		if opts.gatewayMode {
