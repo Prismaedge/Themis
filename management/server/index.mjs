@@ -481,8 +481,11 @@ async function serveStatic(res, pathname) {
 }
 
 async function serveDownload(res, pathname) {
-  const name = path.basename(decodeURIComponent(pathname))
-  const filename = path.join(downloadDir, name)
+  const requested = decodeURIComponent(pathname)
+  const relative = requested.startsWith('/downloads/') ? requested.slice('/downloads/'.length) : requested.replace(/^\/+/, '')
+  const filename = path.resolve(downloadDir, relative)
+  if (filename !== downloadDir && !filename.startsWith(`${downloadDir}${path.sep}`)) { json(res, 403, { error: 'forbidden' }); return }
+  const name = path.basename(filename)
   try {
     const content = await readFile(filename)
     res.writeHead(200, {

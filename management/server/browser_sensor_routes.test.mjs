@@ -17,6 +17,8 @@ test('only browser package files are public', async (t) => {
   for (const name of ['service-worker.js', 'content.js', 'pdf.worker.mjs']) await writeFile(path.join(sourceDir, 'dist', name), '// synthetic package fixture\n')
   await writeFile(path.join(dataDir, 'store.json'), JSON.stringify({ version: 1, events: [], policies: [], endpoints: [] }))
   await writeFile(path.join(downloadDir, 'agent-update-private.pem'), 'synthetic non-production fixture')
+  await mkdir(path.join(downloadDir, 'agent'), { recursive: true })
+  await writeFile(path.join(downloadDir, 'agent', 'themis-agent.exe'), 'synthetic nested agent download')
   const port = 20000 + Math.floor(Math.random() * 500)
   const base = `http://127.0.0.1:${port}`
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
@@ -51,6 +53,11 @@ test('only browser package files are public', async (t) => {
   assert.equal((await packageResponse.arrayBuffer()).byteLength > 0, true)
   const other = await fetch(`${base}/downloads/agent-update-private.pem`)
   assert.equal(other.status, 401)
+  const nestedDownload = await fetch(`${base}/downloads/agent/themis-agent.exe`, { headers: { Authorization: 'Bearer browser-routes-test' } })
+  assert.equal(nestedDownload.status, 200)
+  assert.equal(await nestedDownload.text(), 'synthetic nested agent download')
+  const traversal = await fetch(`${base}/downloads/..%2Fagent-update-private.pem`, { headers: { Authorization: 'Bearer browser-routes-test' } })
+  assert.equal(traversal.status, 403)
   const metadata = await fetch(`${base}/api/browser-sensor/metadata`, { headers: { Authorization: 'Bearer browser-routes-test' } })
   assert.equal(metadata.status, 200)
   const value = await metadata.json()
