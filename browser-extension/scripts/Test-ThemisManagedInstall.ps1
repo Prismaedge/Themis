@@ -12,9 +12,10 @@ $ErrorActionPreference = 'Stop'
 if (-not $NodeExecutable) { $NodeExecutable = (Get-Command node -ErrorAction Stop).Source }
 if (-not $NpmExecutable) { $NpmExecutable = (Get-Command npm -ErrorAction Stop).Source }
 $env:PATH = (Split-Path -Parent $NodeExecutable) + ';' + $env:PATH
-$workspace = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).Path
-$extensionRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$managementRoot = Join-Path $workspace 'Themis\management'
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$workspace = (Resolve-Path (Join-Path $repoRoot '..')).Path
+$extensionRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$managementRoot = Join-Path $repoRoot 'management'
 $buildRoot = Join-Path $extensionRoot '.build\managed-install'
 $sourceDir = Join-Path $buildRoot 'source'
 $agentBinary = Join-Path $buildRoot 'themis-agent.exe'
@@ -37,6 +38,13 @@ function Wait-HttpReady([string]$Url, [int]$Attempts = 80) {
     throw "HTTP service did not become ready: $Url"
 }
 
+function Stop-TestProcessTree([int]$RootProcessId) {
+    $children = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$RootProcessId" -ErrorAction SilentlyContinue)
+    foreach ($child in $children) { Stop-TestProcessTree $child.ProcessId }
+    Stop-Process -Id $RootProcessId -Force -ErrorAction SilentlyContinue
+    Wait-Process -Id $RootProcessId -Timeout 10 -ErrorAction SilentlyContinue
+}
+
 try {
     Push-Location $extensionRoot
     try { & $NpmExecutable run build:fixture; if ($LASTEXITCODE -ne 0) { throw 'Fixture build failed.' } } finally { Pop-Location }
@@ -45,6 +53,7 @@ try {
     New-Item -ItemType Directory -Path $sourceDir -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $extensionRoot 'manifest.fixture.json') -Destination (Join-Path $sourceDir 'manifest.json') -Force
     Copy-Item -Path (Join-Path $extensionRoot 'dist') -Destination (Join-Path $sourceDir 'dist') -Recurse -Force
+    Copy-Item -Path (Join-Path $extensionRoot 'assets') -Destination (Join-Path $sourceDir 'assets') -Recurse -Force
 
     if (-not $SkipAgentBuild) {
         if (-not $GoBinary) {
@@ -56,7 +65,7 @@ try {
         $env:GOTOOLCHAIN = 'local'
         $env:GOPATH = Join-Path $workspace '.toolchain\gopath'
         $env:GOCACHE = Join-Path $workspace '.toolchain\gocache'
-        Push-Location (Join-Path $workspace 'Themis\agent')
+        Push-Location (Join-Path $repoRoot 'agent')
         try { & $GoBinary build -o $agentBinary ./cmd/themis; if ($LASTEXITCODE -ne 0) { throw 'Agent build failed.' } } finally { Pop-Location }
     }
 
@@ -142,8 +151,8 @@ try {
     foreach ($process in $browserProcesses) { if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue } }
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('chrome.exe', 'msedge.exe') -and $_.CommandLine -like "*$buildRoot\profiles*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     if ($agentServer -and -not $agentServer.HasExited) { Stop-Process -Id $agentServer.Id -Force -ErrorAction SilentlyContinue }
-    if ($fixtureServer -and -not $fixtureServer.HasExited) { Stop-Process -Id $fixtureServer.Id -Force -ErrorAction SilentlyContinue }
-    if ($managementServer -and -not $managementServer.HasExited) { Stop-Process -Id $managementServer.Id -Force -ErrorAction SilentlyContinue }
+    if ($fixtureServer) { Stop-TestProcessTree $fixtureServer.Id }
+    if ($managementServer) { Stop-TestProcessTree $managementServer.Id }
     $nativeBinary = Join-Path $buildRoot 'themis-native-host.exe'
     Get-CimInstance Win32_Process -Filter "Name='themis-native-host.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -eq $nativeBinary } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     foreach ($path in $policyBackup.Keys) {

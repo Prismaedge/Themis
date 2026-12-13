@@ -34,4 +34,27 @@ try {
 } finally {
     Remove-Item -LiteralPath $testRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
-Write-Output 'Managed browser policy and selective cleanup tests passed.'
+$managedRunnerPath = Join-Path $repoRoot 'browser-extension\scripts\Test-ThemisManagedInstall.ps1'
+$managedRunner = Get-Content -LiteralPath $managedRunnerPath -Raw
+foreach ($required in @(
+    "Join-Path `$repoRoot 'management'",
+    "Join-Path `$repoRoot 'agent'",
+    "Copy-Item -Path (Join-Path `$extensionRoot 'assets') -Destination (Join-Path `$sourceDir 'assets') -Recurse -Force",
+    'function Stop-TestProcessTree',
+    'if ($managementServer) { Stop-TestProcessTree $managementServer.Id }',
+    'if ($fixtureServer) { Stop-TestProcessTree $fixtureServer.Id }'
+)) {
+    if (-not $managedRunner.Contains($required)) { throw "Managed-install runner is missing hardening: $required" }
+}
+$fixtureManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'browser-extension\manifest.fixture.json') -Raw | ConvertFrom-Json
+foreach ($icon in $fixtureManifest.icons.PSObject.Properties) {
+    if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "browser-extension\$($icon.Value)") -PathType Leaf)) {
+        throw "Managed fixture icon is unavailable: $($icon.Value)"
+    }
+}
+$tokens = $null
+$errors = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile($managedRunnerPath, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw 'Managed-install runner has a PowerShell syntax error.' }
+
+Write-Output 'Managed browser policy, selective cleanup, and managed-runner checks passed.'
