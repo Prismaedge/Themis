@@ -36,6 +36,13 @@ function Wait-HttpReady([string]$Url, [int]$Attempts = 80) {
     throw "HTTP service did not become ready: $Url"
 }
 
+function Stop-TestProcessTree([int]$RootProcessId) {
+    $children = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$RootProcessId" -ErrorAction SilentlyContinue)
+    foreach ($child in $children) { Stop-TestProcessTree $child.ProcessId }
+    Stop-Process -Id $RootProcessId -Force -ErrorAction SilentlyContinue
+    Wait-Process -Id $RootProcessId -Timeout 10 -ErrorAction SilentlyContinue
+}
+
 function Stop-TestAgent {
     if ($script:agentServer -and -not $script:agentServer.HasExited) {
         Stop-Process -Id $script:agentServer.Id -Force -ErrorAction SilentlyContinue
@@ -211,8 +218,8 @@ try {
     Get-CimInstance Win32_Process -Filter "Name='themis-native-host.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.ExecutablePath -eq $nativeBinary } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    if ($managementServer -and -not $managementServer.HasExited) { Stop-Process -Id $managementServer.Id -Force -ErrorAction SilentlyContinue }
-    if ($fixtureServer -and -not $fixtureServer.HasExited) { Stop-Process -Id $fixtureServer.Id -Force -ErrorAction SilentlyContinue }
+    if ($managementServer) { Stop-TestProcessTree $managementServer.Id }
+    if ($fixtureServer) { Stop-TestProcessTree $fixtureServer.Id }
     foreach ($key in $nativeBackup.Keys) {
         if ($null -eq $nativeBackup[$key]) { Remove-Item -Path $key -Recurse -ErrorAction SilentlyContinue }
         else { New-Item -Path $key -Force | Out-Null; Set-ItemProperty -Path $key -Name '(Default)' -Value $nativeBackup[$key] }

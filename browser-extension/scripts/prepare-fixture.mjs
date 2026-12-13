@@ -10,6 +10,7 @@ const configRoot = path.join(buildRoot, 'config')
 await mkdir(extensionOutput, { recursive: true })
 await mkdir(configRoot, { recursive: true })
 await cp(path.join(extensionRoot, 'dist'), path.join(extensionOutput, 'dist'), { recursive: true })
+await cp(path.join(extensionRoot, 'assets'), path.join(extensionOutput, 'assets'), { recursive: true })
 
 const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const publicDer = publicKey.export({ type: 'spki', format: 'der' })
