@@ -232,12 +232,13 @@ func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
 		}
 	}
 	e.trackSession(flow.SessionID, decision.Attribution.Provider)
+	e.applyDestinationPolicies(flow, &decision)
 
 	scanText := flow.Text
 	if flow.Transport == TransportWebSocket && flow.Text != "" {
 		scanText = e.websocketScanText(flow)
 	}
-	if flow.URL != "" {
+	if decision.Verdict != VerdictBlock && flow.URL != "" {
 		result := e.scanner.Scan(ctx, flow.URL)
 		if !result.Allowed {
 			decision.Findings = append(decision.Findings, Finding{
@@ -250,6 +251,7 @@ func (e *Engine) Inspect(ctx context.Context, flow Flow) (Decision, error) {
 	if decision.Verdict != VerdictBlock && scanText != "" {
 		e.scanPayload(ctx, flow, scanText, &decision)
 	}
+	e.applyActivityPolicy(flow, &decision)
 	if decision.Verdict != VerdictBlock {
 		flow.EvidenceFindings = append(flow.EvidenceFindings, decision.Findings...)
 		e.runAnalyzers(ctx, flow, decision.Attribution, &decision)
@@ -308,6 +310,14 @@ func validateFlow(flow Flow) error {
 	}
 	if flow.URL == "" && flow.Host == "" && flow.Text == "" && flow.Activity == nil {
 		return errors.New("flow requires a URL, host, text payload, or normalized activity")
+	}
+	if len(flow.DestinationCategories) > 16 {
+		return errors.New("too many destination categories")
+	}
+	for _, category := range flow.DestinationCategories {
+		if len(category) == 0 || len(category) > 64 || strings.ContainsAny(category, "\x00\r\n") {
+			return errors.New("invalid destination category")
+		}
 	}
 	return nil
 }

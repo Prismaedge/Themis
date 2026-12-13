@@ -17,16 +17,17 @@ const ActivitySchemaV1 = 1
 type ActivityChannel string
 
 const (
-	ChannelBrowserUpload ActivityChannel = "browser_upload"
-	ChannelBrowserPrompt ActivityChannel = "browser_prompt"
-	ChannelClipboard     ActivityChannel = "clipboard"
-	ChannelFileAccess    ActivityChannel = "file_access"
-	ChannelUSB           ActivityChannel = "usb"
-	ChannelPrint         ActivityChannel = "print"
-	ChannelDesktopApp    ActivityChannel = "desktop_app"
-	ChannelHTTP          ActivityChannel = "http"
-	ChannelMCP           ActivityChannel = "mcp"
-	ChannelWebSocket     ActivityChannel = "websocket"
+	ChannelBrowserUpload   ActivityChannel = "browser_upload"
+	ChannelBrowserPrompt   ActivityChannel = "browser_prompt"
+	ChannelBrowserDownload ActivityChannel = "browser_download"
+	ChannelClipboard       ActivityChannel = "clipboard"
+	ChannelFileAccess      ActivityChannel = "file_access"
+	ChannelUSB             ActivityChannel = "usb"
+	ChannelPrint           ActivityChannel = "print"
+	ChannelDesktopApp      ActivityChannel = "desktop_app"
+	ChannelHTTP            ActivityChannel = "http"
+	ChannelMCP             ActivityChannel = "mcp"
+	ChannelWebSocket       ActivityChannel = "websocket"
 )
 
 type ActivityAction string
@@ -35,6 +36,7 @@ const (
 	ActionSelect     ActivityAction = "select"
 	ActionCopy       ActivityAction = "copy"
 	ActionUpload     ActivityAction = "upload"
+	ActionDownload   ActivityAction = "download"
 	ActionWrite      ActivityAction = "write"
 	ActionPrint      ActivityAction = "print"
 	ActionOpen       ActivityAction = "open"
@@ -144,12 +146,12 @@ func (a Activity) Normalized() (Activity, error) {
 		return a, fmt.Errorf("provider identity is required")
 	}
 	switch a.Channel {
-	case ChannelBrowserUpload, ChannelBrowserPrompt, ChannelClipboard, ChannelFileAccess, ChannelUSB, ChannelPrint, ChannelDesktopApp, ChannelHTTP, ChannelMCP, ChannelWebSocket:
+	case ChannelBrowserUpload, ChannelBrowserPrompt, ChannelBrowserDownload, ChannelClipboard, ChannelFileAccess, ChannelUSB, ChannelPrint, ChannelDesktopApp, ChannelHTTP, ChannelMCP, ChannelWebSocket:
 	default:
 		return a, fmt.Errorf("unsupported activity channel")
 	}
 	switch a.Action {
-	case ActionSelect, ActionCopy, ActionUpload, ActionWrite, ActionPrint, ActionOpen, ActionConnect, ActionDisconnect, ActionSubmit, ActionToolCall:
+	case ActionSelect, ActionCopy, ActionUpload, ActionDownload, ActionWrite, ActionPrint, ActionOpen, ActionConnect, ActionDisconnect, ActionSubmit, ActionToolCall:
 	default:
 		return a, fmt.Errorf("unsupported activity action")
 	}

@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Themis/agent/themis"
 	"github.com/Prismaedge/Themis/agent/internal/attachment"
 	"github.com/Prismaedge/Themis/agent/internal/browserproto"
 	"github.com/Prismaedge/Themis/agent/internal/proxy"
+	"github.com/Prismaedge/Themis/agent/themis"
 )
 
 func completeBrowserObservation(ctx context.Context, engine *themis.Engine, attempt CompletedAttempt) browserproto.Response {
@@ -82,6 +82,7 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 			Provider:       attempt.Message.Provider,
 			Host:           host,
 			ServiceName:    host,
+			FileExtension:  strings.ToLower(attempt.Message.FileExtension),
 			EndpointUser:   snapshot.EndpointUser,
 			DataCategories: browserFindingCategories(findings),
 			HasFindings:    len(findings) > 0,
@@ -94,7 +95,10 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 			case "observe":
 				action, reason = "observe", response.ReasonCode
 			case "block":
-				action, reason = "block", "sensitive_data"
+				action, reason = "block", "policy_restricted"
+				if len(findings) > 0 {
+					reason = "sensitive_data"
+				}
 			case "warn":
 				action, reason = "warn", "policy_warn"
 				warnDecision = &channelDecision

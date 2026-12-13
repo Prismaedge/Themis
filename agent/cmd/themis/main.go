@@ -17,12 +17,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Prismaedge/Themis/agent/themis"
 	"github.com/Prismaedge/Themis/agent/internal/cli"
+	"github.com/Prismaedge/Themis/agent/themis"
 )
 
 const (
-	agentVersion   = "0.1.21"
+	agentVersion   = "0.1.22"
 	maxRequestBody = 1 << 20
 )
 
@@ -61,6 +61,8 @@ func run(args []string) error {
 	switch args[0] {
 	case "inspect":
 		return inspect(args[1:])
+	case "enroll":
+		return enrollCommand(args[1:])
 	case "serve":
 		return serve(args[1:])
 	case "tray":
@@ -87,6 +89,7 @@ func usage() {
   themis serve   Start the local inspection API
   themis tray    Start the inspection API with Windows tray controls
   themis inspect Read one Flow JSON object from stdin
+  themis enroll  Establish SIC endpoint trust using THEMIS_ACTIVATION_TOKEN
   themis run     Start mediated HTTP/WebSocket proxy (Pipelock core)
   themis mcp     Start mediated MCP proxy (Pipelock core)
   themis native-host Start the browser native-messaging shim
@@ -164,7 +167,11 @@ func newEngine(opts *agentFlags) (*themis.Engine, error) {
 	if opts.managementURL != "" && !opts.gatewayMode {
 		// Browser evidence originates on this endpoint even when network mediation
 		// is delegated to the central gateway, so it still needs a Management sink.
-		engineOpts.Sinks = append(engineOpts.Sinks, &themis.HTTPEvidenceSink{SinkName: "themis_management", URL: opts.managementURL, BearerToken: os.Getenv("THEMIS_MANAGEMENT_TOKEN")})
+		client, err := managementHTTPClient(opts.managementURL, 10*time.Second)
+		if err != nil {
+			return nil, fmt.Errorf("configure Management SIC transport: %w", err)
+		}
+		engineOpts.Sinks = append(engineOpts.Sinks, &themis.HTTPEvidenceSink{SinkName: "themis_management", URL: opts.managementURL, BearerToken: os.Getenv("THEMIS_MANAGEMENT_TOKEN"), Client: client})
 	}
 	for index, sink := range engineOpts.Sinks {
 		if opts.gatewayMode {

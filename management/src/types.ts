@@ -1,5 +1,5 @@
 export type Verdict = 'allow' | 'block' | 'redact'
-export type View = 'overview' | 'incidents' | 'policies' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
+export type View = 'overview' | 'incidents' | 'policies' | 'web-security' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
 
 export interface AttackMapping { framework: 'mitre_attack'; technique_id: string; technique_name?: string; mapping_origin: string; mapping_confidence?: number; attack_version?: string }
 export interface IntentAssessment { label: string; origin: 'declared' | 'inferred'; confidence: number; basis?: string; model_version?: string; abstained?: boolean; evaluated_at?: string }
@@ -25,8 +25,8 @@ export interface Incident { id: string; event_id: string; title: string; provide
 export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
 export interface ChannelPolicy {
-  id: string; name: string; channel: string; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
-  activity_actions: string[]; entity_categories: string[]; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]
+  id: string; priority: number; name: string; channel: string; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
+  activity_actions: string[]; entity_categories: string[]; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]; file_extensions: string[]; risk_categories: string[]
   warning_text: string; policy_url: string; override_allowed: boolean; override_reason_required: boolean
   minimum_agent_version: string; updated_at: string
 }
@@ -37,7 +37,7 @@ export interface PresidioSettings { contextual_mode: PresidioMode; person_mode: 
 export interface GuardrailModelConfig { temperature: number; seed: number; num_predict: number; num_context: number; threads: number; timeout_seconds: number; keep_alive_seconds: number; max_runes: number; finding_confidence: number; thinking: boolean }
 export interface GuardrailSettings extends GuardrailModelConfig { updated_at: string }
 export interface BrowserSensorSettings { inspection_failure_mode: 'fail_open' | 'fail_closed'; updated_at: string }
-export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string }
+export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {
   id: string; provider: string; service_name: string; endpoint_id: string; endpoint_user: string; channels: string[]; transports: string[]; evidence: string[]; sessions: number; confidence: number; events: number; first_seen: string; last_seen: string; identification: 'verified' | 'identified' | 'mcp_detected'

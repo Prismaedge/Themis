@@ -26,7 +26,9 @@ type localInspectionServer struct {
 func newLocalInspectionServer(listen string, engine *themis.Engine, opts *agentFlags) *localInspectionServer {
 	local := &localInspectionServer{engine: engine, managementURL: opts.managementURL}
 	local.browser = newBrowserObservationHandler(engine, local)
+	webPolicy := newWebPolicyHandler(engine, local)
 	mux := http.NewServeMux()
+	webPolicyRoutes(mux, webPolicy)
 	mux.Handle("POST /v1/browser/observations", local.browser)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		status := "ok"

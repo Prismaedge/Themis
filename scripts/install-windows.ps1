@@ -175,6 +175,11 @@ $config = [ordered]@{
     binary_path = $installedBinary
     api_token = $apiToken
     management_token = $ManagementToken
+    management_ca_file = $env:THEMIS_MANAGEMENT_CA_FILE
+    management_cert_file = $env:THEMIS_MANAGEMENT_CERT_FILE
+    management_key_file = $env:THEMIS_MANAGEMENT_KEY_FILE
+    management_tls_server_name = $env:THEMIS_MANAGEMENT_TLS_SERVER_NAME
+    management_require_https = $env:THEMIS_MANAGEMENT_REQUIRE_HTTPS
     guardrail_token = $ManagementToken
     proxy_backup = $proxyBackup
     gateway_ca_thumbprint = $gatewayCAThumbprint
@@ -189,6 +194,18 @@ $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encodi
 # Protect the local API token and agent configuration.
 & icacls.exe $installRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Themis installation directory.' }
+if (-not [string]::IsNullOrWhiteSpace($env:THEMIS_ACTIVATION_TOKEN)) {
+    if (-not $ManagementUrl) { throw 'Management URL is required for SIC endpoint enrollment.' }
+    $env:THEMIS_SIC_IDENTITY_FILE = Join-Path $installRoot 'sic-identity.json'
+    try {
+        & $installedBinary enroll --management-url $ManagementUrl --identity-file $env:THEMIS_SIC_IDENTITY_FILE | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Themis SIC endpoint enrollment failed.' }
+        Write-Output 'Themis SIC endpoint trust established with a per-endpoint identity key.'
+    } finally {
+        Remove-Item Env:THEMIS_ACTIVATION_TOKEN -ErrorAction SilentlyContinue
+        Remove-Item Env:THEMIS_SIC_IDENTITY_FILE -ErrorAction SilentlyContinue
+    }
+}
 if (-not $DisableNumbat) {
     & icacls.exe $installedNumbatDir /grant:r "$($identity.Name):(OI)(CI)RX" | Out-Null
     try {

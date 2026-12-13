@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { channelPolicies, createChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
+import { channelPolicies, cloneChannelPolicy, createChannelPolicy, deleteChannelPolicy, moveChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
 
 test('channel policies default to disabled audit and sign safely', () => {
   const store = {}
@@ -49,4 +49,38 @@ test('custom DLP rules persist with safe scope and signed enforcement', () => {
   assert.throws(() => createChannelPolicy(store, { name: '', channel: 'browser_upload', action: 'block' }), /name/)
   assert.throws(() => createChannelPolicy(store, { name: 'Bad channel', channel: 'unknown', action: 'block' }), /channel/)
   assert.throws(() => createChannelPolicy(store, { name: 'Bad action', channel: 'browser_upload', action: 'delete' }), /action/)
+})
+
+
+test('web access and file extension policies are signed with normalized scopes', () => {
+  const store = {}
+  const web = updateChannelPolicy(store, 'web-access', { enabled: true, action: 'block', activity_actions: ['connect'], destinations: ['*.example.com', 'https://safe.example.com/private/*'], risk_categories: ['GAMBLING', 'unknown'] })
+  assert.equal(web.channel, 'web_access')
+  assert.equal(web.minimum_agent_version, '0.1.22')
+  assert.deepEqual(web.risk_categories, ['gambling', 'unknown'])
+  assert.deepEqual(web.destinations, ['*.example.com', 'https://safe.example.com/private/*'])
+  const download = updateChannelPolicy(store, 'browser-downloads', { enabled: true, action: 'block', activity_actions: ['download'], file_extensions: ['.EXE', '.msi'] })
+  assert.deepEqual(download.file_extensions, ['.exe', '.msi'])
+  assert.throws(() => updateChannelPolicy(store, 'browser-downloads', { file_extensions: ['exe'] }), /file extension/)
+  assert.equal(signedChannelPolicies(store).find((policy) => policy.id === 'web-access').action, 'block')
+})
+
+
+test('ordered policy migration is stable and clone, move, and delete control priority', () => {
+  const store = {}
+  const initial = channelPolicies(store)
+  assert.deepEqual(initial.map((policy) => policy.priority), initial.map((_, index) => index + 1))
+  assert.deepEqual(channelPolicies(store).map((policy) => policy.id), initial.map((policy) => policy.id))
+  const created = createChannelPolicy(store, { name: 'Ordered custom rule', channel: 'web_access', action: 'block', enabled: true, destinations: ['*.example.com'] })
+  assert.equal(created.priority, initial.length + 1)
+  const cloned = cloneChannelPolicy(store, created.id, 'above')
+  const afterClone = channelPolicies(store)
+  assert.equal(afterClone[afterClone.findIndex((policy) => policy.id === created.id) - 1].id, cloned.id)
+  const moved = moveChannelPolicy(store, cloned.id, 'down')
+  assert.equal(moved.findIndex((policy) => policy.id === cloned.id), moved.findIndex((policy) => policy.id === created.id) + 1)
+  const signed = signedChannelPolicies(store)
+  assert.deepEqual(signed.map((policy) => policy.priority), signed.map((_, index) => index + 1))
+  assert.equal(deleteChannelPolicy(store, cloned.id), true)
+  assert.equal(deleteChannelPolicy(store, 'browser-uploads'), false)
+  assert.equal(signedChannelPolicies(store).some((policy) => policy.id === cloned.id), false)
 })

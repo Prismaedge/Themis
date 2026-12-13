@@ -1,4 +1,5 @@
 import http from 'node:http'
+import https from 'node:https'
 import { readFile, writeFile, appendFile, mkdir, rename } from 'node:fs/promises'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, createReadStream } from 'node:fs'
 import readline from 'node:readline'
@@ -13,7 +14,7 @@ import { buildBehavior } from './behavior.mjs'
 import { getPresidioSettings, updatePresidioSettings } from './presidio_settings.mjs'
 import { getGuardrailSettings, updateGuardrailSettings } from './guardrail_settings.mjs'
 import { getBrowserSensorSettings, updateBrowserSensorSettings } from './browser_sensor_settings.mjs'
-import { channelPolicies, createChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
+import { channelPolicies, cloneChannelPolicy, createChannelPolicy, deleteChannelPolicy, moveChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
 import { canonicalBrowserPolicyForSignature } from './browser_policy.mjs'
 import { ensureBrowserSensorPackage, ensurePrivateKey, extensionId } from './browser_sensor_package.mjs'
 import { presidioCatalog } from './presidio_entities.mjs'
@@ -23,6 +24,7 @@ import { shouldReplaceIntent } from './intent_merge.mjs'
 import { numbatMetrics } from './numbat_metrics.mjs'
 import { endpointUserFor, endpointUserMap, normalizeEndpointIPs } from './identity.mjs'
 import { reconcileBrowserEvents } from './browser_correlation.mjs'
+import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSettings, updateSICSettings } from './sic.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -33,6 +35,7 @@ const port = Number(process.env.THEMIS_MANAGEMENT_PORT || 8787)
 const host = process.env.THEMIS_MANAGEMENT_HOST || '127.0.0.1'
 const allowedOrigin = process.env.THEMIS_ALLOWED_ORIGIN || ''
 const managementToken = process.env.THEMIS_MANAGEMENT_TOKEN || ''
+const requireSIC = process.env.THEMIS_REQUIRE_SIC === '1'
 const eventsFile = path.join(dataDir, 'events.jsonl')
 const productionStore = createProductionStore()
 // Overview renders only the latest eight; keep the initial event window bounded.
@@ -68,7 +71,7 @@ const updateKeys = ensureUpdateKeys()
 function agentUpdateManifest() {
   const relativeUrl = '/downloads/agent/themis-agent.exe'
   const binaryPath = path.join(downloadDir, 'agent', 'themis-agent.exe')
-  const version = process.env.THEMIS_AGENT_VERSION || '0.1.21'
+  const version = process.env.THEMIS_AGENT_VERSION || '0.1.22'
   const sha256 = createHash('sha256').update(readFileSync(binaryPath)).digest('hex')
   const payload = `${version}\n${relativeUrl}\n${sha256}`
   return {
@@ -331,6 +334,27 @@ function registerEndpoint(store, enrollment) {
   return endpoint
 }
 
+function ingestEvent(store, event) {
+  if (!event.event_id || !event.endpoint_id || !event.decision?.verdict || !event.decision?.attribution?.provider) throw new Error('event_id, endpoint_id, decision.verdict and provider are required')
+  const existing = store.events.find((item) => item.event_id === event.event_id)
+  if (existing) {
+    if (!mergeEventEvidence(existing, event)) return { status: 200, body: { accepted: true, duplicate: true } }
+    const before = store.events
+    const reconciled = reconcileBrowserEvents(store.events.filter((item) => item.event_id !== existing.event_id), existing, store.endpoints)
+    pendingEvents.push(...browserCorrelationUpdates(before, reconciled))
+    store.events = reconciled
+    // Append the enriched event version so restart recovery keeps the analysis.
+    pendingEvents.push(existing)
+    return { status: 202, body: { accepted: true, duplicate: true, enriched: true, event_id: existing.event_id } }
+  }
+  const before = store.events
+  const reconciled = reconcileBrowserEvents(store.events, event, store.endpoints)
+  pendingEvents.push(...browserCorrelationUpdates(before, reconciled))
+  store.events = reconciled
+  registerEndpoint(store, { endpoint_id: event.endpoint_id, last_seen: event.occurred_at, policy_hash: event.policy_hash, coverage: `${String(event.decision.transport).toUpperCase()} mediated inspection` })
+  return { status: 202, body: { accepted: true, event_id: event.event_id } }
+}
+
 function behaviorAnalytics(store) {
   const recent = store.events.filter((event) => Date.parse(event.occurred_at) >= Date.now() - 24 * 3600_000)
   const endpointUsers = endpointUserMap(store.endpoints)
@@ -422,11 +446,12 @@ function bootstrap(store) {
 
 function cors(res) {
   if (allowedOrigin) res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
-  res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization')
+  res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization, x-themis-endpoint-id, x-themis-timestamp, x-themis-nonce, x-themis-signature')
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS')
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader('X-Frame-Options', 'DENY')
 }
 
 function json(res, status, value) {
@@ -452,7 +477,23 @@ function authorized(req) {
   return false
 }
 
+function endpointRoute(req, pathname) {
+  if (req.method === 'POST' && ['/api/endpoints/enroll', '/api/endpoints/heartbeat', '/api/events', '/api/events/batch'].includes(pathname)) return true
+  return req.method === 'GET' && pathname === '/api/policies/signed'
+}
+
+function endpointAuthorization(req, store, url, endpointID = '') {
+  if (!requireSIC && authorized(req)) return { ok: true, mode: 'legacy' }
+  const result = authenticateSIC(store, {
+    headers: req.headers, method: req.method, target: `${url.pathname}${url.search}`, body: req.themisRawBody || Buffer.alloc(0),
+  })
+  if (!result.ok) return result
+  if (endpointID && result.endpoint_id !== endpointID) return { ok: false, reason: 'SIC endpoint identity does not match payload' }
+  return { ...result, mode: 'sic' }
+}
+
 async function body(req) {
+  if (req.themisBody !== undefined) return req.themisBody
   const chunks = []
   let size = 0
   for await (const chunk of req) {
@@ -460,7 +501,9 @@ async function body(req) {
     if (size > 1_048_576) throw new Error('request too large')
     chunks.push(chunk)
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+  req.themisRawBody = Buffer.concat(chunks)
+  req.themisBody = JSON.parse(req.themisRawBody.toString('utf8') || '{}')
+  return req.themisBody
 }
 
 async function serveStatic(res, pathname) {
@@ -499,7 +542,8 @@ async function serveDownload(res, pathname) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+const requestHandler = async (req, res) => {
+  if (req.socket.encrypted) res.setHeader('Strict-Transport-Security', 'max-age=31536000')
   cors(res)
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return }
   const url = new URL(req.url, `http://${req.headers.host}`)
@@ -520,7 +564,7 @@ const server = http.createServer(async (req, res) => {
       })
       res.end(content); return
     }
-    if (!authorized(req)) {
+    if (!authorized(req) && !endpointRoute(req, url.pathname)) {
       res.setHeader('WWW-Authenticate', 'Basic realm="Themis Management", charset="UTF-8"')
       json(res, 401, { error: 'unauthorized' }); return
     }
@@ -545,7 +589,52 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const store = await load()
-    if (req.method === 'GET' && url.pathname === '/api/policies/signed') { json(res, 200, signedPolicyManifest(store)); return }
+    if (req.method === 'POST' && url.pathname === '/api/endpoints/activations') {
+      try {
+        const activation = issueActivation(store, await body(req))
+        await persist(store)
+        json(res, 201, activation); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid activation request' }); return
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/endpoints/enroll') {
+      try {
+        const enrollment = await body(req)
+        const trust = enrollEndpoint(store, enrollment)
+        const endpoint = registerEndpoint(store, { ...enrollment, status: 'ok', coverage: 'SIC enrolled; awaiting heartbeat' })
+        endpoint.trust = 'established'
+        endpoint.sic_key_fingerprint = trust.key_fingerprint
+        await persist(store)
+        json(res, 201, trust); return
+      } catch (error) {
+        json(res, 401, { error: error instanceof Error ? error.message : 'endpoint enrollment failed' }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/sic/settings') { json(res, 200, sicSettings(store)); return }
+    if (req.method === 'PATCH' && url.pathname === '/api/sic/settings') {
+      try {
+        const settings = updateSICSettings(store, await body(req))
+        await persist(store)
+        json(res, 200, settings); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid SIC settings' }); return
+      }
+    }
+    const revokeMatch = url.pathname.match(/^\/api\/endpoints\/([A-Za-z0-9_.-]+)\/revoke$/)
+    if (req.method === 'POST' && revokeMatch) {
+      if (!revokeEndpoint(store, revokeMatch[1])) { json(res, 404, { error: 'endpoint trust not found' }); return }
+      const endpoint = store.endpoints.find((item) => item.id === revokeMatch[1])
+      if (endpoint) endpoint.trust = 'revoked'
+      await persist(store)
+      json(res, 200, { revoked: true, endpoint_id: revokeMatch[1] }); return
+    }
+    if (req.method === 'GET' && url.pathname === '/api/policies/signed') {
+      const authentication = endpointAuthorization(req, store, url)
+      if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
+      if (authentication.mode === 'sic') await persist(store)
+      json(res, 200, signedPolicyManifest(store)); return
+    }
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/behavior') {
       const filters = Object.fromEntries(['provider', 'endpoint_id', 'intent', 'classification', 'destination', 'severity'].map((key) => [key, url.searchParams.get(key) || '']))
@@ -567,9 +656,18 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/endpoints/heartbeat') {
       const heartbeat = await body(req)
       if (!heartbeat.endpoint_id) { json(res, 400, { error: 'endpoint_id is required' }); return }
+      const authentication = endpointAuthorization(req, store, url, heartbeat.endpoint_id)
+      if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
       const endpoint = registerEndpoint(store, heartbeat)
+      endpoint.last_heartbeat = new Date().toISOString()
+      endpoint.policy_status = ['current', 'outdated', 'failed'].includes(heartbeat.policy_status) ? heartbeat.policy_status : 'unknown'
+      endpoint.compliance = ['compliant', 'degraded', 'non_compliant', 'unknown'].includes(heartbeat.compliance) ? heartbeat.compliance : 'unknown'
+      if (authentication.mode === 'sic') {
+        endpoint.trust = 'established'
+        endpoint.sic_key_fingerprint = authentication.key_fingerprint
+      }
       await persist(store)
-      json(res, 202, { accepted: true, endpoint_id: endpoint.id }); return
+      json(res, 202, { accepted: true, endpoint_id: endpoint.id, server_time: new Date().toISOString(), policy_version: signedPolicyManifest(store).version, settings: sicSettings(store) }); return
     }
     if (req.method === 'POST' && url.pathname === '/api/conversations/import') {
       try {
@@ -584,25 +682,27 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/events') {
       const event = await body(req)
       if (!event.event_id || !event.endpoint_id || !event.decision?.verdict || !event.decision?.attribution?.provider) { json(res, 400, { error: 'event_id, endpoint_id, decision.verdict and provider are required' }); return }
-      const existing = store.events.find((item) => item.event_id === event.event_id)
-      if (existing) {
-        if (!mergeEventEvidence(existing, event)) { json(res, 200, { accepted: true, duplicate: true }); return }
-        const before = store.events
-        const reconciled = reconcileBrowserEvents(store.events.filter((item) => item.event_id !== existing.event_id), existing, store.endpoints)
-        pendingEvents.push(...browserCorrelationUpdates(before, reconciled))
-        store.events = reconciled
-        // Append the enriched event version so restart recovery keeps the analysis.
-        pendingEvents.push(existing)
-        await persist(store)
-        json(res, 202, { accepted: true, duplicate: true, enriched: true, event_id: existing.event_id }); return
-      }
-      const before = store.events
-      const reconciled = reconcileBrowserEvents(store.events, event, store.endpoints)
-      pendingEvents.push(...browserCorrelationUpdates(before, reconciled))
-      store.events = reconciled
-      registerEndpoint(store, { endpoint_id: event.endpoint_id, last_seen: event.occurred_at, policy_hash: event.policy_hash, coverage: `${String(event.decision.transport).toUpperCase()} mediated inspection` })
+      const authentication = endpointAuthorization(req, store, url, event.endpoint_id)
+      if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
+      const result = ingestEvent(store, event)
       await persist(store)
-      json(res, 202, { accepted: true, event_id: event.event_id }); return
+      json(res, result.status, result.body); return
+    }
+    if (req.method === 'POST' && url.pathname === '/api/events/batch') {
+      const batch = await body(req)
+      if (!Array.isArray(batch.events) || batch.events.length === 0 || batch.events.length > 1000) { json(res, 400, { error: 'events must contain between 1 and 1000 records' }); return }
+      const endpointID = batch.events[0]?.endpoint_id
+      if (!endpointID || batch.events.some((event) => event?.endpoint_id !== endpointID)) { json(res, 400, { error: 'one endpoint_id is required per batch' }); return }
+      if (batch.events.some((event) => !event.event_id || !event.decision?.verdict || !event.decision?.attribution?.provider)) { json(res, 400, { error: 'event_id, decision.verdict and provider are required for every event' }); return }
+      const authentication = endpointAuthorization(req, store, url, endpointID)
+      if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
+      try {
+        const results = batch.events.map((event) => ingestEvent(store, event))
+        await persist(store)
+        json(res, 202, { accepted: true, count: results.length, duplicates: results.filter((result) => result.body.duplicate).length }); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid event batch' }); return
+      }
     }
     if (req.method === 'GET' && url.pathname === '/api/presidio/catalog') { json(res, 200, presidioCatalog); return }
     if (req.method === 'GET' && url.pathname === '/api/presidio/settings') { json(res, 200, getPresidioSettings(store)); return }
@@ -664,6 +764,35 @@ const server = http.createServer(async (req, res) => {
       }
     }
     const channelPolicyMatch = url.pathname.match(/^\/api\/channel-policies\/([a-z0-9-]+)$/)
+    const cloneMatch = url.pathname.match(/^\/api\/channel-policies\/([a-z0-9-]+)\/clone$/)
+    if (req.method === 'POST' && cloneMatch) {
+      try {
+        const input = await body(req)
+        const policy = cloneChannelPolicy(store, cloneMatch[1], input.position || 'below')
+        if (!policy) { json(res, 404, { error: 'channel policy not found' }); return }
+        await persist(store)
+        json(res, 201, policy); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid clone request' }); return
+      }
+    }
+    const moveMatch = url.pathname.match(/^\/api\/channel-policies\/([a-z0-9-]+)\/move$/)
+    if (req.method === 'POST' && moveMatch) {
+      try {
+        const input = await body(req)
+        const policies = moveChannelPolicy(store, moveMatch[1], input.direction)
+        if (!policies) { json(res, 404, { error: 'channel policy not found' }); return }
+        await persist(store)
+        json(res, 200, policies); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid move request' }); return
+      }
+    }
+    if (req.method === 'DELETE' && channelPolicyMatch) {
+      if (!deleteChannelPolicy(store, channelPolicyMatch[1])) { json(res, 400, { error: 'custom channel policy not found or built-in rule cannot be deleted' }); return }
+      await persist(store)
+      json(res, 200, { deleted: true, id: channelPolicyMatch[1] }); return
+    }
     if (req.method === 'PATCH' && channelPolicyMatch) {
       try {
         const policy = updateChannelPolicy(store, channelPolicyMatch[1], await body(req))
@@ -709,7 +838,19 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     json(res, 500, { error: error instanceof Error ? error.message : 'server error' })
   }
-})
+}
+
+const tlsCertFile = process.env.THEMIS_MANAGEMENT_TLS_CERT_FILE || ''
+const tlsKeyFile = process.env.THEMIS_MANAGEMENT_TLS_KEY_FILE || ''
+const tlsCAFile = process.env.THEMIS_MANAGEMENT_TLS_CA_FILE || ''
+const requireClientCertificate = process.env.THEMIS_MANAGEMENT_TLS_REQUIRE_CLIENT_CERT === '1'
+if (Boolean(tlsCertFile) !== Boolean(tlsKeyFile)) throw new Error('both Management TLS certificate and key are required')
+if (requireClientCertificate && !tlsCAFile) throw new Error('client-certificate authentication requires a Management TLS CA')
+const server = tlsCertFile ? https.createServer({
+  cert: readFileSync(tlsCertFile), key: readFileSync(tlsKeyFile), minVersion: 'TLSv1.2',
+  ca: tlsCAFile ? readFileSync(tlsCAFile) : undefined,
+  requestCert: Boolean(tlsCAFile), rejectUnauthorized: requireClientCertificate,
+}, requestHandler) : http.createServer(requestHandler)
 
 try {
   await load()
@@ -718,4 +859,4 @@ try {
   process.exit(1)
 }
 
-server.listen(port, host, () => console.log(`Themis Management listening on http://${host}:${port}`))
+server.listen(port, host, () => console.log(`Themis Management listening on ${tlsCertFile ? 'https' : 'http'}://${host}:${port}`))

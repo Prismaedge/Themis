@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, BellRing, Cable, Download, Eye, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, UsersRound, X } from 'lucide-react'
+import { Activity, BellRing, Cable, Download, Eye, Globe2, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, UsersRound, X } from 'lucide-react'
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
 import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View } from './types'
 import { Endpoints, Incidents, Integrations, Overview, Policies, ShadowAI } from './views'
 import { Sessions } from './Sessions'
+import { WebSecurityConsole } from './WebSecurityConsole'
 import { BehaviorExplorer } from './Behavior'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { useThemisTheme } from './useThemisTheme'
@@ -14,6 +15,7 @@ const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = 
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'incidents', label: 'Incidents', icon: ShieldAlert },
   { id: 'policies', label: 'Firewall policies', icon: Settings2 },
+  { id: 'web-security', label: 'Browser Security', icon: Globe2 },
   { id: 'endpoints', label: 'Endpoints', icon: Server },
   { id: 'sessions', label: 'Sessions', icon: History },
   { id: 'shadow-ai', label: 'Shadow AI', icon: Eye },
@@ -25,6 +27,7 @@ const viewCopy: Record<View, { title: string; subtitle: string }> = {
   overview: { title: 'Security overview', subtitle: 'AI traffic, exposure, and enforcement across your Windows fleet' },
   incidents: { title: 'Incidents', subtitle: 'Investigate and resolve endpoint security decisions' },
   policies: { title: 'Firewall policies', subtitle: 'Configure DLP, guardrail, MCP, and discovery controls' },
+  'web-security': { title: 'Browser Security', subtitle: 'Access Control, Secure Browsing, DLP scenarios, and event evidence' },
   endpoints: { title: 'Endpoints', subtitle: 'Windows 11 coverage and agent health' },
   sessions: { title: 'Sessions', subtitle: 'Decoded AI request/response timelines, security findings, and attribution' },
   'shadow-ai': { title: 'Shadow AI discovery', subtitle: 'Unapproved AI providers and MCP services across your fleet' },
@@ -148,7 +151,7 @@ export default function App() {
       <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-slate-800/70 bg-[#071018]/95 px-4 backdrop-blur md:px-7">
         <button className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={21}/></button>
         <div className="relative min-w-0 flex-1 md:max-w-md"><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, providers, endpoints…" aria-label="Search Themis data" className="min-h-11 w-full rounded-lg border border-slate-700/70 bg-[#0b1721] pl-10 pr-4 text-sm text-slate-200 placeholder:text-slate-600 focus:border-teal-300/50"/></div>
-        <a href="/downloads/Themis-Endpoint-Agent-0.1.21-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
+        <a href="/downloads/Themis-Endpoint-Agent-0.1.22-Windows-x64.exe" download className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-teal-300/35 px-3 text-sm font-medium text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300" title="Download the signed Windows 11 endpoint installer"><Download size={17}/><span className="hidden lg:inline">Endpoint package</span><span className="sr-only lg:hidden">Download endpoint package</span></a>
         <button onClick={() => void refresh()} className="grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Refresh data"><RefreshCw size={17} className={loading ? 'animate-spin' : ''}/></button>
         <button onClick={() => navigate('incidents')} className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-slate-700/70 text-slate-400 hover:border-slate-500 hover:text-slate-100" aria-label="Open incident notifications"><BellRing size={17}/>{data && data.metrics.open_incidents > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-red-400"/>}</button>
       </header>
@@ -161,6 +164,7 @@ export default function App() {
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
           {activeView === 'policies' && <Policies policies={data.policies} channelPolicies={data.channel_policies} connectionProfiles={data.connection_profiles} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdateChannelPolicy={updateChannelPolicy} onCreateChannelPolicy={createChannelPolicy} onUpdateProfile={(id, patch) => void updateProfile(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
+          {activeView === 'web-security' && <WebSecurityConsole policies={data.channel_policies} events={data.events} query={query} onUpdate={updateChannelPolicy} onEvent={setSelectedEvent}/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}

@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Prismaedge/Themis/agent/themis"
 	numbatsensor "github.com/Prismaedge/Themis/agent/internal/numbat"
+	"github.com/Prismaedge/Themis/agent/themis"
 )
 
 const (
@@ -152,7 +152,10 @@ func postNumbatEvent(ctx context.Context, opts *agentFlags, event themis.Event) 
 	if token := os.Getenv("THEMIS_MANAGEMENT_TOKEN"); token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
-	client := &http.Client{Timeout: 10 * time.Second}
+	client, err := managementHTTPClient(endpoint, 10*time.Second)
+	if err != nil {
+		return err
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return err

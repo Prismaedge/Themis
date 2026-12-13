@@ -21,6 +21,7 @@ services:
       - ./downloads:/downloads:ro
       - themis_gateway_public:/gateway-ca:ro
       - themis_public_keys:/public-keys
+      - ./tls:/tls:ro
     restart: unless-stopped
     init: true
     read_only: true
@@ -29,12 +30,45 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8787/api/health"]
+      test: ["CMD", "node", "server/healthcheck.mjs"]
       interval: 15s
       timeout: 8s
       retries: 8
       # Large evidence stores can take several minutes to initialize before listening.
       start_period: 180s
+
+  management-edge:
+    profiles: [sic]
+    build:
+      context: ..
+      dockerfile: deploy/management-edge.Dockerfile
+    env_file: .env
+    user: "${THEMIS_EDGE_UID:-1000}:${THEMIS_EDGE_GID:-1000}"
+    environment:
+      THEMIS_EDGE_TARGET: http://management:8787
+      THEMIS_EDGE_TLS_CERT_FILE: /tls/management.crt
+      THEMIS_EDGE_TLS_KEY_FILE: /tls/management.key
+      THEMIS_EDGE_TLS_CA_FILE: ${THEMIS_EDGE_TLS_CA_FILE:-}
+    ports:
+      - "18443:8443"
+    volumes:
+      - ./tls:/tls:ro
+    depends_on:
+      management:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "edge-healthcheck.mjs"]
+      interval: 15s
+      timeout: 8s
+      retries: 8
+      start_period: 30s
 
   firewall:
     build:

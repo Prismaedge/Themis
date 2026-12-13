@@ -44,6 +44,10 @@ func TestChannelPolicySpecificOffOverridesBroadBlock(t *testing.T) {
 	if err := engine.SetChannelPolicies([]ChannelPolicy{broad, specific}, "policy-v1"); err != nil {
 		t.Fatal(err)
 	}
+	ordered := engine.ChannelPolicies()
+	if len(ordered) != 2 || ordered[0].ID != specific.ID || ordered[0].Priority != 1 || ordered[1].Priority != 2 {
+		t.Fatalf("legacy policy migration order=%+v", ordered)
+	}
 	decision, matched := engine.ChannelPolicyDecision(ChannelPolicyContext{Channel: "browser_upload", Action: "upload", Provider: "Gemini", Host: "gemini.google.com", EndpointUser: `DOMAIN\analyst`, DataCategories: []string{"pii"}, HasFindings: true})
 	if !matched || decision.Action != "off" || decision.PolicyID != specific.ID {
 		t.Fatalf("decision=%+v matched=%v", decision, matched)
@@ -56,5 +60,36 @@ func TestChannelPolicyRejectsUnsafeSignedData(t *testing.T) {
 	policy.WarningText = "bad\nwarning"
 	if err := engine.SetChannelPolicies([]ChannelPolicy{policy}, "policy-v1"); err == nil || !strings.Contains(err.Error(), "warning") {
 		t.Fatalf("unsafe warning accepted: %v", err)
+	}
+}
+
+func TestChannelPolicyExplicitPriorityUsesFirstMatch(t *testing.T) {
+	engine := testEngine(t, Options{Mode: "balanced"})
+	broad := channelPolicyFixture()
+	broad.ID, broad.Action, broad.Priority = "broad-block", "block", 2
+	broad.EndpointUsers = nil
+	exception := broad
+	exception.ID, exception.Action, exception.Priority = "first-allow", "off", 1
+	if err := engine.SetChannelPolicies([]ChannelPolicy{broad, exception}, "ordered-v1"); err != nil {
+		t.Fatal(err)
+	}
+	decision, matched := engine.ChannelPolicyDecision(ChannelPolicyContext{Channel: "browser_upload", Action: "upload", Provider: "Gemini", Host: "gemini.google.com", DataCategories: []string{"pii"}, HasFindings: true})
+	if !matched || decision.PolicyID != exception.ID || decision.Action != "off" {
+		t.Fatalf("ordered first match=%+v, matched=%v", decision, matched)
+	}
+}
+
+func TestChannelPolicyRejectsIncompleteOrDuplicatePriorities(t *testing.T) {
+	engine := testEngine(t, Options{Mode: "balanced"})
+	first := channelPolicyFixture()
+	first.Priority = 1
+	second := first
+	second.ID = "missing-priority"
+	if err := engine.SetChannelPolicies([]ChannelPolicy{first, second}, "bad-priorities-v1"); err == nil {
+		t.Fatal("mixed legacy and explicit priorities accepted")
+	}
+	second.Priority = 1
+	if err := engine.SetChannelPolicies([]ChannelPolicy{first, second}, "duplicate-priorities-v1"); err == nil {
+		t.Fatal("duplicate priorities accepted")
 	}
 }

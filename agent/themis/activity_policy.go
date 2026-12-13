@@ -13,10 +13,12 @@ var (
 	channelPolicyIDPattern      = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 	channelPolicyVersionPattern = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	channelPolicyWildcard       = regexp.MustCompile(`[?*\[\]{}]`)
+	channelPolicyExtension      = regexp.MustCompile(`^\.[a-z0-9][a-z0-9+_-]{0,15}$`)
 )
 
 type ChannelPolicy struct {
 	ID                     string   `json:"id"`
+	Priority               int      `json:"priority"`
 	Name                   string   `json:"name,omitempty"`
 	Channel                string   `json:"channel"`
 	Enabled                bool     `json:"enabled"`
@@ -27,6 +29,8 @@ type ChannelPolicy struct {
 	EndpointGroups         []string `json:"endpoint_groups"`
 	Providers              []string `json:"providers"`
 	Destinations           []string `json:"destinations"`
+	FileExtensions         []string `json:"file_extensions"`
+	RiskCategories         []string `json:"risk_categories"`
 	WarningText            string   `json:"warning_text"`
 	PolicyURL              string   `json:"policy_url"`
 	OverrideAllowed        bool     `json:"override_allowed"`
@@ -40,7 +44,10 @@ type ChannelPolicyContext struct {
 	Action         string
 	Provider       string
 	Host           string
+	URL            string
 	ServiceName    string
+	FileExtension  string
+	RiskCategories []string
 	EndpointUser   string
 	EndpointGroups []string
 	DataCategories []string
@@ -81,8 +88,11 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	if !channelPolicyIDPattern.MatchString(policy.ID) || !channelPolicyVersionPattern.MatchString(policy.MinimumAgentVersion) {
 		return fmt.Errorf("invalid channel policy identity")
 	}
+	if policy.Priority < 0 {
+		return fmt.Errorf("invalid channel policy priority")
+	}
 	switch policy.Channel {
-	case "browser_upload", "browser_prompt", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket":
+	case "browser_upload", "browser_prompt", "browser_download", "password_reuse", "phishing_protection", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "web_access":
 	default:
 		return fmt.Errorf("invalid channel policy channel")
 	}
@@ -114,16 +124,21 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 		values []string
 	}{
 		{"activity action", policy.ActivityActions}, {"entity category", policy.EntityCategories}, {"endpoint user", policy.EndpointUsers},
-		{"endpoint group", policy.EndpointGroups}, {"provider", policy.Providers}, {"destination", policy.Destinations},
+		{"endpoint group", policy.EndpointGroups}, {"provider", policy.Providers}, {"destination", policy.Destinations}, {"file extension", policy.FileExtensions}, {"risk category", policy.RiskCategories},
 	}
 	for _, list := range lists {
 		if _, err := clonePolicyList(list.values, list.label); err != nil {
 			return err
 		}
 	}
+	for _, extension := range policy.FileExtensions {
+		if !channelPolicyExtension.MatchString(extension) {
+			return fmt.Errorf("invalid channel policy file extension")
+		}
+	}
 	for _, action := range policy.ActivityActions {
 		switch action {
-		case "select", "copy", "upload", "write", "print", "open", "connect", "disconnect", "submit", "tool_call":
+		case "select", "copy", "upload", "download", "write", "print", "open", "connect", "disconnect", "submit", "tool_call":
 		default:
 			return fmt.Errorf("invalid channel policy activity action")
 		}
@@ -163,9 +178,17 @@ func wildcardMatch(pattern, value string) bool {
 
 func policySpecificity(policy ChannelPolicy) int {
 	score := 0
-	for _, values := range [][]string{policy.ActivityActions, policy.EntityCategories, policy.EndpointUsers, policy.EndpointGroups, policy.Providers, policy.Destinations} {
+	for _, values := range [][]string{policy.ActivityActions, policy.EntityCategories, policy.EndpointUsers, policy.EndpointGroups, policy.Providers, policy.Destinations, policy.FileExtensions, policy.RiskCategories} {
 		if len(values) > 0 {
 			score += len(values)
+		}
+	}
+	for _, destination := range policy.Destinations {
+		if !channelPolicyWildcard.MatchString(destination) {
+			score++
+		}
+		if strings.Contains(destination, "/") {
+			score++
 		}
 	}
 	return score
@@ -178,13 +201,13 @@ func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bo
 	if !policyScopeMatches(policy.ActivityActions, context.Action) {
 		return false
 	}
-	if (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings {
+	if (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "password_reuse" && len(policy.FileExtensions) == 0 {
 		return false
 	}
 	if !policyScopeMatches(policy.EntityCategories, context.DataCategories...) {
 		return false
 	}
-	if len(policy.EntityCategories) == 0 && (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings {
+	if len(policy.EntityCategories) == 0 && (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && len(policy.FileExtensions) == 0 {
 		return false
 	}
 	if !policyScopeMatches(policy.EndpointUsers, context.EndpointUser) {
@@ -205,7 +228,7 @@ func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bo
 	if !policyScopeMatches(policy.Providers, context.Provider) {
 		return false
 	}
-	return policyScopeMatches(policy.Destinations, context.Host, context.ServiceName)
+	return policyScopeMatches(policy.Destinations, context.Host, context.ServiceName, context.URL) && policyScopeMatches(policy.FileExtensions, context.FileExtension) && policyScopeMatches(policy.RiskCategories, context.RiskCategories...)
 }
 
 func channelPolicyPrecedence(action string) int {
@@ -224,12 +247,47 @@ func channelPolicyPrecedence(action string) int {
 // ValidateChannelPolicies validates a signed channel policy set without
 // mutating engine state, so sync can reject bad manifests before applying.
 func ValidateChannelPolicies(policies []ChannelPolicy) error {
+	explicitPriorities := 0
+	seenPriorities := make(map[int]bool)
 	for _, policy := range policies {
 		if err := validateChannelPolicy(policy); err != nil {
 			return err
 		}
+		if policy.Priority > 0 {
+			explicitPriorities++
+			if seenPriorities[policy.Priority] {
+				return fmt.Errorf("duplicate channel policy priority")
+			}
+			seenPriorities[policy.Priority] = true
+		}
+	}
+	if explicitPriorities > 0 && explicitPriorities != len(policies) {
+		return fmt.Errorf("channel policy priorities must be complete or all legacy zero values")
 	}
 	return nil
+}
+
+func orderChannelPolicies(policies []ChannelPolicy) {
+	if len(policies) == 0 {
+		return
+	}
+	if policies[0].Priority == 0 {
+		// Migration path for pre-priority manifests and direct API callers:
+		// preserve the former specificity/action ordering once, then pin it.
+		sort.SliceStable(policies, func(i, j int) bool {
+			left := policySpecificity(policies[i])
+			right := policySpecificity(policies[j])
+			if left != right {
+				return left > right
+			}
+			return channelPolicyPrecedence(policies[i].Action) > channelPolicyPrecedence(policies[j].Action)
+		})
+	} else {
+		sort.SliceStable(policies, func(i, j int) bool { return policies[i].Priority < policies[j].Priority })
+	}
+	for index := range policies {
+		policies[index].Priority = index + 1
+	}
 }
 
 func (e *Engine) SetChannelPolicies(policies []ChannelPolicy, version string) error {
@@ -247,8 +305,14 @@ func (e *Engine) SetChannelPolicies(policies []ChannelPolicy, version string) er
 		policy.EndpointGroups = append([]string(nil), policy.EndpointGroups...)
 		policy.Providers = append([]string(nil), policy.Providers...)
 		policy.Destinations = append([]string(nil), policy.Destinations...)
+		policy.FileExtensions = append([]string(nil), policy.FileExtensions...)
+		policy.RiskCategories = append([]string(nil), policy.RiskCategories...)
+		for index := range policy.FileExtensions {
+			policy.FileExtensions[index] = strings.ToLower(policy.FileExtensions[index])
+		}
 		validated = append(validated, policy)
 	}
+	orderChannelPolicies(validated)
 	e.policyMu.Lock()
 	defer e.policyMu.Unlock()
 	e.channelPolicies = validated
@@ -280,26 +344,14 @@ func (e *Engine) ChannelPolicyDecision(context ChannelPolicyContext) (ChannelPol
 	policies := append([]ChannelPolicy(nil), e.channelPolicies...)
 	version := e.channelPolicyVersion
 	e.policyMu.RUnlock()
-	matches := make([]ChannelPolicy, 0)
 	for _, policy := range policies {
-		if channelPolicyMatches(policy, context) {
-			matches = append(matches, policy)
+		if !channelPolicyMatches(policy, context) {
+			continue
 		}
+		return ChannelPolicyDecision{
+			PolicyID: policy.ID, PolicyVersion: version, Action: policy.Action, WarningText: policy.WarningText, PolicyURL: policy.PolicyURL,
+			OverrideAllowed: policy.OverrideAllowed, OverrideReasonRequired: policy.OverrideReasonRequired,
+		}, true
 	}
-	if len(matches) == 0 {
-		return ChannelPolicyDecision{}, false
-	}
-	sort.SliceStable(matches, func(i, j int) bool {
-		left := policySpecificity(matches[i])
-		right := policySpecificity(matches[j])
-		if left != right {
-			return left > right
-		}
-		return channelPolicyPrecedence(matches[i].Action) > channelPolicyPrecedence(matches[j].Action)
-	})
-	policy := matches[0]
-	return ChannelPolicyDecision{
-		PolicyID: policy.ID, PolicyVersion: version, Action: policy.Action, WarningText: policy.WarningText, PolicyURL: policy.PolicyURL,
-		OverrideAllowed: policy.OverrideAllowed, OverrideReasonRequired: policy.OverrideReasonRequired,
-	}, true
+	return ChannelPolicyDecision{}, false
 }

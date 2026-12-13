@@ -30,6 +30,19 @@ foreach ($entry in $tokenMap.GetEnumerator()) {
 }
 if ($config.numbat_spool) { [Environment]::SetEnvironmentVariable('THEMIS_NUMBAT_SPOOL', [string]$config.numbat_spool, 'Process') }
 if ($config.numbat_version) { [Environment]::SetEnvironmentVariable('THEMIS_NUMBAT_VERSION', [string]$config.numbat_version, 'Process') }
+$environmentMap = @{
+    management_ca_file = 'THEMIS_MANAGEMENT_CA_FILE'
+    management_cert_file = 'THEMIS_MANAGEMENT_CERT_FILE'
+    management_key_file = 'THEMIS_MANAGEMENT_KEY_FILE'
+    management_tls_server_name = 'THEMIS_MANAGEMENT_TLS_SERVER_NAME'
+    management_require_https = 'THEMIS_MANAGEMENT_REQUIRE_HTTPS'
+}
+foreach ($entry in $environmentMap.GetEnumerator()) {
+    $value = $config.($entry.Key)
+    if ($null -ne $value -and "$value" -ne '') {
+        [Environment]::SetEnvironmentVariable($entry.Value, "$value", 'Process')
+    }
+}
 
 & $config.binary_path @($config.arguments)
 $agentExitCode = $LASTEXITCODE

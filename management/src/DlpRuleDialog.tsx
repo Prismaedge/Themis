@@ -7,6 +7,10 @@ type CreateRuleInput = Parameters<typeof api.createChannelPolicy>[0]
 const channels = [
   ['browser_upload', 'AI browser uploads'],
   ['browser_prompt', 'AI browser prompts'],
+  ['browser_download', 'Browser file downloads'],
+  ['web_access', 'Web destination access'],
+  ['password_reuse', 'Corporate password reuse'],
+  ['phishing_protection', 'Verified phishing protection'],
   ['clipboard', 'Windows clipboard'],
   ['usb', 'USB activity'],
   ['file_access', 'File access'],
@@ -18,7 +22,7 @@ const channels = [
 ] as const
 
 const activityDefaults: Record<string, string[]> = {
-  browser_upload: ['upload'], browser_prompt: ['submit'], clipboard: ['copy'], usb: ['write'],
+  browser_upload: ['upload'], browser_prompt: ['submit'], browser_download: ['download'], web_access: ['connect'], password_reuse: ['submit'], phishing_protection: ['connect'], clipboard: ['copy'], usb: ['write'],
   file_access: ['open'], desktop_app: ['open'], print: ['print'], http: ['connect'], mcp: ['tool_call'], websocket: ['connect'],
 }
 
@@ -31,6 +35,8 @@ export function DlpRuleDialog({ onClose, onCreate }: { onClose: () => void; onCr
   const [categories, setCategories] = useState('')
   const [providers, setProviders] = useState('')
   const [destinations, setDestinations] = useState('')
+  const [fileExtensions, setFileExtensions] = useState('')
+  const [riskCategories, setRiskCategories] = useState('')
   const [warningText, setWarningText] = useState('Sensitive content may be leaving the approved boundary.')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -49,9 +55,9 @@ export function DlpRuleDialog({ onClose, onCreate }: { onClose: () => void; onCr
       await onCreate({
         name: name.trim(), channel, action, enabled: true,
         activity_actions: activityDefaults[channel] || [], entity_categories: listText(categories),
-        endpoint_users: [], endpoint_groups: [], providers: listText(providers), destinations: listText(destinations),
+        endpoint_users: [], endpoint_groups: [], providers: listText(providers), destinations: listText(destinations), file_extensions: listText(fileExtensions), risk_categories: listText(riskCategories),
         warning_text: warningText.trim(), policy_url: '', override_allowed: true, override_reason_required: true,
-        minimum_agent_version: '0.1.18',
+        minimum_agent_version: ['web_access', 'browser_download', 'password_reuse', 'phishing_protection'].includes(channel) || fileExtensions.trim() ? '0.1.22' : '0.1.18',
       })
       onClose()
     } catch (cause) {
@@ -79,6 +85,8 @@ export function DlpRuleDialog({ onClose, onCreate }: { onClose: () => void; onCr
           <label className="text-xs font-medium text-slate-400">Providers<textarea value={providers} onChange={(event) => setProviders(event.target.value)} placeholder={'gemini\nmicrosoft_copilot'} className={`${inputClass} min-h-20 py-3 font-mono text-xs`}/></label>
           <label className="text-xs font-medium text-slate-400">Destinations<textarea value={destinations} onChange={(event) => setDestinations(event.target.value)} placeholder={'gemini.google.com\ncopilot.cloud.microsoft'} className={`${inputClass} min-h-20 py-3 font-mono text-xs`}/></label>
         </div>
+        {['browser_upload', 'browser_download'].includes(channel) && <label className="block text-xs font-medium text-slate-400">File extensions<textarea value={fileExtensions} onChange={(event) => setFileExtensions(event.target.value)} placeholder={'.exe, .msi, .scr\n.pdf, .docx'} className={`${inputClass} min-h-20 py-3 font-mono text-xs`}/></label>}
+        {['web_access', 'phishing_protection'].includes(channel) && <label className="block text-xs font-medium text-slate-400">Risk categories / reputation verdicts<textarea value={riskCategories} onChange={(event) => setRiskCategories(event.target.value)} placeholder={'gambling, unknown\nphishing, malicious'} className={`${inputClass} min-h-20 py-3 font-mono text-xs`}/></label>}
         {action === 'warn' && <label className="block text-xs font-medium text-slate-400">Warning text<textarea required maxLength={500} value={warningText} onChange={(event) => setWarningText(event.target.value)} className={`${inputClass} min-h-20 py-3`}/></label>}
         <p className="rounded-lg border border-teal-300/15 bg-teal-300/[0.04] p-3 text-xs leading-5 text-slate-400">Rules evaluate detector findings and scope metadata. They do not store prompt text, attachment content, or matched sensitive values.</p>
         {error && <div role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</div>}

@@ -1,11 +1,15 @@
-const channels = new Set(['browser_upload', 'browser_prompt', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket'])
+const channels = new Set(['browser_upload', 'browser_prompt', 'browser_download', 'password_reuse', 'phishing_protection', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'web_access'])
 const actions = new Set(['audit', 'warn', 'block', 'off'])
-const activityActions = new Set(['select', 'copy', 'upload', 'write', 'print', 'open', 'connect', 'disconnect', 'submit', 'tool_call'])
+const activityActions = new Set(['select', 'copy', 'upload', 'download', 'write', 'print', 'open', 'connect', 'disconnect', 'submit', 'tool_call'])
 const minimumAgentVersion = '0.1.18'
 
 const defaults = [
   { id: 'browser-uploads', name: 'AI browser uploads', channel: 'browser_upload', warning_text: 'Sensitive content may be leaving the approved AI boundary.' },
   { id: 'browser-prompts', name: 'AI browser prompts', channel: 'browser_prompt', warning_text: 'Sensitive content may be submitted to an AI provider.' },
+  { id: 'browser-downloads', name: 'Browser file downloads', channel: 'browser_download', minimum_agent_version: '0.1.22', warning_text: 'This file type is restricted by the signed download policy.' },
+  { id: 'web-access', name: 'Web destination access', channel: 'web_access', minimum_agent_version: '0.1.22', warning_text: 'This destination is restricted by the signed web access policy.' },
+  { id: 'password-reuse', name: 'Corporate password reuse', channel: 'password_reuse', minimum_agent_version: '0.1.22', warning_text: 'A corporate password field was submitted to a non-approved destination.' },
+  { id: 'phishing-protection', name: 'Verified phishing protection', channel: 'phishing_protection', minimum_agent_version: '0.1.22', warning_text: 'A verified phishing or malicious-site verdict matched this destination.' },
   { id: 'clipboard', name: 'Windows clipboard', channel: 'clipboard', warning_text: 'Sensitive content was copied outside an approved destination.' },
   { id: 'usb-sessions', name: 'USB device sessions', channel: 'usb', warning_text: 'Sensitive activity may involve removable media.' },
 ]
@@ -28,8 +32,15 @@ function actionList(value) {
   return actionsValue
 }
 
-function policyURL(value) {
-  if (!value) return ''
+function extensionList(value) {
+  const extensions = textList(value, 'file extension').map((item) => item.toLowerCase())
+  for (const extension of extensions) {
+    if (!/^\.[a-z0-9][a-z0-9+_-]{0,15}$/.test(extension)) throw new Error('invalid file extension')
+  }
+  return extensions
+}
+
+function policyURL(value) {  if (!value) return ''
   const text = safeText(value, 512, 'policy URL')
   const parsed = new URL(text)
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('invalid policy URL')
@@ -39,6 +50,7 @@ function policyURL(value) {
 function normalizePolicy(policy) {
   return {
     id: policy.id,
+    priority: policy.priority || 0,
     name: safeText(policy.name || policy.id, 128, 'policy name'),
     channel: policy.channel,
     enabled: policy.enabled === true,
@@ -49,6 +61,8 @@ function normalizePolicy(policy) {
     endpoint_groups: textList(policy.endpoint_groups || [], 'endpoint group'),
     providers: textList(policy.providers || [], 'provider'),
     destinations: textList(policy.destinations || [], 'destination'),
+    file_extensions: extensionList(policy.file_extensions || []),
+    risk_categories: textList(policy.risk_categories || [], 'risk category').map((item) => item.toLowerCase()),
     warning_text: safeText(policy.warning_text || '', 500, 'warning text'),
     policy_url: policyURL(policy.policy_url || ''),
     override_allowed: policy.override_allowed === true,
@@ -56,6 +70,39 @@ function normalizePolicy(policy) {
     minimum_agent_version: policy.minimum_agent_version || minimumAgentVersion,
     updated_at: policy.updated_at || '',
   }
+}
+
+function legacySpecificity(policy) {
+  let score = 0
+  for (const key of ['activity_actions', 'entity_categories', 'endpoint_users', 'endpoint_groups', 'providers', 'destinations', 'file_extensions', 'risk_categories']) score += policy[key].length
+  for (const destination of policy.destinations) {
+    if (!/[?*\[\]{}]/.test(destination)) score += 1
+    if (destination.includes('/')) score += 1
+  }
+  return score
+}
+
+function actionPrecedence(action) {
+  return ({ block: 4, warn: 3, audit: 2, observe: 2, off: 1 })[action] || 0
+}
+
+function orderedIDs(store, policies) {
+  const valid = new Set(policies.map((policy) => policy.id))
+  const declared = Array.isArray(store.channel_policy_order) ? store.channel_policy_order.filter((id) => valid.has(id)) : []
+  const seen = new Set(declared)
+  return [...declared, ...policies.map((policy) => policy.id).filter((id) => !seen.has(id))]
+}
+
+function clonePolicy(store, existing, name, id) {
+  const copy = normalizePolicy({ ...existing, id, name, priority: 0, updated_at: new Date().toISOString() })
+  store.channel_policies = [...(store.channel_policies || []).filter((policy) => policy.id !== id), copy]
+  return copy
+}
+
+function pinOrder(store) {
+  const order = channelPolicies(store).map((policy) => policy.id)
+  store.channel_policy_order = order
+  return order
 }
 
 export function channelPolicies(store) {
@@ -66,13 +113,21 @@ export function channelPolicies(store) {
   for (const policy of store.channel_policies || []) {
     if (policy?.id && channels.has(policy.channel) && actions.has(policy.action)) byID.set(policy.id, normalizePolicy(policy))
   }
-  return [...byID.values()]
+  let policies = [...byID.values()]
+  if (!Array.isArray(store.channel_policy_order) || store.channel_policy_order.length === 0) {
+    // Legacy migration: reproduce the former specificity/action result once.
+    // The first mutation pins this order for deterministic first-match rollout.
+    policies = policies.slice().sort((left, right) => legacySpecificity(right) - legacySpecificity(left) || actionPrecedence(right.action) - actionPrecedence(left.action))
+  }
+  const byId = new Map(policies.map((policy) => [policy.id, policy]))
+  return orderedIDs(store, policies).map((id, index) => ({ ...byId.get(id), priority: index + 1 }))
 }
 
 export function updateChannelPolicy(store, id, patch) {
   if (!patch || typeof patch !== 'object') throw new Error('invalid channel policy')
   const existing = channelPolicies(store).find((policy) => policy.id === id)
   if (!existing) return null
+  pinOrder(store)
   const updated = { ...existing }
   if (typeof patch.enabled === 'boolean') updated.enabled = patch.enabled
   if (patch.action !== undefined) {
@@ -83,6 +138,8 @@ export function updateChannelPolicy(store, id, patch) {
   for (const key of ['entity_categories', 'endpoint_users', 'endpoint_groups', 'providers', 'destinations']) {
     if (patch[key] !== undefined) updated[key] = textList(patch[key], key)
   }
+  if (patch.file_extensions !== undefined) updated.file_extensions = extensionList(patch.file_extensions)
+  if (patch.risk_categories !== undefined) updated.risk_categories = textList(patch.risk_categories, 'risk category').map((item) => item.toLowerCase())
   if (patch.warning_text !== undefined) updated.warning_text = safeText(patch.warning_text, 500, 'warning text')
   if (patch.policy_url !== undefined) updated.policy_url = policyURL(patch.policy_url)
   if (patch.override_allowed !== undefined) {
@@ -105,6 +162,7 @@ export function createChannelPolicy(store, input) {
   if (!name) throw new Error('policy name is required')
   if (!channels.has(input.channel)) throw new Error('invalid channel')
   if (!actions.has(input.action)) throw new Error('action must be audit, warn, block, or off')
+  const priorOrder = pinOrder(store)
   const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'dlp-rule'
   const used = new Set(channelPolicies(store).map((policy) => policy.id))
   let id = base
@@ -113,7 +171,47 @@ export function createChannelPolicy(store, input) {
     ...input, id, name, enabled: input.enabled === true, updated_at: new Date().toISOString(),
   })
   store.channel_policies = [...(store.channel_policies || []), normalized]
-  return normalized
+  store.channel_policy_order = [...priorOrder, id]
+  return channelPolicies(store).find((policy) => policy.id === id)
+}
+
+export function cloneChannelPolicy(store, id, position = 'below') {
+  if (!['above', 'below'].includes(position)) throw new Error('clone position must be above or below')
+  const order = pinOrder(store)
+  const existing = channelPolicies(store).find((policy) => policy.id === id)
+  if (!existing) return null
+  const used = new Set(order)
+  let cloneID = `${id}-copy`
+  for (let suffix = 2; used.has(cloneID); suffix++) cloneID = `${id}-copy-${suffix}`
+  clonePolicy(store, existing, `${existing.name} Copy`, cloneID)
+  const at = order.indexOf(id)
+  order.splice(at + (position === 'below' ? 1 : 0), 0, cloneID)
+  store.channel_policy_order = order
+  return channelPolicies(store).find((policy) => policy.id === cloneID)
+}
+
+export function moveChannelPolicy(store, id, direction) {
+  if (!['up', 'down'].includes(direction)) throw new Error('move direction must be up or down')
+  const order = pinOrder(store)
+  const at = order.indexOf(id)
+  const target = direction === 'up' ? at - 1 : at + 1
+  if (at < 0) return null
+  if (target < 0 || target >= order.length) return channelPolicies(store)
+  const previous = order[at]
+  order[at] = order[target]
+  order[target] = previous
+  store.channel_policy_order = order
+  return channelPolicies(store)
+}
+
+export function deleteChannelPolicy(store, id) {
+  if (defaults.some((policy) => policy.id === id)) return false
+  const before = store.channel_policies || []
+  if (!before.some((policy) => policy.id === id)) return false
+  pinOrder(store)
+  store.channel_policies = before.filter((policy) => policy.id !== id)
+  store.channel_policy_order = store.channel_policy_order.filter((policyID) => policyID !== id)
+  return true
 }
 
 export function signedChannelPolicies(store) {

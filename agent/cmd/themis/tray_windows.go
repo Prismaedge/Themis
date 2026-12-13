@@ -151,7 +151,11 @@ func runTrayMenu(ctx context.Context, local *localInspectionServer, managementUR
 }
 
 func probeManagement(ctx context.Context, rawURL, token string, results chan<- bool) {
-	client := &http.Client{Timeout: 3 * time.Second}
+	client, err := managementHTTPClient(rawURL, 3*time.Second)
+	if err != nil {
+		results <- false
+		return
+	}
 	for {
 		connected := false
 		requestCtx, cancel := context.WithTimeout(ctx, 3*time.Second)

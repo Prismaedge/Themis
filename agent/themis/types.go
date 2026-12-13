@@ -56,21 +56,22 @@ type ConversationTurn struct {
 }
 
 type Flow struct {
-	ID               string            `json:"id,omitempty"`
-	SessionID        string            `json:"session_id,omitempty"`
-	Transport        Transport         `json:"transport"`
-	Direction        Direction         `json:"direction"`
-	URL              string            `json:"url,omitempty"`
-	Host             string            `json:"host,omitempty"`
-	Text             string            `json:"text,omitempty"`
-	Turn             *ConversationTurn `json:"turn,omitempty"`
-	Peer             LocalPeer         `json:"peer,omitempty"`
-	ToolMethod       string            `json:"tool_method,omitempty"`
-	ServiceName      string            `json:"service_name,omitempty"`
-	IdentitySource   string            `json:"identity_source,omitempty"`
-	EvidenceFindings []Finding         `json:"evidence_findings,omitempty"`
-	PolicyHash       string            `json:"policy_hash,omitempty"`
-	Activity         *Activity         `json:"activity,omitempty"`
+	ID                    string            `json:"id,omitempty"`
+	SessionID             string            `json:"session_id,omitempty"`
+	Transport             Transport         `json:"transport"`
+	Direction             Direction         `json:"direction"`
+	URL                   string            `json:"url,omitempty"`
+	Host                  string            `json:"host,omitempty"`
+	Text                  string            `json:"text,omitempty"`
+	Turn                  *ConversationTurn `json:"turn,omitempty"`
+	Peer                  LocalPeer         `json:"peer,omitempty"`
+	ToolMethod            string            `json:"tool_method,omitempty"`
+	ServiceName           string            `json:"service_name,omitempty"`
+	IdentitySource        string            `json:"identity_source,omitempty"`
+	EvidenceFindings      []Finding         `json:"evidence_findings,omitempty"`
+	DestinationCategories []string          `json:"destination_categories,omitempty"`
+	PolicyHash            string            `json:"policy_hash,omitempty"`
+	Activity              *Activity         `json:"activity,omitempty"`
 }
 
 // GuardrailRequest is the wire contract between AI Firewall and the independent

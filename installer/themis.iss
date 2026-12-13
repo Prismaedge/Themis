@@ -23,7 +23,7 @@
 #define ThemisPackageSuffix ""
 #endif
 #ifndef ThemisAppVersion
-#define ThemisAppVersion "0.1.21"
+#define ThemisAppVersion "0.1.22"
 #endif
 
 [Setup]

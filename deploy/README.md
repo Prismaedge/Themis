@@ -50,7 +50,20 @@ JSON connection events contain the timestamp, socket-derived endpoint IP, reques
 
 Only private, loopback, and link-local socket peers can use the proxy; forwarding headers do not alter this check. Restrict host port `8889` to the endpoint VLAN with host/network firewall rules as well. No public proxy exposure is supported.
 
+## Management SIC edge
+
+Endpoint control traffic can use the optional `management-edge` container instead of connecting directly to Management or routing through the AI Firewall worker. Enable its `sic` profile after placing `management.crt` and `management.key` in `deploy/tls`:
+
+```sh
+cd /home/tsupport/Themis/deploy
+docker compose --profile sic up -d --build management-edge
+```
+
+The endpoint URL becomes `https://10.128.1.93:18443/api/events`. The edge preserves signed request targets and bodies and uses HTTP only on the private Docker network. Host TCP 80/443 are not used. Set `THEMIS_EDGE_UID`/`THEMIS_EDGE_GID` to the certificate-file owner (default `1000:1000`) so a mode-`0600` private key remains protected. See [SIC and web-security controls](../docs/sic-web-security.md) before enabling the profile or mandatory SIC.
+
 ## Endpoint enrollment
+
+For per-endpoint SIC identity, one-time activation, HTTPS/mTLS configuration, signed heartbeat/policy/evidence flows, and web-access/file rules, see [SIC and web-security controls](../docs/sic-web-security.md). Legacy shared-token enrollment below remains available during migration.
 
 Place `Themis-Endpoint-Agent-0.1.21-Windows-x64.exe` and `Themis-Test-Code-Signing.cer` in `deploy/downloads`. Sign in to `http://10.128.1.93:8081` with username `themis` and the Management token, then use **Endpoint package**. The supplied package is test-signed; use an organization-trusted code-signing certificate for production.
 
