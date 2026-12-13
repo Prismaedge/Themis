@@ -13,6 +13,39 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Copy-ThemisNativeHostBinary {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][string]$AgentBinary,
+        [Parameter(Mandatory = $true)][string]$NativeBinary
+    )
+
+    $source = (Resolve-Path -LiteralPath $AgentBinary -ErrorAction Stop).Path
+    $target = [IO.Path]::GetFullPath($NativeBinary)
+    if (Test-Path -LiteralPath $target -PathType Leaf) {
+        $target = (Resolve-Path -LiteralPath $target -ErrorAction Stop).Path
+    }
+
+    $processes = @(Get-CimInstance Win32_Process -Filter "Name='themis-native-host.exe'" -ErrorAction Stop)
+    foreach ($process in $processes) {
+        $candidate = $process.ExecutablePath
+        if (-not $candidate) { continue }
+        try { $candidate = [IO.Path]::GetFullPath($candidate) } catch { continue }
+        if (-not [StringComparer]::OrdinalIgnoreCase.Equals($candidate, $target)) { continue }
+
+        Stop-Process -Id $process.ProcessId -Force -ErrorAction Stop
+        Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+        if (Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue) {
+            throw "The existing Themis native host did not stop: $target"
+        }
+    }
+
+    Copy-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
+}
+
+if ($MyInvocation.InvocationName -eq '.') { return }
+
 $resolvedTokenFile = $null
 try {
     if (-not (Test-Path -LiteralPath $AgentBinary -PathType Leaf)) { throw "Themis agent binary is unavailable: $AgentBinary" }
@@ -31,7 +64,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Unable to restrict the native-host configuration directory.' }
 
     $nativeBinary = Join-Path $InstallRoot 'themis-native-host.exe'
-    Copy-Item -LiteralPath $AgentBinary -Destination $nativeBinary -Force
+    Copy-ThemisNativeHostBinary -AgentBinary $AgentBinary -NativeBinary $nativeBinary
     $nativeManifestPath = Join-Path $dataRoot 'com.prismaedge.themis.json'
     $manifest = [ordered]@{
         name = 'com.prismaedge.themis'

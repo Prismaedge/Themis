@@ -22,6 +22,9 @@
 #ifndef ThemisPackageSuffix
 #define ThemisPackageSuffix ""
 #endif
+#ifndef ThemisAgentSignCheck
+#define ThemisAgentSignCheck "signcheck"
+#endif
 #ifndef ThemisAppVersion
 #define ThemisAppVersion "0.1.22"
 #endif
@@ -47,7 +50,7 @@ SolidCompression=yes
 WizardStyle=modern
 
 [Files]
-Source: "..\agent\themis-agent.exe"; DestDir: "{app}\agent"; Flags: ignoreversion signcheck
+Source: "..\agent\themis-agent.exe"; DestDir: "{app}\agent"; Flags: ignoreversion {#ThemisAgentSignCheck}
 Source: "..\scripts\install-windows.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\scripts\agent-arguments.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\scripts\start-agent.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion

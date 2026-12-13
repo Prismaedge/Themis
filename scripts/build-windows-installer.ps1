@@ -26,7 +26,7 @@ New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 
 Push-Location (Join-Path $repo 'agent')
 try {
-    & $Go build -trimpath -o $binary ./cmd/themis
+    & $Go build -trimpath -ldflags '-s -w' -o $binary ./cmd/themis
     if ($LASTEXITCODE -ne 0) { throw 'Themis agent build failed.' }
 } finally {
     Pop-Location
@@ -65,7 +65,8 @@ $script = Join-Path $repo 'installer\themis.iss'
 $clipboardSensorEnabled = if ($EnableClipboardSensor) { 'true' } else { 'false' }
 $usbSensorEnabled = if ($EnableUSBSensor) { 'true' } else { 'false' }
 $packageSuffix = if ($EnableClipboardSensor -or $EnableUSBSensor) { '-NativeSensors' } else { '' }
-& $ISCC "/DThemisAppVersion=$Version" "/DThemisDefaultManagementUrl=$ManagementUrl" "/DThemisDefaultPresidioUrl=$PresidioUrl" "/DThemisDefaultGuardrailUrl=$GuardrailUrl" "/DThemisDefaultFirewallUrl=$FirewallUrl" "/DThemisDefaultGatewayProxy=$GatewayProxy" "/DThemisEnableClipboardSensor=$clipboardSensorEnabled" "/DThemisEnableUSBSensor=$usbSensorEnabled" "/DThemisPackageSuffix=$packageSuffix" $script
+$agentSignCheck = if ($SkipSigning) { '' } else { 'signcheck' }
+& $ISCC "/DThemisAppVersion=$Version" "/DThemisDefaultManagementUrl=$ManagementUrl" "/DThemisDefaultPresidioUrl=$PresidioUrl" "/DThemisDefaultGuardrailUrl=$GuardrailUrl" "/DThemisDefaultFirewallUrl=$FirewallUrl" "/DThemisDefaultGatewayProxy=$GatewayProxy" "/DThemisEnableClipboardSensor=$clipboardSensorEnabled" "/DThemisEnableUSBSensor=$usbSensorEnabled" "/DThemisPackageSuffix=$packageSuffix" "/DThemisAgentSignCheck=$agentSignCheck" $script
 if ($LASTEXITCODE -ne 0) { throw 'Themis installer compilation failed.' }
 
 $setup = Join-Path $outputDir "Themis-Endpoint-Agent-$Version-Windows-x64$packageSuffix.exe"
