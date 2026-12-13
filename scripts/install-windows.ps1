@@ -61,6 +61,11 @@ if ($ManagementTokenFile) {
     }
 }
 
+$managementAdminHeaders = @{}
+if ($ManagementToken) {
+    $managementAdminHeaders.Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("themis:$ManagementToken"))
+}
+
 $BinaryPath = (Resolve-Path -LiteralPath $BinaryPath).Path
 $RulesDir = (Resolve-Path -LiteralPath $RulesDir).Path
 $installRoot = Join-Path $env:ProgramData 'Themis'
@@ -118,7 +123,7 @@ if (-not $DisableBrowserMediation) {
         Remove-Item -LiteralPath (Join-Path $tlsDir 'ca.pem'), (Join-Path $tlsDir 'ca-key.pem') -Force -ErrorAction SilentlyContinue
     }
     $managementBase = ([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority)
-    Invoke-WebRequest -Uri "$managementBase/api/gateway/ca" -Headers @{ Authorization = "Bearer $ManagementToken" } -OutFile $caCert
+    Invoke-WebRequest -Uri "$managementBase/api/gateway/ca" -Headers $managementAdminHeaders -OutFile $caCert
     $gatewayCA = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($caCert)
     if ($gatewayCA.Subject -notmatch 'Themis Central AI Gateway') { throw 'The downloaded gateway CA has an unexpected identity.' }
     $gatewayCAThumbprint = $gatewayCA.Thumbprint
@@ -166,7 +171,7 @@ if ($IncludeRedactedContent -or -not $DisableConversationContent) { $arguments +
 $updateKeyPath = Join-Path $installRoot 'update-public.pem'
 if ($ManagementUrl) {
     $updateKeyUri = ([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority) + '/api/agent/update-key'
-    Invoke-WebRequest -Uri $updateKeyUri -Headers @{ Authorization = "Bearer $ManagementToken" } -OutFile $updateKeyPath
+    Invoke-WebRequest -Uri $updateKeyUri -Headers $managementAdminHeaders -OutFile $updateKeyPath
     if (-not (Test-Path $updateKeyPath)) { throw 'Unable to provision the signed agent update key.' }
     $arguments += @('--update-public-key', $updateKeyPath)
 }

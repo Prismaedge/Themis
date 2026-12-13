@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -19,10 +19,15 @@ function event(id) {
   }
 }
 
-test('SIC API protects enrollment, policy, heartbeat, single events, and batches', async (t) => {
+test('SIC API protects enrollment, policy, heartbeat, events, updates, and downloads', async (t) => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'themis-sic-api-'))
+  const downloadDir = path.join(dataDir, 'downloads')
+  await mkdir(path.join(downloadDir, 'agent'), { recursive: true })
+  const binary = Buffer.from('synthetic-themis-agent-binary')
+  await writeFile(path.join(downloadDir, 'agent', 'themis-agent.exe'), binary)
+  await writeFile(path.join(downloadDir, 'Themis-Gateway-CA.pem'), 'synthetic-gateway-ca')
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
-    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'integration-test', THEMIS_REQUIRE_SIC: '1' },
+    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_DOWNLOAD_DIR: downloadDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'integration-test', THEMIS_REQUIRE_SIC: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   t.after(async () => { child.kill(); await rm(dataDir, { recursive: true, force: true }) })
@@ -68,6 +73,29 @@ test('SIC API protects enrollment, policy, heartbeat, single events, and batches
   assert.equal((await heartbeatResult.json()).settings.event_batch_size, 100)
   assert.equal((await signed('/api/endpoints/heartbeat', { value: heartbeat, replay: true })).status, 401)
   assert.equal((await signed('/api/policies/signed', { method: 'GET' })).status, 200)
+  assert.equal((await signed('/api/agent/manifest', { method: 'GET', legacy: true })).status, 401)
+  const manifestResponse = await signed('/api/agent/manifest', { method: 'GET' })
+  assert.equal(manifestResponse.status, 200)
+  const manifest = await manifestResponse.json()
+  assert.equal(manifest.version, '0.1.22')
+  assert.equal(manifest.url, '/downloads/agent/themis-agent.exe')
+  assert.ok(manifest.signature)
+  const updateKey = await signed('/api/agent/update-key', { method: 'GET' })
+  assert.equal(updateKey.status, 200)
+  assert.match(await updateKey.text(), /PUBLIC KEY/)
+  const gatewayCA = await signed('/api/gateway/ca', { method: 'GET' })
+  assert.equal(gatewayCA.status, 200)
+  assert.equal(await gatewayCA.text(), 'synthetic-gateway-ca')
+  assert.equal((await signed('/downloads/agent/themis-agent.exe', { method: 'GET', legacy: true })).status, 401)
+  const download = await signed('/downloads/agent/themis-agent.exe', { method: 'GET' })
+  assert.equal(download.status, 200)
+  assert.deepEqual(Buffer.from(await download.arrayBuffer()), binary)
+  const bearerAdmin = { Authorization: 'Bearer integration-test' }
+  assert.equal((await fetch(`${base}/api/agent/manifest`, { headers: bearerAdmin })).status, 401)
+  assert.equal((await fetch(`${base}/downloads/agent/themis-agent.exe`, { headers: bearerAdmin })).status, 401)
+  const basicAdmin = { Authorization: `Basic ${Buffer.from('themis:integration-test').toString('base64')}` }
+  assert.equal((await fetch(`${base}/api/agent/manifest`, { headers: basicAdmin })).status, 200)
+  assert.equal((await fetch(`${base}/downloads/agent/themis-agent.exe`, { headers: basicAdmin })).status, 200)
   assert.equal((await signed('/api/events', { value: event('evt-sic-1') })).status, 202)
   const batch = await signed('/api/events/batch', { value: { events: [event('evt-sic-2'), event('evt-sic-3')] } })
   assert.equal(batch.status, 202)
@@ -81,4 +109,6 @@ test('SIC API protects enrollment, policy, heartbeat, single events, and batches
 
   assert.equal((await fetch(`${base}/api/endpoints/WIN11-SIC/revoke`, { method: 'POST', headers: admin })).status, 200)
   assert.equal((await signed('/api/endpoints/heartbeat', { value: heartbeat })).status, 401)
+  assert.equal((await signed('/api/agent/manifest', { method: 'GET' })).status, 401)
+  assert.equal((await signed('/downloads/agent/themis-agent.exe', { method: 'GET' })).status, 401)
 })

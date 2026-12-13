@@ -479,17 +479,29 @@ function authorized(req) {
 
 function endpointRoute(req, pathname) {
   if (req.method === 'POST' && ['/api/endpoints/enroll', '/api/endpoints/heartbeat', '/api/events', '/api/events/batch'].includes(pathname)) return true
-  return req.method === 'GET' && pathname === '/api/policies/signed'
+  if (['GET', 'HEAD'].includes(req.method) && pathname === '/downloads/agent/themis-agent.exe') return true
+  return req.method === 'GET' && ['/api/policies/signed', '/api/agent/manifest', '/api/agent/update-key', '/api/gateway/ca'].includes(pathname)
 }
 
-function endpointAuthorization(req, store, url, endpointID = '') {
+function endpointAuthorization(req, store, url, endpointID = '', { adminBasic = false } = {}) {
   if (!requireSIC && authorized(req)) return { ok: true, mode: 'legacy' }
+  if (adminBasic && String(req.headers.authorization || '').startsWith('Basic ') && authorized(req)) return { ok: true, mode: 'admin' }
   const result = authenticateSIC(store, {
     headers: req.headers, method: req.method, target: `${url.pathname}${url.search}`, body: req.themisRawBody || Buffer.alloc(0),
   })
   if (!result.ok) return result
   if (endpointID && result.endpoint_id !== endpointID) return { ok: false, reason: 'SIC endpoint identity does not match payload' }
   return { ...result, mode: 'sic' }
+}
+
+async function sharedEndpointAuthorized(req, res, store, url) {
+  const authentication = endpointAuthorization(req, store, url, '', { adminBasic: true })
+  if (!authentication.ok) {
+    json(res, 401, { error: 'endpoint authentication failed' })
+    return false
+  }
+  if (authentication.mode === 'sic') await persist(store)
+  return true
 }
 
 async function body(req) {
@@ -570,16 +582,26 @@ const requestHandler = async (req, res) => {
     }
     if (!url.pathname.startsWith('/api/')) {
       if (req.method !== 'GET' && req.method !== 'HEAD') { json(res, 405, { error: 'method not allowed' }); return }
-      if (url.pathname.startsWith('/downloads/')) await serveDownload(res, url.pathname)
+      if (url.pathname === '/downloads/agent/themis-agent.exe') {
+        const store = await load()
+        if (!await sharedEndpointAuthorized(req, res, store, url)) return
+        await serveDownload(res, url.pathname)
+      } else if (url.pathname.startsWith('/downloads/')) await serveDownload(res, url.pathname)
       else await serveStatic(res, url.pathname)
       return
     }
+    const store = await load()
     if (req.method === 'GET' && url.pathname === '/api/agent/update-key') {
+      if (!await sharedEndpointAuthorized(req, res, store, url)) return
       res.writeHead(200, { 'Content-Type': 'application/x-pem-file' })
       res.end(updateKeys.publicKeyPem); return
     }
-    if (req.method === 'GET' && url.pathname === '/api/agent/manifest') { json(res, 200, agentUpdateManifest()); return }
+    if (req.method === 'GET' && url.pathname === '/api/agent/manifest') {
+      if (!await sharedEndpointAuthorized(req, res, store, url)) return
+      json(res, 200, agentUpdateManifest()); return
+    }
     if (req.method === 'GET' && url.pathname === '/api/gateway/ca') {
+      if (!await sharedEndpointAuthorized(req, res, store, url)) return
       const caFile = process.env.THEMIS_GATEWAY_CA_FILE || path.join(downloadDir, 'Themis-Gateway-CA.pem')
       try {
         const certificate = await readFile(caFile)
@@ -588,7 +610,6 @@ const requestHandler = async (req, res) => {
       } catch { json(res, 503, { error: 'gateway CA is not ready; start the central gateway first' }) }
       return
     }
-    const store = await load()
     if (req.method === 'POST' && url.pathname === '/api/endpoints/activations') {
       try {
         const activation = issueActivation(store, await body(req))

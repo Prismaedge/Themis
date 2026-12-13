@@ -6,6 +6,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$managementAdminHeaders = @{}
+if ($ManagementToken) {
+    $managementAdminHeaders.Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("themis:$ManagementToken"))
+}
 
 function Resolve-ThemisBrowserPolicy {
     param(
@@ -83,7 +87,7 @@ function Receive-ThemisBrowserPackage {
 if ($MyInvocation.InvocationName -eq '.') { return }
 if (-not $ManagementUrl -or -not $ManagementToken) { throw 'Management URL and access token are required for managed browser installation.' }
 $metadataUri = ([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority) + '/api/browser-sensor/metadata'
-$metadata = Invoke-RestMethod -Uri $metadataUri -Headers @{ Authorization = "Bearer $ManagementToken" } -Method Get
+$metadata = Invoke-RestMethod -Uri $metadataUri -Headers $managementAdminHeaders -Method Get
 $policy = Resolve-ThemisBrowserPolicy -Metadata $metadata -ManagementBase $ManagementUrl
 $localRoot = Join-Path $env:LOCALAPPDATA 'Themis'
 New-Item -ItemType Directory -Path $localRoot -Force | Out-Null
@@ -120,7 +124,7 @@ try {
     }
     $archive.Dispose()
     $zipStream.Dispose()
-    $publicKey = Invoke-RestMethod -Uri (([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority) + '/browser-sensor/public-key') -Headers @{ Authorization = "Bearer $ManagementToken" } -Method Get
+    $publicKey = Invoke-RestMethod -Uri (([Uri]$ManagementUrl).GetLeftPart([System.UriPartial]::Authority) + '/browser-sensor/public-key') -Headers $managementAdminHeaders -Method Get
     $manifestPath = Join-Path $sensorDir 'manifest.json'
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     $manifest | Add-Member -MemberType NoteProperty -Name 'key' -Value $publicKey.public_key -Force

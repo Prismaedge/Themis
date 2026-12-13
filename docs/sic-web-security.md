@@ -8,11 +8,15 @@ Themis uses a SIC-inspired trust model for endpoint-to-Management communication.
 | --- | --- | --- | --- |
 | Endpoint enrollment | One-time activation token | HTTPS CA / public CA | Ed25519 public key pinned at enrollment |
 | Signed policy download | Per-endpoint Ed25519 request signature | HTTPS CA / public CA | Existing signed policy, profile, browser, and channel-policy manifests |
+| Agent update manifest/key and gateway CA | Per-endpoint Ed25519 request signature, or administrator Basic auth | HTTPS CA / public CA | Signed update manifest, SHA-256 binary digest, and pinned update public key |
+| Agent binary download | Per-endpoint Ed25519 request signature, or administrator Basic auth | HTTPS CA / public CA | Exact `/downloads/agent/themis-agent.exe` path only; manifest signature and SHA-256 verification |
 | Heartbeat | Per-endpoint Ed25519 request signature | HTTPS CA / public CA | Endpoint ID, policy status, compliance, timestamp, nonce, and body digest |
 | Event/log upload | Per-endpoint Ed25519 request signature | HTTPS CA / public CA | Endpoint ID binding, event deduplication, timestamp, nonce, and body digest |
 | Event batch upload | Same as event upload | HTTPS CA / public CA | One endpoint per batch; 1–1000 events and existing request-size limit |
 
 Every SIC request signs `THEMIS-SIC-v1`, method, exact request target, Unix timestamp, random nonce, and SHA-256 body digest. Management allows five minutes of clock skew and retains used nonces for ten minutes. Endpoint keys can be rotated with a new one-time activation token or revoked without deleting historical evidence.
+
+Mandatory SIC rejects bearer-only endpoint requests on policy, heartbeat, evidence, update, and agent-binary routes. Administrator Basic authentication remains available for update/download administration. Other download paths retain their existing administrator authorization. The Windows installer uses Basic authentication for administrative CA/key/metadata downloads; enrolled agents use SIC for routine signed updates.
 
 HTTPS requires TLS 1.2 or newer. Enrolled endpoints reject non-loopback plain-HTTP Management URLs, and initial enrollment also requires HTTPS off-loopback. Optional mutual TLS can be enabled independently of Ed25519 request signing. The legacy shared Management bearer token remains accepted during migration unless `THEMIS_REQUIRE_SIC=1`.
 

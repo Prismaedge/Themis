@@ -152,3 +152,47 @@ func TestEnrolledEndpointRejectsNonLoopbackPlainHTTP(t *testing.T) {
 		t.Fatalf("plain HTTP was accepted for enrolled endpoint: %v", err)
 	}
 }
+
+func TestSignedAgentUpdateManifestAndBinaryDownload(t *testing.T) {
+	writeTestSICIdentity(t)
+	t.Setenv("THEMIS_MANAGEMENT_TOKEN", "")
+	t.Setenv("ProgramData", t.TempDir())
+	binary := []byte("synthetic-signed-agent-update")
+	digest := sha256.Sum256(binary)
+	var paths []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		if r.Header.Get("X-Themis-Signature") == "" || r.Header.Get("Authorization") != "" {
+			t.Errorf("update request did not use signed-only authentication: %+v", r.Header)
+		}
+		switch r.URL.Path {
+		case "/api/agent/manifest":
+			_ = json.NewEncoder(w).Encode(map[string]string{
+				"version": "0.1.22", "url": "/downloads/agent/themis-agent.exe", "sha256": hex.EncodeToString(digest[:]),
+			})
+		case "/downloads/agent/themis-agent.exe":
+			_, _ = w.Write(binary)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+	manifest, err := fetchUpdateManifest(context.Background(), server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	staged, err := downloadUpdateBinary(context.Background(), server.URL, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(staged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(data, binary) {
+		t.Fatal("staged update binary mismatch")
+	}
+	if len(paths) != 2 || paths[0] != "/api/agent/manifest" || paths[1] != "/downloads/agent/themis-agent.exe" {
+		t.Fatalf("update paths=%v", paths)
+	}
+}
