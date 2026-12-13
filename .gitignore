@@ -14,6 +14,8 @@ management/data/
 deploy/.env
 deploy/downloads/*
 !deploy/downloads/.gitkeep
+# TLS private keys; public CSRs and certificates may be reviewed separately.
+deploy/tls/*.key
 installer/output/
 .env
 .env.*
