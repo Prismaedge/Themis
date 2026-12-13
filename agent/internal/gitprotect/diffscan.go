@@ -290,6 +290,7 @@ type CompiledDLPPattern struct {
 	// cardPrefixRetry gives the canonical card rule the scanner's accepted-span
 	// policy, so scan-diff and runtime scanning agree on card endpoints.
 	cardPrefixRetry bool
+	ibanPrefixRetry bool
 	wifOverlapRetry bool
 }
 
@@ -337,6 +338,7 @@ func CompileDLPPatterns(patterns []config.DLPPattern) []CompiledDLPPattern {
 		if p.Validator != "" {
 			cp.validate = scanner.DLPValidators[p.Validator]
 			cp.cardPrefixRetry = scanner.RetriesCardPrefixes(p)
+			cp.ibanPrefixRetry = scanner.RetriesIBANPrefixes(p)
 			cp.wifOverlapRetry = scanner.RetriesWIFOverlaps(p)
 		}
 		compiled = append(compiled, cp)
@@ -362,7 +364,7 @@ func (cp *CompiledDLPPattern) classMatches(matches []redact.Match) []redact.Matc
 }
 
 func (cp *CompiledDLPPattern) regexMatches(text string) bool {
-	return scanner.ContextualPatternMatches(text, cp.Re, cp.validate, cp.cardPrefixRetry, cp.wifOverlapRetry, cp.keywords)
+	return scanner.ContextualPatternMatches(text, cp.Re, cp.validate, cp.cardPrefixRetry, cp.wifOverlapRetry, cp.keywords, cp.ibanPrefixRetry)
 }
 
 var (

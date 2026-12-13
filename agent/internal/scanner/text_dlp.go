@@ -1307,7 +1307,7 @@ func (s *Scanner) scanTextForDLPDetectorsInner(ctx context.Context, text string,
 	if !decodes.stopRequested() && len(segmentViews) > 1 {
 		compacted, offsets := decodes.compactWhitespace(cleaned)
 		decodes.registerKeywordTransform(cleaned, compacted, "projection")
-		matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsInWhitespaceView(compacted, cleaned, offsets, decodes))...)
+		matches = append(matches, opts.patterns.selectMatches(s.matchDLPPatternsInWhitespaceView(compacted, cleaned, offsets, decodes, matches))...)
 	}
 
 	// Hostname exfiltration: extract URL hostnames from the text and run the
@@ -1522,7 +1522,7 @@ func (s *Scanner) matchDLPPatternsLoweredWithDecodes(text, encoding, proseSource
 // its spans for every pattern. The built-in Credential in URL grammar alone
 // rejects a match that compaction manufactured from a spaced line-start
 // assignment; this is intentionally not an operator-configurable behavior.
-func (s *Scanner) matchDLPPatternsInWhitespaceView(text, proseSource string, offsets []int, decodes *decodingMemo) []TextDLPMatch {
+func (s *Scanner) matchDLPPatternsInWhitespaceView(text, proseSource string, offsets []int, decodes *decodingMemo, prior []TextDLPMatch) []TextDLPMatch {
 	// text is already compacted from normalize.ForDLP(proseSource). Do not
 	// transform it again: offsets index this exact emitted view.
 	var matches []TextDLPMatch
@@ -1533,6 +1533,9 @@ func (s *Scanner) matchDLPPatternsInWhitespaceView(text, proseSource string, off
 		p := s.dlpPatterns[idx]
 		if start, end, ok := p.matchSpanInJoinedView(text, proseSource, offsets); ok {
 			if p.credentialURLWhitespaceGrammar && !credentialURLWhitespaceMatchAllowed(text, proseSource, offsets, start, end) {
+				continue
+			}
+			if formattedPIIWhitespaceDuplicate(p.name, start, end, offsets, prior) {
 				continue
 			}
 			matches = append(matches, TextDLPMatch{
@@ -1557,6 +1560,28 @@ func (s *Scanner) matchDLPPatternsInWhitespaceView(text, proseSource string, off
 		}
 	}
 	return matches
+}
+
+// formattedPIIWhitespaceDuplicate suppresses only a whitespace-view copy of a
+// direct IBAN/HKID finding for the same source span. Different identifiers, and
+// candidates without exact offset provenance, remain independent findings.
+func formattedPIIWhitespaceDuplicate(name string, start, end int, offsets []int, prior []TextDLPMatch) bool {
+	if name != "IBAN" && name != "Hong Kong Identity Card" {
+		return false
+	}
+	if start < 0 || end <= start || end > len(offsets) {
+		return false
+	}
+	sourceStart, sourceEnd := offsets[start], offsets[end-1]+1
+	for _, match := range prior {
+		if match.PatternName != name || match.Encoded != "" || match.span.ViewLabel != ViewDLPNormalized {
+			continue
+		}
+		if match.span.ByteStart == sourceStart && match.span.ByteEnd == sourceEnd {
+			return true
+		}
+	}
+	return false
 }
 
 func credentialURLWhitespaceMatchAllowed(compacted, source string, offsets []int, start, end int) bool {

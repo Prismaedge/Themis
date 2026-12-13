@@ -491,6 +491,10 @@ type compiledPattern struct {
 	// cardPrefixRetry marks the canonical card rule with its luhn validator.
 	// Its failed greedy hits retry shorter candidates (jsonnumber.AcceptedCardEnd).
 	cardPrefixRetry bool
+	// ibanPrefixRetry is restricted to the canonical Mod-97 rule. Formatted
+	// candidates may be followed by prose that the greedy regex consumes; retry
+	// only at their own space/hyphen separators and retain the accepted span.
+	ibanPrefixRetry bool
 	// wifOverlapRetry is restricted to the canonical, fixed-width WIF grammar.
 	wifOverlapRetry bool
 	// validateAt judges a candidate in the view it was found in, with the view
@@ -552,18 +556,23 @@ func (p *compiledPattern) accepts(view string, start, end int) bool {
 	return p.keywords.Matches(view, start, end)
 }
 
-// acceptedSpan returns the finding span of one regex hit. For every pattern
-// but the canonical card rule that is the hit itself, when accepts takes it.
-// The card rule may instead accept a shorter candidate with the same start,
-// so the returned span, not the hit, is the evidence to report.
+// acceptedSpan returns the finding span of one regex hit. Ordinary rules retain
+// the hit itself. Canonical card and IBAN rules may accept a shorter candidate
+// with the same start, so the returned span is the evidence to report.
 func (p *compiledPattern) acceptedSpan(view string, start, end int) (int, int, bool) {
-	if !p.cardPrefixRetry {
-		return start, end, p.accepts(view, start, end)
+	if p.cardPrefixRetry {
+		accepted, ok := jsonnumber.AcceptedCardEnd(view[start:end], func(candidateEnd int) bool {
+			return p.accepts(view, start, start+candidateEnd)
+		})
+		return start, start + accepted, ok
 	}
-	accepted, ok := jsonnumber.AcceptedCardEnd(view[start:end], func(candidateEnd int) bool {
-		return p.accepts(view, start, start+candidateEnd)
-	})
-	return start, start + accepted, ok
+	if p.ibanPrefixRetry {
+		accepted, ok := AcceptedIBANEnd(view[start:end], func(candidateEnd int) bool {
+			return p.accepts(view, start, start+candidateEnd)
+		})
+		return start, start + accepted, ok
+	}
+	return start, end, p.accepts(view, start, end)
 }
 
 // New creates a Scanner from config. Config should be validated first via
@@ -772,6 +781,14 @@ func newWithOptionsAndWindowBudget(cfg *config.Config, opts Options, windowBudge
 			cp.validate = fn
 			cp.genericCard = p.Validator == config.ValidatorLuhn
 			cp.cardPrefixRetry = RetriesCardPrefixes(p)
+			cp.ibanPrefixRetry = RetriesIBANPrefixes(p)
+			if cp.ibanPrefixRetry && cp.shapeGate != nil {
+				// Every canonical IBAN starts with two letters and two digits in
+				// one word of at most 34 alphanumerics, even when later groups
+				// use display separators. Keep that necessary condition in the
+				// speed gate so receipts and long hashes skip the broader regex.
+				cp.shapeGate.leadingWordMin, cp.shapeGate.leadingWordMax = 4, 34
+			}
 			cp.wifOverlapRetry = RetriesWIFOverlaps(p)
 		}
 		if cp.validate == nil {

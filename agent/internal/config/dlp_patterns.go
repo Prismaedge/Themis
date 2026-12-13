@@ -26,6 +26,10 @@ const (
 	// BitcoinWIFRegex follows the mainnet Base58Check lengths documented at
 	// https://en.bitcoin.it/wiki/Wallet_import_format (51 or 52 characters).
 	BitcoinWIFRegex = `(?:5[1-9A-HJ-NP-Za-km-z]{50}|[KL][1-9A-HJ-NP-Za-km-z]{51})`
+	// IBANRegex admits contiguous identifiers and display forms with spaces or
+	// hyphens. The canonical scanner rule retries separator-delimited prefixes
+	// after a greedy hit so trailing prose cannot hide a valid IBAN.
+	IBANRegex = `\b[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]){11,30}\b`
 )
 
 // Compiled credential-audience carriers. A zero mask means every scanned
@@ -570,7 +574,7 @@ var defaultDLPPatternSet = []DLPPattern{
 	// of random IBAN-format matches. ABA is not in defaults due to high FP
 	// rate; users can add it via config with validator: "aba".
 	{Name: "Credit Card Number", Regex: jsonnumber.ShippedCardPattern, Severity: SeverityMedium, Validator: ValidatorLuhn},
-	{Name: "IBAN", Regex: `\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b`, Severity: SeverityMedium, Validator: ValidatorMod97},
+	{Name: "IBAN", Regex: IBANRegex, Severity: SeverityMedium, Validator: ValidatorMod97},
 }
 
 // DefaultDLPPatterns returns a copy of the canonical shipped DLP pattern list.

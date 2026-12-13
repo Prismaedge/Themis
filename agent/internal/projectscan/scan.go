@@ -300,6 +300,7 @@ type compiledDLP struct {
 	// cardPrefixRetry gives the canonical card rule the scanner's accepted-span
 	// policy, so project scans and runtime scanning agree on card endpoints.
 	cardPrefixRetry bool
+	ibanPrefixRetry bool
 	wifOverlapRetry bool
 }
 
@@ -337,6 +338,7 @@ func compileDLPPatternsFrom(patternDefs []config.DLPPattern) ([]compiledDLP, err
 			}
 			cp.validate = fn
 			cp.cardPrefixRetry = scanner.RetriesCardPrefixes(p)
+			cp.ibanPrefixRetry = scanner.RetriesIBANPrefixes(p)
 			cp.wifOverlapRetry = scanner.RetriesWIFOverlaps(p)
 		}
 		patterns = append(patterns, cp)
@@ -345,7 +347,7 @@ func compileDLPPatternsFrom(patternDefs []config.DLPPattern) ([]compiledDLP, err
 }
 
 func (p compiledDLP) matches(text string) bool {
-	return scanner.ContextualPatternMatches(text, p.re, p.validate, p.cardPrefixRetry, p.wifOverlapRetry, p.keywords)
+	return scanner.ContextualPatternMatches(text, p.re, p.validate, p.cardPrefixRetry, p.wifOverlapRetry, p.keywords, p.ibanPrefixRetry)
 }
 
 // scanFiles walks the directory and scans config/env files for secrets.

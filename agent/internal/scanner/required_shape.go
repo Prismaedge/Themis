@@ -81,6 +81,10 @@ type regexShapeGate struct {
 	wholeWord bool
 	maxLen    int // -1 is unbounded; used only with wholeWord
 	positions []asciiByteSet
+	// leadingWordMin/Max optionally constrain the word beginning at a candidate
+	// start. This preserves a cheap necessary prefix check for grammars whose
+	// later display separators make the whole match non-word-shaped.
+	leadingWordMin, leadingWordMax int
 }
 
 // analyzeRegexShape returns nil when the grammar cannot be gated.
@@ -463,6 +467,19 @@ func (g *regexShapeGate) hasLeadingStart(run string) bool {
 			}
 		}
 		if fits {
+			if g.leadingWordMax > 0 {
+				if start > 0 && asciiWordBytes.has(run[start-1]) {
+					continue
+				}
+				wordEnd := start
+				for wordEnd < len(run) && asciiWordBytes.has(run[wordEnd]) {
+					wordEnd++
+				}
+				wordLen := wordEnd - start
+				if wordLen < g.leadingWordMin || wordLen > g.leadingWordMax {
+					continue
+				}
+			}
 			return true
 		}
 	}

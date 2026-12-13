@@ -330,3 +330,52 @@ func TestCompiledPatternMatches(t *testing.T) {
 func mustCompileForTest(pattern string) *regexp.Regexp {
 	return regexp.MustCompile(pattern)
 }
+
+func TestAcceptedIBANEnd(t *testing.T) {
+	const formatted = "GB29 NWBK 6016 1331 9268 19"
+	tests := []struct {
+		name    string
+		hit     string
+		wantEnd int
+		wantOK  bool
+	}{
+		{name: "complete candidate", hit: formatted, wantEnd: len(formatted), wantOK: true},
+		{name: "trailing prose", hit: formatted + " immediately", wantEnd: len(formatted), wantOK: true},
+		{name: "short trailing word", hit: formatted + " now", wantEnd: len(formatted), wantOK: true},
+		{name: "bad checksum", hit: "GB00 NWBK 6016 1331 9268 19 immediately", wantOK: false},
+		{name: "glued suffix is not trimmed", hit: "GB29NWBK60161331926819extra", wantOK: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			end, ok := AcceptedIBANEnd(test.hit, func(end int) bool { return validateMod97(test.hit[:end]) })
+			if ok != test.wantOK || end != test.wantEnd {
+				t.Fatalf("AcceptedIBANEnd() = (%d, %t), want (%d, %t)", end, ok, test.wantEnd, test.wantOK)
+			}
+		})
+	}
+}
+
+func TestIBANPrefixRetryScopedToShippedRule(t *testing.T) {
+	shipped := config.DLPPattern{Name: "IBAN", Regex: config.IBANRegex, Validator: config.ValidatorMod97}
+	if !RetriesIBANPrefixes(shipped) {
+		t.Fatal("canonical IBAN rule did not enable prefix retry")
+	}
+	for _, pattern := range []config.DLPPattern{
+		{Name: "Operator IBAN", Regex: config.IBANRegex, Validator: config.ValidatorMod97},
+		{Name: "IBAN", Regex: `\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b`, Validator: config.ValidatorMod97},
+		{Name: "IBAN", Regex: config.IBANRegex, Validator: config.ValidatorLuhn},
+	} {
+		if RetriesIBANPrefixes(pattern) {
+			t.Fatalf("non-canonical rule gained IBAN prefix retry: %+v", pattern)
+		}
+	}
+
+	const text = "Wire to GB29 NWBK 6016 1331 9268 19 immediately"
+	re := regexp.MustCompile(`(?i)` + config.IBANRegex)
+	if !ContextualPatternMatches(text, re, validateMod97, false, false, nil, true) {
+		t.Fatal("offline canonical IBAN scan did not use accepted-prefix policy")
+	}
+	if ContextualPatternMatches(text, re, validateMod97, false, false, nil, false) {
+		t.Fatal("offline whole-match scan unexpectedly gained prefix retry")
+	}
+}

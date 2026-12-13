@@ -187,6 +187,47 @@ func RetriesCardPrefixes(p config.DLPPattern) bool {
 	return p.Name == "Credit Card Number" && p.Validator == config.ValidatorLuhn && jsonnumber.IsShippedCardPattern(p.Regex)
 }
 
+// RetriesIBANPrefixes reports whether p is the canonical formatted IBAN rule.
+// A separately named operator rule keeps whole-match semantics even when it
+// reuses the shipped regex and Mod-97 validator.
+func RetriesIBANPrefixes(p config.DLPPattern) bool {
+	return p.Name == "IBAN" && p.Validator == config.ValidatorMod97 && p.Regex == config.IBANRegex
+}
+
+// AcceptedIBANEnd returns the validated end of an IBAN in one greedy regex hit.
+// The complete hit is tried first. On failure, only space/hyphen boundaries
+// already inside the hit are retried, longest first; a retry therefore never
+// cuts an adjacent alphanumeric run or moves the candidate start. The 15-character
+// floor matches the canonical rule and ISO 13616 minimum.
+func AcceptedIBANEnd(hit string, accept func(end int) bool) (int, bool) {
+	if accept(len(hit)) {
+		return len(hit), true
+	}
+	alphanumerics := 0
+	for i := range len(hit) {
+		if isASCIILetter(hit[i]) || isASCIIDigit(hit[i]) {
+			alphanumerics++
+		}
+	}
+	for end := len(hit) - 1; end > 0; end-- {
+		c := hit[end]
+		if isASCIILetter(c) || isASCIIDigit(c) {
+			alphanumerics--
+			continue
+		}
+		if c != ' ' && c != '-' {
+			return 0, false
+		}
+		if alphanumerics < 15 {
+			break
+		}
+		if accept(end) {
+			return end, true
+		}
+	}
+	return 0, false
+}
+
 // AcceptsMatch applies the scanner's accepted-span policy to one regex hit for
 // consumers that keep their own pattern loop, such as scan-diff and the
 // project scan, so they agree with runtime scanning on card endpoints.
@@ -435,17 +476,18 @@ func RetriesWIFOverlaps(p config.DLPPattern) bool {
 
 // ValidatedPatternMatches shares checksum candidate enumeration with local
 // diff and project scanners. Failed WIF hits cannot consume a valid neighbor.
-func ValidatedPatternMatches(text string, re *regexp.Regexp, validate func(string) bool, cardPrefixRetry, wifOverlapRetry bool) bool {
-	return ContextualPatternMatches(text, re, validate, cardPrefixRetry, wifOverlapRetry, nil)
+func ValidatedPatternMatches(text string, re *regexp.Regexp, validate func(string) bool, cardPrefixRetry, wifOverlapRetry bool, ibanPrefixRetry ...bool) bool {
+	return ContextualPatternMatches(text, re, validate, cardPrefixRetry, wifOverlapRetry, nil, ibanPrefixRetry...)
 }
 
 // ContextualPatternMatches shares candidate continuation and keyword windows
 // with offline consumers that supply their own logical text units.
-func ContextualPatternMatches(text string, re *regexp.Regexp, validate func(string) bool, cardPrefixRetry, wifOverlapRetry bool, keywords *config.DLPKeywordMatcher) bool {
+func ContextualPatternMatches(text string, re *regexp.Regexp, validate func(string) bool, cardPrefixRetry, wifOverlapRetry bool, keywords *config.DLPKeywordMatcher, ibanPrefixRetry ...bool) bool {
 	if re == nil {
 		return false
 	}
-	p := compiledPattern{re: re, validate: validate, cardPrefixRetry: cardPrefixRetry, wifOverlapRetry: wifOverlapRetry, keywords: keywords}
+	retryIBAN := len(ibanPrefixRetry) > 0 && ibanPrefixRetry[0]
+	p := compiledPattern{re: re, validate: validate, cardPrefixRetry: cardPrefixRetry, ibanPrefixRetry: retryIBAN, wifOverlapRetry: wifOverlapRetry, keywords: keywords}
 	if keywords != nil {
 		_, _, matched := p.matchSpanWithDecodes(normalize.ForDLP(text), text, nil)
 		return matched

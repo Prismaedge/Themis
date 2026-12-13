@@ -12,22 +12,28 @@ import (
 
 // Pattern is the candidate expression used by local DLP scanners. Valid performs
 // the decisive modulo-11 check after this deliberately broad candidate match.
-const Pattern = `(?i:\b[A-Z]{1,2}[0-9]{6}(?:[0-9A]\b|\([0-9A]\)))`
+// A space or hyphen between the serial halves requires the parenthesized check
+// digit; otherwise adjacent hexadecimal identifiers could become HKID candidates.
+const Pattern = `(?i:\b[A-Z]{1,2}[0-9]{3}(?:[0-9]{3}(?:[0-9A]\b|\([0-9A]\))|[ -][0-9]{3}\([0-9A]\)))`
 
-var candidate = regexp.MustCompile(`(?i)^([A-Z]{1,2})([0-9]{6})(?:([0-9A])|\(([0-9A])\))$`)
+var candidate = regexp.MustCompile(`(?i)^([A-Z]{1,2})([0-9]{3})(?:([0-9]{3})(?:([0-9A])|\(([0-9A])\))|[ -]([0-9]{3})\(([0-9A])\))$`)
 
 // Valid reports whether value has one or two prefix letters, six serial digits,
 // and the correct numeric or A check digit. Parentheses around the check digit
-// are optional, but unmatched parentheses and surrounding whitespace are not.
+// are optional for contiguous serials and required with a serial separator.
+// Unmatched parentheses and surrounding whitespace are not accepted.
 func Valid(value string) bool {
 	match := candidate.FindStringSubmatch(strings.ToUpper(value))
 	if match == nil {
 		return false
 	}
-	prefix, serial := match[1], match[2]
-	check := match[3]
-	if check == "" {
+	prefix, serial, check := match[1], match[2]+match[6], match[7]
+	if match[3] != "" {
+		serial = match[2] + match[3]
 		check = match[4]
+		if check == "" {
+			check = match[5]
+		}
 	}
 
 	letterValue := func(value byte) int { return int(value-'A') + 10 }

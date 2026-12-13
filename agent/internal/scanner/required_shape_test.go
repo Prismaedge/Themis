@@ -355,6 +355,37 @@ func TestRegexShapeGateSkipsReceiptPatterns(t *testing.T) {
 	}
 }
 
+func TestIBANShapeGateFormattedCoverage(t *testing.T) {
+	s := MustNew(testConfig())
+	defer s.Close()
+	for _, p := range s.dlpPatterns {
+		if p.name != "IBAN" {
+			continue
+		}
+		for _, text := range []string{
+			"GB29NWBK60161331926819",
+			"GB29 NWBK 6016 1331 9268 19",
+			"GB29-NWBK-6016-1331-9268-19",
+			"GB29 NWBK 6016 1331 9268 19 immediately",
+		} {
+			if !p.shapeGate.admits(text) {
+				t.Errorf("IBAN gate rejected valid formatted candidate %q", text)
+			}
+		}
+		for _, text := range []string{
+			benchReceipt,
+			strings.Repeat("0123abcd", 64),
+			"xGB29NWBK60161331926819",
+		} {
+			if p.shapeGate.admits(text) {
+				t.Errorf("IBAN gate admitted non-candidate %q", text)
+			}
+		}
+		return
+	}
+	t.Fatal("IBAN pattern not found")
+}
+
 func FuzzRegexShapeGate(f *testing.F) {
 	f.Add(benchReceipt)
 	f.Add("SK0123456789abcde" + "f0123456789abcdef") // split so secret scanners skip the fake value

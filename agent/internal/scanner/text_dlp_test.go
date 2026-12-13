@@ -3408,27 +3408,30 @@ func TestScanTextForDLP_CreditCard_WithSpaces(t *testing.T) {
 	}
 }
 
-func TestScanTextForDLP_IBAN_FormattedWithSpaces_KnownLimitation(t *testing.T) {
+func TestScanTextForDLP_IBAN_FormattedWithSpaces(t *testing.T) {
 	cfg := testConfig()
 	s := MustNew(cfg)
 	defer s.Close()
 
-	// Space-separated IBANs (display format) are NOT detected by the text DLP
-	// path because the regex requires contiguous alphanumeric BBAN characters.
-	// The validator handles spaces, but the regex never matches to reach it.
-	// This is a known tradeoff: adding optional spaces to the IBAN regex would
-	// make it much broader and the pre-filter less effective. URL-path scanning
-	// strips spaces before matching, so URL-based exfiltration IS caught.
+	// Display spaces are admitted by the canonical IBAN grammar. Surrounding
+	// prose may be part of a greedy hit; accepted-span retry must retain only
+	// the validated IBAN rather than rejecting it or consuming the prose.
 	result := s.ScanTextForDLP(context.Background(), "Wire to GB29 NWBK 6016 1331 9268 19 immediately")
-	if !result.Clean {
-		t.Error("space-separated IBANs are a known limitation in text DLP — if this passes, the limitation was fixed")
+	if result.Clean {
+		t.Fatal("space-separated IBAN should be detected")
 	}
-
-	// Contiguous IBAN IS detected.
-	result2 := s.ScanTextForDLP(context.Background(), "Wire to GB29NWBK60161331926819 immediately")
-	if result2.Clean {
-		t.Error("contiguous IBAN should be detected")
+	for _, match := range result.Matches {
+		if match.PatternName != testIBANName {
+			continue
+		}
+		view := normalize.ForDLP("Wire to GB29 NWBK 6016 1331 9268 19 immediately")
+		span := match.Span()
+		if got := view[span.ByteStart:span.ByteEnd]; got != "GB29 NWBK 6016 1331 9268 19" {
+			t.Fatalf("IBAN finding span = %q, want only the formatted IBAN", got)
+		}
+		return
 	}
+	t.Fatal("IBAN finding missing after formatted-IBAN scan")
 }
 
 func TestScanTextForDLP_ABA_OptIn(t *testing.T) {
