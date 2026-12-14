@@ -16,6 +16,7 @@ deploy/downloads/*
 !deploy/downloads/.gitkeep
 # TLS private keys; public CSRs and certificates may be reviewed separately.
 deploy/tls/*.key
+internal-pki/private/*.key
 installer/output/
 .env
 .env.*

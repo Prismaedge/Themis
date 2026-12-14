@@ -66,6 +66,25 @@ if ($ManagementToken) {
     $managementAdminHeaders.Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("themis:$ManagementToken"))
 }
 
+# PowerShell HTTPS downloads use Windows trust rather than the Go agent's CA
+# pinning. Provision the supplied internal SIC root before the first request.
+if ($ManagementUrl -and ([Uri]$ManagementUrl).Scheme -eq 'https' -and $env:THEMIS_MANAGEMENT_CA_FILE) {
+    $managementCAPath = (Resolve-Path -LiteralPath $env:THEMIS_MANAGEMENT_CA_FILE -ErrorAction Stop).Path
+    $caPem = Get-Content -LiteralPath $managementCAPath -Raw
+    if ($caPem -match 'PRIVATE KEY') { throw 'The Management CA bundle must contain public certificates only.' }
+    $managementCA = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($managementCAPath)
+    $basicConstraints = @($managementCA.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.19' })
+    if (-not $basicConstraints.Count -or -not $basicConstraints[0].CertificateAuthority) {
+        throw 'The Management CA file is not a CA certificate.'
+    }
+    $trustedRoot = "Cert:\LocalMachine\Root\$($managementCA.Thumbprint)"
+    if (-not (Test-Path -LiteralPath $trustedRoot)) {
+        Import-Certificate -FilePath $managementCAPath -CertStoreLocation 'Cert:\LocalMachine\Root' | Out-Null
+    }
+    Write-Output "Internal Management CA trusted for installation: $($managementCA.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false))"
+    $managementCA.Dispose()
+}
+
 $BinaryPath = (Resolve-Path -LiteralPath $BinaryPath).Path
 $RulesDir = (Resolve-Path -LiteralPath $RulesDir).Path
 $installRoot = Join-Path $env:ProgramData 'Themis'
