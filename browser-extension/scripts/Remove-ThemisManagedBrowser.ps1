@@ -11,14 +11,32 @@ $ErrorActionPreference = 'Stop'
 function Remove-ThemisManagedBrowserPolicy {
     param(
         [Parameter(Mandatory = $true)][ValidatePattern('^[a-p]{32}$')][string]$ExtensionId,
-        [string]$RegistryRoot = 'HKCU:\Software\Policies'
+        [string]$RegistryRoot = 'HKCU:\Software\Policies',
+        [string]$ManagementBase = ''
     )
     foreach ($browser in @('Google\Chrome', 'Microsoft\Edge')) {
         $path = Join-Path $RegistryRoot "$browser\ExtensionInstallForcelist"
         if (-not (Test-Path -LiteralPath $path)) { continue }
-        $current = (Get-ItemProperty -Path $path).ThemisBrowserSensor
-        if ([string]$current -like "$ExtensionId;*" -or [string]$current -like "$ExtensionId@*") {
-            Remove-ItemProperty -Path $path -Name 'ThemisBrowserSensor' -ErrorAction Stop
+        $entries = @((Get-ItemProperty -Path $path).PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' })
+        foreach ($entry in $entries) {
+            if ([string]$entry.Value -like "$ExtensionId;*" -or [string]$entry.Value -like "$ExtensionId@*") {
+                Remove-ItemProperty -Path $path -Name $entry.Name -ErrorAction Stop
+            }
+        }
+    }
+    foreach ($browser in @('Google\Chrome', 'Microsoft\Edge')) {
+        $allowPath = Join-Path $RegistryRoot "$browser\ExtensionInstallAllowlist"
+        if (Test-Path -LiteralPath $allowPath) {
+            $entries = @((Get-ItemProperty -Path $allowPath).PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' -and $_.Value -eq $ExtensionId })
+            foreach ($entry in $entries) { Remove-ItemProperty -Path $allowPath -Name $entry.Name -ErrorAction Stop }
+        }
+        if ($ManagementBase) {
+            $sourcePath = Join-Path $RegistryRoot "$browser\ExtensionInstallSources"
+            $source = $ManagementBase.TrimEnd('/') + '/*'
+            if (Test-Path -LiteralPath $sourcePath) {
+                $entries = @((Get-ItemProperty -Path $sourcePath).PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' -and $_.Value -eq $source })
+                foreach ($entry in $entries) { Remove-ItemProperty -Path $sourcePath -Name $entry.Name -ErrorAction Stop }
+            }
         }
     }
 }
@@ -55,7 +73,13 @@ if (-not $ExtensionId) {
     }
 }
 if ($ExtensionId) {
-    Remove-ThemisManagedBrowserPolicy -ExtensionId $ExtensionId -RegistryRoot $RegistryRoot
+    $managementBase = ''
+    $policyStatePath = Join-Path $ConfigRoot 'managed-browser-policy.json'
+    if (Test-Path -LiteralPath $policyStatePath -PathType Leaf) {
+        $policyState = Get-Content -LiteralPath $policyStatePath -Raw | ConvertFrom-Json
+        $managementBase = [string]$policyState.management_base
+    }
+    Remove-ThemisManagedBrowserPolicy -ExtensionId $ExtensionId -RegistryRoot $RegistryRoot -ManagementBase $managementBase
     Remove-ThemisNativeRegistration -ExtensionId $ExtensionId -ConfigRoot $ConfigRoot
     Write-Output 'Themis managed browser policy and matching native-host registration removed.'
 }

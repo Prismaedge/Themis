@@ -9,7 +9,8 @@ param(
     [string]$Listen = '127.0.0.1:8765',
     [string]$AgentBinary = "$env:ProgramData\Themis\themis-agent.exe",
     [string]$ConfigRoot = "$env:LOCALAPPDATA\Themis",
-    [string]$InstallRoot = "$env:LOCALAPPDATA\Themis"
+    [string]$InstallRoot = "$env:LOCALAPPDATA\Themis",
+    [string]$ManagementBase = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,7 +37,8 @@ function Copy-ThemisNativeHostBinary {
 
         Stop-Process -Id $process.ProcessId -Force -ErrorAction Stop
         Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
-        if (Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue) {
+        $remainingProcess = Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue
+        if ($remainingProcess -and -not $remainingProcess.HasExited) {
             throw "The existing Themis native host did not stop: $target"
         }
     }
@@ -59,6 +61,10 @@ try {
     $configPath = Join-Path $dataRoot 'browser-sensor.json'
     $config = [ordered]@{ listen = $Listen; api_token = $apiToken } | ConvertTo-Json
     [IO.File]::WriteAllText($configPath, $config, [Text.UTF8Encoding]::new($false))
+    if ($ManagementBase) {
+        $policyState = [ordered]@{ extension_id = $ExtensionId; management_base = $ManagementBase } | ConvertTo-Json
+        [IO.File]::WriteAllText((Join-Path $dataRoot 'managed-browser-policy.json'), $policyState, [Text.UTF8Encoding]::new($false))
+    }
 
     & icacls.exe $dataRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' "$($identity.Name):(OI)(CI)F" | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to restrict the native-host configuration directory.' }

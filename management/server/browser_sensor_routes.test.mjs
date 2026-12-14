@@ -51,6 +51,8 @@ test('only browser package files are public', async (t) => {
   assert.equal(packageResponse.headers.get('content-type'), 'application/x-chrome-extension')
   assert.equal(packageResponse.headers.get('x-content-type-options'), 'nosniff')
   assert.equal((await packageResponse.arrayBuffer()).byteLength > 0, true)
+  const installPage = await fetch(`${base}/browser-sensor/install.html`)
+  assert.equal(installPage.status, 401)
   const other = await fetch(`${base}/downloads/agent-update-private.pem`)
   assert.equal(other.status, 401)
   const nestedDownload = await fetch(`${base}/downloads/agent/themis-agent.exe`, { headers: { Authorization: 'Bearer browser-routes-test' } })

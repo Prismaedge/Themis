@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "agent_version": "0.1.20",
+  "agent_version": "0.1.22",
   "extension_version": "0.1.1",
-  "extension_id": "llcmpecncbfalefkahahbddhlnhgibgh",
+  "extension_id": "lgcmhecfokmbihbepahpgjkjgdhkddfk",
   "policy_version": "2026-12-10T17:41:41.542Z",
   "inspection_failure_mode": "fail_open",
   "production": {
@@ -17,8 +17,8 @@
     "update_manifest_content_type": "application/xml",
     "unrelated_download_status": 401,
     "signing_key_mode": "0600",
-    "crx_sha256": "359ff40c2ed9ebcde6f2b8acde66ab532be5c143b743ce7cc5bd1591fd42834d",
-    "agent_sha256": "00edf570b1f80154c63f535756516c171a187e1ac4e3d8432ccc2bcf953b56ff"
+    "crx_sha256": "ec6578e0082effd7e91dfdc4d95d54f1390cc84633ec57fca1958aa2804ba1e0",
+    "agent_sha256": "032044f6ef4fc0939d5b613953e164c1591bc6f3952a99a15aedd295fae80c7e"
   },
   "synthetic_browser_acceptance": {
     "chrome": {
@@ -45,14 +45,19 @@
     "raw_content_in_results": false
   },
   "managed_browser_installation": {
-    "status": "passed",
-    "accepted_method": "installer_bundled_unpacked_extension",
+    "status": "blocked_supported_distribution_required",
+    "historical_method": "installer_bundled_unpacked_extension",
+    "accepted_method": null,
+    "current_acceptance": "not_accepted",
+    "current_reason": "This Windows device is unmanaged: Chromium blocks custom off-store forcelist URLs, and the assisted self-signed CRX attempt failed Chrome with CRX_REQUIRED_PROOF_MISSING. Real packed Chrome/Edge installation and native observations remain required.",
     "endpoint_install_performed": true,
-    "chrome_enabled": true,
-    "edge_enabled": true,
-    "chrome_normal_restart_persistence": "passed",
+    "historical_unpacked_chrome_enabled": true,
+    "historical_unpacked_edge_enabled": true,
+    "historical_unpacked_chrome_normal_restart_persistence": "passed",
     "native_host_registration": "passed",
-    "native_host_allowed_origin": "chrome-extension://llcmpecncbfalefkahahbddhlnhgibgh/",
+    "native_host_allowed_origin": "chrome-extension://lgcmhecfokmbihbepahpgjkjgdhkddfk/",
+    "chrome_packed_install": "rejected_unmanaged_device",
+    "edge_packed_install": "not_validated",
     "local_agent_api_health": "passed",
     "themis_forcelist_values_remaining": 0,
     "unrelated_browser_policies_preserved": true,
@@ -60,10 +65,92 @@
     "raw_content_in_results": false
   },
   "installer": {
-    "file": "Themis-Endpoint-Agent-0.1.20-Windows-x64.exe",
-    "sha256": "1ee076cdadc3a520ea0cdf51e7ffe44b0e8eaa1b9331c550744ecd408a3c4a55",
+    "file": "Themis-Endpoint-Agent-0.1.22-Windows-x64.exe",
+    "size_bytes": 27555160,
+    "sha256": "dd4166330ce3a874581df9308ac653d1b1becf7e08dbe6aebb17cfce7183574d",
     "signing_identity": "Themis Test Code Signing",
-    "windows_trust": "untrusted_self_signed"
+    "authenticode_status": "Valid",
+    "windows_trust": "test_certificate_not_organization_trusted",
+    "managed_browser_behavior": "manual_unpacked"
+  },
+  "manual_unpacked_installer_candidate": {
+    "status": "published_and_verified_normal_dom_observations",
+    "endpoint_install_completed": true,
+    "file": "Themis-Endpoint-Agent-0.1.22-Windows-x64-MANUAL-BROWSER.exe",
+    "size_bytes": 27555160,
+    "sha256": "dd4166330ce3a874581df9308ac653d1b1becf7e08dbe6aebb17cfce7183574d",
+    "authenticode_status": "Valid",
+    "signing_identity": "Themis Test Code Signing",
+    "browser_sensor_version": "0.1.1",
+    "extension_id": "lgcmhecfokmbihbepahpgjkjgdhkddfk",
+    "installed_browser_sensor_dir": "C:\\ProgramData\\Themis\\browser-sensor",
+    "instructions_file": "C:\\ProgramData\\Themis\\Browser-Sensor-Install.txt",
+    "manual_mode": "user_load_unpacked",
+    "browser_force_install_policy": false,
+    "fixture_files_included": false,
+    "private_keys_included": false,
+    "installer_tests_passed": 9,
+    "native_host_replacement_stress_runs_passed": 3,
+    "console_download_updated": true,
+    "console_download_verified": true,
+    "console_http_status": 200,
+    "rollback_file": "deploy/downloads/Themis-Endpoint-Agent-0.1.22-Windows-x64.pre-manual-browser-8ef651a6.exe"
+  },
+  "real_browser_verification": {
+    "endpoint_id": "NGHKPC1002",
+    "provider_submission": false,
+    "verification_content": "benign_synthetic_only",
+    "chrome": {
+      "status": "passed",
+      "method": "guarded_dom_prompt",
+      "observed_at": "2026-12-14T20:14:44.8742789Z",
+      "native_parent": "chrome.exe",
+      "provider": "Gemini",
+      "channel": "browser_extension",
+      "evidence": "native_messaging",
+      "coverage": "full",
+      "reason_code": "ok",
+      "correlation_state": "unmatched_expected_without_network_event",
+      "reported_extension_version": "0.1.0",
+      "provider_submission_guard_engaged": true
+    },
+    "edge": {
+      "status": "passed",
+      "method": "extension_service_worker_native_protocol",
+      "observed_at": "2026-12-14T20:20:04.8046715Z",
+      "native_parent": "msedge.exe",
+      "provider": "Gemini",
+      "channel": "browser_extension",
+      "evidence": "native_messaging",
+      "coverage": "full",
+      "reason_code": "ok",
+      "correlation_state": "unmatched_expected_without_network_event",
+      "reported_extension_version": "0.1.1"
+    },
+    "version_reporting_fix": {
+      "source": "chrome.runtime.getManifest().version",
+      "browser_tests_passed": 38,
+      "installer_tests_passed": 9,
+      "status": "verified_normal_dom_observations_0_1_1"
+    },
+    "final_normal_path_confirmation": {
+      "chrome": {
+        "event_id": "browser:e65061a6-7263-4870-a523-02b11c944825",
+        "observed_at": "2026-12-14T20:36:22.2742403Z",
+        "extension_version": "0.1.1",
+        "coverage": "full",
+        "reason_code": "ok",
+        "provider_submission_guard_engaged": true
+      },
+      "edge": {
+        "event_id": "browser:1c3d0347-5c3a-459a-a5c1-fd0b8e4e8299",
+        "observed_at": "2026-12-14T20:38:09.9366857Z",
+        "extension_version": "0.1.1",
+        "coverage": "full",
+        "reason_code": "ok",
+        "provider_submission_guard_engaged": true
+      }
+    }
   },
   "rollback": {
     "source_backup": "managed-browser-20261208T195123Z",

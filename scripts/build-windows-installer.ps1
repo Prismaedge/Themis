@@ -22,6 +22,16 @@ $outputDir = Join-Path $repo 'installer\output'
 $binary = Join-Path $repo 'agent\themis-agent.exe'
 $numbatDir = Join-Path $repo 'third_party\numbat'
 $numbatBinary = Join-Path $numbatDir 'numbat.exe'
+$browserSensorDir = Join-Path $repo 'browser-extension\unpacked'
+. (Join-Path $repo 'browser-extension\scripts\Get-ThemisExtensionId.ps1')
+$browserExtensionId = Get-ThemisUnpackedExtensionId -ManifestPath (Join-Path $browserSensorDir 'manifest.json')
+$browserManifest = Get-Content -LiteralPath (Join-Path $browserSensorDir 'manifest.json') -Raw | ConvertFrom-Json
+foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\pdf.worker.mjs')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $browserSensorDir $relativePath) -PathType Leaf)) { throw "The unpacked browser sensor is incomplete: $relativePath" }
+}
+$forbiddenBrowserFiles = @(Get-ChildItem -LiteralPath $browserSensorDir -Recurse -File | Where-Object { $_.Name -like '*fixture*' -or $_.Name -like '*private*' -or $_.Extension -in @('.pem', '.key', '.ps1') })
+if ($forbiddenBrowserFiles.Count) { throw 'The unpacked browser sensor contains non-production files.' }
+Write-Output "Bundling unpacked Themis Browser Sensor $($browserManifest.version) with extension ID $browserExtensionId"
 New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 
 Push-Location (Join-Path $repo 'agent')

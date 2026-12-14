@@ -28,9 +28,11 @@ Authenticated `GET /api/browser-sensor/metadata` returns only the ID, package ve
 - `GET /browser-sensor/manifest.xml` as `application/xml`
 - `GET /browser-sensor/themis-browser-sensor.crx` as `application/x-chrome-extension`
 
-The 0.1.18 Windows installer validates that metadata, registers the native host for the exact packaged origin, and writes `ThemisBrowserSensor` as `<extension-id>;<management-manifest-url>` under Chrome and Edge `ExtensionInstallForcelist`. Existing unrelated values are preserved. Installation takes effect on the next browser launch; the installer never restarts browsers.
+The standalone `Install-ThemisManagedBrowser.ps1` validates Management metadata, registers the native host for the exact packaged origin, and writes one numbered, deduplicated `<extension-id>;<management-manifest-url>` entry under Chrome and Edge `ExtensionInstallForcelist`. Existing unrelated values are preserved. Installation takes effect on the next browser launch; the standalone managed installer never restarts browsers or uses an unpacked directory, `--load-extension`, or RunOnce fallback.
 
-Set `THEMIS_MANAGEMENT_PUBLIC_URL` to the externally reachable Management base URL before deployment. Protect and back up the CRX private key separately from public metadata. Rollback removes only the matching Themis policy/native-host registration and preserves the existing event store and other browser extensions.
+The Windows endpoint installer uses explicit manual mode instead. It copies the production unpacked extension to `C:\ProgramData\Themis\browser-sensor`, grants local users read/execute access, validates its public-key identity against Management, registers the matching native host, and writes `C:\ProgramData\Themis\Browser-Sensor-Install.txt`. The setup completion message directs the user to **Developer mode → Load unpacked** in Chrome and Edge. Manual mode writes no browser force-install policy and does not use `--load-extension` or RunOnce. The production payload excludes fixture code and private keys.
+
+Set `THEMIS_MANAGEMENT_PUBLIC_URL` to the externally reachable Management base URL before deployment. Self-hosted force-install requires a trusted managed Windows device (AD/MDM); on unmanaged devices, use the bundled production unpacked package or publish a store-hosted extension. Current Chrome rejects assisted self-signed CRX installation on unmanaged devices with `CRX_REQUIRED_PROOF_MISSING`. Protect and back up the CRX private key separately from public metadata. Rollback removes only the matching Themis policy/native-host registration and preserves the existing event store and other browser extensions.
 
 Desktop applications that bypass the browser and Windows proxy, and file-system minifilter/kernel blocking, are outside this release.
 
@@ -50,12 +52,12 @@ The production package uses `dist/service-worker.js`, IIFE `dist/content.js`, an
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-ThemisBrowserSensor.ps1 -Browser Both
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-ThemisManagedInstall.ps1 -Browser Both
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-ThemisManagedInstall.ps1 -Browser Both -AgentListen 127.0.0.1:18765
 ```
 
 The first runner builds a separate agent, starts loopback-only services, loads an unpacked fixture extension through CDP, and exercises benign allow, confirmed block, file input, drop, text-bearing PDF, image-only PDF failure modes, pending prompts, native outage, audit mode, and replay de-duplication. Results are written to `.build/fixture/enforcement-results-chrome.json` and `enforcement-results-edge.json`.
 
-The second runner requires administrator elevation for real browser policy keys. It serves a synthetic fixture CRX through disposable Management, uses fresh browser profiles, and does not invoke the unpacked loader. Results are written to `.build/managed-install/managed-install-results.json`.
+The second runner requires administrator elevation and a trusted AD/MDM-managed Windows device for real browser policy keys and self-hosted force-install. It serves a synthetic fixture CRX through disposable Management, uses fresh browser profiles, and does not invoke the unpacked loader. It fails before browser-policy changes on an unmanaged device. Results are written to `.build/managed-install/managed-install-results.json` only after packed installation and native observation pass.
 
 Both runners stop only their own agent, services, native host, and profile-matched browser processes. They restore prior Themis policy/native-host values and never close the user's normal browser. Result files contain no raw prompt, file content, matched values, or credentials.
 

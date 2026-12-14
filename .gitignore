@@ -3,6 +3,7 @@ agent/*.exe
 agent/*.dll
 third_party/numbat/*.exe
 browser-extension/package/
+browser-extension/unpacked/
 management/dist/
 management/downloads/
 management/node_modules/

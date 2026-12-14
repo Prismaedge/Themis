@@ -60,6 +60,8 @@ Source: "..\scripts\install-numbat.ps1"; DestDir: "{app}\scripts"; Flags: ignore
 Source: "..\browser-extension\scripts\Install-ThemisManagedBrowser.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
 Source: "..\browser-extension\scripts\Remove-ThemisManagedBrowser.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
 Source: "..\browser-extension\scripts\Register-ThemisNativeHost.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
+Source: "..\browser-extension\scripts\Get-ThemisExtensionId.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
+Source: "..\browser-extension\unpacked\*"; DestDir: "{app}\browser-extension\unpacked"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\browser-extension\package\*"; DestDir: "{app}\browser-extension\package"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\third_party\numbat\*"; DestDir: "{app}\numbat"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\rules\published\*"; DestDir: "{app}\rules\published"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -72,6 +74,8 @@ Type: files; Name: "{commonappdata}\Themis\agent.json"
 Type: files; Name: "{commonappdata}\Themis\themis-agent.exe"
 Type: files; Name: "{commonappdata}\Themis\start-agent.ps1"
 Type: filesandordirs; Name: "{commonappdata}\Themis\rules"
+Type: filesandordirs; Name: "{commonappdata}\Themis\browser-sensor"
+Type: files; Name: "{commonappdata}\Themis\Browser-Sensor-Install.txt"
 Type: dirifempty; Name: "{commonappdata}\Themis"
 
 [Code]
@@ -144,7 +148,8 @@ begin
     Params := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
       ExpandConstant('{app}\scripts\install-windows.ps1') + '" -BinaryPath "' +
       ExpandConstant('{app}\agent\themis-agent.exe') + '" -RulesDir "' +
-      ExpandConstant('{app}\rules\published') + '" -ManagementUrl "' +
+      ExpandConstant('{app}\rules\published') + '" -BrowserSensorDir "' +
+      ExpandConstant('{app}\browser-extension\unpacked') + '" -ManagementUrl "' +
       ManagementPage.Values[0] + '" -NumbatSourceDir "' + ExpandConstant('{app}\numbat') + '" -PresidioUrl "{#ThemisDefaultPresidioUrl}"' +
       ' -GuardrailUrl "{#ThemisDefaultGuardrailUrl}" -FirewallUrl "{#ThemisDefaultFirewallUrl}" -GatewayProxy "{#ThemisDefaultGatewayProxy}" -ManagementTokenFile "' +
       ExpandConstant('{tmp}\themis-management-token') + '" -Start';
@@ -163,5 +168,11 @@ begin
     end;
   end;
   if CurStep = ssDone then
+  begin
     DeleteFile(ExpandConstant('{tmp}\themis-management-token'));
+    MsgBox('Themis Browser Sensor is ready for manual installation.' #13#10#13#10 +
+      'In Chrome or Edge, open the extensions page, enable Developer mode, click Load unpacked, and select:' #13#10 +
+      ExpandConstant('{commonappdata}\Themis\browser-sensor') + #13#10#13#10 +
+      'Detailed instructions: ' + ExpandConstant('{commonappdata}\Themis\Browser-Sensor-Install.txt'), mbInformation, MB_OK);
+  end;
 end;

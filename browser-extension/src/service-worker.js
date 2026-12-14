@@ -11,7 +11,7 @@ const pendingWarnings = new Map()
 const promptGates = new Map()
 const promptGateTTL = 30000
 const maxPendingWarnings = 256
-const extensionVersion = '0.1.0'
+const extensionVersion = chrome.runtime.getManifest().version
 let queue = Promise.resolve()
 let cachedBrowserPolicy = { action: 'observe', failure_mode: 'fail_open' }
 const browserPolicyReady = chrome.storage.local.get('browserPolicy').then((value) => {

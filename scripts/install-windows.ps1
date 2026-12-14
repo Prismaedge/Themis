@@ -2,6 +2,7 @@
 param(
     [string]$BinaryPath = '',
     [string]$RulesDir = '',
+    [string]$BrowserSensorDir = '',
     [string]$ManagementUrl = '',
     [string]$PresidioUrl = '',
     [string]$GuardrailUrl = '',
@@ -33,6 +34,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 $scriptRoot = $PSScriptRoot
 if (-not $scriptRoot) { $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition }
 . (Join-Path $scriptRoot 'agent-arguments.ps1')
+. (Join-Path $scriptRoot '..\browser-extension\scripts\Get-ThemisExtensionId.ps1')
 if (-not $BinaryPath) {
     if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
     $BinaryPath = Join-Path $scriptRoot '..\agent\themis-agent.exe'
@@ -40,6 +42,10 @@ if (-not $BinaryPath) {
 if (-not $RulesDir) {
     if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
     $RulesDir = Join-Path $scriptRoot '..\rules\published'
+}
+if (-not $BrowserSensorDir) {
+    if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
+    $BrowserSensorDir = Join-Path $scriptRoot '..\browser-extension\unpacked'
 }
 
 $setupLogDir = Join-Path $env:ProgramData 'Themis\logs'
@@ -87,8 +93,11 @@ if ($ManagementUrl -and ([Uri]$ManagementUrl).Scheme -eq 'https' -and $env:THEMI
 
 $BinaryPath = (Resolve-Path -LiteralPath $BinaryPath).Path
 $RulesDir = (Resolve-Path -LiteralPath $RulesDir).Path
+$BrowserSensorDir = (Resolve-Path -LiteralPath $BrowserSensorDir).Path
 $installRoot = Join-Path $env:ProgramData 'Themis'
 $installedRules = Join-Path $installRoot 'rules\published'
+$installedBrowserSensorDir = Join-Path $installRoot 'browser-sensor'
+$browserInstructionsPath = Join-Path $installRoot 'Browser-Sensor-Install.txt'
 $installedBinary = Join-Path $installRoot 'themis-agent.exe'
 $installedLauncher = Join-Path $installRoot 'start-agent.ps1'
 $installedStop = Join-Path $installRoot 'stop-agent.ps1'
@@ -102,14 +111,36 @@ if (-not $DisableNumbat) {
     $NumbatSourceDir = (Resolve-Path -LiteralPath $NumbatSourceDir).Path
 }
 
-New-Item -ItemType Directory -Path $installRoot, $installedRules -Force | Out-Null
+New-Item -ItemType Directory -Path $installRoot, $installedRules, $installedBrowserSensorDir -Force | Out-Null
 & (Join-Path $PSScriptRoot 'stop-agent.ps1') -ConfigPath $configPath -InstallRoot $installRoot
 Copy-Item -LiteralPath $BinaryPath -Destination $installedBinary -Force
 Copy-Item -Path (Join-Path $RulesDir '*') -Destination $installedRules -Recurse -Force
+Copy-Item -Path (Join-Path $BrowserSensorDir '*') -Destination $installedBrowserSensorDir -Recurse -Force
+$browserExtensionId = Get-ThemisUnpackedExtensionId -ManifestPath (Join-Path $installedBrowserSensorDir 'manifest.json')
+$browserManifest = Get-Content -LiteralPath (Join-Path $installedBrowserSensorDir 'manifest.json') -Raw | ConvertFrom-Json
+foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\pdf.worker.mjs')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $installedBrowserSensorDir $relativePath) -PathType Leaf)) {
+        throw "The installed browser sensor package is incomplete: $relativePath"
+    }
+}
+$browserInstructions = @"
+Themis Browser Sensor $($browserManifest.version)
+
+Install manually in Chrome and Edge:
+1. Open chrome://extensions or edge://extensions.
+2. Enable Developer mode.
+3. Click Load unpacked.
+4. Select: $installedBrowserSensorDir
+5. Confirm extension ID: $browserExtensionId
+
+Repeat in each browser that requires Themis protection. Keep this directory in place.
+The installer does not write a browser force-install policy in manual mode.
+"@
+[IO.File]::WriteAllText($browserInstructionsPath, $browserInstructions, [Text.UTF8Encoding]::new($false))
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'start-agent.ps1') -Destination $installedLauncher -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'stop-agent.ps1') -Destination $installedStop -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'install-numbat.ps1') -Destination (Join-Path $installRoot 'install-numbat.ps1') -Force
-foreach ($browserScript in @('Install-ThemisManagedBrowser.ps1', 'Remove-ThemisManagedBrowser.ps1', 'Register-ThemisNativeHost.ps1')) {
+foreach ($browserScript in @('Install-ThemisManagedBrowser.ps1', 'Remove-ThemisManagedBrowser.ps1', 'Register-ThemisNativeHost.ps1', 'Get-ThemisExtensionId.ps1')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\browser-extension\scripts\$browserScript") -Destination (Join-Path $installRoot $browserScript) -Force
 }
 if (-not $DisableNumbat) {
@@ -218,6 +249,10 @@ $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $configPath -Encodi
 # Protect the local API token and agent configuration.
 & icacls.exe $installRoot /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Unable to secure the Themis installation directory.' }
+& icacls.exe $installedBrowserSensorDir /grant:r '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Unable to grant browsers read access to the unpacked extension.' }
+& icacls.exe $browserInstructionsPath /grant:r '*S-1-5-32-545:R' | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Unable to grant users access to browser installation instructions.' }
 if (-not [string]::IsNullOrWhiteSpace($env:THEMIS_ACTIVATION_TOKEN)) {
     if (-not $ManagementUrl) { throw 'Management URL is required for SIC endpoint enrollment.' }
     $env:THEMIS_SIC_IDENTITY_FILE = Join-Path $installRoot 'sic-identity.json'
@@ -249,11 +284,13 @@ $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-T
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $taskPrincipal -Settings $settings -Description 'Themis tray icon and local AI endpoint inspection API' | Out-Null
 if ($Start) { Start-ScheduledTask -TaskName $taskName }
 if ($ManagementUrl) {
-    & (Join-Path $installRoot 'Install-ThemisManagedBrowser.ps1') -ManagementUrl $ManagementUrl -ManagementToken $ManagementToken -AgentBinary $installedBinary
+    & (Join-Path $installRoot 'Install-ThemisManagedBrowser.ps1') -ManagementUrl $ManagementUrl -ManagementToken $ManagementToken -AgentBinary $installedBinary -ManualInstall -UnpackedDir $installedBrowserSensorDir
 }
 
 Write-Host "Themis installed at $installRoot"
 Write-Host "Local API token and arguments: $configPath"
+Write-Host "Manual browser sensor installation: $browserInstructionsPath"
+Write-Host "Load unpacked from: $installedBrowserSensorDir"
 Write-Host 'Coverage requires an explicitly configured mediation or inspection path.'
 Write-Host "Setup log: $setupLogDir\setup.log"
 if ($transcriptStarted) { Stop-Transcript | Out-Null }
