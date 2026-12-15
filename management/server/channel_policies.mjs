@@ -1,7 +1,11 @@
+import { expandPolicyObjects } from './browser_objects.mjs'
+
 const channels = new Set(['browser_upload', 'browser_prompt', 'browser_download', 'password_reuse', 'phishing_protection', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'web_access'])
 const actions = new Set(['audit', 'warn', 'block', 'off'])
 const activityActions = new Set(['select', 'copy', 'upload', 'download', 'write', 'print', 'open', 'connect', 'disconnect', 'submit', 'tool_call'])
 const minimumAgentVersion = '0.1.18'
+const ruleTypes = new Set(['genai', 'browse', 'access', 'browsing'])
+const eventTypes = new Set(['file_upload', 'file_download', 'prompt', 'paste', 'access', 'password_reuse', 'phishing_event', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket'])
 
 const defaults = [
   { id: 'browser-uploads', name: 'AI browser uploads', channel: 'browser_upload', warning_text: 'Sensitive content may be leaving the approved AI boundary.' },
@@ -32,6 +36,34 @@ function actionList(value) {
   return actionsValue
 }
 
+function idList(value, label) {
+  const values = textList(value, label)
+  for (const item of values) if (!/^[a-z0-9-]+$/.test(item)) throw new Error(`invalid ${label}`)
+  return values
+}
+
+function defaultRuleType(channel) {
+  if (['browser_upload', 'browser_prompt'].includes(channel)) return 'genai'
+  if (channel === 'browser_download') return 'browse'
+  return channel === 'web_access' ? 'access' : 'browsing'
+}
+
+function validRuleType(value) {
+  const ruleType = safeText(value, 16, 'rule type')
+  if (!ruleTypes.has(ruleType)) throw new Error('invalid rule type')
+  return ruleType
+}
+
+function validEventType(value) {
+  const eventType = safeText(value, 32, 'event type')
+  if (!eventTypes.has(eventType)) throw new Error('invalid event type')
+  return eventType
+}
+
+function defaultEventType(channel) {
+  return ({ browser_upload: 'file_upload', browser_prompt: 'prompt', browser_download: 'file_download', web_access: 'access', password_reuse: 'password_reuse', phishing_protection: 'phishing_event' })[channel] || channel
+}
+
 function extensionList(value) {
   const extensions = textList(value, 'file extension').map((item) => item.toLowerCase())
   for (const extension of extensions) {
@@ -53,6 +85,8 @@ function normalizePolicy(policy) {
     priority: policy.priority || 0,
     name: safeText(policy.name || policy.id, 128, 'policy name'),
     channel: policy.channel,
+    rule_type: validRuleType(policy.rule_type || defaultRuleType(policy.channel)),
+    event_type: validEventType(policy.event_type || defaultEventType(policy.channel)),
     enabled: policy.enabled === true,
     action: policy.action,
     activity_actions: actionList(policy.activity_actions || []),
@@ -63,6 +97,10 @@ function normalizePolicy(policy) {
     destinations: textList(policy.destinations || [], 'destination'),
     file_extensions: extensionList(policy.file_extensions || []),
     risk_categories: textList(policy.risk_categories || [], 'risk category').map((item) => item.toLowerCase()),
+    internal_asset_ids: idList(policy.internal_asset_ids || [], 'internal asset ID'),
+    data_type_ids: idList(policy.data_type_ids || [], 'data type ID'),
+    file_profile_id: safeText(policy.file_profile_id || '', 64, 'file profile ID'),
+    comments: safeText(policy.comments || '', 500, 'policy comments'),
     warning_text: safeText(policy.warning_text || '', 500, 'warning text'),
     policy_url: policyURL(policy.policy_url || ''),
     override_allowed: policy.override_allowed === true,
@@ -129,6 +167,13 @@ export function updateChannelPolicy(store, id, patch) {
   if (!existing) return null
   pinOrder(store)
   const updated = { ...existing }
+  if (patch.name !== undefined) {
+    const name = safeText(patch.name, 128, 'policy name')
+    if (!name) throw new Error('policy name is required')
+    updated.name = name
+  }
+  if (patch.rule_type !== undefined) updated.rule_type = safeText(patch.rule_type, 16, 'rule type')
+  if (patch.event_type !== undefined) updated.event_type = safeText(patch.event_type, 32, 'event type')
   if (typeof patch.enabled === 'boolean') updated.enabled = patch.enabled
   if (patch.action !== undefined) {
     if (!actions.has(patch.action)) throw new Error('action must be audit, warn, block, or off')
@@ -140,6 +185,10 @@ export function updateChannelPolicy(store, id, patch) {
   }
   if (patch.file_extensions !== undefined) updated.file_extensions = extensionList(patch.file_extensions)
   if (patch.risk_categories !== undefined) updated.risk_categories = textList(patch.risk_categories, 'risk category').map((item) => item.toLowerCase())
+  if (patch.internal_asset_ids !== undefined) updated.internal_asset_ids = idList(patch.internal_asset_ids, 'internal asset ID')
+  if (patch.data_type_ids !== undefined) updated.data_type_ids = idList(patch.data_type_ids, 'data type ID')
+  if (patch.file_profile_id !== undefined) updated.file_profile_id = safeText(patch.file_profile_id, 64, 'file profile ID')
+  if (patch.comments !== undefined) updated.comments = safeText(patch.comments, 500, 'policy comments')
   if (patch.warning_text !== undefined) updated.warning_text = safeText(patch.warning_text, 500, 'warning text')
   if (patch.policy_url !== undefined) updated.policy_url = policyURL(patch.policy_url)
   if (patch.override_allowed !== undefined) {
@@ -190,16 +239,23 @@ export function cloneChannelPolicy(store, id, position = 'below') {
   return channelPolicies(store).find((policy) => policy.id === cloneID)
 }
 
-export function moveChannelPolicy(store, id, direction) {
+export function moveChannelPolicy(store, id, direction, targetID = '') {
   if (!['up', 'down'].includes(direction)) throw new Error('move direction must be up or down')
   const order = pinOrder(store)
   const at = order.indexOf(id)
-  const target = direction === 'up' ? at - 1 : at + 1
   if (at < 0) return null
-  if (target < 0 || target >= order.length) return channelPolicies(store)
-  const previous = order[at]
-  order[at] = order[target]
-  order[target] = previous
+  if (targetID) {
+    if (!order.includes(targetID) || targetID === id) throw new Error('invalid move target')
+    const [moving] = order.splice(at, 1)
+    const targetAt = order.indexOf(targetID)
+    order.splice(targetAt + (direction === 'down' ? 1 : 0), 0, moving)
+  } else {
+    const target = direction === 'up' ? at - 1 : at + 1
+    if (target < 0 || target >= order.length) return channelPolicies(store)
+    const previous = order[at]
+    order[at] = order[target]
+    order[target] = previous
+  }
   store.channel_policy_order = order
   return channelPolicies(store)
 }
@@ -215,7 +271,7 @@ export function deleteChannelPolicy(store, id) {
 }
 
 export function signedChannelPolicies(store) {
-  return channelPolicies(store).map((policy) => ({
+  return channelPolicies(store).map((policy) => expandPolicyObjects(store, {
     ...policy,
     action: policy.action === 'audit' ? 'observe' : policy.action,
   }))

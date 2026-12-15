@@ -84,3 +84,14 @@ test('ordered policy migration is stable and clone, move, and delete control pri
   assert.equal(deleteChannelPolicy(store, 'browser-uploads'), false)
   assert.equal(signedChannelPolicies(store).some((policy) => policy.id === cloned.id), false)
 })
+
+test('targeted capability move skips unrelated hidden channel rules', () => {
+  const store = {}
+  const first = createChannelPolicy(store, { name: 'First DLP', channel: 'browser_upload', action: 'audit', enabled: false })
+  const middle = createChannelPolicy(store, { name: 'Unrelated access', channel: 'web_access', action: 'audit', enabled: false })
+  const second = createChannelPolicy(store, { name: 'Second DLP', channel: 'browser_upload', action: 'audit', enabled: false })
+  const moved = moveChannelPolicy(store, second.id, 'up', first.id)
+  const ids = moved.map((policy) => policy.id)
+  assert.ok(ids.indexOf(second.id) < ids.indexOf(first.id))
+  assert.ok(ids.indexOf(first.id) < ids.indexOf(middle.id))
+})

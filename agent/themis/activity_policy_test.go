@@ -93,3 +93,26 @@ func TestChannelPolicyRejectsIncompleteOrDuplicatePriorities(t *testing.T) {
 		t.Fatal("duplicate priorities accepted")
 	}
 }
+
+func TestChannelPolicyObjectMetadataIsValidatedAndPreserved(t *testing.T) {
+	engine := testEngine(t, Options{Mode: "balanced"})
+	policy := channelPolicyFixture()
+	policy.RuleType = "genai"
+	policy.EventType = "file_upload"
+	policy.InternalAssetIDs = []string{"research-sites"}
+	policy.DataTypeIDs = []string{"customer-identities"}
+	policy.FileProfileID = "documents"
+	policy.Comments = "Synthetic administrative metadata"
+	if err := engine.SetChannelPolicies([]ChannelPolicy{policy}, "objects-v1"); err != nil {
+		t.Fatal(err)
+	}
+	stored := engine.ChannelPolicies()
+	if len(stored) != 1 || stored[0].RuleType != "genai" || stored[0].FileProfileID != "documents" || stored[0].Comments == "" {
+		t.Fatalf("object metadata not preserved: %+v", stored)
+	}
+	invalid := channelPolicyFixture()
+	invalid.FileProfileID = "invalid profile id"
+	if err := engine.SetChannelPolicies([]ChannelPolicy{invalid}, "objects-v2"); err == nil {
+		t.Fatal("invalid file profile reference was accepted")
+	}
+}

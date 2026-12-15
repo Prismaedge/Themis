@@ -4,13 +4,15 @@ import { defineConfig } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 
 // https://vite.dev/config/
+const managementPort = process.env.THEMIS_MANAGEMENT_PORT || '8787'
+
 export default defineConfig({
   base: './',
   plugins: [inspectAttr(), react()],
   server: {
     port: 3000,
     proxy: {
-      '/api': 'http://127.0.0.1:8787',
+      '/api': `http://127.0.0.1:${managementPort}`,
     },
   },
   resolve: {

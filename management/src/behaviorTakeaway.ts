@@ -1,7 +1,7 @@
 import type { BehaviorFlow } from './types'
 
 export const severityColors: Record<BehaviorFlow['severity'], string> = {
-  critical: '#be3455', high: '#b91c1c', medium: '#a16207', low: '#0f766e', other: '#52666b',
+  critical: 'var(--severity-critical)', high: 'var(--severity-high)', medium: 'var(--severity-medium)', low: 'var(--severity-low)', other: 'var(--severity-other)',
 }
 
 const severityWeight: Record<BehaviorFlow['severity'], number> = { other: 0, low: 1, medium: 2, high: 3, critical: 4 }

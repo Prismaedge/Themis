@@ -15,6 +15,7 @@ import { getPresidioSettings, updatePresidioSettings } from './presidio_settings
 import { getGuardrailSettings, updateGuardrailSettings } from './guardrail_settings.mjs'
 import { getBrowserSensorSettings, updateBrowserSensorSettings } from './browser_sensor_settings.mjs'
 import { channelPolicies, cloneChannelPolicy, createChannelPolicy, deleteChannelPolicy, moveChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
+import { browserObjects, deleteBrowserObject, saveBrowserObject } from './browser_objects.mjs'
 import { canonicalBrowserPolicyForSignature } from './browser_policy.mjs'
 import { ensureBrowserSensorPackage, ensurePrivateKey, extensionId } from './browser_sensor_package.mjs'
 import { presidioCatalog } from './presidio_entities.mjs'
@@ -431,6 +432,7 @@ function bootstrap(store) {
     incident_page: incidentPage(store, { status: 'open', page: 1, pageSize: 50 }, projectionRevision),
     policies: store.policies,
     channel_policies: channelPolicies(store),
+    browser_objects: browserObjects(store),
     presidio_settings: getPresidioSettings(store),
     browser_sensor_settings: getBrowserSensorSettings(store),
     guardrail_settings: getGuardrailSettings(store),
@@ -775,6 +777,27 @@ const requestHandler = async (req, res) => {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid connection profile' }); return
       }
     }
+    if (req.method === 'GET' && url.pathname === '/api/browser-objects') {
+      json(res, 200, browserObjects(store)); return
+    }
+    const browserObjectMatch = url.pathname.match(/^\/api\/browser-objects\/(internal-assets|file-profiles|data-types)(?:\/([a-z0-9-]+))?$/)
+    if (browserObjectMatch && ['POST', 'PATCH', 'DELETE'].includes(req.method || '')) {
+      const [, kind, id = ''] = browserObjectMatch
+      try {
+        if (req.method === 'DELETE') {
+          if (!id || !deleteBrowserObject(store, kind, id, channelPolicies(store))) { json(res, 404, { error: 'browser object not found' }); return }
+          await persist(store)
+          json(res, 200, { deleted: true, id }); return
+        }
+        if ((req.method === 'POST' && id) || (req.method === 'PATCH' && !id)) { json(res, 400, { error: 'invalid browser object route' }); return }
+        const object = saveBrowserObject(store, kind, await body(req), id)
+        if (!object) { json(res, 404, { error: 'browser object not found' }); return }
+        await persist(store)
+        json(res, req.method === 'POST' ? 201 : 200, object); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid browser object' }); return
+      }
+    }
     if (req.method === 'POST' && url.pathname === '/api/channel-policies') {
       try {
         const policy = createChannelPolicy(store, await body(req))
@@ -801,7 +824,7 @@ const requestHandler = async (req, res) => {
     if (req.method === 'POST' && moveMatch) {
       try {
         const input = await body(req)
-        const policies = moveChannelPolicy(store, moveMatch[1], input.direction)
+        const policies = moveChannelPolicy(store, moveMatch[1], input.direction, input.target_id || '')
         if (!policies) { json(res, 404, { error: 'channel policy not found' }); return }
         await persist(store)
         json(res, 200, policies); return

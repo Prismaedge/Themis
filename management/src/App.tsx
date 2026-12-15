@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, BellRing, Cable, Download, Eye, Globe2, History, LayoutDashboard, LoaderCircle, Menu, RefreshCw, Search, Server, Settings2, ShieldAlert, UsersRound, X } from 'lucide-react'
+import { Activity, BellRing, Boxes, Cable, Database, Download, Eye, FileStack, Globe2, History, LayoutDashboard, LoaderCircle, LockKeyhole, Menu, RefreshCw, ScrollText, Search, Server, Settings2, ShieldAlert, ShieldCheck, UsersRound, X } from 'lucide-react'
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
@@ -7,15 +7,22 @@ import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, Pr
 import { Endpoints, Incidents, Integrations, Overview, Policies, ShadowAI } from './views'
 import { Sessions } from './Sessions'
 import { WebSecurityConsole } from './WebSecurityConsole'
+import type { BrowserSection } from './WebSecurityConsole'
 import { BehaviorExplorer } from './Behavior'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { useThemisTheme } from './useThemisTheme'
 
-const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
+const navigation: { id: View; label: string; icon: typeof LayoutDashboard; group?: string }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'incidents', label: 'Incidents', icon: ShieldAlert },
-  { id: 'policies', label: 'Firewall policies', icon: Settings2 },
-  { id: 'web-security', label: 'Browser Security', icon: Globe2 },
+  { id: 'browser-events', label: 'Events', icon: ScrollText, group: 'Browser Security' },
+  { id: 'browser-access', label: 'Access Control', icon: Globe2, group: 'Policy' },
+  { id: 'browser-browsing', label: 'Secure Browsing', icon: ShieldCheck },
+  { id: 'browser-dlp', label: 'Data Loss Prevention', icon: LockKeyhole },
+  { id: 'browser-internal-assets', label: 'Internal Assets', icon: Boxes, group: 'Objects' },
+  { id: 'browser-file-profiles', label: 'File Profiles', icon: FileStack },
+  { id: 'browser-data-types', label: 'Data Types', icon: Database },
+  { id: 'policies', label: 'Firewall policies', icon: Settings2, group: 'AI Security' },
   { id: 'endpoints', label: 'Endpoints', icon: Server },
   { id: 'sessions', label: 'Sessions', icon: History },
   { id: 'shadow-ai', label: 'Shadow AI', icon: Eye },
@@ -23,11 +30,22 @@ const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = 
   { id: 'integrations', label: 'Integrations', icon: Cable },
 ]
 
+const browserSections: Partial<Record<View, BrowserSection>> = {
+  'browser-access': 'access', 'browser-browsing': 'browsing', 'browser-dlp': 'dlp', 'browser-events': 'events',
+  'browser-internal-assets': 'internal-assets', 'browser-file-profiles': 'file-profiles', 'browser-data-types': 'data-types',
+}
+
 const viewCopy: Record<View, { title: string; subtitle: string }> = {
   overview: { title: 'Security overview', subtitle: 'AI traffic, exposure, and enforcement across your Windows fleet' },
   incidents: { title: 'Incidents', subtitle: 'Investigate and resolve endpoint security decisions' },
   policies: { title: 'Firewall policies', subtitle: 'Configure DLP, guardrail, MCP, and discovery controls' },
-  'web-security': { title: 'Browser Security', subtitle: 'Access Control, Secure Browsing, DLP scenarios, and event evidence' },
+  'browser-access': { title: 'Access Control', subtitle: 'Ordered destination rules, internal assets, file profiles, and controlled exceptions' },
+  'browser-browsing': { title: 'Secure Browsing', subtitle: 'Password-reuse and verified-phishing policies with explicit sensor boundaries' },
+  'browser-dlp': { title: 'Data Loss Prevention', subtitle: 'GenAI and Browse rules for prompts, uploads, and downloads' },
+  'browser-events': { title: 'Browser Security Events', subtitle: 'Filter and export privacy-safe access, browsing, and DLP evidence' },
+  'browser-internal-assets': { title: 'Internal Assets', subtitle: 'Reusable domains, URLs, and IP entries for signed browser policies' },
+  'browser-file-profiles': { title: 'File Profiles', subtitle: 'Reusable endpoint-supported file-extension handling' },
+  'browser-data-types': { title: 'Data Types Manager', subtitle: 'Built-in detectors and custom groups of existing detector categories' },
   endpoints: { title: 'Endpoints', subtitle: 'Windows 11 coverage and agent health' },
   sessions: { title: 'Sessions', subtitle: 'Decoded AI request/response timelines, security findings, and attribution' },
   'shadow-ai': { title: 'Shadow AI discovery', subtitle: 'Unapproved AI providers and MCP services across your fleet' },
@@ -116,11 +134,31 @@ export default function App() {
     try {
       await api.createChannelPolicy(input)
       await refresh(true)
-      setNotice('DLP rule created and signed for rollout')
+      setNotice('Browser rule created and signed for rollout')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'DLP rule creation failed')
+      setError(cause instanceof Error ? cause.message : 'Browser rule creation failed')
       throw cause
     }
+  }
+  const cloneChannelPolicy = async (id: string, position: 'above' | 'below') => {
+    try { await api.cloneChannelPolicy(id, position); await refresh(true); setNotice('Browser rule cloned') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Rule clone failed'); throw cause }
+  }
+  const moveChannelPolicy = async (id: string, direction: 'up' | 'down', targetID = '') => {
+    try { await api.moveChannelPolicy(id, direction, targetID); await refresh(true); setNotice('Browser rule priority updated') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Rule priority update failed'); throw cause }
+  }
+  const deleteChannelPolicy = async (id: string) => {
+    try { await api.deleteChannelPolicy(id); await refresh(true); setNotice('Custom browser rule deleted') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Rule deletion failed'); throw cause }
+  }
+  const saveBrowserObject = async (kind: Parameters<typeof api.saveBrowserObject>[0], input: Parameters<typeof api.saveBrowserObject>[1], id = '') => {
+    try { await api.saveBrowserObject(kind, input, id); await refresh(true); setNotice(id ? 'Browser object updated' : 'Browser object created') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Browser object save failed'); throw cause }
+  }
+  const deleteBrowserObject = async (kind: Parameters<typeof api.deleteBrowserObject>[0], id: string) => {
+    try { await api.deleteBrowserObject(kind, id); await refresh(true); setNotice('Browser object deleted') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Browser object deletion failed'); throw cause }
   }
   const resolveIncident = async (id: string) => {
     try {
@@ -137,11 +175,12 @@ export default function App() {
     setSessionRequest({ reference, nonce: Date.now() })
     setActiveView('sessions')
   }
+  const browserSection = browserSections[activeView]
 
   return <div className="min-h-[100dvh] bg-[#071018] text-slate-200">
     <aside className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-800/80 bg-[#09141d] transition-transform md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="brand-band flex h-16 items-center justify-between border-b border-slate-800/70 px-5"><Brand/><button className="grid size-11 place-items-center text-slate-400 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20}/></button></div>
-      <nav className="flex-1 space-y-1 px-3 py-5" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => navigate(id)} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition ${activeView === id ? 'bg-teal-300/10 font-medium text-teal-200' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'}`}><Icon size={18} strokeWidth={1.8}/><span>{label}</span>{id === 'incidents' && data && data.metrics.open_incidents > 0 && <span className="ml-auto rounded-full bg-red-400/15 px-2 py-0.5 text-[10px] text-red-300">{data.metrics.open_incidents}</span>}</button>)}</nav>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon, group }, index) => <div key={id}>{group && group !== navigation[index - 1]?.group && <div className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-600">{group}</div>}<button onClick={() => navigate(id)} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition ${activeView === id ? 'bg-teal-300/10 font-medium text-teal-200' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'}`}><Icon size={18} strokeWidth={1.8}/><span>{label}</span>{id === 'incidents' && data && data.metrics.open_incidents > 0 && <span className="ml-auto rounded-full bg-red-400/15 px-2 py-0.5 text-[10px] text-red-300">{data.metrics.open_incidents}</span>}</button></div>)}</nav>
       <ThemeSwitcher preference={preference} onChange={changePreference} />
       <div className="m-4 rounded-lg border border-slate-800 bg-[#0c1923] p-4"><div className="flex items-center gap-2 text-xs font-medium text-slate-300"><Activity size={15} className="text-teal-300"/>Local control plane</div><p className="mt-2 text-[11px] leading-5 text-slate-500">Management data persists on this machine. No public deployment configured.</p></div>
     </aside>
@@ -164,7 +203,7 @@ export default function App() {
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
           {activeView === 'policies' && <Policies policies={data.policies} channelPolicies={data.channel_policies} connectionProfiles={data.connection_profiles} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdateChannelPolicy={updateChannelPolicy} onCreateChannelPolicy={createChannelPolicy} onUpdateProfile={(id, patch) => void updateProfile(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
-          {activeView === 'web-security' && <WebSecurityConsole policies={data.channel_policies} events={data.events} query={query} onUpdate={updateChannelPolicy} onEvent={setSelectedEvent}/>}
+          {browserSection && <WebSecurityConsole section={browserSection} policies={data.channel_policies} objects={data.browser_objects} events={data.events} query={query} onUpdate={updateChannelPolicy} onCreate={createChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy} onSaveObject={saveBrowserObject} onDeleteObject={deleteBrowserObject} onEvent={setSelectedEvent}/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}
@@ -174,15 +213,25 @@ export default function App() {
       </main>
     </div>
 
-    {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent}/></Drawer>}
+    {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent} osVersion={data?.endpoints.find((endpoint) => endpoint.id === selectedEvent.endpoint_id)?.os || 'Not available'}/></Drawer>}
     {selectedIncident && <Drawer title={selectedIncident.title} onClose={() => setSelectedIncident(undefined)}><div className="space-y-5"><div className="grid grid-cols-2 gap-4">{[['Incident', selectedIncident.id], ['Status', selectedIncident.status], ['Provider', selectedIncident.provider], ['Endpoint', selectedIncident.endpoint_id], ['Severity', selectedIncident.severity], ['Session', selectedIncident.session_id]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div><p className="rounded-lg border border-slate-800 bg-[#0d1b25] p-4 text-sm leading-6 text-slate-400">The decision was produced inside the mediated Themis inspection boundary. Matched secret and prompt content is withheld from this evidence view.</p>{selectedIncident.status === 'open' && <button onClick={() => void resolveIncident(selectedIncident.id)} className="min-h-11 w-full rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023]">Resolve incident</button>}</div></Drawer>}
   </div>
 }
 
-function EventDetail({ event }: { event: ThemisEvent }) {
+function EventDetail({ event, osVersion }: { event: ThemisEvent; osVersion: string }) {
   const d = event.decision
+  const browser = d.browser_evidence
+  const fields = [
+    ['Event ID', event.event_id], ['Time', new Date(event.occurred_at).toLocaleString()], ['User', event.endpoint_user || event.endpoint_id], ['Endpoint', event.endpoint_id],
+    ['Application / Provider', d.attribution.provider], ['Resource', d.host || d.attribution.service_name || d.attribution.provider], ['Channel', d.attribution.channel],
+    ['Rule / Detector', d.findings.map((finding) => finding.rule_id).filter(Boolean).join(', ') || 'Not exported'],
+    ['Data Types', [...new Set(d.findings.flatMap((finding) => finding.data_categories || []))].join(', ') || 'None reported'],
+    ['Browser', browser ? 'Not exported by current schema' : 'Not applicable'], ['OS Version', osVersion],
+    ['Client Version', browser?.extension_version || d.sensor?.version || 'Not exported'], ['IP Address', 'Not exported by current schema'],
+    ['Transport', d.transport], ['Direction', d.direction], ['Session', d.session_id], ['Confidence', `${Math.round(d.attribution.confidence * 100)}%`],
+  ]
   return <div className="space-y-6"><div className="flex items-center justify-between"><VerdictBadge verdict={d.verdict}/><span className="text-xs text-slate-500">{new Date(event.occurred_at).toLocaleString()}</span></div>
-    <div className="grid grid-cols-2 gap-5">{[['Event ID', event.event_id], ['Endpoint', event.endpoint_id], ['Provider', d.attribution.provider], ['Channel', d.attribution.channel], ['Transport', d.transport], ['Direction', d.direction], ['Session', d.session_id], ['Confidence', `${Math.round(d.attribution.confidence * 100)}%`]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div>
+    <div className="grid grid-cols-2 gap-5">{fields.map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div>
     <div><h3 className="text-sm font-medium text-slate-200">Coverage</h3><p className="mt-2 rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4 text-sm leading-6 text-slate-400">Mediated: {String(d.coverage.mediated)} · Content inspected: {String(d.coverage.content_inspected)}. Attribution evidence: {d.attribution.evidence}.</p></div>
     <div><h3 className="text-sm font-medium text-slate-200">Findings</h3>{d.findings.length ? <div className="mt-3 space-y-3">{d.findings.map((finding, index) => <div key={`${finding.rule_id}-${index}`} className="rounded-lg border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-200">{finding.rule_id || finding.kind}</span><span className="text-xs uppercase text-red-300">{finding.severity}</span></div><p className="mt-2 text-sm leading-6 text-slate-400">{finding.description}</p><p className="mt-2 text-xs text-slate-500">Source: {finding.source}{finding.confidence !== undefined && ` · Confidence: ${Math.round(finding.confidence * 100)}%`}{finding.attack_mappings?.length ? ` · MITRE ATT&CK: ${finding.attack_mappings.map((mapping) => mapping.technique_id).join(', ')}` : ''}</p>{finding.data_categories?.length ? <p className="mt-2 text-xs text-slate-400">Data: {finding.data_categories.join(', ')}{finding.sensitivity && ` · Sensitivity: ${finding.sensitivity}`}{finding.movement_context && ` · Movement: ${finding.movement_context}`}</p> : null}{finding.confidence_basis && <p className="mt-1 text-xs text-slate-500">Basis: {finding.confidence_basis}{finding.policy_version && ` · Policy: ${finding.policy_version}`}</p>}</div>)}</div> : <p className="mt-3 text-sm text-slate-500">No security findings. The flow was allowed by the active policy.</p>}</div>
   </div>

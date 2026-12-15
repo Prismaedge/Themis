@@ -21,6 +21,8 @@ type ChannelPolicy struct {
 	Priority               int      `json:"priority"`
 	Name                   string   `json:"name,omitempty"`
 	Channel                string   `json:"channel"`
+	RuleType               string   `json:"rule_type,omitempty"`
+	EventType              string   `json:"event_type,omitempty"`
 	Enabled                bool     `json:"enabled"`
 	Action                 string   `json:"action"`
 	ActivityActions        []string `json:"activity_actions"`
@@ -31,6 +33,10 @@ type ChannelPolicy struct {
 	Destinations           []string `json:"destinations"`
 	FileExtensions         []string `json:"file_extensions"`
 	RiskCategories         []string `json:"risk_categories"`
+	InternalAssetIDs       []string `json:"internal_asset_ids"`
+	DataTypeIDs            []string `json:"data_type_ids"`
+	FileProfileID          string   `json:"file_profile_id"`
+	Comments               string   `json:"comments"`
 	WarningText            string   `json:"warning_text"`
 	PolicyURL              string   `json:"policy_url"`
 	OverrideAllowed        bool     `json:"override_allowed"`
@@ -101,6 +107,31 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	default:
 		return fmt.Errorf("invalid channel policy action")
 	}
+	if policy.RuleType != "" {
+		switch policy.RuleType {
+		case "genai", "browse", "access", "browsing":
+		default:
+			return fmt.Errorf("invalid channel policy rule type")
+		}
+	}
+	if policy.EventType != "" {
+		switch policy.EventType {
+		case "file_upload", "file_download", "prompt", "paste", "access", "password_reuse", "phishing_event", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket":
+		default:
+			return fmt.Errorf("invalid channel policy event type")
+		}
+	}
+	if err := safePolicyText(policy.Comments, 500, "comments"); err != nil {
+		return err
+	}
+	if policy.FileProfileID != "" && !channelPolicyIDPattern.MatchString(policy.FileProfileID) {
+		return fmt.Errorf("invalid channel policy file profile")
+	}
+	for _, id := range append(append([]string(nil), policy.InternalAssetIDs...), policy.DataTypeIDs...) {
+		if !channelPolicyIDPattern.MatchString(id) {
+			return fmt.Errorf("invalid channel policy object reference")
+		}
+	}
 	if policy.Action == "warn" && strings.TrimSpace(policy.WarningText) == "" {
 		return fmt.Errorf("channel policy warning text is required")
 	}
@@ -125,6 +156,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	}{
 		{"activity action", policy.ActivityActions}, {"entity category", policy.EntityCategories}, {"endpoint user", policy.EndpointUsers},
 		{"endpoint group", policy.EndpointGroups}, {"provider", policy.Providers}, {"destination", policy.Destinations}, {"file extension", policy.FileExtensions}, {"risk category", policy.RiskCategories},
+		{"internal asset ID", policy.InternalAssetIDs}, {"data type ID", policy.DataTypeIDs},
 	}
 	for _, list := range lists {
 		if _, err := clonePolicyList(list.values, list.label); err != nil {
@@ -307,6 +339,8 @@ func (e *Engine) SetChannelPolicies(policies []ChannelPolicy, version string) er
 		policy.Destinations = append([]string(nil), policy.Destinations...)
 		policy.FileExtensions = append([]string(nil), policy.FileExtensions...)
 		policy.RiskCategories = append([]string(nil), policy.RiskCategories...)
+		policy.InternalAssetIDs = append([]string(nil), policy.InternalAssetIDs...)
+		policy.DataTypeIDs = append([]string(nil), policy.DataTypeIDs...)
 		for index := range policy.FileExtensions {
 			policy.FileExtensions[index] = strings.ToLower(policy.FileExtensions[index])
 		}

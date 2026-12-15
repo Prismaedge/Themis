@@ -4,21 +4,56 @@ import fs from 'node:fs'
 
 const source = (name) => fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 
-test('Browser Security console exposes documented scenario areas and real DLP actions', () => {
+test('Browser Security menu exposes policy, object, and event destinations', () => {
+  const app = source('src/App.tsx')
+  for (const label of ['Events', 'Access Control', 'Secure Browsing', 'Data Loss Prevention', 'Internal Assets', 'File Profiles', 'Data Types']) {
+    assert.ok(app.includes(label), `missing menu object: ${label}`)
+  }
+  assert.match(app, /browserSections\[activeView\]/)
+  assert.match(app, /objects=\{data\.browser_objects\}/)
+  assert.match(app, /<WebSecurityConsole/)
+  assert.match(source('src/types.ts'), /browser_objects: BrowserObjects/)
+})
+
+test('Browser Security console combines full rule workspaces with documented scenarios', () => {
   const component = source('src/WebSecurityConsole.tsx')
-  assert.match(component, /Access Control/)
-  assert.match(component, /Secure Browsing/)
-  assert.match(component, /Data Loss Prevention/)
-  assert.match(component, /Event filtering/)
+  assert.match(component, /<BrowserPolicyRules/)
+  assert.match(component, /<BrowserObjectsView/)
+  assert.match(component, /<BrowserEvents/)
   assert.match(component, /Enable Ask with justification/)
   assert.match(component, /Enable Prevent/)
-  assert.match(component, /uploadAction\('warn'\)/)
-  assert.match(component, /uploadAction\('block'\)/)
-  assert.match(component, /onEvent\(event\)/)
-  assert.match(component, /Decision API ready/)
   assert.match(component, /password-field sensor is still required/)
   assert.match(component, /verified reputation provider is still required/)
   assert.match(component, /navigation adapter is still required/)
-  assert.match(source('src/App.tsx'), /<WebSecurityConsole/)
-  assert.match(source('src/App.tsx'), /Browser Security/)
+  assert.match(component, /per-rule log suppression/)
+})
+
+test('rule workspace provides screenshot-style create, edit, clone, move, and delete functions', () => {
+  const component = source('src/BrowserPolicyRules.tsx')
+  for (const label of ['Create new', 'Clone above', 'Clone below', 'Move rule up', 'Move rule down', 'Delete', 'Rule Type', 'Event Type', 'Source', 'Destination', 'Data Types', 'Action', 'Logging', 'Comments']) {
+    assert.ok(component.includes(label), `missing rule control: ${label}`)
+  }
+  assert.match(component, /await onCreate/)
+  assert.match(component, /await onUpdate/)
+  assert.match(component, /onClone\(current\.id/)
+  assert.match(component, /onMove\(current\.id/)
+  assert.match(component, /onDelete\(current\.id/)
+  assert.match(component, /readOnly/)
+  assert.match(component, /per-rule log suppression is not available/)
+})
+
+test('object manager and event console expose real CRUD, filtering, and safe export', () => {
+  const objects = source('src/BrowserObjects.tsx')
+  assert.match(objects, /await onSave/)
+  assert.match(objects, /await onDelete/)
+  assert.match(objects, /Include all subdomains/)
+  assert.match(objects, /Used in Policies/)
+  assert.match(objects, /Existing detector categories/)
+  const events = source('src/BrowserEvents.tsx')
+  for (const label of ['Capability', 'Event type', 'Action', 'User / endpoint', 'Resource', 'Rule Name', 'Data Types', 'Time', 'Export CSV']) {
+    assert.ok(events.includes(label), `missing event control: ${label}`)
+  }
+  assert.match(events, /raw prompts, matched values, and file contents are never included/)
+  assert.match(source('src/api.ts'), /saveBrowserObject/)
+  assert.match(source('server/index.mjs'), /browser-object/)
 })
