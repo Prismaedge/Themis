@@ -33,3 +33,21 @@ test('built-in data type catalog is available without custom objects', () => {
   assert.deepEqual(objects.internal_assets, [])
   assert.deepEqual(objects.file_profiles, [])
 })
+
+test('built-in data type duplicates are editable independent custom objects', () => {
+  const store = {}
+  const original = browserObjects(store).data_types.find((item) => item.id === 'pii')
+  const copy = saveBrowserObject(store, 'data-types', {
+    name: `${original.name} Copy`, category: original.category, match_categories: [...original.match_categories],
+    description: 'Editable PII derivative', source_id: original.id, comments: 'Synthetic duplicate',
+  })
+  assert.equal(copy.custom, true)
+  assert.equal(copy.source_id, 'pii')
+  assert.equal(copy.description, 'Editable PII derivative')
+  assert.deepEqual(copy.match_categories, ['pii', 'personal_data'])
+  assert.equal(browserObjects(store).data_types.find((item) => item.id === 'pii').custom, false)
+  const edited = saveBrowserObject(store, 'data-types', { ...copy, match_categories: ['financial_data'], description: 'Changed only the copy' }, copy.id)
+  assert.deepEqual(edited.match_categories, ['financial_data'])
+  assert.deepEqual(browserObjects(store).data_types.find((item) => item.id === 'pii').match_categories, ['pii', 'personal_data'])
+  assert.throws(() => saveBrowserObject(store, 'data-types', { name: 'Invalid lineage', match_categories: ['pii'], source_id: 'invalid id' }), /source data type ID/)
+})

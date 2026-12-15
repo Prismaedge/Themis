@@ -58,12 +58,16 @@ function normalizeFileProfile(input) {
 }
 
 function normalizeDataType(input) {
+  const sourceID = safeText(input.source_id || '', 64, 'source data type ID')
+  if (sourceID && !idPattern.test(sourceID)) throw new Error('invalid source data type ID')
   return {
     id: input.id,
     name: safeText(input.name, 128, 'data type name'),
     category: safeText(input.category || 'Custom', 128, 'data type category'),
     match_categories: textList(input.match_categories || [], 'match category'),
     detection: 'Existing detector categories',
+    description: safeText(input.description || '', 1000, 'data type description'),
+    source_id: sourceID,
     custom: true,
     comments: safeText(input.comments || '', 500, 'data type comments'),
     created_at: input.created_at || '',
@@ -72,13 +76,13 @@ function normalizeDataType(input) {
 }
 
 const builtinDataTypes = [
-  { id: 'pii', name: 'Personal information', category: 'PII', match_categories: ['pii', 'personal_data'], detection: 'Pipelock and Presidio' },
-  { id: 'financial-data', name: 'Financial data', category: 'Financial', match_categories: ['financial_data', 'credit_card'], detection: 'Pipelock and Presidio' },
-  { id: 'credentials', name: 'Credentials and secrets', category: 'Credentials', match_categories: ['credentials', 'secrets', 'secret_or_dlp'], detection: 'Pipelock' },
-  { id: 'customer-data', name: 'Customer data', category: 'Business', match_categories: ['customer_data'], detection: 'Existing policy categories' },
-  { id: 'health-data', name: 'Health information', category: 'Regulated', match_categories: ['health_data', 'phi'], detection: 'Healthcare rule bundle and Presidio' },
-  { id: 'source-code', name: 'Source code', category: 'Intellectual property', match_categories: ['source_code'], detection: 'Existing policy categories' },
-].map((item) => ({ ...item, custom: false, comments: '', created_at: '', updated_at: '' }))
+  { id: 'pii', name: 'Personal information', category: 'PII', match_categories: ['pii', 'personal_data'], detection: 'Pipelock and Presidio', description: 'Personal identifiers detected through Pipelock and Presidio.' },
+  { id: 'financial-data', name: 'Financial data', category: 'Financial', match_categories: ['financial_data', 'credit_card'], detection: 'Pipelock and Presidio', description: 'Financial identifiers and payment information detected through Pipelock and Presidio.' },
+  { id: 'credentials', name: 'Credentials and secrets', category: 'Credentials', match_categories: ['credentials', 'secrets', 'secret_or_dlp'], detection: 'Pipelock', description: 'Credentials, secrets, and cryptographic material detected through Pipelock.' },
+  { id: 'customer-data', name: 'Customer data', category: 'Business', match_categories: ['customer_data'], detection: 'Existing policy categories', description: 'Customer information represented by existing business policy categories.' },
+  { id: 'health-data', name: 'Health information', category: 'Regulated', match_categories: ['health_data', 'phi'], detection: 'Healthcare rule bundle and Presidio', description: 'Health and medical information represented by the healthcare bundle and Presidio.' },
+  { id: 'source-code', name: 'Source code', category: 'Intellectual property', match_categories: ['source_code'], detection: 'Existing policy categories', description: 'Source code represented by existing intellectual-property categories.' },
+].map((item) => ({ ...item, custom: false, source_id: '', comments: '', created_at: '', updated_at: '' }))
 
 export function browserObjects(store) {
   return {

@@ -1,5 +1,5 @@
 export type Verdict = 'allow' | 'block' | 'redact'
-export type View = 'overview' | 'incidents' | 'policies' | 'browser-access' | 'browser-browsing' | 'browser-dlp' | 'browser-events' | 'browser-internal-assets' | 'browser-file-profiles' | 'browser-data-types' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
+export type View = 'overview' | 'incidents' | 'settings-general' | 'settings-applications' | 'browser-access' | 'browser-browsing' | 'browser-dlp' | 'browser-events' | 'browser-internal-assets' | 'browser-file-profiles' | 'browser-data-types' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
 
 export interface AttackMapping { framework: 'mitre_attack'; technique_id: string; technique_name?: string; mapping_origin: string; mapping_confidence?: number; attack_version?: string }
 export interface IntentAssessment { label: string; origin: 'declared' | 'inferred'; confidence: number; basis?: string; model_version?: string; abstained?: boolean; evaluated_at?: string }
@@ -33,12 +33,12 @@ export interface ChannelPolicy {
 }
 export interface InternalAsset { id: string; name: string; entries: string[]; include_subdomains: boolean; comments: string; created_at: string; updated_at: string }
 export interface FileProfile { id: string; name: string; description: string; file_extensions: string[]; unsupported_files: 'allow' | 'block'; comments: string; created_at: string; updated_at: string }
-export interface DataTypeObject { id: string; name: string; category: string; match_categories: string[]; detection: string; custom: boolean; comments: string; created_at: string; updated_at: string }
+export interface DataTypeObject { id: string; name: string; category: string; match_categories: string[]; detection: string; description: string; source_id: string; custom: boolean; comments: string; created_at: string; updated_at: string }
 export interface BrowserObjects { internal_assets: InternalAsset[]; file_profiles: FileProfile[]; data_types: DataTypeObject[] }
 export type BrowserObjectKind = 'internal-assets' | 'file-profiles' | 'data-types'
 export interface BrowserObjectInput {
   name: string; entries?: string[]; include_subdomains?: boolean; description?: string; file_extensions?: string[]; unsupported_files?: 'allow' | 'block'
-  category?: string; match_categories?: string[]; comments?: string
+  category?: string; match_categories?: string[]; comments?: string; source_id?: string
 }
 export interface ConnectionProfile { id: string; provider: string; enabled: boolean; inspection_mode: 'discovery' | 'conversation'; inspection_domains: string[]; inspection_urls: string[]; bypass_domains: string[]; bypass_urls: string[]; updated_at: string }
 export type PresidioMode = 'balanced' | 'strict' | 'suppress'
