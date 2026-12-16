@@ -3,7 +3,7 @@ param(
     [string]$ISCC = 'ISCC.exe',
     [string]$SignTool = 'signtool.exe',
     [string]$Go = 'go',
-    [string]$Version = '0.1.22',
+    [string]$Version = '0.1.23',
     [string]$CertificateSubject = 'Themis Test Code Signing',
     [string]$ManagementUrl = 'http://10.128.1.93:8081/api/events',
     [string]$PresidioUrl = 'http://10.128.1.93:5003',
