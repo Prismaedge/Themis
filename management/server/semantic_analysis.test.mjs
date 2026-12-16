@@ -120,6 +120,17 @@ test('administrator policy gates analysis and raw content independently', async 
   assert.equal(rawDenied.store.semantic_analysis_jobs.length, 0)
 })
 
+test('endpoint allowlist limits canary submissions to authorized SIC identities', async (t) => {
+  const { broker, store } = await fixture(t, {}, [], { THEMIS_SEMANTIC_ENDPOINT_ALLOWLIST: example.endpoint_id })
+  assert.equal((await broker.submit(clone(example), example.endpoint_id)).status, 202)
+  const other = clone(example)
+  other.analysis_id = '4f0ea805-c4ac-4e4c-9e14-4f95b1e45d01'
+  other.endpoint_id = 'OTHER-ENDPOINT'
+  await assert.rejects(() => broker.submit(other, other.endpoint_id), (error) => error.statusCode === 403)
+  assert.equal(store.semantic_analysis_jobs.length, 1)
+  assert.equal(broker.summary().endpoint_allowlist_count, 1)
+})
+
 test('queue limits return 429 without discarding encrypted jobs', async (t) => {
   const { broker, store } = await fixture(t)
   const ids = [

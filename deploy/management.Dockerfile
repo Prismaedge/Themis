@@ -22,7 +22,7 @@ COPY management/package.json management/package-lock.json ./
 # optional store is disabled. Install only the production runtime dependencies.
 RUN npm ci --omit=dev && npm cache clean --force
 RUN addgroup -S themis && adduser -S -G themis themis \
-    && mkdir -p /data /public-keys /downloads && chown themis:themis /data /public-keys /downloads
+    && mkdir -p /data /public-keys /downloads /semantic-keys && chown themis:themis /data /public-keys /downloads /semantic-keys
 COPY --from=build --chown=themis:themis /app/management/dist ./dist
 COPY --chown=themis:themis management/server ./server
 COPY --chown=themis:themis schemas/observability/v1 /schemas/observability/v1

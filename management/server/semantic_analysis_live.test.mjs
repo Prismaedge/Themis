@@ -46,7 +46,7 @@ test('live SIC submission reaches Presidio and Guardrail asynchronously and retu
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
     env: {
       ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1',
-      THEMIS_MANAGEMENT_TOKEN: 'semantic-live-test', THEMIS_GUARDRAIL_TOKEN: 'semantic-live-test', THEMIS_SEMANTIC_ANALYSIS_ENABLED: '1',
+      THEMIS_MANAGEMENT_TOKEN: 'semantic-live-test', THEMIS_GUARDRAIL_TOKEN: 'semantic-live-test', THEMIS_SEMANTIC_ANALYSIS_ENABLED: '1', THEMIS_SEMANTIC_ENDPOINT_ALLOWLIST: example.endpoint_id,
       THEMIS_SEMANTIC_PRESIDIO_URL: `${presidio.url}/analyze`, THEMIS_SEMANTIC_GUARDRAIL_URL: `${guardrail.url}/evaluate`,
     },
     stdio: ['ignore', 'pipe', 'pipe'],

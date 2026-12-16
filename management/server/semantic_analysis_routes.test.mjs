@@ -23,7 +23,7 @@ test('semantic analysis SIC routes authenticate before parsing and preserve priv
   const port = 24000 + Math.floor(Math.random() * 500)
   const base = `http://127.0.0.1:${port}`
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
-    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'semantic-routes-test', THEMIS_SEMANTIC_ANALYSIS_DISABLE_WORKER: '1', THEMIS_SEMANTIC_ANALYSIS_ENABLED: '1' },
+    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'semantic-routes-test', THEMIS_SEMANTIC_ANALYSIS_DISABLE_WORKER: '1', THEMIS_SEMANTIC_ANALYSIS_ENABLED: '1', THEMIS_SEMANTIC_ENDPOINT_ALLOWLIST: example.endpoint_id },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let diagnostics = ''
@@ -99,6 +99,8 @@ test('semantic analysis SIC routes authenticate before parsing and preserve priv
   assert.equal(summaryBody.queue_depth, 0)
   assert.equal(summaryBody.results_total, 1)
   assert.equal(summaryBody.raw_content_pending, 0)
+  assert.equal(summaryBody.endpoint_allowlist_enabled, true)
+  assert.equal(summaryBody.endpoint_allowlist_count, 1)
   const unauthenticated = await fetch(`${base}/api/semantic-analysis/results`)
   assert.equal(unauthenticated.status, 401)
   const persisted = await readFile(path.join(dataDir, 'store.json'), 'utf8')

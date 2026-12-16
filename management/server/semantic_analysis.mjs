@@ -249,6 +249,7 @@ export class SemanticAnalysisBroker {
     this.enabled = env.THEMIS_SEMANTIC_ANALYSIS_ENABLED === '1'
     this.rawEnabled = env.THEMIS_SEMANTIC_RAW_ENABLED === '1'
     this.rawApprovalReferences = new Set(String(env.THEMIS_SEMANTIC_RAW_APPROVAL_REFERENCES || '').split(',').map((item) => item.trim()).filter(Boolean))
+    this.endpointAllowlist = new Set(String(env.THEMIS_SEMANTIC_ENDPOINT_ALLOWLIST || '').split(',').map((item) => item.trim()).filter(Boolean))
     this.maxPending = Number(env.THEMIS_SEMANTIC_MAX_PENDING_PER_ENDPOINT || 4)
     this.maxGlobalPending = Number(env.THEMIS_SEMANTIC_MAX_PENDING || 1000)
     this.workerEnabled = this.enabled && autoStart && env.THEMIS_SEMANTIC_ANALYSIS_DISABLE_WORKER !== '1'
@@ -312,6 +313,7 @@ export class SemanticAnalysisBroker {
       throw httpError('raw semantic analysis approval reference is not authorized', 403)
     }
     if (input.endpoint_id !== endpointID) throw httpError('SIC endpoint identity does not match payload', 401)
+    if (this.endpointAllowlist.size && !this.endpointAllowlist.has(endpointID)) throw httpError('endpoint is not authorized for semantic analysis', 403)
     const digest = requestDigest(input)
     const existing = this.store.semantic_analysis_jobs.find((job) => job.analysis_id === input.analysis_id && job.endpoint_id === endpointID)
     if (existing) {
@@ -527,6 +529,7 @@ export class SemanticAnalysisBroker {
     }
     return {
       enabled: this.enabled, raw_enabled: this.rawEnabled,
+      endpoint_allowlist_enabled: this.endpointAllowlist.size > 0, endpoint_allowlist_count: this.endpointAllowlist.size,
       queue_depth: pending.length, queue_by_analyzer: queueByAnalyzer,
       results_by_status: resultsByStatus, results_total: this.store.semantic_analysis_results.length,
       raw_content_pending: rawPending.length,

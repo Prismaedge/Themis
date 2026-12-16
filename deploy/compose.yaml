@@ -17,8 +17,10 @@ services:
       THEMIS_SEMANTIC_PRESIDIO_URL: http://presidio:3000/analyze
       THEMIS_SEMANTIC_GUARDRAIL_URL: http://guardrail:9080/evaluate
       THEMIS_SEMANTIC_ANALYSIS_ENABLED: ${THEMIS_SEMANTIC_ANALYSIS_ENABLED:-0}
+      THEMIS_SEMANTIC_ENDPOINT_ALLOWLIST: ${THEMIS_SEMANTIC_ENDPOINT_ALLOWLIST:-}
       THEMIS_SEMANTIC_RAW_ENABLED: ${THEMIS_SEMANTIC_RAW_ENABLED:-0}
       THEMIS_SEMANTIC_RAW_APPROVAL_REFERENCES: ${THEMIS_SEMANTIC_RAW_APPROVAL_REFERENCES:-}
+      THEMIS_SEMANTIC_KEK_FILE: /semantic-keys/kek-v1.json
     ports:
       - "8080:8787"
     volumes:
@@ -26,6 +28,7 @@ services:
       - ./downloads:/downloads:ro
       - themis_gateway_public:/gateway-ca:ro
       - themis_public_keys:/public-keys
+      - themis_semantic_keys:/semantic-keys
       - ./tls:/tls:ro
     restart: unless-stopped
     init: true
@@ -194,6 +197,7 @@ services:
 
 volumes:
   themis_management_data:
+  themis_semantic_keys:
   themis_gateway_ca:
   themis_gateway_public:
   themis_public_keys:
