@@ -4,6 +4,8 @@
 
 **Recommended observation window:** Day 0 validation plus five business days. Extend the window for unresolved failures; do not shorten it merely because no incidents occur.
 
+Record installation, synthetic browser, privacy, and rollback evidence with the [Day 0 evidence sheet](verification/next-endpoint-day0-evidence-sheet.md). Keep the evidence metadata-only; never attach raw conversations, matched values, or secrets.
+
 ## 1. Pilot record
 
 | Field | Value to complete |
