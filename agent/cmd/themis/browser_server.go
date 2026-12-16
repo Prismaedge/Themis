@@ -214,6 +214,7 @@ func semanticRequestFromTurn(message browserproto.Message, snapshot themis.Brows
 	now := time.Now().UTC()
 	_, host := browserProviderAndHost(message.Provider)
 	digest := sha256.Sum256([]byte(text))
+	policyDigest := sha256.Sum256([]byte(snapshot.PolicyHash))
 	retention := turn.Content.RetentionSeconds
 	if snapshot.SemanticPolicy.RetentionSeconds < retention {
 		retention = snapshot.SemanticPolicy.RetentionSeconds
@@ -225,7 +226,7 @@ func semanticRequestFromTurn(message browserproto.Message, snapshot themis.Brows
 			ExtensionID: message.ExtensionID, ExtensionVersion: message.ExtensionVersion, AgentVersion: agentVersion,
 			Health: "available", PolicyStatus: snapshot.PolicySyncStatus, LastObservationAt: now,
 		},
-		PolicyHash: snapshot.PolicyHash, Conversation: turn.Conversation,
+		PolicyHash: hex.EncodeToString(policyDigest[:]), Conversation: turn.Conversation,
 		Context: themis.SemanticContext{Host: host, Action: "conversation_turn", Direction: "bidirectional", LocalFindings: findings},
 		Content: themis.SemanticContent{
 			Mode: "redacted", Text: text, OutboundText: outbound, InboundText: inbound, Language: turn.Content.Language,

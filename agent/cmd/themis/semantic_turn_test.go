@@ -68,6 +68,9 @@ func TestNativeSemanticTurnRedactsBeforeEncryptedSubmission(t *testing.T) {
 	if strings.Contains(uploaded.Content.Text, "AKIAIOSFODNN7EXAMPLE") || strings.Contains(uploaded.Content.OutboundText, "AKIAIOSFODNN7EXAMPLE") {
 		t.Fatal("raw credential reached the semantic uploader")
 	}
+	if len(uploaded.PolicyHash) != 64 {
+		t.Fatalf("semantic policy hash must be SHA-256: %q", uploaded.PolicyHash)
+	}
 	if uploaded.AnalysisID != message.AttemptID || uploaded.Analysis.EvaluationMode != "shadow" {
 		t.Fatalf("semantic request identity=%+v", uploaded)
 	}

@@ -225,10 +225,14 @@ func newSemanticSpool(endpointID, endpointUser, managementURL string) (*semantic
 		req.Header.Set("Content-Type", "application/json")
 		response, err := client.Do(req)
 		if err != nil {
+			agentLog.Error("semantic_upload_failed", "Semantic analysis upload failed", map[string]any{"component": "semantic_spool", "reason": err.Error()})
 			return 0, err
 		}
 		defer response.Body.Close()
 		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 64<<10))
+		if response.StatusCode < 200 || response.StatusCode >= 300 {
+			agentLog.Error("semantic_upload_rejected", "Semantic analysis upload was rejected", map[string]any{"component": "semantic_spool", "status": response.StatusCode})
+		}
 		return response.StatusCode, nil
 	}
 	return newSemanticSpoolWithUploader(spoolDir, keyPath, upload)
