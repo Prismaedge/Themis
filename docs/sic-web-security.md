@@ -175,3 +175,7 @@ These controls do not claim parity with every Check Point Browser Security capab
 - Heartbeat/event cadence settings are operational controls, not evidence that every application is mediated.
 
 These boundaries should remain explicit in deployment acceptance and UI reporting.
+
+## Pilot observation
+
+Before adding another endpoint, use the [next-endpoint pilot observation checklist](next-endpoint-pilot-checklist.md). It defines entry gates, installation-time SIC enrollment, redacted-only semantic analysis, synthetic Chrome and Edge validation, five business days of observation, stop/rollback triggers, and sign-off criteria. Raw capture, blocking enforcement, mandatory SIC, and fleet rollout require separate approvals.
