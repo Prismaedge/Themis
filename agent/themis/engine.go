@@ -59,6 +59,8 @@ type Engine struct {
 	browserPolicy          BrowserPolicy
 	channelPolicies        []ChannelPolicy
 	channelPolicyVersion   string
+	semanticPolicy         SemanticAnalysisPolicy
+	policySyncStatus       string
 	policyMu               sync.RWMutex
 	analyzerTimeout        time.Duration
 	failClosed             bool
@@ -115,7 +117,7 @@ func NewEngine(opts Options) (*Engine, error) {
 		approved: approved, endpointID: opts.EndpointID, endpointUser: opts.EndpointUser, policyHash: cfg.CanonicalPolicyHash(),
 		browserPolicy:   BrowserPolicy{Action: "observe", FailureMode: "fail_open"},
 		analyzerTimeout: timeout, failClosed: opts.FailClosed, observeOnly: observeOnly,
-		includeRedactedContent: opts.IncludeRedactedContent, now: time.Now,
+		includeRedactedContent: opts.IncludeRedactedContent, now: time.Now, policySyncStatus: "unknown",
 		sessions: make(map[string]*sessionState),
 	}, nil
 }

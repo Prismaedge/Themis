@@ -64,7 +64,7 @@ test('native config disables content submission and Allow restores normal inspec
     listener(message, {}, (response) => { clearTimeout(timer); resolve(response) })
   })
   const gate = await request({ type: 'themis.prompt.gate', provider: 'gemini' })
-  assert.deepEqual(gate, { hold: false, fail_closed: false, disabled: true })
+  assert.deepEqual(gate, { hold: false, fail_closed: false, disabled: true, semantic_analysis: { enabled: false, content_mode: 'redacted', max_text_bytes: 262144 } })
   assert.equal(nativeMessages.length, 1)
   assert.equal(nativeMessages[0].type, 'config')
   assert.equal(nativeMessages[0].extension_id, extensionID)

@@ -35,6 +35,21 @@ test('semantic analysis SIC routes authenticate before parsing and preserve priv
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
   assert.ok(ready, `Management did not start: ${diagnostics}`)
+  const adminRequest = async (method, route, input) => {
+    const response = await fetch(`${base}${route}`, { method, headers: { Authorization: 'Bearer semantic-routes-test', 'Content-Type': 'application/json' }, body: input === undefined ? undefined : JSON.stringify(input) })
+    return { status: response.status, body: await response.json() }
+  }
+  const defaults = await adminRequest('GET', '/api/semantic-analysis/settings')
+  assert.equal(defaults.status, 200)
+  assert.equal(defaults.body.enabled, false)
+  const enabled = await adminRequest('PATCH', '/api/semantic-analysis/settings', { enabled: true, endpoint_ids: [endpointID], retention_seconds: 120 })
+  assert.equal(enabled.status, 200)
+  const signed = await adminRequest('GET', '/api/policies/signed')
+  assert.equal(signed.status, 200)
+  assert.equal(signed.body.semantic_analysis.enabled, true)
+  assert.deepEqual(signed.body.semantic_analysis.endpoint_ids, [endpointID])
+  assert.ok(signed.body.semantic_analysis_signature)
+  assert.ok(signed.body.semantic_analysis_payload.includes(endpointID))
 
   const sic = async (method, target, input, options = {}) => {
     const body = options.rawBody || (input === undefined ? Buffer.alloc(0) : Buffer.from(JSON.stringify(input)))

@@ -70,9 +70,10 @@
         "redaction": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["status", "categories"],
+          "required": ["status", "categories", "scan_completed"],
           "properties": {
             "status": { "enum": ["not_applied", "pipelock", "presidio", "pipelock+presidio"] },
+            "scan_completed": { "const": true },
             "categories": {
               "type": "array",
               "maxItems": 64,
@@ -113,13 +114,7 @@
           "if": { "properties": { "mode": { "const": "redacted" } }, "required": ["mode"] },
           "then": {
             "properties": {
-              "raw_content_approved": { "const": false },
-              "redaction": {
-                "type": "object",
-                "properties": {
-                  "status": { "not": { "const": "not_applied" } }
-                }
-              }
+              "raw_content_approved": { "const": false }
             }
           }
         }

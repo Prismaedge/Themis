@@ -7,9 +7,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Prismaedge/Themis/agent/internal/browserproto"
@@ -17,11 +20,14 @@ import (
 )
 
 type browserObservationHandler struct {
-	engine   *themis.Engine
-	owner    *localInspectionServer
-	attempts *browserAttemptStore
-	warnings *browserWarningStore
-	complete func(context.Context, *themis.Engine, CompletedAttempt) browserproto.Response
+	engine        *themis.Engine
+	owner         *localInspectionServer
+	attempts      *browserAttemptStore
+	warnings      *browserWarningStore
+	complete      func(context.Context, *themis.Engine, CompletedAttempt) browserproto.Response
+	semanticOnce  sync.Once
+	semanticSpool *semanticSpool
+	semanticErr   error
 }
 
 func newBrowserObservationHandler(engine *themis.Engine, owner *localInspectionServer) http.Handler {
@@ -80,6 +86,12 @@ func (h *browserObservationHandler) ServeHTTP(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
+	if message.Type == "semantic_turn" {
+		response := h.semanticTurnResponse(message)
+		h.decorate(&response, message)
+		writeJSON(w, http.StatusOK, response)
+		return
+	}
 	response := h.attempts.Apply(r.Context(), message)
 	if message.Type != "complete" || response.Status != browserproto.StatusObserved {
 		h.decorate(&response, message)
@@ -125,6 +137,135 @@ func (h *browserObservationHandler) decorate(response *browserproto.Response, me
 	response.PromptGate = &browserproto.PromptGate{
 		Hold: !disabled && h.engine.PromptGateHold(), FailClosed: !disabled && snapshot.BrowserPolicy.FailureMode == "fail_closed", Disabled: disabled,
 	}
+	if snapshot.SemanticPolicy.Configured {
+		response.PromptGate.SemanticAnalysis = &browserproto.SemanticAnalysisGate{
+			Enabled:     !disabled && h.engine.SemanticAnalysisEnabled(snapshot.EndpointID),
+			ContentMode: snapshot.SemanticPolicy.ContentMode, MaxTextBytes: snapshot.SemanticPolicy.MaxTextBytes,
+		}
+	}
+}
+
+func (h *browserObservationHandler) getSemanticSpool() (*semanticSpool, error) {
+	if h.engine == nil || h.owner == nil || h.owner.managementURL == "" {
+		return nil, fmt.Errorf("semantic SIC transport is unavailable")
+	}
+	h.semanticOnce.Do(func() {
+		snapshot := h.engine.BrowserScanSnapshot()
+		spool, err := newSemanticSpool(snapshot.EndpointID, snapshot.EndpointUser, h.owner.managementURL)
+		if err == nil {
+			spool.enabled = func() bool { return h.engine.SemanticAnalysisEnabled(snapshot.EndpointID) }
+			spool.Start(context.Background())
+		}
+		h.semanticSpool, h.semanticErr = spool, err
+	})
+	return h.semanticSpool, h.semanticErr
+}
+
+func semanticOptionalRedaction(text string) (string, []string, error) {
+	if text == "" {
+		return "", nil, nil
+	}
+	return themis.RedactSemanticText(text)
+}
+
+func semanticRequestFromTurn(message browserproto.Message, snapshot themis.BrowserScanSnapshot) (themis.SemanticAnalysisRequest, error) {
+	turn := message.SemanticTurn
+	if turn == nil {
+		return themis.SemanticAnalysisRequest{}, fmt.Errorf("semantic turn is required")
+	}
+	outbound, outboundCategories, err := semanticOptionalRedaction(turn.Content.OutboundText)
+	if err != nil {
+		return themis.SemanticAnalysisRequest{}, err
+	}
+	inbound, inboundCategories, err := semanticOptionalRedaction(turn.Content.InboundText)
+	if err != nil {
+		return themis.SemanticAnalysisRequest{}, err
+	}
+	text := outbound
+	if inbound != "" {
+		if text != "" {
+			text += "\n"
+		}
+		text += inbound
+	}
+	if text == "" || len(text) > snapshot.SemanticPolicy.MaxTextBytes {
+		return themis.SemanticAnalysisRequest{}, fmt.Errorf("semantic text exceeds the signed limit")
+	}
+	categorySet := make(map[string]bool)
+	for _, category := range append(outboundCategories, inboundCategories...) {
+		categorySet[category] = true
+	}
+	categories := make([]string, 0, len(categorySet))
+	for category := range categorySet {
+		categories = append(categories, category)
+	}
+	sort.Strings(categories)
+	status := "not_applied"
+	if len(categories) > 0 {
+		status = "pipelock"
+	}
+	findings := make([]themis.Finding, 0, len(categories))
+	for _, category := range categories {
+		findings = append(findings, themis.Finding{
+			Source: "pipelock", Kind: "secret_or_dlp", RuleID: category, Severity: "high", Action: "observe",
+			Description: "Sensitive data detected; matched content withheld", Confidence: 1, DataCategories: []string{category},
+		})
+	}
+	now := time.Now().UTC()
+	_, host := browserProviderAndHost(message.Provider)
+	digest := sha256.Sum256([]byte(text))
+	retention := turn.Content.RetentionSeconds
+	if snapshot.SemanticPolicy.RetentionSeconds < retention {
+		retention = snapshot.SemanticPolicy.RetentionSeconds
+	}
+	return themis.SemanticAnalysisRequest{
+		SchemaVersion: semanticRequestVersion, AnalysisID: message.AttemptID,
+		EndpointID: snapshot.EndpointID, EndpointUser: snapshot.EndpointUser, OccurredAt: now, Provider: message.Provider,
+		Sensor: themis.SemanticSensor{
+			ExtensionID: message.ExtensionID, ExtensionVersion: message.ExtensionVersion, AgentVersion: agentVersion,
+			Health: "available", PolicyStatus: snapshot.PolicySyncStatus, LastObservationAt: now,
+		},
+		PolicyHash: snapshot.PolicyHash, Conversation: turn.Conversation,
+		Context: themis.SemanticContext{Host: host, Action: "conversation_turn", Direction: "bidirectional", LocalFindings: findings},
+		Content: themis.SemanticContent{
+			Mode: "redacted", Text: text, OutboundText: outbound, InboundText: inbound, Language: turn.Content.Language,
+			TextSHA256: hex.EncodeToString(digest[:]), RawContentApproved: false, RetentionSeconds: retention,
+			Redaction: themis.SemanticRedaction{Status: status, ScanCompleted: true, Categories: categories}, Attachments: []themis.SemanticAttachment{},
+		},
+		Analysis: themis.SemanticAnalysisOptions{Engines: append([]string(nil), snapshot.SemanticPolicy.Engines...), EvaluationMode: "shadow", RequestedAt: now, TimeoutSeconds: 30},
+	}, nil
+}
+
+func (h *browserObservationHandler) semanticTurnResponse(message browserproto.Message) browserproto.Response {
+	response := browserproto.Response{SchemaVersion: 1, AttemptID: message.AttemptID, ArtifactID: message.ArtifactID, Status: browserproto.StatusObserved, ReasonCode: "semantic_queued", AnalysisID: message.AttemptID}
+	if err := browserproto.ValidateMessage(message); err != nil {
+		response.Status, response.ReasonCode = browserproto.StatusIncomplete, "invalid_stream"
+		return response
+	}
+	if h.engine == nil {
+		response.Status, response.ReasonCode = browserproto.StatusUnavailable, "agent_unavailable"
+		return response
+	}
+	snapshot := h.engine.BrowserScanSnapshot()
+	if !h.engine.SemanticAnalysisEnabled(snapshot.EndpointID) {
+		response.Status, response.ReasonCode = browserproto.StatusUnavailable, "semantic_disabled"
+		return response
+	}
+	request, err := semanticRequestFromTurn(message, snapshot)
+	if err != nil {
+		response.Status, response.ReasonCode = browserproto.StatusIncomplete, "semantic_redaction_failed"
+		return response
+	}
+	spool, err := h.getSemanticSpool()
+	if err != nil {
+		response.Status, response.ReasonCode = browserproto.StatusUnavailable, "semantic_unavailable"
+		return response
+	}
+	if err := spool.Submit(request); err != nil {
+		response.Status, response.ReasonCode = browserproto.StatusIncomplete, "semantic_rejected"
+		return response
+	}
+	return response
 }
 
 // resolveOverride continues a held upload after a signed warn policy when the

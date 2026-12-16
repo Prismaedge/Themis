@@ -1,5 +1,6 @@
 import { captureWithProvider, providerForOrigin } from './provider-adapters.js'
 import { emitCaptureEvent } from './capture-events.js'
+import { createResponseObserver } from './response-observer.js'
 
 // A released prompt needs the user's own trusted gesture to submit. The hint
 // is informational only and contains no prompt content.
@@ -98,11 +99,13 @@ function showWarningDialog(decision) {
 // Prompt gate state is cached in page context because the submission hold
 // decision must be synchronous. It refreshes on load, focus, and an interval.
 let promptGateState = { hold: false, fail_closed: false, disabled: false }
+let responseObserver
 
 async function refreshPromptGate(provider) {
   try {
     const gate = await chrome.runtime.sendMessage({ type: 'themis.prompt.gate', provider })
-    if (gate && typeof gate.hold === 'boolean') promptGateState = { hold: gate.hold, fail_closed: gate.fail_closed === true, disabled: gate.disabled === true }
+    if (gate && typeof gate.hold === 'boolean') promptGateState = { hold: gate.hold, fail_closed: gate.fail_closed === true, disabled: gate.disabled === true, semantic_analysis: gate.semantic_analysis }
+    responseObserver?.refresh()
   } catch { /* keep the last known gate projection */ }
 }
 
@@ -112,6 +115,10 @@ if (provider) {
     onWarn: showWarningDialog,
     promptGate: () => promptGateState,
   })
+  responseObserver = createResponseObserver(provider, document, async (turn) => {
+    const response = await chrome.runtime.sendMessage({ type: 'themis.semantic.turn', provider, ...turn })
+    showObservation(response)
+  }, { isEnabled: () => promptGateState.semantic_analysis?.enabled === true })
   void refreshPromptGate(provider)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshPromptGate(provider) })
   setInterval(() => { void refreshPromptGate(provider) }, 30000)

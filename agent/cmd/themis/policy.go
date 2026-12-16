@@ -41,18 +41,21 @@ type signedBrowserSensor struct {
 }
 
 type signedPolicyManifest struct {
-	Version                  string                    `json:"version"`
-	Policies                 []signedPolicyItem        `json:"policies"`
-	Profiles                 []signedConnectionProfile `json:"profiles"`
-	ProfilesPayload          string                    `json:"profiles_payload"`
-	ProfilesSignature        string                    `json:"profiles_signature"`
-	ChannelPoliciesPayload   string                    `json:"channel_policies_payload"`
-	ChannelPoliciesSignature string                    `json:"channel_policies_signature"`
-	BrowserSensor            *signedBrowserSensor      `json:"browser_sensor"`
-	BrowserSensorPayload     string                    `json:"browser_sensor_payload"`
-	BrowserSensorSignature   string                    `json:"browser_sensor_signature"`
-	Payload                  string                    `json:"payload"`
-	Signature                string                    `json:"signature"`
+	Version                   string                         `json:"version"`
+	Policies                  []signedPolicyItem             `json:"policies"`
+	Profiles                  []signedConnectionProfile      `json:"profiles"`
+	ProfilesPayload           string                         `json:"profiles_payload"`
+	ProfilesSignature         string                         `json:"profiles_signature"`
+	ChannelPoliciesPayload    string                         `json:"channel_policies_payload"`
+	ChannelPoliciesSignature  string                         `json:"channel_policies_signature"`
+	BrowserSensor             *signedBrowserSensor           `json:"browser_sensor"`
+	BrowserSensorPayload      string                         `json:"browser_sensor_payload"`
+	BrowserSensorSignature    string                         `json:"browser_sensor_signature"`
+	SemanticAnalysis          *themis.SemanticAnalysisPolicy `json:"semantic_analysis"`
+	SemanticAnalysisPayload   string                         `json:"semantic_analysis_payload"`
+	SemanticAnalysisSignature string                         `json:"semantic_analysis_signature"`
+	Payload                   string                         `json:"payload"`
+	Signature                 string                         `json:"signature"`
 }
 
 type browserPolicyProjection struct {
@@ -99,7 +102,10 @@ func startPolicySync(ctx context.Context, engine *themis.Engine, browser *browse
 	go func() {
 		for {
 			if err := syncSignedPolicies(ctx, engine, browser, opts.managementURL, publicKey); err != nil {
+				engine.SetPolicySyncStatus("failed")
 				agentLog.Error("policy_sync_failed", "Signed policy synchronization failed", map[string]any{"component": "policy_sync", "reason": safePolicyError(err)})
+			} else {
+				engine.SetPolicySyncStatus("current")
 			}
 			timer := time.NewTimer(30 * time.Second)
 			select {
@@ -166,6 +172,30 @@ func syncSignedPolicies(ctx context.Context, engine *themis.Engine, browser *bro
 		}
 		browserPolicy.FailureMode = manifest.BrowserSensor.InspectionFailureMode
 	}
+	semanticPolicy := themis.SemanticAnalysisPolicy{
+		Configured: true, Enabled: false, ContentMode: "redacted", MaxTextBytes: 256 * 1024,
+		RetentionSeconds: 3600, Engines: []string{"presidio", "ai_guardrail"},
+	}
+	if manifest.SemanticAnalysisPayload != "" {
+		if manifest.SemanticAnalysis == nil {
+			return fmt.Errorf("signed semantic analysis payload missing settings")
+		}
+		expectedSemanticPayload := manifest.Version + "\n" + mustJSON(manifest.SemanticAnalysis)
+		if manifest.SemanticAnalysisPayload != expectedSemanticPayload {
+			return fmt.Errorf("signed semantic analysis payload mismatch")
+		}
+		semanticSignature, err := base64.StdEncoding.DecodeString(manifest.SemanticAnalysisSignature)
+		if err != nil {
+			return err
+		}
+		if !ed25519.Verify(publicKey, []byte(manifest.SemanticAnalysisPayload), semanticSignature) {
+			return fmt.Errorf("signed semantic analysis verification failed")
+		}
+		if err := json.Unmarshal([]byte(strings.TrimPrefix(manifest.SemanticAnalysisPayload, manifest.Version+"\n")), &semanticPolicy); err != nil {
+			return fmt.Errorf("signed semantic analysis payload invalid")
+		}
+		semanticPolicy.Configured = true
+	}
 	var channelPolicies []themis.ChannelPolicy
 	if manifest.ChannelPoliciesPayload != "" {
 		// Verify the signature over the exact payload bytes the server signed.
@@ -199,6 +229,9 @@ func syncSignedPolicies(ctx context.Context, engine *themis.Engine, browser *bro
 		}
 	}
 	engine.SetBrowserPolicy(browserPolicy)
+	if err := engine.SetSemanticAnalysisPolicy(semanticPolicy); err != nil {
+		return err
+	}
 	engine.SetPolicyHash(manifest.Version)
 	agentLog.Info("policy_applied", "Signed policy applied with Pipelock hot reload", map[string]any{"component": "policy_sync", "version": manifest.Version})
 	return nil

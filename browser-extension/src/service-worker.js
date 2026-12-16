@@ -4,11 +4,13 @@ import { createSha256 } from './hashing.js'
 import { createNativeClient } from './native-client.js'
 import { discardStaleAttempts } from './session-recovery.js'
 import { normalizeFileOutcome, policyFromDecision } from './outcome-policy.js'
+import { truncateUtf8, utf8ByteLength } from './utf8.js'
 
 const native = createNativeClient()
 const attempts = new Map()
 const pendingWarnings = new Map()
 const promptGates = new Map()
+const recentPrompts = new Map()
 const promptGateTTL = 30000
 const maxPendingWarnings = 256
 const extensionVersion = chrome.runtime.getManifest().version
@@ -59,14 +61,18 @@ function notePromptGate(provider, response) {
   const gate = response?.prompt_gate
   if (!provider || !gate || typeof gate.hold !== 'boolean') return
   const disabled = gate.disabled === true
-  promptGates.set(provider, { hold: disabled ? false : gate.hold, fail_closed: disabled ? false : gate.fail_closed === true, disabled, at: Date.now() })
+  const semantic = gate.semantic_analysis
+  const semanticAnalysis = semantic && typeof semantic.enabled === 'boolean'
+    ? { enabled: !disabled && semantic.enabled, content_mode: 'redacted', max_text_bytes: Number.isInteger(semantic.max_text_bytes) ? Math.max(1024, Math.min(262144, semantic.max_text_bytes)) : 262144 }
+    : { enabled: false, content_mode: 'redacted', max_text_bytes: 262144 }
+  promptGates.set(provider, { hold: disabled ? false : gate.hold, fail_closed: disabled ? false : gate.fail_closed === true, disabled, semantic_analysis: semanticAnalysis, at: Date.now() })
 }
 
 // The gate hint travels on native responses; a config query refreshes it on
 // demand so the first submission after a policy change is also held.
 async function queryPromptGate({ provider }) {
   const cached = promptGates.get(provider)
-  if (cached && Date.now() - cached.at < promptGateTTL) return { hold: cached.hold, fail_closed: cached.fail_closed, disabled: cached.disabled === true }
+  if (cached && Date.now() - cached.at < promptGateTTL) return { hold: cached.hold, fail_closed: cached.fail_closed, disabled: cached.disabled === true, semantic_analysis: cached.semantic_analysis }
   try {
     const response = await native.post({
       schema_version: 1, type: 'config', attempt_id: crypto.randomUUID(), artifact_id: crypto.randomUUID(),
@@ -76,7 +82,22 @@ async function queryPromptGate({ provider }) {
     notePromptGate(provider, response)
   } catch { /* keep the last known gate projection */ }
   const fresh = promptGates.get(provider)
-  return fresh ? { hold: fresh.hold, fail_closed: fresh.fail_closed, disabled: fresh.disabled === true } : { hold: false, fail_closed: false, disabled: false }
+  return fresh ? { hold: fresh.hold, fail_closed: fresh.fail_closed, disabled: fresh.disabled === true, semantic_analysis: fresh.semantic_analysis } : { hold: false, fail_closed: false, disabled: false, semantic_analysis: { enabled: false, content_mode: 'redacted', max_text_bytes: 262144 } }
+}
+
+function rememberPrompt(provider, text) {
+  const normalized = String(text || '').trim()
+  if (!normalized) return
+  const previous = recentPrompts.get(provider)
+  if (previous && previous.text === normalized && Date.now() - previous.at < 5000) return
+  recentPrompts.set(provider, { text: normalized, at: Date.now() })
+}
+
+function takePrompt(provider) {
+  const prompt = recentPrompts.get(provider)
+  recentPrompts.delete(provider)
+  if (!prompt || Date.now() - prompt.at > 300000) return ''
+  return prompt.text
 }
 
 async function sendPrompt({ provider, action, text }) {
@@ -106,6 +127,7 @@ async function sendPrompt({ provider, action, text }) {
     attempt.content_sha256 = await promptTransportDigest(String(text || ''))
     response = await native.post(completeAttempt(attempt))
     notePromptGate(provider, response)
+    if (response.status === 'observed' && !['block', 'warn'].includes(response?.decision?.action) && gate.semantic_analysis?.enabled) rememberPrompt(provider, text)
     if (response?.decision?.action === 'warn') rememberWarning(attempt, response.decision)
     await releaseAttempt(attempt.attempt_id)
     return response
@@ -113,6 +135,31 @@ async function sendPrompt({ provider, action, text }) {
     await releaseAttempt(attempt.attempt_id)
     return { status: 'unavailable', reason_code: 'agent_unavailable' }
   }
+}
+
+async function sendSemanticTurn({ provider, conversation_id, turn_id, complete, collected_at, text }) {
+  const gate = await queryPromptGate({ provider })
+  if (gate.disabled || !gate.semantic_analysis?.enabled) return { status: 'unavailable', reason_code: 'semantic_disabled' }
+  const outbound = takePrompt(provider)
+  const maximum = gate.semantic_analysis.max_text_bytes
+  const inbound = truncateUtf8(text, Math.max(0, maximum - utf8ByteLength(outbound) - (outbound ? 1 : 0)))
+  const combined = outbound + (outbound && inbound ? '\n' : '') + inbound
+  if (!combined || utf8ByteLength(combined) > maximum) return { status: 'incomplete', reason_code: 'over_budget' }
+  const response = await native.post({
+    schema_version: 1, type: 'semantic_turn', attempt_id: crypto.randomUUID(), artifact_id: crypto.randomUUID(),
+    provider, action: 'submit', artifact_kind: 'prompt', extension_version: extensionVersion, extension_id: chrome.runtime.id,
+    media_type: 'text/plain', declared_size: utf8ByteLength(combined),
+    semantic_turn: {
+      conversation: { conversation_id, turn_id, complete: complete === true, collected_at },
+      content: {
+        mode: 'redacted', text: combined, outbound_text: outbound, inbound_text: inbound, language: 'en',
+        text_sha256: createSha256().update(new TextEncoder().encode(combined)).digestHex(), raw_content_approved: false, retention_seconds: 3600,
+        redaction: { status: 'not_applied', scan_completed: false, categories: [] }, attachments: [],
+      },
+    },
+  })
+  notePromptGate(provider, response)
+  return response
 }
 
 async function startFile({ provider, action, mediaType, size, fileExtension }) {
@@ -259,6 +306,7 @@ async function abort({ attempt_id: attemptID }) {
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const operations = {
     'themis.prompt': () => sendPrompt(message),
+    'themis.semantic.turn': () => sendSemanticTurn(message),
     'themis.prompt.gate': () => queryPromptGate(message),
     'themis.file.start': () => startFile(message),
     'themis.file.chunk': () => chunkFile(message),
@@ -279,6 +327,7 @@ function recoverStaleAttempts() {
   attempts.clear()
   pendingWarnings.clear()
   promptGates.clear()
+  recentPrompts.clear()
   void discardStaleAttempts(chrome.storage.session)
   // browserWarning records are intentionally retained across worker restarts;
   // their 30-second expiry is enforced when an override is attempted.

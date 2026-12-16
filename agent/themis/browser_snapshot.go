@@ -15,18 +15,24 @@ type BrowserPolicy struct {
 // BrowserScanSnapshot exposes the engine's immutable config, scanner, and
 // browser policy. Callers must not mutate either config or scanner.
 type BrowserScanSnapshot struct {
-	Config          *config.Config
-	Scanner         *scanner.Scanner
-	PolicyHash      string
-	BrowserPolicy   BrowserPolicy
-	ChannelPolicies []ChannelPolicy
-	EndpointUser    string
+	Config           *config.Config
+	Scanner          *scanner.Scanner
+	PolicyHash       string
+	BrowserPolicy    BrowserPolicy
+	ChannelPolicies  []ChannelPolicy
+	EndpointID       string
+	EndpointUser     string
+	SemanticPolicy   SemanticAnalysisPolicy
+	PolicySyncStatus string
 }
 
 func (e *Engine) BrowserScanSnapshot() BrowserScanSnapshot {
 	e.policyMu.RLock()
 	defer e.policyMu.RUnlock()
-	return BrowserScanSnapshot{Config: e.cfg, Scanner: e.scanner, PolicyHash: e.policyHash, BrowserPolicy: e.browserPolicy, ChannelPolicies: append([]ChannelPolicy(nil), e.channelPolicies...), EndpointUser: e.endpointUser}
+	semanticPolicy := e.semanticPolicy
+	semanticPolicy.EndpointIDs = append([]string(nil), semanticPolicy.EndpointIDs...)
+	semanticPolicy.Engines = append([]string(nil), semanticPolicy.Engines...)
+	return BrowserScanSnapshot{Config: e.cfg, Scanner: e.scanner, PolicyHash: e.policyHash, BrowserPolicy: e.browserPolicy, ChannelPolicies: append([]ChannelPolicy(nil), e.channelPolicies...), EndpointID: e.endpointID, EndpointUser: e.endpointUser, SemanticPolicy: semanticPolicy, PolicySyncStatus: e.policySyncStatus}
 }
 
 func (e *Engine) SetBrowserPolicy(policy BrowserPolicy) {

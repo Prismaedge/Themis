@@ -48,6 +48,7 @@
     "retention_seconds": 3600,
     "redaction": {
       "status": "pipelock+presidio",
+      "scan_completed": true,
       "categories": ["PERSON", "CREDIT_CARD"]
     },
     "attachments": [

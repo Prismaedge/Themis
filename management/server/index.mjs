@@ -29,6 +29,7 @@ import { endpointUserFor, endpointUserMap, normalizeEndpointIPs } from './identi
 import { reconcileBrowserEvents } from './browser_correlation.mjs'
 import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSettings, updateSICSettings } from './sic.mjs'
 import { SemanticAnalysisBroker } from './semantic_analysis.mjs'
+import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './semantic_analysis_settings.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -96,11 +97,21 @@ function signedBrowserSensorManifest(store, version) {
   }
 }
 
+function signedSemanticAnalysisManifest(store, version) {
+  const value = getSemanticAnalysisSettings(store)
+  const payload = `${version}\n${JSON.stringify(value)}`
+  return {
+    semantic_analysis: value,
+    semantic_analysis_payload: payload,
+    semantic_analysis_signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+  }
+}
+
 function signedPolicyManifest(store) {
   const policies = store.policies.map(canonicalBrowserPolicyForSignature)
   const profiles = signedConnectionProfiles(store)
   const channelPolicyValues = signedChannelPolicies(store)
-  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
+  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
   const payload = `${version}\n${JSON.stringify(policies)}`
   const profilesPayload = `${version}\n${JSON.stringify(profiles)}`
   const channelPayload = `${version}\n${JSON.stringify(channelPolicyValues)}`
@@ -113,6 +124,7 @@ function signedPolicyManifest(store) {
     profiles_signature: signPayload(null, Buffer.from(profilesPayload), updateKeys.privateKeyPem).toString('base64'),
     signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
     ...signedBrowserSensorManifest(store, version),
+    ...signedSemanticAnalysisManifest(store, version),
     signature_algorithm: 'ed25519',
   }
 }
@@ -746,6 +758,18 @@ const requestHandler = async (req, res) => {
         json(res, result.status, result.body); return
       } catch (error) {
         json(res, error.statusCode || 400, { error: error.message }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/semantic-analysis/settings') {
+      json(res, 200, getSemanticAnalysisSettings(store)); return
+    }
+    if (req.method === 'PATCH' && url.pathname === '/api/semantic-analysis/settings') {
+      try {
+        const settings = updateSemanticAnalysisSettings(store, await body(req))
+        await persist(store)
+        json(res, 200, settings); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid semantic analysis settings' }); return
       }
     }
     if (req.method === 'GET' && url.pathname === '/api/semantic-analysis/summary') {

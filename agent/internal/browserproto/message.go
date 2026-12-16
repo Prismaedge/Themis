@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/Prismaedge/Themis/agent/themis"
 	"github.com/google/uuid"
 )
 
@@ -21,6 +22,7 @@ const (
 	MaxInspectionTextBytes       = 512 * 1024
 	MaxInspectionTextBase64Bytes = 4 * ((MaxInspectionTextBytes + 2) / 3)
 	MaxJustificationBytes        = 1000
+	MaxSemanticTextBytes         = 256 * 1024
 )
 
 const (
@@ -30,29 +32,31 @@ const (
 )
 
 var (
-	fileExtensionPattern = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
-	extensionIDPattern   = regexp.MustCompile(`^[a-p]{32}$`)
+	fileExtensionPattern    = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
+	extensionIDPattern      = regexp.MustCompile(`^[a-p]{32}$`)
+	semanticLanguagePattern = regexp.MustCompile(`^[a-z]{2}(?:-[A-Z]{2})?$`)
 )
 
 type Message struct {
-	SchemaVersion        int    `json:"schema_version"`
-	Type                 string `json:"type"`
-	AttemptID            string `json:"attempt_id"`
-	ArtifactID           string `json:"artifact_id"`
-	Provider             string `json:"provider"`
-	Action               string `json:"action"`
-	ArtifactKind         string `json:"artifact_kind"`
-	ExtensionVersion     string `json:"extension_version"`
-	ExtensionID          string `json:"extension_id,omitempty"`
-	MediaType            string `json:"media_type"`
-	DeclaredSize         int    `json:"declared_size"`
-	Sequence             int    `json:"sequence"`
-	ContentBase64        string `json:"content_base64,omitempty"`
-	ContentSHA256        string `json:"content_sha256,omitempty"`
-	FileExtension        string `json:"file_extension,omitempty"`
-	InspectionTextBase64 string `json:"inspection_text_base64,omitempty"`
-	InspectionTextSHA256 string `json:"inspection_text_sha256,omitempty"`
-	Justification        string `json:"justification,omitempty"`
+	SchemaVersion        int           `json:"schema_version"`
+	Type                 string        `json:"type"`
+	AttemptID            string        `json:"attempt_id"`
+	ArtifactID           string        `json:"artifact_id"`
+	Provider             string        `json:"provider"`
+	Action               string        `json:"action"`
+	ArtifactKind         string        `json:"artifact_kind"`
+	ExtensionVersion     string        `json:"extension_version"`
+	ExtensionID          string        `json:"extension_id,omitempty"`
+	MediaType            string        `json:"media_type"`
+	DeclaredSize         int           `json:"declared_size"`
+	Sequence             int           `json:"sequence"`
+	ContentBase64        string        `json:"content_base64,omitempty"`
+	ContentSHA256        string        `json:"content_sha256,omitempty"`
+	FileExtension        string        `json:"file_extension,omitempty"`
+	InspectionTextBase64 string        `json:"inspection_text_base64,omitempty"`
+	InspectionTextSHA256 string        `json:"inspection_text_sha256,omitempty"`
+	Justification        string        `json:"justification,omitempty"`
+	SemanticTurn         *SemanticTurn `json:"semantic_turn,omitempty"`
 }
 
 type Response struct {
@@ -62,15 +66,28 @@ type Response struct {
 	Status        string           `json:"status"`
 	ReasonCode    string           `json:"reason_code"`
 	Decision      *BrowserDecision `json:"decision,omitempty"`
+	AnalysisID    string           `json:"analysis_id,omitempty"`
 	// PromptGate tells the extension whether any signed browser_prompt warn or
 	// block policy is active, so submissions are held only when necessary.
 	PromptGate *PromptGate `json:"prompt_gate,omitempty"`
 }
 
 type PromptGate struct {
-	Hold       bool `json:"hold"`
-	FailClosed bool `json:"fail_closed"`
-	Disabled   bool `json:"disabled"`
+	Hold             bool                  `json:"hold"`
+	FailClosed       bool                  `json:"fail_closed"`
+	Disabled         bool                  `json:"disabled"`
+	SemanticAnalysis *SemanticAnalysisGate `json:"semantic_analysis,omitempty"`
+}
+
+type SemanticAnalysisGate struct {
+	Enabled      bool   `json:"enabled"`
+	ContentMode  string `json:"content_mode"`
+	MaxTextBytes int    `json:"max_text_bytes"`
+}
+
+type SemanticTurn struct {
+	Conversation themis.SemanticConversation `json:"conversation"`
+	Content      themis.SemanticContent      `json:"content"`
 }
 
 type BrowserFinding struct {
@@ -189,6 +206,8 @@ func ValidateMessage(m Message) error {
 		}
 	}
 	switch m.Type {
+	case "semantic_turn":
+		return validateSemanticTurn(m)
 	case "start", "abort":
 		return nil
 	case "override":
@@ -219,6 +238,31 @@ func ValidateMessage(m Message) error {
 	default:
 		return fmt.Errorf("invalid message type")
 	}
+}
+
+func validateSemanticTurn(m Message) error {
+	if m.SemanticTurn == nil || m.ContentBase64 != "" || m.ContentSHA256 != "" || m.InspectionTextBase64 != "" || m.InspectionTextSHA256 != "" || m.Justification != "" {
+		return fmt.Errorf("invalid semantic turn envelope")
+	}
+	turn := m.SemanticTurn
+	if turn.Conversation.ConversationID == "" || turn.Conversation.TurnID == "" || len(turn.Conversation.ConversationID) > 128 || len(turn.Conversation.TurnID) > 128 || !turn.Conversation.Complete || turn.Conversation.CollectedAt.IsZero() {
+		return fmt.Errorf("invalid semantic conversation")
+	}
+	content := turn.Content
+	if content.Mode != "redacted" || content.RawContentApproved || content.Redaction.ScanCompleted || content.Redaction.Status != "not_applied" || len(content.Redaction.Categories) != 0 {
+		return fmt.Errorf("unverified semantic redaction")
+	}
+	if content.Text == "" || !utf8.ValidString(content.Text) || !utf8.ValidString(content.OutboundText) || !utf8.ValidString(content.InboundText) || len(content.Text) > MaxSemanticTextBytes || len(content.OutboundText) > MaxSemanticTextBytes || len(content.InboundText) > MaxSemanticTextBytes || m.DeclaredSize != len(content.Text) {
+		return fmt.Errorf("invalid semantic content")
+	}
+	if !semanticLanguagePattern.MatchString(content.Language) || content.RetentionSeconds < 0 || content.RetentionSeconds > 3600 || len(content.Attachments) != 0 {
+		return fmt.Errorf("invalid semantic metadata")
+	}
+	digest := sha256.Sum256([]byte(content.Text))
+	if content.TextSHA256 != hex.EncodeToString(digest[:]) {
+		return fmt.Errorf("semantic content digest mismatch")
+	}
+	return nil
 }
 
 func DecodeChunk(m Message) ([]byte, error) {
