@@ -1,5 +1,5 @@
 export type Verdict = 'allow' | 'block' | 'redact'
-export type View = 'overview' | 'incidents' | 'settings-general' | 'settings-applications' | 'browser-access' | 'browser-browsing' | 'browser-dlp' | 'browser-events' | 'browser-internal-assets' | 'browser-file-profiles' | 'browser-data-types' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
+export type View = 'overview' | 'incidents' | 'settings-general' | 'settings-applications' | 'settings-identity' | 'extensions' | 'browser-access' | 'browser-browsing' | 'browser-dlp' | 'browser-events' | 'browser-internal-assets' | 'browser-file-profiles' | 'browser-data-types' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
 
 export interface AttackMapping { framework: 'mitre_attack'; technique_id: string; technique_name?: string; mapping_origin: string; mapping_confidence?: number; attack_version?: string }
 export interface IntentAssessment { label: string; origin: 'declared' | 'inferred'; confidence: number; basis?: string; model_version?: string; abstained?: boolean; evaluated_at?: string }
@@ -25,9 +25,10 @@ export interface Incident { id: string; event_id: string; title: string; provide
 export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
 export interface ChannelPolicy {
-  id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing'; event_type: string; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
+  id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing' | 'extensions'; event_type: string; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
   activity_actions: string[]; entity_categories: string[]; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]; file_extensions: string[]; risk_categories: string[]
   internal_asset_ids: string[]; data_type_ids: string[]; file_profile_id: string; comments: string
+  endpoint_group_ids: string[]; managed_application_ids: string[]; extension_ids: string[]; extension_stores: string[]; extension_permissions: string[]
   warning_text: string; policy_url: string; override_allowed: boolean; override_reason_required: boolean
   minimum_agent_version: string; updated_at: string
 }
@@ -35,10 +36,26 @@ export interface InternalAsset { id: string; name: string; entries: string[]; in
 export interface FileProfile { id: string; name: string; description: string; file_extensions: string[]; unsupported_files: 'allow' | 'block'; comments: string; created_at: string; updated_at: string }
 export interface DataTypeObject { id: string; name: string; category: string; match_categories: string[]; detection: string; description: string; source_id: string; custom: boolean; comments: string; created_at: string; updated_at: string }
 export interface BrowserObjects { internal_assets: InternalAsset[]; file_profiles: FileProfile[]; data_types: DataTypeObject[] }
+export interface IdentityUser { id: string; name: string; subject: string; email: string; phone: string; enabled: boolean; comments: string; created_at: string; updated_at: string }
+export interface IdentityGroup { id: string; name: string; description: string; member_ids: string[]; comments: string; created_at: string; updated_at: string }
+export interface ManagedApplication { id: string; name: string; type: 'configured' | 'custom'; organization_identifiers: string[]; main_url: string; related_urls: string[]; comments: string; created_at: string; updated_at: string }
+export interface IdentityAccess { users: IdentityUser[]; groups: IdentityGroup[]; managed_applications: ManagedApplication[] }
+export interface ExtensionPackage { id: string; version: string; sha256: string; minimum_agent_version: string; crx_url: string; manifest_url: string; public_key_url: string; install_modes: string[] }
+export interface ExtensionGovernance {
+  package: ExtensionPackage
+  summary: { endpoints_observed: number; observations: number; versions: { version: string; count: number }[] }
+  endpoints: { endpoint_id: string; endpoint_user: string; observations: number; extension_versions: string[]; last_observation: string; reason_code: string }[]
+  rules: ChannelPolicy[]
+}
 export type BrowserObjectKind = 'internal-assets' | 'file-profiles' | 'data-types'
 export interface BrowserObjectInput {
   name: string; entries?: string[]; include_subdomains?: boolean; description?: string; file_extensions?: string[]; unsupported_files?: 'allow' | 'block'
   category?: string; match_categories?: string[]; comments?: string; source_id?: string
+}
+export type IdentityObjectKind = 'users' | 'groups' | 'managed-applications'
+export interface IdentityObjectInput {
+  name: string; subject?: string; email?: string; phone?: string; enabled?: boolean; description?: string; member_ids?: string[]
+  type?: 'configured' | 'custom'; organization_identifiers?: string[]; main_url?: string; related_urls?: string[]; comments?: string
 }
 export interface ConnectionProfile { id: string; provider: string; enabled: boolean; inspection_mode: 'discovery' | 'conversation'; inspection_domains: string[]; inspection_urls: string[]; bypass_domains: string[]; bypass_urls: string[]; updated_at: string }
 export type PresidioMode = 'balanced' | 'strict' | 'suppress'
@@ -92,6 +109,6 @@ export interface Bootstrap {
   browser_sensor_settings: BrowserSensorSettings
   updated_at: string
   metrics: { mediated_flows: number; throughput_per_hour: number; open_incidents: number; blocked: number; shadow_ai: number; protected_endpoints: number; redactions: number; numbat: { events: number; findings: number; dlp_findings: number; entropy: { high: number; medium: number; low: number }; agents: string[] }; series: { label: string; total: number; blocked: number }[] }
-  events: ThemisEvent[]; incident_page: IncidentPage; policies: Policy[]; channel_policies: ChannelPolicy[]; browser_objects: BrowserObjects; connection_profiles: ConnectionProfile[]; endpoints: Endpoint[]; behavior: BehaviorRisk[]; shadow_ai_inventory: ShadowAIRecord[]
+  events: ThemisEvent[]; incident_page: IncidentPage; policies: Policy[]; channel_policies: ChannelPolicy[]; browser_objects: BrowserObjects; identity_access: IdentityAccess; extension_governance: ExtensionGovernance; connection_profiles: ConnectionProfile[]; endpoints: Endpoint[]; behavior: BehaviorRisk[]; shadow_ai_inventory: ShadowAIRecord[]
   integrations: { name: string; status: string; detail: string }[]
 }

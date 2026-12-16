@@ -10,6 +10,7 @@ function messageBase(attempt, type) {
     action: attempt.action,
     artifact_kind: attempt.artifact_kind,
     extension_version: attempt.extension_version,
+    extension_id: attempt.extension_id,
     media_type: attempt.media_type,
     declared_size: attempt.declared_size,
     sequence: attempt.next_sequence,

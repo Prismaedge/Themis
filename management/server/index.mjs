@@ -16,6 +16,8 @@ import { getGuardrailSettings, updateGuardrailSettings } from './guardrail_setti
 import { getBrowserSensorSettings, updateBrowserSensorSettings } from './browser_sensor_settings.mjs'
 import { channelPolicies, cloneChannelPolicy, createChannelPolicy, deleteChannelPolicy, moveChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
 import { browserObjects, deleteBrowserObject, saveBrowserObject } from './browser_objects.mjs'
+import { deleteIdentityObject, identityAccess, saveIdentityObject, saveManagedApplicationConfig } from './identity_access.mjs'
+import { extensionGovernance } from './extension_governance.mjs'
 import { canonicalBrowserPolicyForSignature } from './browser_policy.mjs'
 import { ensureBrowserSensorPackage, ensurePrivateKey, extensionId } from './browser_sensor_package.mjs'
 import { presidioCatalog } from './presidio_entities.mjs'
@@ -420,7 +422,7 @@ function withoutMessages(items) {
   return items.map(({ messages, ...item }) => item)
 }
 
-function bootstrap(store) {
+async function bootstrap(store) {
   if (bootstrapCache.revision === projectionRevision) return bootstrapCache.value
   const endpointUsers = endpointUserMap(store.endpoints)
   const value = {
@@ -433,6 +435,8 @@ function bootstrap(store) {
     policies: store.policies,
     channel_policies: channelPolicies(store),
     browser_objects: browserObjects(store),
+    identity_access: identityAccess(store),
+    extension_governance: await extensionGovernance(store),
     presidio_settings: getPresidioSettings(store),
     browser_sensor_settings: getBrowserSensorSettings(store),
     guardrail_settings: getGuardrailSettings(store),
@@ -658,7 +662,8 @@ const requestHandler = async (req, res) => {
       if (authentication.mode === 'sic') await persist(store)
       json(res, 200, signedPolicyManifest(store)); return
     }
-    if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, bootstrap(store)); return }
+    if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, await bootstrap(store)); return }
+    if (req.method === 'GET' && url.pathname === '/api/extensions/status') { json(res, 200, await extensionGovernance(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/behavior') {
       const filters = Object.fromEntries(['provider', 'endpoint_id', 'intent', 'classification', 'destination', 'severity'].map((key) => [key, url.searchParams.get(key) || '']))
       const cacheKey = `${projectionRevision}:${JSON.stringify(filters)}`
@@ -775,6 +780,39 @@ const requestHandler = async (req, res) => {
         json(res, 200, profile); return
       } catch (error) {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid connection profile' }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/identity') {
+      json(res, 200, identityAccess(store)); return
+    }
+    const managedApplicationConfigMatch = url.pathname.match(/^\/api\/managed-applications\/config\/([a-z0-9-]+)$/)
+    if (req.method === 'PATCH' && managedApplicationConfigMatch) {
+      try {
+        const input = await body(req)
+        const application = saveManagedApplicationConfig(store, managedApplicationConfigMatch[1], input.organization_identifiers)
+        if (!application) { json(res, 404, { error: 'managed application not found' }); return }
+        await persist(store)
+        json(res, 200, application); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid managed application config' }); return
+      }
+    }
+    const identityMatch = url.pathname.match(/^\/api\/identity\/(users|groups|managed-applications)(?:\/([a-z0-9-]+))?$/)
+    if (identityMatch && ['POST', 'PATCH', 'DELETE'].includes(req.method || '')) {
+      const [, kind, id = ''] = identityMatch
+      try {
+        if ((req.method === 'POST' && id) || (req.method === 'PATCH' && !id)) { json(res, 400, { error: 'invalid identity object route' }); return }
+        if (req.method === 'DELETE') {
+          if (!id || !deleteIdentityObject(store, kind, id, channelPolicies(store))) { json(res, 404, { error: 'identity object not found' }); return }
+          await persist(store)
+          json(res, 200, { deleted: true, id }); return
+        }
+        const object = saveIdentityObject(store, kind, await body(req), id)
+        if (!object) { json(res, 404, { error: 'identity object not found' }); return }
+        await persist(store)
+        json(res, req.method === 'POST' ? 201 : 200, object); return
+      } catch (error) {
+        json(res, 400, { error: error instanceof Error ? error.message : 'invalid identity object' }); return
       }
     }
     if (req.method === 'GET' && url.pathname === '/api/browser-objects') {

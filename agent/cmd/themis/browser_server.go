@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Prismaedge/Themis/agent/themis"
 	"github.com/Prismaedge/Themis/agent/internal/browserproto"
+	"github.com/Prismaedge/Themis/agent/themis"
 )
 
 type browserObservationHandler struct {
@@ -56,30 +56,39 @@ func (h *browserObservationHandler) ServeHTTP(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "multiple JSON values are not accepted"})
 		return
 	}
+	if message.Type != "abort" && h.extensionDisabled(message) {
+		response := browserproto.Response{SchemaVersion: 1, AttemptID: message.AttemptID, ArtifactID: message.ArtifactID, Status: browserproto.StatusObserved, ReasonCode: "inspection_disabled"}
+		if err := browserproto.ValidateMessage(message); err != nil {
+			response.Status, response.ReasonCode = browserproto.StatusIncomplete, "invalid_stream"
+		}
+		h.decorate(&response, message)
+		writeJSON(w, http.StatusOK, response)
+		return
+	}
 	if message.Type == "config" {
 		response := browserproto.Response{SchemaVersion: 1, AttemptID: message.AttemptID, ArtifactID: message.ArtifactID, Status: browserproto.StatusObserved, ReasonCode: "ok"}
 		if err := browserproto.ValidateMessage(message); err != nil {
 			response.Status, response.ReasonCode = browserproto.StatusIncomplete, "invalid_stream"
 		}
-		h.decorate(&response)
+		h.decorate(&response, message)
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
 	if message.Type == "override" {
 		response := h.resolveOverride(r.Context(), message)
-		h.decorate(&response)
+		h.decorate(&response, message)
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
 	response := h.attempts.Apply(r.Context(), message)
 	if message.Type != "complete" || response.Status != browserproto.StatusObserved {
-		h.decorate(&response)
+		h.decorate(&response, message)
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
 	completed, ok := h.attempts.TakeCompleted(message.AttemptID)
 	if !ok {
-		h.decorate(&response)
+		h.decorate(&response, message)
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
@@ -89,18 +98,33 @@ func (h *browserObservationHandler) ServeHTTP(w http.ResponseWriter, r *http.Req
 		return
 	}
 	response = h.complete(r.Context(), h.engine, completed)
-	h.decorate(&response)
+	h.decorate(&response, message)
 	writeJSON(w, http.StatusOK, response)
+}
+
+func (h *browserObservationHandler) extensionDisabled(message browserproto.Message) bool {
+	if h.engine == nil || message.ExtensionID == "" {
+		return false
+	}
+	snapshot := h.engine.BrowserScanSnapshot()
+	decision, matched := h.engine.ChannelPolicyDecision(themis.ChannelPolicyContext{
+		Channel: "browser_extension", Action: "connect", Provider: message.Provider, EndpointUser: snapshot.EndpointUser,
+		ExtensionID: message.ExtensionID, Store: "local", Permissions: []string{"nativeMessaging", "storage"},
+	})
+	return matched && decision.Action == "block"
 }
 
 // decorate attaches the current prompt gate projection so the extension only
 // holds submissions while a signed prompt warn/block policy is active.
-func (h *browserObservationHandler) decorate(response *browserproto.Response) {
+func (h *browserObservationHandler) decorate(response *browserproto.Response, message browserproto.Message) {
 	if h.engine == nil {
 		return
 	}
 	snapshot := h.engine.BrowserScanSnapshot()
-	response.PromptGate = &browserproto.PromptGate{Hold: h.engine.PromptGateHold(), FailClosed: snapshot.BrowserPolicy.FailureMode == "fail_closed"}
+	disabled := h.extensionDisabled(message)
+	response.PromptGate = &browserproto.PromptGate{
+		Hold: !disabled && h.engine.PromptGateHold(), FailClosed: !disabled && snapshot.BrowserPolicy.FailureMode == "fail_closed", Disabled: disabled,
+	}
 }
 
 // resolveOverride continues a held upload after a signed warn policy when the

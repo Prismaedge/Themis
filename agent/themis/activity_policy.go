@@ -14,6 +14,7 @@ var (
 	channelPolicyVersionPattern = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	channelPolicyWildcard       = regexp.MustCompile(`[?*\[\]{}]`)
 	channelPolicyExtension      = regexp.MustCompile(`^\.[a-z0-9][a-z0-9+_-]{0,15}$`)
+	channelPolicyExtensionID    = regexp.MustCompile(`^(\*|[a-p]{32})$`)
 )
 
 type ChannelPolicy struct {
@@ -36,6 +37,9 @@ type ChannelPolicy struct {
 	InternalAssetIDs       []string `json:"internal_asset_ids"`
 	DataTypeIDs            []string `json:"data_type_ids"`
 	FileProfileID          string   `json:"file_profile_id"`
+	ExtensionIDs           []string `json:"extension_ids"`
+	ExtensionStores        []string `json:"extension_stores"`
+	ExtensionPermissions   []string `json:"extension_permissions"`
 	Comments               string   `json:"comments"`
 	WarningText            string   `json:"warning_text"`
 	PolicyURL              string   `json:"policy_url"`
@@ -58,6 +62,9 @@ type ChannelPolicyContext struct {
 	EndpointGroups []string
 	DataCategories []string
 	HasFindings    bool
+	ExtensionID    string
+	Store          string
+	Permissions    []string
 }
 
 type ChannelPolicyDecision struct {
@@ -98,7 +105,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 		return fmt.Errorf("invalid channel policy priority")
 	}
 	switch policy.Channel {
-	case "browser_upload", "browser_prompt", "browser_download", "password_reuse", "phishing_protection", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "web_access":
+	case "browser_upload", "browser_prompt", "browser_download", "browser_extension", "password_reuse", "phishing_protection", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "web_access":
 	default:
 		return fmt.Errorf("invalid channel policy channel")
 	}
@@ -109,14 +116,14 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	}
 	if policy.RuleType != "" {
 		switch policy.RuleType {
-		case "genai", "browse", "access", "browsing":
+		case "genai", "browse", "access", "browsing", "extensions":
 		default:
 			return fmt.Errorf("invalid channel policy rule type")
 		}
 	}
 	if policy.EventType != "" {
 		switch policy.EventType {
-		case "file_upload", "file_download", "prompt", "paste", "access", "password_reuse", "phishing_event", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket":
+		case "file_upload", "file_download", "prompt", "paste", "access", "password_reuse", "phishing_event", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "extension":
 		default:
 			return fmt.Errorf("invalid channel policy event type")
 		}
@@ -157,6 +164,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 		{"activity action", policy.ActivityActions}, {"entity category", policy.EntityCategories}, {"endpoint user", policy.EndpointUsers},
 		{"endpoint group", policy.EndpointGroups}, {"provider", policy.Providers}, {"destination", policy.Destinations}, {"file extension", policy.FileExtensions}, {"risk category", policy.RiskCategories},
 		{"internal asset ID", policy.InternalAssetIDs}, {"data type ID", policy.DataTypeIDs},
+		{"extension ID", policy.ExtensionIDs}, {"extension store", policy.ExtensionStores}, {"extension permission", policy.ExtensionPermissions},
 	}
 	for _, list := range lists {
 		if _, err := clonePolicyList(list.values, list.label); err != nil {
@@ -166,6 +174,25 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	for _, extension := range policy.FileExtensions {
 		if !channelPolicyExtension.MatchString(extension) {
 			return fmt.Errorf("invalid channel policy file extension")
+		}
+	}
+	for _, id := range policy.ExtensionIDs {
+		if !channelPolicyExtensionID.MatchString(id) {
+			return fmt.Errorf("invalid channel policy extension ID")
+		}
+	}
+	for _, store := range policy.ExtensionStores {
+		switch store {
+		case "local", "chrome_web_store", "edge_add_ons":
+		default:
+			return fmt.Errorf("invalid channel policy extension store")
+		}
+	}
+	for _, permission := range policy.ExtensionPermissions {
+		switch permission {
+		case "nativeMessaging", "storage":
+		default:
+			return fmt.Errorf("invalid channel policy extension permission")
 		}
 	}
 	for _, action := range policy.ActivityActions {
@@ -210,7 +237,7 @@ func wildcardMatch(pattern, value string) bool {
 
 func policySpecificity(policy ChannelPolicy) int {
 	score := 0
-	for _, values := range [][]string{policy.ActivityActions, policy.EntityCategories, policy.EndpointUsers, policy.EndpointGroups, policy.Providers, policy.Destinations, policy.FileExtensions, policy.RiskCategories} {
+	for _, values := range [][]string{policy.ActivityActions, policy.EntityCategories, policy.EndpointUsers, policy.EndpointGroups, policy.Providers, policy.Destinations, policy.FileExtensions, policy.RiskCategories, policy.ExtensionIDs, policy.ExtensionStores, policy.ExtensionPermissions} {
 		if len(values) > 0 {
 			score += len(values)
 		}
@@ -233,13 +260,13 @@ func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bo
 	if !policyScopeMatches(policy.ActivityActions, context.Action) {
 		return false
 	}
-	if (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "password_reuse" && len(policy.FileExtensions) == 0 {
+	if (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "browser_extension" && policy.Channel != "password_reuse" && len(policy.FileExtensions) == 0 {
 		return false
 	}
 	if !policyScopeMatches(policy.EntityCategories, context.DataCategories...) {
 		return false
 	}
-	if len(policy.EntityCategories) == 0 && (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && len(policy.FileExtensions) == 0 {
+	if len(policy.EntityCategories) == 0 && (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "browser_extension" && len(policy.FileExtensions) == 0 {
 		return false
 	}
 	if !policyScopeMatches(policy.EndpointUsers, context.EndpointUser) {
@@ -260,7 +287,10 @@ func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bo
 	if !policyScopeMatches(policy.Providers, context.Provider) {
 		return false
 	}
-	return policyScopeMatches(policy.Destinations, context.Host, context.ServiceName, context.URL) && policyScopeMatches(policy.FileExtensions, context.FileExtension) && policyScopeMatches(policy.RiskCategories, context.RiskCategories...)
+	return policyScopeMatches(policy.Destinations, context.Host, context.ServiceName, context.URL) &&
+		policyScopeMatches(policy.FileExtensions, context.FileExtension) && policyScopeMatches(policy.RiskCategories, context.RiskCategories...) &&
+		policyScopeMatches(policy.ExtensionIDs, context.ExtensionID) && policyScopeMatches(policy.ExtensionStores, context.Store) &&
+		policyScopeMatches(policy.ExtensionPermissions, context.Permissions...)
 }
 
 func channelPolicyPrecedence(action string) int {
@@ -341,6 +371,9 @@ func (e *Engine) SetChannelPolicies(policies []ChannelPolicy, version string) er
 		policy.RiskCategories = append([]string(nil), policy.RiskCategories...)
 		policy.InternalAssetIDs = append([]string(nil), policy.InternalAssetIDs...)
 		policy.DataTypeIDs = append([]string(nil), policy.DataTypeIDs...)
+		policy.ExtensionIDs = append([]string(nil), policy.ExtensionIDs...)
+		policy.ExtensionStores = append([]string(nil), policy.ExtensionStores...)
+		policy.ExtensionPermissions = append([]string(nil), policy.ExtensionPermissions...)
 		for index := range policy.FileExtensions {
 			policy.FileExtensions[index] = strings.ToLower(policy.FileExtensions[index])
 		}

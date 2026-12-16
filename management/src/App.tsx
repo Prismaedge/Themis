@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, AppWindow, BellRing, Boxes, Cable, ChevronDown, ChevronRight, Database, Download, Eye, FileStack, Globe2, History, LayoutDashboard, LoaderCircle, LockKeyhole, Menu, RefreshCw, ScrollText, Search, Server, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal, UsersRound, X } from 'lucide-react'
+import { Activity, AppWindow, BellRing, Boxes, Cable, ChevronDown, ChevronRight, Database, Download, Eye, FileStack, Globe2, History, LayoutDashboard, LoaderCircle, LockKeyhole, Menu, Puzzle, RefreshCw, ScrollText, Search, Server, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal, UsersRound, X } from 'lucide-react'
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
 import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View } from './types'
 import { ConnectionProfiles, Endpoints, Incidents, Integrations, Overview, ShadowAI } from './views'
 import { GeneralSettings } from './Settings'
+import { IdentityAccessView } from './IdentityAccess'
+import { ExtensionGovernanceView } from './ExtensionGovernance'
 import { Sessions } from './Sessions'
 import { WebSecurityConsole } from './WebSecurityConsole'
 import type { BrowserSection } from './WebSecurityConsole'
@@ -34,7 +36,9 @@ const objectNavigation: NavItem[] = [
 const settingsNavigation: NavItem[] = [
   { id: 'settings-general', label: 'General', icon: SlidersHorizontal },
   { id: 'settings-applications', label: 'Managed applications', icon: AppWindow },
+  { id: 'settings-identity', label: 'Identity & Access', icon: UsersRound },
 ]
+const extensionNavigation: NavItem = { id: 'extensions', label: 'Extensions', icon: Puzzle }
 const fleetNavigation: NavItem[] = [
   { id: 'endpoints', label: 'Endpoints', icon: Server },
   { id: 'sessions', label: 'Sessions', icon: History },
@@ -53,6 +57,8 @@ const viewCopy: Record<View, { title: string; subtitle: string }> = {
   incidents: { title: 'Incidents', subtitle: 'Investigate and resolve endpoint security decisions' },
   'settings-general': { title: 'General Settings', subtitle: 'Detection engines, inspection sensors, and core detection policies' },
   'settings-applications': { title: 'Managed applications', subtitle: 'Gemini, Copilot, and other GenAI application connection profiles' },
+  'settings-identity': { title: 'Identity & Access', subtitle: 'Directory users, groups, and managed application identity scope' },
+  extensions: { title: 'Extensions', subtitle: 'Browser Sensor package health and locally enforced Allow/Disable rules' },
   'browser-access': { title: 'Access Control', subtitle: 'Ordered destination rules, internal assets, file profiles, and controlled exceptions' },
   'browser-browsing': { title: 'Secure Browsing', subtitle: 'Password-reuse and verified-phishing policies with explicit sensor boundaries' },
   'browser-dlp': { title: 'Data Loss Prevention', subtitle: 'GenAI and Browse rules for prompts, uploads, and downloads' },
@@ -175,6 +181,18 @@ export default function App() {
     try { await api.deleteBrowserObject(kind, id); await refresh(true); setNotice('Browser object deleted') }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Browser object deletion failed'); throw cause }
   }
+  const saveIdentityObject = async (kind: Parameters<typeof api.saveIdentityObject>[0], input: Parameters<typeof api.saveIdentityObject>[1], id = '') => {
+    try { await api.saveIdentityObject(kind, input, id); await refresh(true); setNotice(id ? 'Identity object updated' : 'Identity object created') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Identity object save failed'); throw cause }
+  }
+  const deleteIdentityObject = async (kind: Parameters<typeof api.deleteIdentityObject>[0], id: string) => {
+    try { await api.deleteIdentityObject(kind, id); await refresh(true); setNotice('Identity object deleted') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Identity object deletion failed'); throw cause }
+  }
+  const saveManagedApplicationConfig = async (id: string, identifiers: string[]) => {
+    try { await api.saveManagedApplicationConfig(id, identifiers); await refresh(true); setNotice('Managed application identifiers updated') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Managed application config update failed'); throw cause }
+  }
   const resolveIncident = async (id: string) => {
     try {
       await api.resolveIncident(id)
@@ -201,7 +219,7 @@ export default function App() {
   return <div className="min-h-[100dvh] bg-[#071018] text-slate-200">
     <aside className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-800/80 bg-[#09141d] transition-transform md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="brand-band flex h-16 items-center justify-between border-b border-slate-800/70 px-5"><Brand/><button className="grid size-11 place-items-center text-slate-400 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20}/></button></div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">{primaryNavigation.map(renderNavItem)}<div className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-600">AI Security</div>{renderNavItem(eventNavigation)}{renderNavGroup('Policy', ShieldCheck, policyNavigation)}{renderNavGroup('Objects', Boxes, objectNavigation)}{renderNavGroup('Settings', Settings2, settingsNavigation)}{fleetNavigation.map(renderNavItem)}</nav>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">{primaryNavigation.map(renderNavItem)}<div className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-600">AI Security</div>{renderNavItem(eventNavigation)}{renderNavGroup('Policy', ShieldCheck, policyNavigation)}{renderNavGroup('Objects', Boxes, objectNavigation)}{renderNavItem(extensionNavigation)}{renderNavGroup('Settings', Settings2, settingsNavigation)}{fleetNavigation.map(renderNavItem)}</nav>
       <ThemeSwitcher preference={preference} onChange={changePreference} />
       <div className="m-4 rounded-lg border border-slate-800 bg-[#0c1923] p-4"><div className="flex items-center gap-2 text-xs font-medium text-slate-300"><Activity size={15} className="text-teal-300"/>Local control plane</div><p className="mt-2 text-[11px] leading-5 text-slate-500">Management data persists on this machine. No public deployment configured.</p></div>
     </aside>
@@ -224,8 +242,10 @@ export default function App() {
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
           {activeView === 'settings-general' && <GeneralSettings policies={data.policies} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
-          {activeView === 'settings-applications' && <ConnectionProfiles profiles={data.connection_profiles} onUpdate={(id, patch) => void updateProfile(id, patch)}/>}
-          {browserSection && <WebSecurityConsole section={browserSection} policies={data.channel_policies} objects={data.browser_objects} events={data.events} query={query} onUpdate={updateChannelPolicy} onCreate={createChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy} onSaveObject={saveBrowserObject} onDeleteObject={deleteBrowserObject} onEvent={setSelectedEvent}/>}
+          {activeView === 'settings-applications' && <><IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/><ConnectionProfiles profiles={data.connection_profiles} onUpdate={(id, patch) => void updateProfile(id, patch)}/></>}
+          {activeView === 'settings-identity' && <IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/>}
+          {activeView === 'extensions' && <ExtensionGovernanceView governance={data.extension_governance} identity={data.identity_access} onCreate={createChannelPolicy} onUpdate={updateChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy}/>}
+          {browserSection && <WebSecurityConsole section={browserSection} policies={data.channel_policies} objects={data.browser_objects} identity={data.identity_access} events={data.events} query={query} onUpdate={updateChannelPolicy} onCreate={createChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy} onSaveObject={saveBrowserObject} onDeleteObject={deleteBrowserObject} onEvent={setSelectedEvent}/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}

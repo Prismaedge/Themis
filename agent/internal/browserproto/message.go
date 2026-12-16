@@ -29,7 +29,10 @@ const (
 	StatusUnavailable = "unavailable"
 )
 
-var fileExtensionPattern = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
+var (
+	fileExtensionPattern = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
+	extensionIDPattern   = regexp.MustCompile(`^[a-p]{32}$`)
+)
 
 type Message struct {
 	SchemaVersion        int    `json:"schema_version"`
@@ -40,6 +43,7 @@ type Message struct {
 	Action               string `json:"action"`
 	ArtifactKind         string `json:"artifact_kind"`
 	ExtensionVersion     string `json:"extension_version"`
+	ExtensionID          string `json:"extension_id,omitempty"`
 	MediaType            string `json:"media_type"`
 	DeclaredSize         int    `json:"declared_size"`
 	Sequence             int    `json:"sequence"`
@@ -66,6 +70,7 @@ type Response struct {
 type PromptGate struct {
 	Hold       bool `json:"hold"`
 	FailClosed bool `json:"fail_closed"`
+	Disabled   bool `json:"disabled"`
 }
 
 type BrowserFinding struct {
@@ -146,6 +151,9 @@ func ValidateMessage(m Message) error {
 	}
 	if m.ExtensionVersion == "" || len(m.ExtensionVersion) > 32 || len(m.MediaType) > 128 {
 		return fmt.Errorf("invalid metadata")
+	}
+	if m.ExtensionID != "" && !extensionIDPattern.MatchString(m.ExtensionID) {
+		return fmt.Errorf("invalid extension identity")
 	}
 	limit := MaxAttachmentBytes
 	if m.ArtifactKind == "prompt" {

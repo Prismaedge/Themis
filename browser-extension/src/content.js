@@ -97,12 +97,12 @@ function showWarningDialog(decision) {
 
 // Prompt gate state is cached in page context because the submission hold
 // decision must be synchronous. It refreshes on load, focus, and an interval.
-let promptGateState = { hold: false, fail_closed: false }
+let promptGateState = { hold: false, fail_closed: false, disabled: false }
 
 async function refreshPromptGate(provider) {
   try {
     const gate = await chrome.runtime.sendMessage({ type: 'themis.prompt.gate', provider })
-    if (gate && typeof gate.hold === 'boolean') promptGateState = { hold: gate.hold, fail_closed: gate.fail_closed === true }
+    if (gate && typeof gate.hold === 'boolean') promptGateState = { hold: gate.hold, fail_closed: gate.fail_closed === true, disabled: gate.disabled === true }
   } catch { /* keep the last known gate projection */ }
 }
 

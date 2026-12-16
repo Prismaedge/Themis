@@ -39,15 +39,15 @@ async function normalizeFileResponse(provider, response) {
 function newAttempt({ provider, action, artifactKind, mediaType, declaredSize, fileExtension }) {
   return {
     attempt_id: crypto.randomUUID(), artifact_id: crypto.randomUUID(), provider, action,
-    artifact_kind: artifactKind, extension_version: extensionVersion,
+    artifact_kind: artifactKind, extension_version: extensionVersion, extension_id: chrome.runtime.id,
     media_type: mediaType || 'application/octet-stream', declared_size: declaredSize,
     file_extension: fileExtension, next_sequence: 0,
   }
 }
 
 async function remember(attempt) {
-  const { attempt_id, artifact_id, provider, action, artifact_kind, extension_version, media_type, declared_size, file_extension, next_sequence } = attempt
-  await chrome.storage.session.set({ [`browserAttempt:${attempt_id}`]: { attempt_id, artifact_id, provider, action, artifact_kind, extension_version, media_type, declared_size, file_extension, next_sequence } })
+  const { attempt_id, artifact_id, provider, action, artifact_kind, extension_version, extension_id, media_type, declared_size, file_extension, next_sequence } = attempt
+  await chrome.storage.session.set({ [`browserAttempt:${attempt_id}`]: { attempt_id, artifact_id, provider, action, artifact_kind, extension_version, extension_id, media_type, declared_size, file_extension, next_sequence } })
 }
 
 async function releaseAttempt(attemptID) {
@@ -58,27 +58,30 @@ async function releaseAttempt(attemptID) {
 function notePromptGate(provider, response) {
   const gate = response?.prompt_gate
   if (!provider || !gate || typeof gate.hold !== 'boolean') return
-  promptGates.set(provider, { hold: gate.hold, fail_closed: gate.fail_closed === true, at: Date.now() })
+  const disabled = gate.disabled === true
+  promptGates.set(provider, { hold: disabled ? false : gate.hold, fail_closed: disabled ? false : gate.fail_closed === true, disabled, at: Date.now() })
 }
 
 // The gate hint travels on native responses; a config query refreshes it on
 // demand so the first submission after a policy change is also held.
 async function queryPromptGate({ provider }) {
   const cached = promptGates.get(provider)
-  if (cached && Date.now() - cached.at < promptGateTTL) return { hold: cached.hold, fail_closed: cached.fail_closed }
+  if (cached && Date.now() - cached.at < promptGateTTL) return { hold: cached.hold, fail_closed: cached.fail_closed, disabled: cached.disabled === true }
   try {
     const response = await native.post({
       schema_version: 1, type: 'config', attempt_id: crypto.randomUUID(), artifact_id: crypto.randomUUID(),
-      provider, action: 'submit', artifact_kind: 'prompt', extension_version: extensionVersion,
+      provider, action: 'submit', artifact_kind: 'prompt', extension_version: extensionVersion, extension_id: chrome.runtime.id,
       media_type: 'text/plain', declared_size: 0,
     })
     notePromptGate(provider, response)
   } catch { /* keep the last known gate projection */ }
   const fresh = promptGates.get(provider)
-  return fresh ? { hold: fresh.hold, fail_closed: fresh.fail_closed } : { hold: false, fail_closed: false }
+  return fresh ? { hold: fresh.hold, fail_closed: fresh.fail_closed, disabled: fresh.disabled === true } : { hold: false, fail_closed: false, disabled: false }
 }
 
 async function sendPrompt({ provider, action, text }) {
+  const gate = await queryPromptGate({ provider })
+  if (gate.disabled) return { status: 'observed', reason_code: 'inspection_disabled' }
   const bytes = new TextEncoder().encode(String(text || ''))
   const attempt = newAttempt({ provider, action, artifactKind: 'prompt', mediaType: 'text/plain', declaredSize: bytes.length })
   attempts.set(attempt.attempt_id, attempt)
@@ -86,14 +89,14 @@ async function sendPrompt({ provider, action, text }) {
   try {
     let response = await native.post(startAttempt(attempt))
     notePromptGate(provider, response)
-    if (response.status !== 'observed') {
+    if (response.status !== 'observed' || response.reason_code === 'inspection_disabled') {
       await releaseAttempt(attempt.attempt_id)
       return response
     }
     for (const chunk of chunksFor(bytes)) {
       response = await native.post(appendAttemptChunk(attempt, base64Encode(chunk)))
       notePromptGate(provider, response)
-      if (response.status !== 'observed') {
+      if (response.status !== 'observed' || response.reason_code === 'inspection_disabled') {
         await releaseAttempt(attempt.attempt_id)
         return response
       }
@@ -113,13 +116,15 @@ async function sendPrompt({ provider, action, text }) {
 }
 
 async function startFile({ provider, action, mediaType, size, fileExtension }) {
+  const gate = await queryPromptGate({ provider })
+  if (gate.disabled) return { status: 'observed', reason_code: 'inspection_disabled' }
   const attempt = newAttempt({ provider, action, artifactKind: 'attachment', mediaType, declaredSize: size, fileExtension })
   attempt.hash = createSha256()
   attempts.set(attempt.attempt_id, attempt)
   await remember(attempt)
   try {
     const response = await normalizeFileResponse(attempt.provider, await native.post(startAttempt(attempt)))
-    if (response.status !== 'observed') await releaseAttempt(attempt.attempt_id)
+    if (response.status !== 'observed' || response.reason_code === 'inspection_disabled') await releaseAttempt(attempt.attempt_id)
     return { ...response, attempt_id: attempt.attempt_id, artifact_id: attempt.artifact_id }
   } catch {
     await releaseAttempt(attempt.attempt_id)
@@ -130,9 +135,14 @@ async function startFile({ provider, action, mediaType, size, fileExtension }) {
 async function chunkFile({ attempt_id: attemptID, content_base64: contentBase64 }) {
   const attempt = attempts.get(attemptID)
   if (!attempt) return normalizeFileResponse({ status: 'incomplete', reason_code: 'invalid_stream' })
+  const gate = await queryPromptGate({ provider: attempt.provider })
+  if (gate.disabled) {
+    await releaseAttempt(attemptID)
+    return { status: 'observed', reason_code: 'inspection_disabled' }
+  }
   try {
     const response = await normalizeFileResponse(attempt.provider, await native.post(appendAttemptChunk(attempt, contentBase64)))
-    if (response.status !== 'observed') {
+    if (response.status !== 'observed' || response.reason_code === 'inspection_disabled') {
       await releaseAttempt(attemptID)
       return response
     }
@@ -149,6 +159,11 @@ async function chunkFile({ attempt_id: attemptID, content_base64: contentBase64 
 async function completeFile({ attempt_id: attemptID, inspection_text_base64: inspectionTextBase64 }) {
   const attempt = attempts.get(attemptID)
   if (!attempt) return normalizeFileResponse({ status: 'incomplete', reason_code: 'invalid_stream' })
+  const gate = await queryPromptGate({ provider: attempt.provider })
+  if (gate.disabled) {
+    await releaseAttempt(attemptID)
+    return { status: 'observed', reason_code: 'inspection_disabled' }
+  }
   try {
     if (inspectionTextBase64) {
       const text = base64Decode(inspectionTextBase64)
@@ -216,7 +231,7 @@ async function overrideWarning({ attempt_id: attemptID, justification }) {
     const response = await native.post({
       schema_version: 1, type: 'override', attempt_id: warning.attempt_id, artifact_id: warning.artifact_id,
       provider: warning.provider, action: warning.action, artifact_kind: warning.artifact_kind,
-      extension_version: extensionVersion, media_type: warning.media_type, declared_size: warning.declared_size,
+      extension_version: extensionVersion, extension_id: chrome.runtime.id, media_type: warning.media_type, declared_size: warning.declared_size,
       justification: text,
     })
     notePromptGate(warning.provider, response)

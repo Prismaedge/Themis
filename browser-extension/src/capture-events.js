@@ -18,6 +18,8 @@ async function submitPrompt(event, show) {
 
 async function inspectFile(event, show) {
   const file = event.file
+  const gate = await chrome.runtime.sendMessage({ type: 'themis.prompt.gate', provider: event.provider })
+  if (gate?.disabled) return reportResponse({ status: 'observed', reason_code: 'inspection_disabled' }, show)
   const extension = fileExtension(file)
   let inspectionText = ''
   if (extension === '.pdf') {
@@ -35,7 +37,7 @@ async function inspectFile(event, show) {
     type: 'themis.file.start', provider: event.provider, action: event.action,
     mediaType: file.type || 'application/octet-stream', size: file.size, fileExtension: extension,
   })
-  if (started.status !== 'observed') return reportResponse(started, show)
+  if (started.status !== 'observed' || started.reason_code === 'inspection_disabled') return reportResponse(started, show)
   try {
     for await (const chunk of fileChunks(file)) {
       const response = await chrome.runtime.sendMessage({ type: 'themis.file.chunk', attempt_id: started.attempt_id, content_base64: base64Encode(chunk) })

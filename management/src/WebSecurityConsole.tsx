@@ -4,7 +4,7 @@ import type { api } from './api'
 import { BrowserEvents } from './BrowserEvents'
 import { BrowserObjectsView } from './BrowserObjects'
 import { BrowserPolicyRules } from './BrowserPolicyRules'
-import type { BrowserObjectKind, BrowserObjects, ChannelPolicy, ThemisEvent } from './types'
+import type { BrowserObjectKind, BrowserObjects, ChannelPolicy, IdentityAccess, ThemisEvent } from './types'
 
 export type BrowserSection = 'access' | 'browsing' | 'dlp' | 'events' | 'internal-assets' | 'file-profiles' | 'data-types'
 type UpdatePolicy = (id: string, patch: Parameters<typeof api.updateChannelPolicy>[1]) => Promise<void>
@@ -22,8 +22,8 @@ function ScenarioCard({ title, description, status, icon: Icon, children }: {
   </article>
 }
 
-export function WebSecurityConsole({ section, policies, objects, events, query, onUpdate, onCreate, onClone, onMove, onDelete, onSaveObject, onDeleteObject, onEvent }: {
-  section: BrowserSection; policies: ChannelPolicy[]; objects: BrowserObjects; events: ThemisEvent[]; query: string
+export function WebSecurityConsole({ section, policies, objects, identity, events, query, onUpdate, onCreate, onClone, onMove, onDelete, onSaveObject, onDeleteObject, onEvent }: {
+  section: BrowserSection; policies: ChannelPolicy[]; objects: BrowserObjects; identity: IdentityAccess; events: ThemisEvent[]; query: string
   onUpdate: UpdatePolicy; onCreate: (input: Parameters<typeof api.createChannelPolicy>[0]) => Promise<void>
   onClone: (id: string, position: 'above' | 'below') => Promise<void>; onMove: (id: string, direction: 'up' | 'down', targetID?: string) => Promise<void>
   onDelete: (id: string) => Promise<void>; onSaveObject: (kind: BrowserObjectKind, input: Parameters<typeof api.saveBrowserObject>[1], id?: string) => Promise<void>
@@ -43,7 +43,7 @@ export function WebSecurityConsole({ section, policies, objects, events, query, 
     if (!upload) return
     void update(upload.id, { enabled: true, action, warning_text: 'Sensitive content may be leaving the approved boundary.', override_allowed: true, override_reason_required: true })
   }
-  const ruleProps = { policies, objects, onCreate, onUpdate, onClone, onMove, onDelete }
+  const ruleProps = { policies, objects, identity, onCreate, onUpdate, onClone, onMove, onDelete }
 
   return <div className="space-y-5">
     {error && <div role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</div>}

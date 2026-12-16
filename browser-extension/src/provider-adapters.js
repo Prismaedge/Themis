@@ -40,10 +40,13 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
   const outcome = typeof report === 'function' ? report : () => {}
   const onWarn = typeof options.onWarn === 'function' ? options.onWarn : null
   const onOverride = typeof options.onOverride === 'function' ? options.onOverride : defaultOverrideRequest
-  const promptGate = typeof options.promptGate === 'function' ? options.promptGate : () => ({ hold: false, fail_closed: false })
+  const promptGate = typeof options.promptGate === 'function' ? options.promptGate : () => ({ hold: false, fail_closed: false, disabled: false })
   let pendingUploads = 0
   let replaying = false
-  const onPaste = (event) => notify({ action: 'paste', provider, text: event.clipboardData?.getData('text/plain') || editorText(root) })
+  const onPaste = (event) => {
+    if (promptGate().disabled) return
+    notify({ action: 'paste', provider, text: event.clipboardData?.getData('text/plain') || editorText(root) })
+  }
   const resolveWarn = async (response) => {
     const decision = response.decision
     if (!decision.override_allowed || !onWarn) {
@@ -67,7 +70,7 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     return true
   }
   const onFiles = async (event, action) => {
-    if (replaying) return
+    if (replaying || promptGate().disabled) return
     const files = stageFiles(event)
     if (!files.length) return
     pendingUploads += 1
@@ -145,7 +148,7 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     outcome({ status: 'observed', reason_code: 'approved_resubmit' })
   }
   const onKeydown = (event) => {
-    if (replaying) return
+    if (replaying || promptGate().disabled) return
     if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
     if (!event.target?.closest?.(editorSelectors)) return
     if (pendingUploads > 0) {
@@ -167,7 +170,7 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     notify({ action: 'submit', provider, text })
   }
   const onSubmit = (event) => {
-    if (replaying) return
+    if (replaying || promptGate().disabled) return
     if (!event.target?.closest?.(submitSelectors)) return
     if (pendingUploads > 0) {
       holdSubmission(event, outcome)
