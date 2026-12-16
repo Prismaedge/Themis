@@ -28,6 +28,7 @@ import { numbatMetrics } from './numbat_metrics.mjs'
 import { endpointUserFor, endpointUserMap, normalizeEndpointIPs } from './identity.mjs'
 import { reconcileBrowserEvents } from './browser_correlation.mjs'
 import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSettings, updateSICSettings } from './sic.mjs'
+import { SemanticAnalysisBroker } from './semantic_analysis.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -53,6 +54,7 @@ let projectionRevision = 0
 let bootstrapCache = { revision: -1, value: null }
 let sessionHistoryCache = { revision: -1, value: null }
 let behaviorCache = { key: '', value: null }
+let semanticBroker
 
 function ensureUpdateKeys() {
   mkdirSync(dataDir, { recursive: true })
@@ -484,7 +486,9 @@ function authorized(req) {
 }
 
 function endpointRoute(req, pathname) {
-  if (req.method === 'POST' && ['/api/endpoints/enroll', '/api/endpoints/heartbeat', '/api/events', '/api/events/batch'].includes(pathname)) return true
+  if (req.method === 'POST' && ['/api/endpoints/enroll', '/api/endpoints/heartbeat', '/api/events', '/api/events/batch', '/api/semantic-analysis/requests'].includes(pathname)) return true
+  if (req.method === 'POST' && /^\/api\/semantic-analysis\/requests\/[0-9a-fA-F-]{36}\/cancel$/.test(pathname)) return true
+  if (req.method === 'GET' && /^\/api\/semantic-analysis\/requests\/[0-9a-fA-F-]{36}$/.test(pathname)) return true
   if (['GET', 'HEAD'].includes(req.method) && pathname === '/downloads/agent/themis-agent.exe') return true
   return req.method === 'GET' && ['/api/policies/signed', '/api/agent/manifest', '/api/agent/update-key', '/api/gateway/ca'].includes(pathname)
 }
@@ -510,8 +514,24 @@ async function sharedEndpointAuthorized(req, res, store, url) {
   return true
 }
 
-async function body(req) {
-  if (req.themisBody !== undefined) return req.themisBody
+async function semanticEndpointAuthorized(req, res, store, url) {
+  try {
+    await rawBody(req)
+  } catch {
+    json(res, 413, { error: 'semantic analysis request body is too large' })
+    return null
+  }
+  const authentication = endpointAuthorization(req, store, url)
+  if (!authentication.ok || authentication.mode !== 'sic') {
+    json(res, 401, { error: 'SIC authentication is required for semantic analysis' })
+    return null
+  }
+  await persist(store)
+  return authentication
+}
+
+async function rawBody(req) {
+  if (req.themisRawBody !== undefined) return req.themisRawBody
   const chunks = []
   let size = 0
   for await (const chunk of req) {
@@ -520,7 +540,13 @@ async function body(req) {
     chunks.push(chunk)
   }
   req.themisRawBody = Buffer.concat(chunks)
-  req.themisBody = JSON.parse(req.themisRawBody.toString('utf8') || '{}')
+  return req.themisRawBody
+}
+
+async function body(req) {
+  if (req.themisBody !== undefined) return req.themisBody
+  const raw = await rawBody(req)
+  req.themisBody = JSON.parse(raw.toString('utf8') || '{}')
   return req.themisBody
 }
 
@@ -680,6 +706,56 @@ const requestHandler = async (req, res) => {
       const record = sessionHistory(store).find((item) => item.id === id && item.endpoint_id === endpointID)
       if (!record) { json(res, 404, { error: 'session not found' }); return }
       json(res, 200, record); return
+    }
+    if (req.method === 'POST' && url.pathname === '/api/semantic-analysis/requests') {
+      const authentication = await semanticEndpointAuthorized(req, res, store, url)
+      if (!authentication) return
+      let input
+      try {
+        input = JSON.parse((await rawBody(req)).toString('utf8'))
+      } catch {
+        json(res, 400, { error: 'invalid semantic analysis JSON' }); return
+      }
+      if (input?.endpoint_id !== authentication.endpoint_id) { json(res, 401, { error: 'SIC endpoint identity does not match payload' }); return }
+      try {
+        const result = await semanticBroker.submit(input, authentication.endpoint_id)
+        if (result.status === 429) res.setHeader('Retry-After', '30')
+        json(res, result.status, result.body); return
+      } catch (error) {
+        if (error.statusCode === 429) res.setHeader('Retry-After', '30')
+        json(res, error.statusCode || 400, { error: error.message }); return
+      }
+    }
+    const semanticCancelMatch = url.pathname.match(/^\/api\/semantic-analysis\/requests\/([0-9a-fA-F-]{36})\/cancel$/)
+    if (req.method === 'POST' && semanticCancelMatch) {
+      const authentication = await semanticEndpointAuthorized(req, res, store, url)
+      if (!authentication) return
+      try {
+        const result = await semanticBroker.cancel(semanticCancelMatch[1], authentication.endpoint_id)
+        json(res, result.status, result.body); return
+      } catch (error) {
+        json(res, error.statusCode || 400, { error: error.message }); return
+      }
+    }
+    const semanticStatusMatch = url.pathname.match(/^\/api\/semantic-analysis\/requests\/([0-9a-fA-F-]{36})$/)
+    if (req.method === 'GET' && semanticStatusMatch) {
+      const authentication = await semanticEndpointAuthorized(req, res, store, url)
+      if (!authentication) return
+      try {
+        const result = await semanticBroker.status(semanticStatusMatch[1], authentication.endpoint_id)
+        json(res, result.status, result.body); return
+      } catch (error) {
+        json(res, error.statusCode || 400, { error: error.message }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/semantic-analysis/summary') {
+      json(res, 200, semanticBroker.summary()); return
+    }
+    if (req.method === 'GET' && url.pathname === '/api/semantic-analysis/results') {
+      const limit = Number(url.searchParams.get('limit') || 100)
+      if (!Number.isInteger(limit)) { json(res, 400, { error: 'limit must be an integer' }); return }
+      const result = semanticBroker.results({ endpointID: url.searchParams.get('endpoint_id') || '', provider: url.searchParams.get('provider') || '', status: url.searchParams.get('status') || '', limit })
+      json(res, result.status, result.body); return
     }
     if (req.method === 'POST' && url.pathname === '/api/endpoints/heartbeat') {
       const heartbeat = await body(req)
@@ -936,6 +1012,8 @@ const server = tlsCertFile ? https.createServer({
 
 try {
   await load()
+  semanticBroker = new SemanticAnalysisBroker({ store: cachedStore, persist, dataDir })
+  await semanticBroker.start()
 } catch (error) {
   console.error(JSON.stringify({ event: 'management_startup_failed', code: error?.code || error?.name || 'startup_error' }))
   process.exit(1)

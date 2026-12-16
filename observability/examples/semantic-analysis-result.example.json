@@ -1,0 +1,81 @@
+{
+  "schema_version": "themis.semantic_analysis_result.v1",
+  "analysis_id": "7e28b6c4-2d64-46ef-a4a9-6ea1e84a15d1",
+  "endpoint_id": "NGHKPC1002",
+  "completed_at": "2026-12-16T08:00:04.000Z",
+  "status": "completed",
+  "disposition": "incident",
+  "policy_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "correlation": {
+    "conversation_id": "conv-demo-001",
+    "turn_id": "turn-demo-001",
+    "event_id": "browser:7e28b6c4-2d64-46ef-a4a9-6ea1e84a15d1",
+    "request_id": "req-demo-001"
+  },
+  "content_handling": {
+    "mode": "redacted",
+    "raw_content_retained": false,
+    "content_deleted_at": "2026-12-16T08:00:04.000Z"
+  },
+  "results": [
+    {
+      "engine": "presidio",
+      "engine_version": "2.2.360",
+      "status": "completed",
+      "duration_ms": 180,
+      "findings": [
+        {
+          "source": "presidio",
+          "kind": "pii",
+          "rule_id": "PERSON",
+          "severity": "medium",
+          "action": "observe",
+          "description": "Contextual person entity detected; matched value withheld",
+          "confidence": 0.85,
+          "data_categories": ["personal_data"]
+        }
+      ]
+    },
+    {
+      "engine": "ai_guardrail",
+      "engine_version": "0.1.23",
+      "model_version": "semantic-demo-v1",
+      "status": "completed",
+      "duration_ms": 2200,
+      "findings": [
+        {
+          "source": "ai_guardrail",
+          "kind": "sensitive_data_disclosure",
+          "rule_id": "genai-customer-data-context",
+          "severity": "high",
+          "action": "observe",
+          "description": "Conversation context indicates customer information shared with an external AI service",
+          "confidence": 0.87,
+          "data_categories": ["customer_data"],
+          "sensitivity": "high",
+          "movement_context": "external_genai",
+          "confidence_basis": "Semantic assessment of a redacted conversation turn",
+          "attack_mappings": [
+            {
+              "framework": "mitre_attack",
+              "technique_id": "T1567.002",
+              "technique_name": "Exfiltration to Web Service",
+              "mapping_origin": "guardrail_inferred",
+              "mapping_confidence": 0.72,
+              "attack_version": "18.1"
+            }
+          ]
+        }
+      ],
+      "intent": {
+        "label": "sensitive_data_sharing",
+        "origin": "inferred",
+        "confidence": 0.87,
+        "basis": "The turn combines customer context with an external AI destination.",
+        "model_version": "semantic-demo-v1",
+        "abstained": false,
+        "evaluated_at": "2026-12-16T08:00:04.000Z"
+      }
+    }
+  ]
+}

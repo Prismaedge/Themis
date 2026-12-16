@@ -25,6 +25,7 @@ RUN addgroup -S themis && adduser -S -G themis themis \
     && mkdir -p /data /public-keys /downloads && chown themis:themis /data /public-keys /downloads
 COPY --from=build --chown=themis:themis /app/management/dist ./dist
 COPY --chown=themis:themis management/server ./server
+COPY --chown=themis:themis schemas/observability/v1 /schemas/observability/v1
 COPY --chown=themis:themis agent/themis/presidio-entities.json ./server/presidio-entities.json
 COPY --from=browser-build --chown=themis:themis /browser-extension/manifest.json /browser-extension/manifest.json
 COPY --from=browser-build --chown=themis:themis /browser-extension/dist /browser-extension/dist

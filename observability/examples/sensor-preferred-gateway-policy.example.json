@@ -1,0 +1,51 @@
+{
+  "schema_version": "themis.sensor_preferred_gateway_policy.v1",
+  "policy_id": "sensor-preferred-genai-pilot",
+  "revision": 1,
+  "updated_at": "2026-12-16T07:59:00.000Z",
+  "enabled": true,
+  "endpoint_group_ids": ["sensor-preferred-pilot"],
+  "connection_profile_ids": ["gemini", "copilot"],
+  "sensor_requirements": {
+    "extension_ids": ["lgcmhecfokmbihbepahpgjkjgdhkddfk"],
+    "minimum_agent_version": "0.1.23",
+    "minimum_extension_version": "0.1.2",
+    "required_permissions": ["nativeMessaging", "storage"],
+    "policy_status": "current",
+    "max_heartbeat_age_seconds": 90,
+    "max_observation_age_seconds": 120
+  },
+  "identity": {
+    "mode": "source_ip",
+    "allow_direct_proxy_override": false,
+    "conflict_action": "enforce"
+  },
+  "lease": {
+    "ttl_seconds": 120,
+    "renew_before_seconds": 30,
+    "management_outage_action": "expire_then_enforce"
+  },
+  "bypass": {
+    "mode": "metadata_only",
+    "log_connection_metadata": true
+  },
+  "analysis": {
+    "evaluation_mode": "shadow",
+    "default_content_mode": "redacted",
+    "raw_requires_explicit_approval": true,
+    "max_text_bytes": 262144,
+    "max_attachments": 8,
+    "max_pending_per_endpoint": 4,
+    "retention_seconds": 3600
+  },
+  "failover": {
+    "sensor_unavailable": "enforce",
+    "sensor_disabled": "revoke_and_enforce",
+    "heartbeat_stale": "expire_and_enforce",
+    "observation_stale": "revoke_and_enforce",
+    "policy_outdated": "revoke_and_enforce",
+    "identity_conflict": "enforce",
+    "management_unreachable": "expire_then_enforce",
+    "queue_full": "revoke_and_enforce"
+  }
+}

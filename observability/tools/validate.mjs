@@ -22,6 +22,26 @@ const validations = [
     instance: readJson('observability/examples/activity.example.json'),
   },
   {
+    name: 'semantic analysis request example',
+    schema: readJson('schemas/observability/v1/semantic-analysis-request.schema.json'),
+    instance: readJson('observability/examples/semantic-analysis-request.example.json'),
+  },
+  {
+    name: 'semantic analysis result example',
+    schema: readJson('schemas/observability/v1/semantic-analysis-result.schema.json'),
+    instance: readJson('observability/examples/semantic-analysis-result.example.json'),
+  },
+  {
+    name: 'Sensor-preferred gateway policy example',
+    schema: readJson('schemas/observability/v1/sensor-preferred-gateway-policy.schema.json'),
+    instance: readJson('observability/examples/sensor-preferred-gateway-policy.example.json'),
+  },
+  {
+    name: 'sensor gateway lease example',
+    schema: readJson('schemas/observability/v1/sensor-gateway-lease.schema.json'),
+    instance: readJson('observability/examples/sensor-gateway-lease.example.json'),
+  },
+  {
     name: 'telemetry metric catalog',
     schema: readJson('schemas/observability/v1/telemetry-metrics.schema.json'),
     instance: readJson('observability/metrics/themis-metrics.json'),
@@ -42,7 +62,7 @@ for (const { name, schema, instance } of validations) {
   }
 }
 
-const catalog = validations[2].instance
+const catalog = validations.find((item) => item.name === 'telemetry metric catalog').instance
 const metricNames = catalog.metrics.map((metric) => metric.name)
 const alertNames = catalog.alert_rules.map((rule) => rule.name)
 for (const [kind, names] of [['metric', metricNames], ['alert', alertNames]]) {

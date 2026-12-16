@@ -1,0 +1,18 @@
+{
+  "schema_version": "themis.sensor_gateway_lease.v1",
+  "lease_id": "4f0ea805-c4ac-4e4c-9e14-4f95b1e45d01",
+  "endpoint_id": "NGHKPC1002",
+  "identity": {
+    "mode": "source_ip",
+    "source_ip": "10.128.1.100"
+  },
+  "connection_profile_ids": ["gemini", "copilot"],
+  "mode": "metadata_only",
+  "policy_revision": 1,
+  "sensor_observed_at": "2026-12-16T07:59:58.000Z",
+  "issued_at": "2026-12-16T08:00:10.000Z",
+  "expires_at": "2026-12-16T08:02:10.000Z",
+  "signature_algorithm": "ed25519",
+  "key_id": "sensor-gateway-lease-2026-12",
+  "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+}

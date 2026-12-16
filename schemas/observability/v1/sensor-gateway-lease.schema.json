@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/schemas/observability/v1/sensor-gateway-lease.schema.json",
+  "title": "Themis Sensor Gateway Bypass Lease v1",
+  "description": "Short-lived Management-signed gateway lease. The gateway must enforce normal inspection when the lease is absent, unknown, conflicting, revoked, or expired. This is a proposed design contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "lease_id", "endpoint_id", "identity", "connection_profile_ids", "mode", "policy_revision", "sensor_observed_at", "issued_at", "expires_at", "signature_algorithm", "key_id", "signature"],
+  "properties": {
+    "schema_version": { "const": "themis.sensor_gateway_lease.v1" },
+    "lease_id": { "type": "string", "format": "uuid" },
+    "endpoint_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "source_ip"],
+      "properties": {
+        "mode": { "const": "source_ip" },
+        "source_ip": { "type": "string", "format": "ipv4" }
+      }
+    },
+    "connection_profile_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["gemini", "copilot"] }
+    },
+    "mode": { "enum": ["metadata_only", "tls_passthrough"] },
+    "policy_revision": { "type": "integer", "minimum": 1 },
+    "sensor_observed_at": { "type": "string", "format": "date-time" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "signature_algorithm": { "const": "ed25519" },
+    "key_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "signature": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86,88}={0,2}$" }
+  }
+}

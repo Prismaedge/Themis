@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/schemas/observability/v1/sensor-preferred-gateway-policy.schema.json",
+  "title": "Themis Sensor-Preferred Gateway Policy v1",
+  "description": "Signed policy for lease-based gateway inspection bypass. Every failure path restores normal gateway inspection. This is a proposed design contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy_id", "revision", "updated_at", "enabled", "endpoint_group_ids", "connection_profile_ids", "sensor_requirements", "identity", "lease", "bypass", "analysis", "failover"],
+  "properties": {
+    "schema_version": { "const": "themis.sensor_preferred_gateway_policy.v1" },
+    "policy_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "enabled": { "type": "boolean" },
+    "endpoint_group_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "connection_profile_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["gemini", "copilot"] }
+    },
+    "sensor_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extension_ids", "minimum_agent_version", "minimum_extension_version", "required_permissions", "policy_status", "max_heartbeat_age_seconds", "max_observation_age_seconds"],
+      "properties": {
+        "extension_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-p]{32}$" }
+        },
+        "minimum_agent_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "minimum_extension_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "required_permissions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["nativeMessaging", "storage"] }
+        },
+        "policy_status": { "const": "current" },
+        "max_heartbeat_age_seconds": { "type": "integer", "minimum": 30, "maximum": 300 },
+        "max_observation_age_seconds": { "type": "integer", "minimum": 30, "maximum": 900 }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "allow_direct_proxy_override", "conflict_action"],
+      "properties": {
+        "mode": { "enum": ["source_ip", "authenticated_proxy"] },
+        "allow_direct_proxy_override": { "const": false },
+        "conflict_action": { "const": "enforce" }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ttl_seconds", "renew_before_seconds", "management_outage_action"],
+      "properties": {
+        "ttl_seconds": { "type": "integer", "minimum": 30, "maximum": 300 },
+        "renew_before_seconds": { "type": "integer", "minimum": 5, "maximum": 120 },
+        "management_outage_action": { "const": "expire_then_enforce" }
+      }
+    },
+    "bypass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "log_connection_metadata"],
+      "properties": {
+        "mode": { "enum": ["metadata_only", "tls_passthrough"] },
+        "log_connection_metadata": { "const": true }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation_mode", "default_content_mode", "raw_requires_explicit_approval", "max_text_bytes", "max_attachments", "max_pending_per_endpoint", "retention_seconds"],
+      "properties": {
+        "evaluation_mode": { "const": "shadow" },
+        "default_content_mode": { "enum": ["redacted", "raw"] },
+        "raw_requires_explicit_approval": { "const": true },
+        "max_text_bytes": { "type": "integer", "minimum": 1024, "maximum": 262144 },
+        "max_attachments": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "max_pending_per_endpoint": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "retention_seconds": { "type": "integer", "minimum": 0, "maximum": 86400 }
+      }
+    },
+    "failover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensor_unavailable", "sensor_disabled", "heartbeat_stale", "observation_stale", "policy_outdated", "identity_conflict", "management_unreachable", "queue_full"],
+      "properties": {
+        "sensor_unavailable": { "const": "enforce" },
+        "sensor_disabled": { "const": "revoke_and_enforce" },
+        "heartbeat_stale": { "const": "expire_and_enforce" },
+        "observation_stale": { "const": "revoke_and_enforce" },
+        "policy_outdated": { "const": "revoke_and_enforce" },
+        "identity_conflict": { "const": "enforce" },
+        "management_unreachable": { "const": "expire_then_enforce" },
+        "queue_full": { "const": "revoke_and_enforce" }
+      }
+    }
+  }
+}

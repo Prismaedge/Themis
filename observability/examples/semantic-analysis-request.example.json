@@ -1,0 +1,69 @@
+{
+  "schema_version": "themis.semantic_analysis_request.v1",
+  "analysis_id": "7e28b6c4-2d64-46ef-a4a9-6ea1e84a15d1",
+  "endpoint_id": "NGHKPC1002",
+  "endpoint_user": "EXAMPLE\\demo.user",
+  "occurred_at": "2026-12-16T08:00:00.000Z",
+  "provider": "gemini",
+  "sensor": {
+    "extension_id": "lgcmhecfokmbihbepahpgjkjgdhkddfk",
+    "extension_version": "0.1.2",
+    "agent_version": "0.1.23",
+    "health": "available",
+    "policy_status": "current",
+    "last_observation_at": "2026-12-16T07:59:58.000Z"
+  },
+  "policy_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "conversation": {
+    "conversation_id": "conv-demo-001",
+    "turn_id": "turn-demo-001",
+    "complete": true,
+    "collected_at": "2026-12-16T08:00:00.000Z"
+  },
+  "context": {
+    "host": "gemini.google.com",
+    "action": "conversation_turn",
+    "direction": "bidirectional",
+    "local_findings": [
+      {
+        "source": "pipelock",
+        "kind": "pii",
+        "rule_id": "credit-card",
+        "severity": "high",
+        "action": "observe",
+        "description": "Payment-card pattern detected; matched value withheld",
+        "confidence": 1,
+        "data_categories": ["payment_card"]
+      }
+    ]
+  },
+  "content": {
+    "mode": "redacted",
+    "text": "Customer [PERSON] used [CREDIT_CARD] for this transaction.\nHere is a summary of the transaction.",
+    "outbound_text": "Customer [PERSON] used [CREDIT_CARD] for this transaction.",
+    "inbound_text": "Here is a summary of the transaction.",
+    "language": "en",
+    "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "raw_content_approved": false,
+    "retention_seconds": 3600,
+    "redaction": {
+      "status": "pipelock+presidio",
+      "categories": ["PERSON", "CREDIT_CARD"]
+    },
+    "attachments": [
+      {
+        "artifact_id": "bdaf5570-c3cc-4a6d-a810-91d631b1b679",
+        "media_type": "application/pdf",
+        "size_bytes": 20480,
+        "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "extraction_status": "extracted"
+      }
+    ]
+  },
+  "analysis": {
+    "engines": ["presidio", "ai_guardrail"],
+    "evaluation_mode": "shadow",
+    "requested_at": "2026-12-16T08:00:01.000Z",
+    "timeout_seconds": 30
+  }
+}

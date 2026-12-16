@@ -159,6 +159,62 @@
         { "name": "projection", "cardinality": "low" },
         { "name": "reason", "cardinality": "low" }
       ]
+    },
+    {
+      "name": "themis_semantic_analysis_requests_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Asynchronous semantic analysis submissions by provider and classified outcome.",
+      "labels": [
+        { "name": "provider", "cardinality": "low" },
+        { "name": "outcome", "cardinality": "low" }
+      ]
+    },
+    {
+      "name": "themis_semantic_analysis_duration_seconds",
+      "type": "histogram",
+      "unit": "s",
+      "description": "Asynchronous analyzer processing duration by analyzer and outcome.",
+      "labels": [
+        { "name": "analyzer", "cardinality": "low" },
+        { "name": "outcome", "cardinality": "low" }
+      ],
+      "buckets": [0.01, 0.05, 0.1, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300]
+    },
+    {
+      "name": "themis_semantic_analysis_queue_depth",
+      "type": "gauge",
+      "unit": "events",
+      "description": "Current queued or processing semantic analysis jobs by analyzer.",
+      "labels": [{ "name": "analyzer", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_semantic_analysis_content_deleted_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Semantic analysis source-content deletions by content mode.",
+      "labels": [{ "name": "mode", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_semantic_analysis_oldest_raw_content_seconds",
+      "type": "gauge",
+      "unit": "s",
+      "description": "Age of the oldest pending raw semantic analysis source; zero when no raw content is pending.",
+      "labels": []
+    },
+    {
+      "name": "themis_sensor_gateway_leases_active",
+      "type": "gauge",
+      "unit": "events",
+      "description": "Active Sensor-preferred gateway leases by bypass mode; always zero until the gateway phase is enabled.",
+      "labels": [{ "name": "mode", "cardinality": "low" }]
+    },
+    {
+      "name": "themis_sensor_gateway_failovers_total",
+      "type": "counter",
+      "unit": "events",
+      "description": "Gateway lease revocations or expiries by classified failover reason; reserved for the gateway phase.",
+      "labels": [{ "name": "reason", "cardinality": "low" }]
     }
   ],
   "alert_rules": [
@@ -203,6 +259,34 @@
       "for": "10m",
       "severity": "warning",
       "summary": "The ClickHouse analytics projection is more than five minutes behind committed events."
+    },
+    {
+      "name": "ThemisSemanticAnalysisQueueGrowing",
+      "expr": "min_over_time(themis_semantic_analysis_queue_depth[10m]) > 100",
+      "for": "15m",
+      "severity": "warning",
+      "summary": "Semantic analysis queues remain above 100 jobs; inspect analyzer and worker health."
+    },
+    {
+      "name": "ThemisSemanticAnalysisFailureRate",
+      "expr": "sum(rate(themis_semantic_analysis_requests_total{outcome=\"failed\"}[5m])) / sum(rate(themis_semantic_analysis_requests_total[5m])) > 0.1",
+      "for": "10m",
+      "severity": "warning",
+      "summary": "Semantic analysis failures exceed 10% of submissions."
+    },
+    {
+      "name": "ThemisSensorGatewayFailover",
+      "expr": "increase(themis_sensor_gateway_failovers_total[5m]) > 0",
+      "for": "5m",
+      "severity": "warning",
+      "summary": "A Sensor-preferred gateway lease failed over to normal inspection; investigate sensor and lease health."
+    },
+    {
+      "name": "ThemisSemanticAnalysisRawRetention",
+      "expr": "themis_semantic_analysis_oldest_raw_content_seconds > 3600",
+      "for": "1m",
+      "severity": "critical",
+      "summary": "Raw semantic analysis content exceeded its approved retention; delete it and restore gateway inspection."
     }
   ]
 }
