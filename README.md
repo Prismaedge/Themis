@@ -116,6 +116,8 @@ The unified `serve` API and Pipelock browser mediator export supported capture d
 
 See [Windows deployment](docs/windows-deployment.md), [architecture](docs/architecture.md), [API](docs/api.md), [observability contracts and rollout](docs/observability.md), and the [rulebase/Guardrail/Presidio evaluation](docs/rulebase-evaluation.md).
 
+For controlled endpoint expansion, use the [next-endpoint pilot observation checklist](docs/next-endpoint-pilot-checklist.md). It covers installation-time SIC enrollment, redacted-only semantic analysis, synthetic browser validation, daily observation, rollback triggers, and pilot sign-off.
+
 ## License and provenance
 
 The extracted Pipelock core and published rules are Apache-2.0. The ELv2 `enterprise/` tree and enterprise build-tagged files were deliberately excluded. See `LICENSE`, `NOTICE`, `agent/LICENSE`, and `rules/LICENSE`.
