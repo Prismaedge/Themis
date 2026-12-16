@@ -34,7 +34,7 @@ export interface ChannelPolicy {
 }
 export interface InternalAsset { id: string; name: string; entries: string[]; include_subdomains: boolean; comments: string; created_at: string; updated_at: string }
 export interface FileProfile { id: string; name: string; description: string; file_extensions: string[]; unsupported_files: 'allow' | 'block'; comments: string; created_at: string; updated_at: string }
-export interface DataTypeObject { id: string; name: string; category: string; match_categories: string[]; detection: string; description: string; source_id: string; custom: boolean; comments: string; created_at: string; updated_at: string }
+export interface DataTypeObject { id: string; name: string; category: string; match_categories: string[]; detection: string; description: string; geography: string; subcategory: string; default_mode: string; source_id: string; custom: boolean; comments: string; created_at: string; updated_at: string }
 export interface BrowserObjects { internal_assets: InternalAsset[]; file_profiles: FileProfile[]; data_types: DataTypeObject[] }
 export interface IdentityUser { id: string; name: string; subject: string; email: string; phone: string; enabled: boolean; comments: string; created_at: string; updated_at: string }
 export interface IdentityGroup { id: string; name: string; description: string; member_ids: string[]; comments: string; created_at: string; updated_at: string }

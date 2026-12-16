@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { browserObjects, deleteBrowserObject, saveBrowserObject } from './browser_objects.mjs'
+import { browserObjects, deleteBrowserObject, expandPolicyObjects, saveBrowserObject } from './browser_objects.mjs'
+import { presidioCatalog } from './presidio_entities.mjs'
 import { createChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
 
 test('browser objects expand into signed enforcement fields and protect references', () => {
@@ -30,8 +31,36 @@ test('browser objects expand into signed enforcement fields and protect referenc
 test('built-in data type catalog is available without custom objects', () => {
   const objects = browserObjects({})
   assert.ok(objects.data_types.some((item) => item.id === 'pii' && !item.custom))
+  assert.equal(new Set(objects.data_types.map((item) => item.id)).size, objects.data_types.length)
+  const recognizers = objects.data_types.filter((item) => item.detection === 'Microsoft Presidio')
+  assert.equal(recognizers.length, presidioCatalog.length)
+  for (const entity of presidioCatalog) {
+    assert.ok(recognizers.some((item) => item.match_categories.length === 1 && item.match_categories[0] === entity.name), `missing selectable ${entity.name}`)
+  }
   assert.deepEqual(objects.internal_assets, [])
   assert.deepEqual(objects.file_profiles, [])
+})
+
+test('predefined recognizers are grouped by geography and detector category without changing policy semantics', () => {
+  const objects = browserObjects({})
+  const canada = objects.data_types.find((item) => item.id === 'presidio-ca-sin')
+  assert.equal(canada.geography, 'Canada')
+  assert.equal(canada.category, 'Personal information')
+  assert.equal(canada.default_mode, 'strict')
+  assert.equal(objects.data_types.find((item) => item.id === 'presidio-us-ssn').geography, 'United States')
+  assert.equal(objects.data_types.find((item) => item.id === 'presidio-hkid').geography, 'Hong Kong')
+  assert.equal(objects.data_types.find((item) => item.id === 'presidio-credit-card').category, 'Financial information')
+  assert.equal(objects.data_types.find((item) => item.id === 'presidio-medical-medication').category, 'Healthcare & PHI')
+  assert.equal(objects.data_types.find((item) => item.id === 'presidio-ip-address').category, 'Technical identifiers')
+  assert.equal(objects.data_types.find((item) => item.id === 'employee-data').category, 'Business & regulated data')
+  const geographies = new Set(objects.data_types.map((item) => item.geography))
+  for (const geography of ['Global', 'Canada', 'United States', 'United Kingdom', 'India', 'Singapore', 'Australia', 'Germany', 'South Africa', 'Hong Kong']) {
+    assert.ok(geographies.has(geography), `missing geography ${geography}`)
+  }
+  const expanded = expandPolicyObjects({}, {
+    destinations: [], internal_asset_ids: [], data_type_ids: [canada.id], file_profile_id: '', entity_categories: [], file_extensions: [],
+  })
+  assert.deepEqual(expanded.entity_categories, ['CA_SIN'])
 })
 
 test('built-in data type duplicates are editable independent custom objects', () => {
@@ -42,6 +71,8 @@ test('built-in data type duplicates are editable independent custom objects', ()
     description: 'Editable PII derivative', source_id: original.id, comments: 'Synthetic duplicate',
   })
   assert.equal(copy.custom, true)
+  assert.equal(copy.geography, 'Custom')
+  assert.equal(copy.subcategory, 'Custom groups')
   assert.equal(copy.source_id, 'pii')
   assert.equal(copy.description, 'Editable PII derivative')
   assert.deepEqual(copy.match_categories, ['pii', 'personal_data'])

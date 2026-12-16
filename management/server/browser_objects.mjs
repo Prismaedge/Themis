@@ -1,3 +1,5 @@
+import { presidioCatalog } from './presidio_entities.mjs'
+
 const kinds = new Set(['internal-assets', 'file-profiles', 'data-types'])
 const idPattern = /^[a-z0-9-]+$/
 
@@ -67,6 +69,9 @@ function normalizeDataType(input) {
     match_categories: textList(input.match_categories || [], 'match category'),
     detection: 'Existing detector categories',
     description: safeText(input.description || '', 1000, 'data type description'),
+    geography: safeText(input.geography || 'Custom', 64, 'data type geography'),
+    subcategory: safeText(input.subcategory || 'Custom groups', 64, 'data type subcategory'),
+    default_mode: safeText(input.default_mode || '', 16, 'data type default mode'),
     source_id: sourceID,
     custom: true,
     comments: safeText(input.comments || '', 500, 'data type comments'),
@@ -75,14 +80,73 @@ function normalizeDataType(input) {
   }
 }
 
-const builtinDataTypes = [
-  { id: 'pii', name: 'Personal information', category: 'PII', match_categories: ['pii', 'personal_data'], detection: 'Pipelock and Presidio', description: 'Personal identifiers detected through Pipelock and Presidio.' },
-  { id: 'financial-data', name: 'Financial data', category: 'Financial', match_categories: ['financial_data', 'credit_card'], detection: 'Pipelock and Presidio', description: 'Financial identifiers and payment information detected through Pipelock and Presidio.' },
-  { id: 'credentials', name: 'Credentials and secrets', category: 'Credentials', match_categories: ['credentials', 'secrets', 'secret_or_dlp'], detection: 'Pipelock', description: 'Credentials, secrets, and cryptographic material detected through Pipelock.' },
-  { id: 'customer-data', name: 'Customer data', category: 'Business', match_categories: ['customer_data'], detection: 'Existing policy categories', description: 'Customer information represented by existing business policy categories.' },
-  { id: 'health-data', name: 'Health information', category: 'Regulated', match_categories: ['health_data', 'phi'], detection: 'Healthcare rule bundle and Presidio', description: 'Health and medical information represented by the healthcare bundle and Presidio.' },
+const geographyByPrefix = {
+  US: 'United States', UK: 'United Kingdom', ES: 'Spain', PL: 'Poland', SG: 'Singapore', AU: 'Australia',
+  IN: 'India', FI: 'Finland', KR: 'South Korea', NG: 'Nigeria', PH: 'Philippines', CA: 'Canada', SE: 'Sweden',
+  ZA: 'South Africa', TH: 'Thailand', TR: 'Türkiye', DE: 'Germany',
+}
+const recognizerAcronyms = new Set([
+  'US', 'UK', 'ID', 'SSN', 'NHS', 'NINO', 'NRIC', 'FIN', 'UEN', 'ABN', 'ACN', 'TFN', 'PAN', 'AADHAAR',
+  'GSTIN', 'FRN', 'BRN', 'RRN', 'NIN', 'TIN', 'UMID', 'SIN', 'VAT', 'TNIN', 'KFZ', 'PLZ', 'NIF', 'NIE',
+  'PESEL', 'NPI', 'MBI', 'ITIN', 'HKID', 'IBAN', 'IP', 'MAC', 'URL', 'UUID', 'NRP',
+])
+
+function recognizerName(entity) {
+  return entity.label.split(/\s+/).map((part) => {
+    const upper = part.toUpperCase()
+    if (recognizerAcronyms.has(upper)) return upper
+    return part.charAt(0).toUpperCase() + part.slice(1)
+  }).join(' ')
+}
+
+function recognizerGeography(name) {
+  if (name === 'HKID') return 'Hong Kong'
+  return geographyByPrefix[name.split('_')[0]] || 'Global'
+}
+
+function recognizerCategory(name, geography) {
+  if (geography !== 'Global') return 'Personal information'
+  if (['CREDIT_CARD', 'IBAN_CODE'].includes(name)) return 'Financial information'
+  if (name === 'CRYPTO') return 'Credentials & secrets'
+  if (name.startsWith('MEDICAL_')) return 'Healthcare & PHI'
+  if (['IP_ADDRESS', 'MAC_ADDRESS', 'URL', 'UUID'].includes(name)) return 'Technical identifiers'
+  return 'Personal information'
+}
+
+function recognizerSubcategory(category, geography) {
+  if (geography !== 'Global') return 'Country-specific recognizers'
+  return ({
+    'Personal information': 'Global personal data', 'Financial information': 'Payment & banking',
+    'Credentials & secrets': 'Cryptocurrency', 'Healthcare & PHI': 'Clinical identifiers & terms',
+    'Technical identifiers': 'Network & digital identifiers',
+  })[category] || 'General'
+}
+
+const aggregateDataTypes = [
+  { id: 'pii', name: 'Personal information', category: 'Personal information', match_categories: ['pii', 'personal_data'], detection: 'Pipelock and Presidio', description: 'Combined personal identifiers detected through Pipelock and Presidio.' },
+  { id: 'financial-data', name: 'Financial data', category: 'Financial information', match_categories: ['financial_data', 'credit_card'], detection: 'Pipelock and Presidio', description: 'Combined financial identifiers and payment information detected through Pipelock and Presidio.' },
+  { id: 'credentials', name: 'Credentials and secrets', category: 'Credentials & secrets', match_categories: ['credentials', 'secrets', 'secret_or_dlp'], detection: 'Pipelock', description: 'Combined credentials, secrets, and cryptographic material detected through Pipelock.' },
+  { id: 'customer-data', name: 'Customer data', category: 'Business & regulated data', match_categories: ['customer_data'], detection: 'Existing policy categories', description: 'Customer information represented by existing business policy categories.' },
+  { id: 'health-data', name: 'Health information', category: 'Healthcare & PHI', match_categories: ['health_data', 'phi'], detection: 'Healthcare rule bundle and Presidio', description: 'Combined health and medical information represented by the healthcare bundle and Presidio.' },
   { id: 'source-code', name: 'Source code', category: 'Intellectual property', match_categories: ['source_code'], detection: 'Existing policy categories', description: 'Source code represented by existing intellectual-property categories.' },
-].map((item) => ({ ...item, custom: false, source_id: '', comments: '', created_at: '', updated_at: '' }))
+  { id: 'employee-data', name: 'Employee data', category: 'Business & regulated data', match_categories: ['employee_data'], detection: 'AI Guardrail semantic categories', description: 'Employee information classified by AI Guardrail when semantic analysis is enabled.' },
+  { id: 'contract-data', name: 'Contracts and legal data', category: 'Business & regulated data', match_categories: ['contract'], detection: 'AI Guardrail semantic categories', description: 'Contractual and legal content classified by AI Guardrail when semantic analysis is enabled.' },
+  { id: 'corporate-confidential', name: 'Corporate confidential data', category: 'Business & regulated data', match_categories: ['corporate_confidential'], detection: 'AI Guardrail semantic categories', description: 'Corporate confidential content classified by AI Guardrail when semantic analysis is enabled.' },
+  { id: 'other-sensitive', name: 'Other sensitive data', category: 'Business & regulated data', match_categories: ['other_sensitive'], detection: 'AI Guardrail semantic categories', description: 'Other sensitive content classified by AI Guardrail when semantic analysis is enabled.' },
+].map((item) => ({ ...item, geography: 'Global', subcategory: item.id === 'customer-data' || item.id === 'source-code' || ['pii', 'financial-data', 'credentials', 'health-data'].includes(item.id) ? 'Combined detector groups' : 'Semantic classifications', default_mode: '' }))
+
+const presidioDataTypes = presidioCatalog.map((entity) => {
+  const geography = recognizerGeography(entity.name)
+  const category = recognizerCategory(entity.name, geography)
+  return {
+    id: `presidio-${slug(entity.name)}`, name: recognizerName(entity), category,
+    match_categories: [entity.name], detection: 'Microsoft Presidio',
+    description: `Predefined Presidio recognizer for ${entity.label} (${entity.name}). Coverage depends on the configured analyzer, language, and confidence policy.`,
+    geography, subcategory: recognizerSubcategory(category, geography), default_mode: entity.default_mode,
+  }
+})
+
+const builtinDataTypes = [...aggregateDataTypes, ...presidioDataTypes].map((item) => ({ ...item, custom: false, source_id: '', comments: '', created_at: '', updated_at: '' }))
 
 export function browserObjects(store) {
   return {
