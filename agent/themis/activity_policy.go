@@ -28,6 +28,7 @@ type ChannelPolicy struct {
 	Action                 string   `json:"action"`
 	ActivityActions        []string `json:"activity_actions"`
 	EntityCategories       []string `json:"entity_categories"`
+	MinimumMatchCount      int      `json:"minimum_match_count"`
 	EndpointUsers          []string `json:"endpoint_users"`
 	EndpointGroups         []string `json:"endpoint_groups"`
 	Providers              []string `json:"providers"`
@@ -49,6 +50,11 @@ type ChannelPolicy struct {
 	UpdatedAt              string   `json:"updated_at"`
 }
 
+type ChannelPolicyMatch struct {
+	Categories []string
+	Count      int
+}
+
 type ChannelPolicyContext struct {
 	Channel        string
 	Action         string
@@ -61,6 +67,7 @@ type ChannelPolicyContext struct {
 	EndpointUser   string
 	EndpointGroups []string
 	DataCategories []string
+	Matches        []ChannelPolicyMatch
 	HasFindings    bool
 	ExtensionID    string
 	Store          string
@@ -103,6 +110,9 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	}
 	if policy.Priority < 0 {
 		return fmt.Errorf("invalid channel policy priority")
+	}
+	if policy.MinimumMatchCount < 0 || policy.MinimumMatchCount > 1000 {
+		return fmt.Errorf("invalid channel policy minimum match count")
 	}
 	switch policy.Channel {
 	case "browser_upload", "browser_prompt", "browser_download", "browser_extension", "password_reuse", "phishing_protection", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "web_access":
@@ -235,6 +245,47 @@ func wildcardMatch(pattern, value string) bool {
 	return matched
 }
 
+func ChannelPolicyMatchesFromFindings(findings []Finding) []ChannelPolicyMatch {
+	result := make([]ChannelPolicyMatch, 0, len(findings))
+	for _, finding := range findings {
+		seen := make(map[string]struct{})
+		categories := make([]string, 0, len(finding.DataCategories)+2)
+		for _, value := range append([]string{finding.Kind, finding.RuleID}, finding.DataCategories...) {
+			if value == "" {
+				continue
+			}
+			if _, exists := seen[value]; exists {
+				continue
+			}
+			seen[value] = struct{}{}
+			categories = append(categories, value)
+		}
+		count := finding.MatchCount
+		if count <= 0 {
+			count = 1
+		}
+		result = append(result, ChannelPolicyMatch{Categories: categories, Count: count})
+	}
+	return result
+}
+
+func channelPolicyMinimumMatches(policy ChannelPolicy, context ChannelPolicyContext) bool {
+	minimum := policy.MinimumMatchCount
+	if minimum <= 1 {
+		return true
+	}
+	total := 0
+	for _, match := range context.Matches {
+		if match.Count <= 0 {
+			continue
+		}
+		if len(policy.EntityCategories) == 0 || policyScopeMatches(policy.EntityCategories, match.Categories...) {
+			total += match.Count
+		}
+	}
+	return total >= minimum
+}
+
 func policySpecificity(policy ChannelPolicy) int {
 	score := 0
 	for _, values := range [][]string{policy.ActivityActions, policy.EntityCategories, policy.EndpointUsers, policy.EndpointGroups, policy.Providers, policy.Destinations, policy.FileExtensions, policy.RiskCategories, policy.ExtensionIDs, policy.ExtensionStores, policy.ExtensionPermissions} {
@@ -264,6 +315,9 @@ func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bo
 		return false
 	}
 	if !policyScopeMatches(policy.EntityCategories, context.DataCategories...) {
+		return false
+	}
+	if !channelPolicyMinimumMatches(policy, context) {
 		return false
 	}
 	if len(policy.EntityCategories) == 0 && (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "browser_extension" && len(policy.FileExtensions) == 0 {

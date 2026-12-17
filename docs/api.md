@@ -66,6 +66,14 @@ The response is a `Decision` with a final `allow`, `block`, or `redact` verdict,
 }
 ```
 
+## Signed DLP match thresholds
+
+Signed channel policies support `minimum_match_count` from 1 through 1000; omitted and legacy values default to 1. Findings can carry the privacy-safe `match_count` occurrence count without exporting matched values. Repeated category aliases on one summarized finding are counted once.
+
+The browser prompt sensor maps the checksum-validated `Hong Kong Identity Card` Pipelock detector to the `HKID` category. The built-in `hkid-bulk-ask` rule requires agent 0.1.24 or newer and applies Action Ask when a Gemini or Copilot prompt contains four or more checksum-valid HKID occurrences. Three or fewer, including candidates with invalid check digits, do not meet this rule's threshold. A valid checksum confirms format consistency, not that an identifier is issued or active.
+
+Ask holds the supported submission and displays Cancel and Continue controls. This built-in rule permits continuation without mandatory justification; other Ask rules retain their configured justification requirement.
+
 ## Management ingestion API
 
 Default address: `127.0.0.1:8787`.

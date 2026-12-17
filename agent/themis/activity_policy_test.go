@@ -32,6 +32,42 @@ func TestChannelPolicyWarnMatchAndValidation(t *testing.T) {
 	}
 }
 
+func TestChannelPolicyMinimumMatchCount(t *testing.T) {
+	engine := testEngine(t, Options{Mode: "balanced"})
+	policy := channelPolicyFixture()
+	policy.ID = "hkid-bulk-ask"
+	policy.EntityCategories = []string{"HKID", "Hong Kong Identity Card"}
+	policy.MinimumMatchCount = 4
+	if err := engine.SetChannelPolicies([]ChannelPolicy{policy}, "policy-count-v1"); err != nil {
+		t.Fatal(err)
+	}
+	context := ChannelPolicyContext{
+		Channel: "browser_upload", Action: "upload", Provider: "Gemini", Host: "gemini.google.com", EndpointUser: `DOMAIN\analyst`,
+		DataCategories: []string{"HKID", "Hong Kong Identity Card"}, HasFindings: true,
+		Matches: []ChannelPolicyMatch{{Categories: []string{"HKID", "Hong Kong Identity Card"}, Count: 3}},
+	}
+	if _, matched := engine.ChannelPolicyDecision(context); matched {
+		t.Fatal("three matches or duplicate category aliases must not meet the four-match threshold")
+	}
+	context.Matches[0].Count = 4
+	if decision, matched := engine.ChannelPolicyDecision(context); !matched || decision.Action != "warn" {
+		t.Fatalf("four-match decision=%+v matched=%v", decision, matched)
+	}
+	context.Matches = []ChannelPolicyMatch{{Categories: []string{"HKID"}, Count: 2}, {Categories: []string{"HKID"}, Count: 2}}
+	if _, matched := engine.ChannelPolicyDecision(context); !matched {
+		t.Fatal("two separate findings must contribute their counts once each")
+	}
+	invalid := policy
+	invalid.MinimumMatchCount = -1
+	if err := engine.SetChannelPolicies([]ChannelPolicy{invalid}, "policy-count-invalid-v1"); err == nil {
+		t.Fatal("negative minimum match count was accepted")
+	}
+	invalid.MinimumMatchCount = 1001
+	if err := engine.SetChannelPolicies([]ChannelPolicy{invalid}, "policy-count-invalid-v2"); err == nil {
+		t.Fatal("excessive minimum match count was accepted")
+	}
+}
+
 func TestChannelPolicySpecificOffOverridesBroadBlock(t *testing.T) {
 	engine := testEngine(t, Options{Mode: "balanced"})
 	broad := channelPolicyFixture()

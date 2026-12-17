@@ -28,7 +28,7 @@ func findingCategories(findings []Finding) []string {
 	seen := make(map[string]bool)
 	var categories []string
 	for _, finding := range findings {
-		values := append([]string{finding.Kind}, finding.DataCategories...)
+		values := append([]string{finding.Kind, finding.RuleID}, finding.DataCategories...)
 		for _, value := range values {
 			if value != "" && !seen[value] {
 				seen[value] = true
@@ -91,7 +91,7 @@ func (e *Engine) applyDestinationPolicies(flow Flow, decision *Decision) {
 	host, rawURL := flowDestination(flow)
 	base := ChannelPolicyContext{
 		Provider: decision.Attribution.Provider, Host: host, URL: rawURL, ServiceName: flow.ServiceName,
-		EndpointUser: e.endpointUser, DataCategories: findingCategories(decision.Findings), HasFindings: len(decision.Findings) > 0,
+		EndpointUser: e.endpointUser, DataCategories: findingCategories(decision.Findings), Matches: ChannelPolicyMatchesFromFindings(decision.Findings), HasFindings: len(decision.Findings) > 0,
 		RiskCategories: append([]string(nil), flow.DestinationCategories...),
 	}
 	web := base
@@ -126,7 +126,7 @@ func (e *Engine) applyActivityPolicy(flow Flow, decision *Decision) {
 	context := ChannelPolicyContext{
 		Channel: string(activity.Channel), Action: string(activity.Action), Provider: decision.Attribution.Provider,
 		Host: host, URL: rawURL, ServiceName: activity.Destination.Service, EndpointUser: activity.EndpointUser,
-		DataCategories: findingCategories(decision.Findings), HasFindings: len(decision.Findings) > 0,
+		DataCategories: findingCategories(decision.Findings), Matches: ChannelPolicyMatchesFromFindings(decision.Findings), HasFindings: len(decision.Findings) > 0,
 	}
 	if activity.Artifact != nil {
 		context.FileExtension = activity.Artifact.FileExtension

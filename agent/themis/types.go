@@ -139,6 +139,7 @@ type Finding struct {
 	Description     string               `json:"description"`
 	Confidence      float64              `json:"confidence,omitempty"`
 	DataCategories  []string             `json:"data_categories,omitempty"`
+	MatchCount      int                  `json:"match_count,omitempty"`
 	Sensitivity     string               `json:"sensitivity,omitempty"`
 	MovementContext string               `json:"movement_context,omitempty"`
 	ConfidenceBasis string               `json:"confidence_basis,omitempty"`
