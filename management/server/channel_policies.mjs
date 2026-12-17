@@ -11,6 +11,13 @@ const eventTypes = new Set(['file_upload', 'file_download', 'prompt', 'paste', '
 const defaults = [
   { id: 'browser-uploads', name: 'AI browser uploads', channel: 'browser_upload', warning_text: 'Sensitive content may be leaving the approved AI boundary.' },
   { id: 'browser-prompts', name: 'AI browser prompts', channel: 'browser_prompt', warning_text: 'Sensitive content may be submitted to an AI provider.' },
+  {
+    id: 'hkid-bulk-ask', name: 'HKID bulk submission confirmation', channel: 'browser_prompt', enabled: true, action: 'warn',
+    activity_actions: ['submit'], entity_categories: ['HKID'], providers: ['gemini', 'microsoft_copilot'], minimum_match_count: 4,
+    minimum_agent_version: '0.1.24', override_allowed: true, override_reason_required: false,
+    warning_text: 'Four or more valid Hong Kong identity card numbers were detected. Confirm before submitting this content.',
+    comments: 'Ask for user confirmation when a GenAI prompt contains more than three checksum-valid HKIDs.',
+  },
   { id: 'browser-downloads', name: 'Browser file downloads', channel: 'browser_download', minimum_agent_version: '0.1.22', warning_text: 'This file type is restricted by the signed download policy.' },
   { id: 'web-access', name: 'Web destination access', channel: 'web_access', minimum_agent_version: '0.1.22', warning_text: 'This destination is restricted by the signed web access policy.' },
   { id: 'password-reuse', name: 'Corporate password reuse', channel: 'password_reuse', minimum_agent_version: '0.1.22', warning_text: 'A corporate password field was submitted to a non-approved destination.' },
@@ -22,6 +29,12 @@ const defaults = [
 function safeText(value, maximum, label) {
   if (typeof value !== 'string' || value.length > maximum || /[\x00\r\n]/.test(value)) throw new Error(`invalid ${label}`)
   return value.trim()
+}
+
+function minimumMatchCount(value) {
+  if (value === undefined) return 1
+  if (!Number.isInteger(value) || value < 1 || value > 1000) throw new Error('minimum_match_count must be an integer from 1 to 1000')
+  return value
 }
 
 function textList(value, label) {
@@ -111,6 +124,7 @@ function normalizePolicy(policy) {
     action: policy.action,
     activity_actions: actionList(policy.activity_actions || []),
     entity_categories: textList(policy.entity_categories || [], 'entity category'),
+    minimum_match_count: minimumMatchCount(policy.minimum_match_count),
     endpoint_users: textList(policy.endpoint_users || [], 'endpoint user'),
     endpoint_groups: textList(policy.endpoint_groups || [], 'endpoint group'),
     endpoint_group_ids: idList(policy.endpoint_group_ids || [], 'endpoint group ID'),
@@ -170,8 +184,10 @@ function pinOrder(store) {
 
 export function channelPolicies(store) {
   const byID = new Map(defaults.map((policy) => [policy.id, normalizePolicy({
-    ...policy, enabled: false, action: 'audit', activity_actions: [], entity_categories: [], endpoint_users: [], endpoint_groups: [], providers: [], destinations: [],
-    policy_url: '', override_allowed: true, override_reason_required: true,
+    activity_actions: [], entity_categories: [], endpoint_users: [], endpoint_groups: [], providers: [], destinations: [],
+    ...policy,
+    enabled: policy.enabled === true, action: policy.action || 'audit',
+    policy_url: policy.policy_url || '', override_allowed: policy.override_allowed ?? true, override_reason_required: policy.override_reason_required ?? true,
   })]))
   for (const policy of store.channel_policies || []) {
     if (policy?.id && channels.has(policy.channel) && actions.has(policy.action)) byID.set(policy.id, normalizePolicy(policy))
@@ -205,6 +221,12 @@ export function updateChannelPolicy(store, id, patch) {
     updated.action = patch.action
   }
   if (patch.activity_actions !== undefined) updated.activity_actions = actionList(patch.activity_actions)
+  if (patch.minimum_match_count !== undefined) updated.minimum_match_count = patch.minimum_match_count
+  if (patch.minimum_agent_version !== undefined) {
+    const version = safeText(patch.minimum_agent_version, 16, 'minimum agent version')
+    if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('invalid minimum agent version')
+    updated.minimum_agent_version = version
+  }
   for (const key of ['entity_categories', 'endpoint_users', 'endpoint_groups', 'endpoint_group_ids', 'managed_application_ids', 'providers', 'destinations']) {
     if (patch[key] !== undefined) updated[key] = textList(patch[key], key)
   }

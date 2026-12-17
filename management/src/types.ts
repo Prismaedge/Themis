@@ -5,7 +5,7 @@ export interface AttackMapping { framework: 'mitre_attack'; technique_id: string
 export interface IntentAssessment { label: string; origin: 'declared' | 'inferred'; confidence: number; basis?: string; model_version?: string; abstained?: boolean; evaluated_at?: string }
 export interface AttachmentColumnEvidence { column_index: number; categories?: string[]; nonempty_values: number; pattern_matches?: Record<string, number> }
 export interface AttachmentEvidence { format: string; complete: boolean; coverage: string; reason?: string; size_bytes: number; sha256: string; rows?: number; restricted: boolean; sensitive_columns?: AttachmentColumnEvidence[] }
-export interface Finding { source: string; kind: string; rule_id?: string; severity: string; action: string; description: string; confidence?: number; data_categories?: string[]; sensitivity?: string; movement_context?: string; confidence_basis?: string; policy_version?: string; attack_mappings?: AttackMapping[]; attachment?: AttachmentEvidence }
+export interface Finding { source: string; kind: string; rule_id?: string; severity: string; action: string; description: string; confidence?: number; data_categories?: string[]; match_count?: number; sensitivity?: string; movement_context?: string; confidence_basis?: string; policy_version?: string; attack_mappings?: AttackMapping[]; attachment?: AttachmentEvidence }
 export interface BrowserEvidence {
   attempt_id: string; artifact_id: string; provider: string; action: string; artifact_kind: 'prompt' | 'attachment'
   extension_version: string; content_sha256?: string; media_type?: string; size_bytes: number
@@ -26,7 +26,7 @@ export interface IncidentPage { items: Incident[]; total: number; page: number; 
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
 export interface ChannelPolicy {
   id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing' | 'extensions'; event_type: string; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
-  activity_actions: string[]; entity_categories: string[]; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]; file_extensions: string[]; risk_categories: string[]
+  activity_actions: string[]; entity_categories: string[]; minimum_match_count: number; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]; file_extensions: string[]; risk_categories: string[]
   internal_asset_ids: string[]; data_type_ids: string[]; file_profile_id: string; comments: string
   endpoint_group_ids: string[]; managed_application_ids: string[]; extension_ids: string[]; extension_stores: string[]; extension_permissions: string[]
   warning_text: string; policy_url: string; override_allowed: boolean; override_reason_required: boolean

@@ -2,16 +2,43 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { channelPolicies, cloneChannelPolicy, createChannelPolicy, deleteChannelPolicy, moveChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
 
-test('channel policies default to disabled audit and sign safely', () => {
+test('standard channel policies default to disabled audit while the HKID Ask rule is explicit', () => {
   const store = {}
   const policies = channelPolicies(store)
   assert.ok(policies.some((policy) => policy.channel === 'browser_upload'))
-  assert.ok(policies.every((policy) => !policy.enabled && policy.action === 'audit'))
+  assert.ok(policies.filter((policy) => policy.id !== 'hkid-bulk-ask').every((policy) => !policy.enabled && policy.action === 'audit'))
+  const hkid = policies.find((policy) => policy.id === 'hkid-bulk-ask')
+  assert.equal(hkid.enabled, true)
+  assert.equal(hkid.action, 'warn')
+  assert.equal(hkid.minimum_match_count, 4)
+  assert.equal(hkid.minimum_agent_version, '0.1.24')
+  assert.equal(hkid.override_reason_required, false)
+  assert.deepEqual(hkid.entity_categories, ['HKID'])
   const signed = signedChannelPolicies(store)
   const policy = signed.find((item) => item.id === 'browser-uploads')
   assert.equal(policy.action, 'observe')
   assert.equal(policy.name, 'AI browser uploads')
   assert.equal(policy.minimum_agent_version, '0.1.18')
+  const signedHKID = signed.find((item) => item.id === 'hkid-bulk-ask')
+  assert.equal(signedHKID.action, 'warn')
+  assert.equal(signedHKID.minimum_match_count, 4)
+})
+
+test('minimum match counts persist in signed DLP rules and reject unsafe values', () => {
+  const store = {}
+  const created = createChannelPolicy(store, {
+    name: 'Bulk identity confirmation', channel: 'browser_prompt', action: 'warn', enabled: true,
+    entity_categories: ['HKID'], minimum_match_count: 4, minimum_agent_version: '0.1.24',
+    warning_text: 'Confirm this bulk identity submission.', override_allowed: true, override_reason_required: false,
+  })
+  assert.equal(created.minimum_match_count, 4)
+  assert.equal(signedChannelPolicies(store).find((policy) => policy.id === created.id).minimum_match_count, 4)
+  for (const value of [0, -1, 1001, 1.5, '4']) {
+    assert.throws(() => updateChannelPolicy(store, created.id, { minimum_match_count: value }), /minimum_match_count/)
+  }
+  const updated = updateChannelPolicy(store, created.id, { minimum_match_count: 3, minimum_agent_version: '0.1.24' })
+  assert.equal(updated.minimum_match_count, 3)
+  assert.throws(() => updateChannelPolicy(store, created.id, { minimum_agent_version: 'next' }), /minimum agent version/)
 })
 
 test('warn policy validates safe warning and override controls', () => {

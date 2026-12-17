@@ -5,11 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"regexp"
 	"strings"
 	"time"
 
 	"github.com/Prismaedge/Themis/agent/internal/attachment"
 	"github.com/Prismaedge/Themis/agent/internal/browserproto"
+	"github.com/Prismaedge/Themis/agent/internal/hkid"
 	"github.com/Prismaedge/Themis/agent/internal/proxy"
 	"github.com/Prismaedge/Themis/agent/themis"
 )
@@ -32,7 +34,7 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 	}
 	result := scanBrowserUpload(ctx, snapshot, attempt, host)
 	coverage, response.Status, response.ReasonCode = browserInspectionCoverage(result, attempt.Message.ArtifactKind)
-	findings := browserObservationFindings(result)
+	findings := browserObservationFindings(result, attempt.Content)
 	evidence := &themis.BrowserEvidence{
 		AttemptID: attempt.Message.AttemptID, ArtifactID: attempt.Message.ArtifactID,
 		Provider: attempt.Message.Provider, Action: attempt.Message.Action, ArtifactKind: attempt.Message.ArtifactKind,
@@ -85,6 +87,7 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 			FileExtension:  strings.ToLower(attempt.Message.FileExtension),
 			EndpointUser:   snapshot.EndpointUser,
 			DataCategories: browserFindingCategories(findings),
+			Matches:        themis.ChannelPolicyMatchesFromFindings(findings),
 			HasFindings:    len(findings) > 0,
 		}
 		if channelDecision, matched := engine.ChannelPolicyDecision(channelContext); matched {
@@ -126,6 +129,7 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 			ServiceName:    host,
 			EndpointUser:   snapshot.EndpointUser,
 			DataCategories: browserFindingCategories(findings),
+			Matches:        themis.ChannelPolicyMatchesFromFindings(findings),
 			HasFindings:    len(findings) > 0,
 		}
 		if channelDecision, matched := engine.ChannelPolicyDecision(channelContext); matched {
@@ -188,7 +192,10 @@ func browserFindingCategories(findings []themis.Finding) []string {
 	seen := make(map[string]struct{})
 	result := make([]string, 0)
 	for _, finding := range findings {
-		for _, category := range finding.DataCategories {
+		for _, category := range append([]string{finding.Kind, finding.RuleID}, finding.DataCategories...) {
+			if category == "" {
+				continue
+			}
 			if _, exists := seen[category]; exists {
 				continue
 			}
@@ -293,17 +300,26 @@ func browserInspectionCoverage(result proxy.BodyScanResult, kind string) (covera
 	return coverage, status, reason
 }
 
-func browserObservationFindings(result proxy.BodyScanResult) []themis.Finding {
+func browserObservationFindings(result proxy.BodyScanResult, content []byte) []themis.Finding {
 	findings := make([]themis.Finding, 0, len(result.DLPMatches)+len(result.InjectionMatches)+1)
 	// One browser artifact gets one summarized finding per detector. Scanner
-	// views may report the same detection under different encoding labels.
+	// views may report the same detection under different encoding labels;
+	// MatchCount retains only the privacy-safe number of validated matches.
+	dlpCounts := make(map[string]int)
+	for _, match := range result.DLPMatches {
+		dlpCounts[match.PatternName]++
+	}
 	seenDLP := make(map[string]struct{})
 	for _, match := range result.DLPMatches {
 		if _, exists := seenDLP[match.PatternName]; exists {
 			continue
 		}
 		seenDLP[match.PatternName] = struct{}{}
-		findings = append(findings, themis.Finding{Source: "pipelock", Kind: "secret_or_dlp", RuleID: match.PatternName, Severity: match.Severity, Action: "observe", Description: "Pipelock browser-sensor finding; matched content withheld"})
+		findings = append(findings, themis.Finding{Source: "pipelock", Kind: "secret_or_dlp", RuleID: match.PatternName, Severity: match.Severity, Action: "observe", Description: "Pipelock browser-sensor finding; matched content withheld", DataCategories: browserDLPMatchCategories(match.PatternName), MatchCount: browserDLPMatchCount(match.PatternName, dlpCounts[match.PatternName], content)})
+	}
+	injectionCounts := make(map[string]int)
+	for _, match := range result.InjectionMatches {
+		injectionCounts[match.PatternName]++
 	}
 	seenInjection := make(map[string]struct{})
 	for _, match := range result.InjectionMatches {
@@ -311,7 +327,7 @@ func browserObservationFindings(result proxy.BodyScanResult) []themis.Finding {
 			continue
 		}
 		seenInjection[match.PatternName] = struct{}{}
-		findings = append(findings, themis.Finding{Source: "pipelock", Kind: "prompt_injection", RuleID: match.PatternName, Severity: "high", Action: "observe", Description: "Pipelock browser-sensor injection finding; matched content withheld"})
+		findings = append(findings, themis.Finding{Source: "pipelock", Kind: "prompt_injection", RuleID: match.PatternName, Severity: "high", Action: "observe", Description: "Pipelock browser-sensor injection finding; matched content withheld", MatchCount: injectionCounts[match.PatternName]})
 	}
 	if result.Attachment != nil {
 		categories := browserAttachmentCategories(result.Attachment)
@@ -319,10 +335,44 @@ func browserObservationFindings(result proxy.BodyScanResult) []themis.Finding {
 			findings = append(findings, themis.Finding{Source: "pipelock", Kind: "secret_or_dlp", RuleID: "structured_attachment", Severity: "high", Action: "observe", Description: "Structured sensitive attachment evidence; source content withheld", DataCategories: categories, Attachment: result.Attachment})
 		} else if len(findings) > 0 {
 			findings[0].Attachment = result.Attachment
-			findings[0].DataCategories = categories
+			findings[0].DataCategories = append(findings[0].DataCategories, categories...)
 		}
 	}
 	return findings
+}
+
+var browserHKIDCandidate = regexp.MustCompile(hkid.Pattern)
+
+func browserDLPMatchCount(patternName string, summarized int, content []byte) int {
+	if patternName != "Hong Kong Identity Card" {
+		return summarized
+	}
+	// Scanner views intentionally collapse repeated detector findings. Count the
+	// same checksum-validated candidates in the bounded source artifact without
+	// retaining or exporting any matched value.
+	text := string(content)
+	count := 0
+	for len(text) > 0 {
+		location := browserHKIDCandidate.FindStringIndex(text)
+		if location == nil {
+			break
+		}
+		if hkid.Valid(text[location[0]:location[1]]) {
+			count++
+		}
+		text = text[location[1]:]
+	}
+	if count > summarized {
+		return count
+	}
+	return summarized
+}
+
+func browserDLPMatchCategories(patternName string) []string {
+	if patternName == "Hong Kong Identity Card" {
+		return []string{"HKID"}
+	}
+	return nil
 }
 
 func browserAttachmentCategories(evidence *attachment.Evidence) []string {

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Prismaedge/Themis/agent/themis"
 	"github.com/Prismaedge/Themis/agent/internal/browserproto"
+	"github.com/Prismaedge/Themis/agent/themis"
 )
 
 func promptChannelPolicy(action string) themis.ChannelPolicy {
@@ -60,6 +60,68 @@ func TestPromptWarnPolicyHoldsSubmission(t *testing.T) {
 	warning, ok := warnings.take("7e28b6c4-2d64-46ef-a4a9-6ea1e84a15d1", time.Now().UTC())
 	if !ok || warning.artifactKind != "prompt" {
 		t.Fatalf("prompt warning not retained: %+v ok=%v", warning, ok)
+	}
+}
+
+func hkidPromptTestAttempt(t *testing.T, engine *themis.Engine, warnings *browserWarningStore, policy themis.ChannelPolicy, text string) browserproto.Response {
+	t.Helper()
+	if err := engine.SetChannelPolicies([]themis.ChannelPolicy{policy}, "hkid-prompt-test-v1"); err != nil {
+		t.Fatal(err)
+	}
+	message := browserTestMessage()
+	message.ArtifactKind = "prompt"
+	message.Action = "submit"
+	message.MediaType = "text/plain"
+	message.DeclaredSize = len(text)
+	return completeBrowserObservationWithWarnings(context.Background(), engine, CompletedAttempt{Message: message, Content: []byte(text), StartedAt: time.Now(), EndedAt: time.Now()}, warnings)
+}
+
+func TestPromptHKIDAskRequiresFourChecksumValidMatches(t *testing.T) {
+	policy := themis.ChannelPolicy{
+		ID: "hkid-bulk-ask", Name: "HKID bulk submission confirmation", Channel: "browser_prompt", Enabled: true, Action: "warn",
+		ActivityActions: []string{"submit"}, EntityCategories: []string{"HKID"}, Providers: []string{"gemini"}, MinimumMatchCount: 4,
+		WarningText:     "Four or more valid Hong Kong identity card numbers were detected. Confirm before submitting this content.",
+		OverrideAllowed: true, OverrideReasonRequired: false, MinimumAgentVersion: "0.1.24",
+	}
+	tests := []struct {
+		name  string
+		text  string
+		warn  bool
+		count int
+	}{
+		{name: "three valid identifiers", text: "Synthetic fixtures: A123456(3), AB1234569, A000002(A).", count: 3},
+		{name: "four valid identifiers", text: "Synthetic fixtures: A123456(3), AB1234569, A000002(A), z614055(7).", warn: true, count: 4},
+		{name: "invalid fourth checksum", text: "Synthetic fixtures: A123456(3), AB1234569, A000002(A), A123456(7).", count: 3},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			sink := &recordingBrowserSink{}
+			engine, err := themis.NewEngine(themis.Options{Mode: "audit", Sinks: []themis.EvidenceSink{sink}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer engine.Close()
+			response := hkidPromptTestAttempt(t, engine, newBrowserWarningStore(), policy, test.text)
+			if test.warn {
+				if response.Decision == nil || response.Decision.Action != "warn" || response.Decision.AllowContinue || response.Decision.OverrideReasonRequired {
+					t.Fatalf("HKID Ask decision=%+v", response.Decision)
+				}
+			} else if response.Decision != nil {
+				t.Fatalf("below-threshold prompt unexpectedly matched: %+v", response.Decision)
+			}
+			if len(sink.events) != 1 {
+				t.Fatalf("exported events=%d", len(sink.events))
+			}
+			count := 0
+			for _, finding := range sink.events[0].Decision.Findings {
+				if finding.RuleID == "Hong Kong Identity Card" {
+					count = finding.MatchCount
+				}
+			}
+			if count != test.count {
+				t.Fatalf("privacy-safe HKID match count=%d, want %d", count, test.count)
+			}
+		})
 	}
 }
 
