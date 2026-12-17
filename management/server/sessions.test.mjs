@@ -276,3 +276,41 @@ test('matched browser evidence uses the network primary endpoint identity', () =
   assert.equal(sessions[0].endpoint_id, '10.128.1.100')
   assert.equal(sessions[0].browser_observations.length, 1)
 })
+
+
+test('Ask resubmission produces one complete conversation with one primary browser observation', () => {
+  const request = message('network-request', 'c_0123456789abcdef', 'outbound', '2026-12-05T10:46:01Z', 'Redacted Gemini request')
+  request.event_id = 'network-primary'
+  request.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.9 }
+  request.decision.findings = []
+  const response = message('network-response', 'c_0123456789abcdef', 'inbound', '2026-12-05T10:46:03Z', 'Redacted Gemini response')
+  response.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.9 }
+  response.decision.findings = []
+
+  const primary = browserObservationEvent({ correlation_state: 'matched', matched_event_id: 'network-primary' })
+  primary.event_id = 'browser:attempt-2'
+  primary.decision.session_id = 'browser:attempt-2'
+  primary.decision.browser_evidence.attempt_id = 'attempt-2'
+  primary.decision.findings = [{ source: 'pipelock', kind: 'secret_or_dlp', rule_id: 'Hong Kong Identity Card', severity: 'high', action: 'observe', description: 'Metadata only', data_categories: ['HKID'], match_count: 5 }]
+  const superseded = structuredClone(primary)
+  superseded.event_id = 'browser:attempt-1'
+  superseded.decision.session_id = 'browser:attempt-1'
+  superseded.decision.browser_evidence.attempt_id = 'attempt-1'
+  superseded.decision.browser_evidence.correlation_state = 'superseded'
+  superseded.decision.browser_evidence.matched_attempt_id = 'attempt-2'
+
+  const sessions = buildSessions([superseded, primary, request, response])
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, 'c_0123456789abcdef')
+  assert.equal(sessions[0].message_count, 2)
+  assert.deepEqual(sessions[0].messages.map((item) => item.direction), ['outbound', 'inbound'])
+  assert.equal(sessions[0].browser_observations.length, 1)
+  assert.equal(sessions[0].browser_observations[0].attempt_id, 'attempt-2')
+  assert.equal(sessions[0].browser_observations[0].correlation_state, 'matched')
+  assert.equal(sessions[0].findings.find((finding) => finding.rule_id === 'Hong Kong Identity Card').match_count, 5)
+})
+
+test('superseded browser evidence never creates a standalone session', () => {
+  const superseded = browserObservationEvent({ correlation_state: 'superseded', matched_event_id: 'network-primary', matched_attempt_id: 'attempt-2' })
+  assert.deepEqual(buildSessions([superseded]), [])
+})

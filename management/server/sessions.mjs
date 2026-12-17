@@ -96,6 +96,7 @@ export function buildSessions(events, endpointUsers = new Map()) {
 
   const groups = new Map()
   for (const event of events) {
+    if (event.decision?.browser_evidence?.correlation_state === 'superseded') continue
     let decision = event.decision || {}
     const browser = decision.browser_evidence
     const primary = browser?.correlation_state === 'matched' ? networkPrimaries.get(browser.matched_event_id) : null
@@ -163,7 +164,7 @@ export function buildSessions(events, endpointUsers = new Map()) {
       const id = `${finding.source}:${finding.kind}:${finding.rule_id || ''}`
       if (!session.findingIDs.has(id)) {
         session.findingIDs.add(id)
-        const retained = { id, source: finding.source, kind: finding.kind, rule_id: finding.rule_id, severity: finding.severity, action: finding.action, description: finding.description, confidence: finding.confidence, data_categories: finding.data_categories, sensitivity: finding.sensitivity, movement_context: finding.movement_context, confidence_basis: finding.confidence_basis, policy_version: finding.policy_version, attack_mappings: finding.attack_mappings, attachment: normalizedAttachment(finding.attachment) }
+        const retained = { id, source: finding.source, kind: finding.kind, rule_id: finding.rule_id, severity: finding.severity, action: finding.action, description: finding.description, confidence: finding.confidence, data_categories: finding.data_categories, match_count: finding.match_count, sensitivity: finding.sensitivity, movement_context: finding.movement_context, confidence_basis: finding.confidence_basis, policy_version: finding.policy_version, attack_mappings: finding.attack_mappings, attachment: normalizedAttachment(finding.attachment) }
         if (finding.kind === 'analyzer_unavailable') session.analysisWarnings.push(retained)
         else session.findings.push(retained)
       }
