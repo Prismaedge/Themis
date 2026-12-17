@@ -9,7 +9,7 @@ export interface Finding { source: string; kind: string; rule_id?: string; sever
 export interface BrowserEvidence {
   attempt_id: string; artifact_id: string; provider: string; action: string; artifact_kind: 'prompt' | 'attachment'
   extension_version: string; content_sha256?: string; media_type?: string; size_bytes: number
-  coverage: string; reason_code: string; correlation_state: 'pending' | 'matched' | 'unmatched' | 'ambiguous'
+  coverage: string; reason_code: string; correlation_state: 'pending' | 'matched' | 'unmatched' | 'ambiguous' | 'superseded'
   matched_event_id?: string; matched_attempt_id?: string; captured_at: string; completed_at: string
 }
 

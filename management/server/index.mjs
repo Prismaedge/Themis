@@ -26,7 +26,7 @@ import { createProductionStore } from './persistence.mjs'
 import { shouldReplaceIntent } from './intent_merge.mjs'
 import { numbatMetrics } from './numbat_metrics.mjs'
 import { endpointUserFor, endpointUserMap, normalizeEndpointIPs } from './identity.mjs'
-import { reconcileBrowserEvents } from './browser_correlation.mjs'
+import { reconcileBrowserEventHistory, reconcileBrowserEvents } from './browser_correlation.mjs'
 import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSettings, updateSICSettings } from './sic.mjs'
 import { SemanticAnalysisBroker } from './semantic_analysis.mjs'
 import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './semantic_analysis_settings.mjs'
@@ -222,9 +222,17 @@ async function load() {
   } else {
     pendingEvents = baseEvents.filter((event) => !logIDs.has(event.event_id))
   }
+  const reconciled = reconcileBrowserEventHistory(store.events, store.endpoints)
+  const correlationUpdates = browserCorrelationUpdates(store.events, reconciled)
+  store.events = reconciled
+  if (correlationUpdates.length) {
+    pendingEvents.push(...correlationUpdates)
+    pendingEvents = [...new Map(pendingEvents.map((event) => [event.event_id, event])).values()]
+  }
   cachedStore = store
   lastEventCount = store.events.length
   eventLogReady = existsSync(eventsFile)
+  if (correlationUpdates.length) schedulePersist()
   return cachedStore
 }
 

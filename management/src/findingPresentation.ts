@@ -15,6 +15,12 @@ export function browserEvidencePresentation(evidence: BrowserEvidence): { title:
       explanation: `Multiple attempts share this content identity, so the ${artifact} was not automatically merged with a network session. No unique primary relationship is claimed.`,
     }
   }
+  if (evidence.correlation_state === 'superseded') {
+    return {
+      title: 'Superseded browser observation',
+      explanation: `A later attempt with the same content identity is the primary observation for the linked network session. This earlier ${artifact} inspection remains audit evidence but does not create another session or prove delivery.`,
+    }
+  }
   return {
     title: 'Unmatched browser observation',
     explanation: `The ${artifact} was ${coverage} by the browser sensor but was not linked to a unique mediated network event. It remains separate and does not prove delivery.`,
