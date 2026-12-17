@@ -169,3 +169,29 @@ test('override receipts never become provider network primaries during history r
   assert.equal(result[0].decision.browser_evidence.correlation_state, 'unmatched')
   assert.equal(result[0].decision.browser_evidence.matched_event_id, '')
 })
+
+
+test('network events before browser capture are history rather than provider submission', () => {
+  const browser = promptAttempt('attempt-chronology', '2026-12-07T00:01:00Z')
+  browser.decision.browser_evidence.captured_at = '2026-12-07T00:01:00Z'
+  const earlier = promptNetwork('network-history', 'network-decision-history', '2026-12-07T00:00:50Z')
+  assert.equal(correlateBrowserEvent([earlier], browser).decision.browser_evidence.correlation_state, 'unmatched')
+  const skewed = promptNetwork('network-skew', 'network-decision-skew', '2026-12-07T00:00:55Z')
+  assert.equal(correlateBrowserEvent([skewed], browser).decision.browser_evidence.correlation_state, 'matched')
+})
+
+test('earlier history does not make the actual Ask network decision ambiguous', () => {
+  const first = promptAttempt('attempt-first', '2026-12-07T00:00:10Z')
+  const second = promptAttempt('attempt-second', '2026-12-07T00:00:20Z')
+  first.decision.browser_evidence.captured_at = first.occurred_at
+  second.decision.browser_evidence.captured_at = second.occurred_at
+  const history = promptNetwork('network-history', 'network-decision-history', '2026-12-07T00:00:00Z')
+  const actual = promptNetwork('network-actual', 'network-decision-actual', '2026-12-07T00:00:30Z')
+  const result = reconcileBrowserEventHistory([first, history, second, actual])
+  const firstResult = result.find((event) => event.event_id === first.event_id).decision.browser_evidence
+  const secondResult = result.find((event) => event.event_id === second.event_id).decision.browser_evidence
+  assert.equal(firstResult.correlation_state, 'superseded')
+  assert.equal(firstResult.matched_event_id, 'network-actual')
+  assert.equal(secondResult.correlation_state, 'matched')
+  assert.equal(secondResult.matched_event_id, 'network-actual')
+})
