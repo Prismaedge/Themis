@@ -1,6 +1,7 @@
 import { endpointIdentityMap } from './identity.mjs'
 
 const correlationWindowMs = 15 * 60_000
+const correlationClockSkewMs = 5_000
 
 function browserEvidence(event) {
   return event?.decision?.browser_evidence || null
@@ -39,6 +40,18 @@ function canonicalEndpoint(event, identities) {
   return identities.get(endpoint.toLowerCase()) || endpoint
 }
 
+function chronologyCompatible(browserEvent, networkEvent) {
+  const browser = browserEvidence(browserEvent)
+  const captured = Date.parse(browser.captured_at || '')
+  const observed = Date.parse(browserEvent.occurred_at)
+  const capturedAt = Number.isFinite(captured) ? captured : observed
+  const networkAt = Date.parse(networkEvent.occurred_at)
+  // Browser capture expresses intent before provider encoding/submission. An
+  // earlier network event can be history or another action, never this attempt's
+  // provider request; permit only a small cross-service clock skew.
+  return Number.isFinite(capturedAt) && Number.isFinite(networkAt) && networkAt + correlationClockSkewMs >= capturedAt
+}
+
 function compatible(left, right, identities) {
   const leftIdentity = contentIdentity(left)
   const rightIdentity = contentIdentity(right)
@@ -48,7 +61,10 @@ function compatible(left, right, identities) {
   if (leftIdentity.kind !== rightIdentity.kind || leftIdentity.hash !== rightIdentity.hash || leftIdentity.provider !== rightIdentity.provider) return false
   const leftTime = Date.parse(left.occurred_at)
   const rightTime = Date.parse(right.occurred_at)
-  return Number.isFinite(leftTime) && Number.isFinite(rightTime) && Math.abs(leftTime - rightTime) <= correlationWindowMs
+  if (!Number.isFinite(leftTime) || !Number.isFinite(rightTime) || Math.abs(leftTime - rightTime) > correlationWindowMs) return false
+  if (browserEvidence(left) && !browserEvidence(right)) return chronologyCompatible(left, right)
+  if (browserEvidence(right) && !browserEvidence(left)) return chronologyCompatible(right, left)
+  return true
 }
 
 function correlationGroup(event, identities) {
