@@ -142,7 +142,7 @@ test('Gemini attachment correlation excludes socket telemetry even when it is ne
   const socketSession = sessions.find((item) => item.id === socket.decision.session_id)
   assert.equal(intendedSession.finding_count, 1)
   assert.deepEqual(intendedSession.findings[0].attachment, evidence)
-  assert.equal(socketSession.finding_count, 0)
+  assert.equal(socketSession, undefined, 'IP-only socket telemetry must not become a Gemini session')
 })
 
 test('structured attachment evidence leads generic session observations', () => {
@@ -198,7 +198,7 @@ test('Copilot attachment-only evidence joins the nearest conversation UUID', () 
 
 test('endpoint-scoped sessions remain isolated by provider', () => {
   const copilot = message('copilot-fallback', '10.128.1.194', 'outbound', '2026-12-05T10:45:57Z', 'Copilot content')
-  const gemini = message('gemini-fallback', '10.128.1.194', 'outbound', '2026-12-05T10:45:58Z', 'Gemini content')
+  const gemini = message('gemini-fallback', 'c_0123456789abcdef', 'outbound', '2026-12-05T10:45:58Z', 'Gemini content')
   gemini.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.85 }
   const sessions = buildSessions([copilot, gemini])
   assert.equal(sessions.length, 2)
@@ -313,4 +313,25 @@ test('Ask resubmission produces one complete conversation with one primary brows
 test('superseded browser evidence never creates a standalone session', () => {
   const superseded = browserObservationEvent({ correlation_state: 'superseded', matched_event_id: 'network-primary', matched_attempt_id: 'attempt-2' })
   assert.deepEqual(buildSessions([superseded]), [])
+})
+
+
+test('Gemini gateway catch-all telemetry stays in audit events without a Sessions row', () => {
+  const telemetry = message('gateway-catch-all', '10.128.1.100', 'outbound', '2026-12-17T04:11:00Z', 'Redacted non-conversation gateway payload')
+  telemetry.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.8 }
+  telemetry.decision.findings = []
+  const request = message('network-request', 'c_44cd070602fda6ea', 'outbound', '2026-12-18T01:39:00Z', 'Redacted Gemini request')
+  request.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.9 }
+  request.decision.findings = []
+  const response = message('network-response', 'c_44cd070602fda6ea', 'inbound', '2026-12-18T01:39:04Z', 'Redacted Gemini response')
+  response.decision.attribution = { provider: 'Gemini', channel: 'web_or_api', evidence: 'destination', confidence: 0.9 }
+  response.decision.findings = []
+  const events = [telemetry, request, response]
+  const sessions = buildSessions(events)
+  assert.equal(sessions.length, 1)
+  assert.equal(sessions[0].id, 'c_44cd070602fda6ea')
+  assert.equal(sessions[0].message_count, 2)
+  assert.ok(!sessions.some((session) => session.id === '10.128.1.100'))
+  assert.equal(events.length, 3, 'filtering the projection must not delete audit events')
+  assert.equal(events[0].event_id, 'evt-gateway-catch-all')
 })
