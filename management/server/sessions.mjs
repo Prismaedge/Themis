@@ -113,6 +113,11 @@ export function buildSessions(events, endpointUsers = new Map()) {
       const sessionID = nearestConversation(conversations.get(key), event.occurred_at)
       if (sessionID) decision = { ...decision, session_id: sessionID }
     }
+    // Gemini gateway catch-all buckets (for example an endpoint IP) are audit
+    // telemetry, not conversation identities. Keep their events but do not turn
+    // them into Sessions entries or let them capture a browser observation.
+    if (!browser && provider === 'Gemini' && !correlatableConversation(provider, decision.session_id)) continue
+    if (browser && primary && provider === 'Gemini' && !correlatableConversation(provider, primary.sessionID)) continue
     if ((!content && !attachmentEvidence && !browser) || !decision.session_id || !decision.attribution?.provider) continue
     const key = `${endpointID}\0${decision.attribution.provider}\0${decision.session_id}`
     const session = groups.get(key) || {
