@@ -207,7 +207,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	}
 	for _, action := range policy.ActivityActions {
 		switch action {
-		case "select", "copy", "upload", "download", "write", "print", "open", "connect", "disconnect", "submit", "tool_call":
+		case "select", "copy", "paste", "upload", "download", "write", "print", "open", "connect", "disconnect", "submit", "tool_call":
 		default:
 			return fmt.Errorf("invalid channel policy activity action")
 		}

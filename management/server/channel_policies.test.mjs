@@ -13,7 +13,8 @@ test('standard channel policies default to disabled audit while the HKID Ask rul
   assert.equal(hkid.minimum_match_count, 4)
   assert.equal(hkid.minimum_agent_version, '0.1.24')
   assert.equal(hkid.override_reason_required, false)
-  assert.deepEqual(hkid.entity_categories, ['HKID'])
+  assert.deepEqual(hkid.entity_categories, [])
+  assert.deepEqual(hkid.data_type_ids, ['presidio-hkid'])
   const signed = signedChannelPolicies(store)
   const policy = signed.find((item) => item.id === 'browser-uploads')
   assert.equal(policy.action, 'observe')
@@ -22,6 +23,41 @@ test('standard channel policies default to disabled audit while the HKID Ask rul
   const signedHKID = signed.find((item) => item.id === 'hkid-bulk-ask')
   assert.equal(signedHKID.action, 'warn')
   assert.equal(signedHKID.minimum_match_count, 4)
+  assert.deepEqual(signedHKID.entity_categories, ['HKID'])
+})
+
+test('stored HKID Ask rules migrate raw HKID categories to the predefined data type without changing signed detection', () => {
+  const existing = channelPolicies({}).find((policy) => policy.id === 'hkid-bulk-ask')
+  const store = { channel_policies: [{ ...existing, data_type_ids: [], entity_categories: ['HKID', 'custom_category'] }] }
+  const migrated = channelPolicies(store).find((policy) => policy.id === 'hkid-bulk-ask')
+  assert.deepEqual(migrated.data_type_ids, ['presidio-hkid'])
+  assert.deepEqual(migrated.entity_categories, ['custom_category'])
+  const signed = signedChannelPolicies(store).find((policy) => policy.id === 'hkid-bulk-ask')
+  assert.deepEqual(signed.entity_categories.sort(), ['custom_category', 'HKID'].sort())
+})
+
+test('Paste event rules use the validated paste activity and explicit endpoint compatibility', () => {
+  const store = {}
+  const created = createChannelPolicy(store, {
+    name: 'Sensitive paste confirmation', channel: 'browser_prompt', rule_type: 'genai', event_type: 'paste', action: 'warn', enabled: true,
+    activity_actions: ['paste'], data_type_ids: ['presidio-hkid'], minimum_agent_version: '0.1.25', warning_text: 'Confirm this paste.', override_allowed: true,
+  })
+  assert.equal(created.event_type, 'paste')
+  assert.deepEqual(created.activity_actions, ['paste'])
+  assert.equal(created.minimum_agent_version, '0.1.25')
+  assert.deepEqual(signedChannelPolicies(store).find((policy) => policy.id === created.id).entity_categories, ['HKID'])
+})
+
+test('Event Type edits update the channel and activity together without changing priority', () => {
+  const store = {}
+  const before = channelPolicies(store).find((policy) => policy.id === 'browser-prompts')
+  const updated = updateChannelPolicy(store, 'browser-prompts', { channel: 'browser_upload', event_type: 'file_upload', activity_actions: ['upload'] })
+  assert.equal(updated.channel, 'browser_upload')
+  assert.equal(updated.event_type, 'file_upload')
+  assert.deepEqual(updated.activity_actions, ['upload'])
+  assert.equal(updated.priority, before.priority)
+  assert.throws(() => updateChannelPolicy(store, 'browser-prompts', { channel: 'unknown', event_type: 'prompt' }), /channel/)
+  assert.equal(channelPolicies(store).find((policy) => policy.id === 'browser-prompts').channel, 'browser_upload')
 })
 
 test('minimum match counts persist in signed DLP rules and reject unsafe values', () => {

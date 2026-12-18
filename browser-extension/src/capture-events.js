@@ -53,9 +53,8 @@ async function inspectFile(event, show) {
 
 export async function emitCaptureEvent(event, show) {
   try {
-    if (event.action === 'paste') return
     if (event.file) return inspectFile(event, show)
-    if (event.action === 'submit') return submitPrompt(event, show)
+    if (['paste', 'submit'].includes(event.action)) return submitPrompt(event, show)
   } catch {
     return reportResponse({ status: 'unavailable', reason_code: 'agent_unavailable' }, show)
   }

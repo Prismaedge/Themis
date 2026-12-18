@@ -43,6 +43,7 @@ const (
 	ActionConnect    ActivityAction = "connect"
 	ActionDisconnect ActivityAction = "disconnect"
 	ActionSubmit     ActivityAction = "submit"
+	ActionPaste      ActivityAction = "paste"
 	ActionToolCall   ActivityAction = "tool_call"
 )
 
@@ -151,7 +152,7 @@ func (a Activity) Normalized() (Activity, error) {
 		return a, fmt.Errorf("unsupported activity channel")
 	}
 	switch a.Action {
-	case ActionSelect, ActionCopy, ActionUpload, ActionDownload, ActionWrite, ActionPrint, ActionOpen, ActionConnect, ActionDisconnect, ActionSubmit, ActionToolCall:
+	case ActionSelect, ActionCopy, ActionUpload, ActionDownload, ActionWrite, ActionPrint, ActionOpen, ActionConnect, ActionDisconnect, ActionSubmit, ActionPaste, ActionToolCall:
 	default:
 		return a, fmt.Errorf("unsupported activity action")
 	}

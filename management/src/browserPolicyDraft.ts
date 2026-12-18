@@ -1,0 +1,102 @@
+import type { BrowserObjects, ChannelPolicy, IdentityAccess, ManagedApplication } from './types'
+
+export type Capability = 'access' | 'browsing' | 'dlp'
+export type DestinationMode = 'any' | 'genai' | 'managed' | 'specific'
+export type EventOption = { channel: string; event_type: string; activity: string; label: string; description: string }
+
+export const eventOptions: Record<Capability, EventOption[]> = {
+  access: [{ channel: 'web_access', event_type: 'access', activity: 'connect', label: 'Access', description: 'Mediated website access' }],
+  browsing: [
+    { channel: 'password_reuse', event_type: 'password_reuse', activity: 'submit', label: 'Password Reuse', description: 'Corporate password-field submission' },
+    { channel: 'phishing_protection', event_type: 'phishing_event', activity: 'connect', label: 'Phishing Event', description: 'Verified reputation verdicts' },
+  ],
+  dlp: [
+    { channel: 'browser_prompt', event_type: 'prompt', activity: 'submit', label: 'Prompt', description: 'Final GenAI prompt submission' },
+    { channel: 'browser_upload', event_type: 'file_upload', activity: 'upload', label: 'File Upload', description: 'Files selected or dropped into GenAI' },
+    { channel: 'browser_download', event_type: 'file_download', activity: 'download', label: 'File Download', description: 'Mediated browser file downloads' },
+    { channel: 'browser_prompt', event_type: 'paste', activity: 'paste', label: 'Paste', description: 'Text pasted into a managed GenAI editor' },
+  ],
+}
+
+export type Draft = {
+  name: string; channel: string; rule_type: ChannelPolicy['rule_type']; event_type: string; enabled: boolean; action: ChannelPolicy['action']
+  source: 'all' | 'selected'; endpoint_users: string; endpoint_groups: string; endpoint_group_ids: string[]; destination_mode: DestinationMode
+  legacy_providers: string[]; destinations: string; internal_asset_ids: string[]; data_type_ids: string[]; entity_categories: string
+  file_extensions: string[]; file_profile_id: string; risk_categories: string; comments: string; warning_text: string
+  managed_application_ids: string[]; minimum_match_count: number; override_reason_required: boolean
+}
+
+export const listText = (value: string) => value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean)
+const listValue = (value: string[]) => value.join('\n')
+const providerKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+export function applicationForProvider(applications: ManagedApplication[], provider: string) {
+  const key = providerKey(provider)
+  return applications.find((application) => providerKey(application.id) === key || providerKey(application.name) === key)
+}
+
+export function managedApplicationIDs(policy: Pick<ChannelPolicy, 'managed_application_ids' | 'providers'>, identity: IdentityAccess) {
+  const ids = new Set(policy.managed_application_ids.filter((id) => identity.managed_applications.some((application) => application.id === id)))
+  for (const provider of policy.providers) {
+    const application = applicationForProvider(identity.managed_applications, provider)
+    if (application) ids.add(application.id)
+  }
+  return [...ids]
+}
+
+export function eventOptionFor(capability: Capability, draft: Pick<Draft, 'channel' | 'event_type'>) {
+  return eventOptions[capability].find((item) => item.channel === draft.channel && item.event_type === draft.event_type)
+    || eventOptions[capability].find((item) => item.channel === draft.channel)
+    || eventOptions[capability][0]
+}
+
+export function defaultDraft(capability: Capability): Draft {
+  const option = eventOptions[capability][0]
+  return {
+    name: '', channel: option.channel, rule_type: capability === 'dlp' ? 'genai' : capability, event_type: option.event_type,
+    enabled: true, action: capability === 'dlp' ? 'block' : 'audit', source: 'all', endpoint_users: '', endpoint_groups: '',
+    destination_mode: capability === 'dlp' ? 'genai' : 'any', legacy_providers: [], destinations: '', internal_asset_ids: [], data_type_ids: [],
+    entity_categories: '', file_extensions: [], file_profile_id: '', risk_categories: '', comments: '',
+    warning_text: 'Sensitive content may be leaving the approved boundary.', endpoint_group_ids: [], managed_application_ids: [],
+    minimum_match_count: 1, override_reason_required: true,
+  }
+}
+
+export function draftFor(policy: ChannelPolicy, identity: IdentityAccess): Draft {
+  const applicationIDs = managedApplicationIDs(policy, identity)
+  return {
+    name: policy.name, channel: policy.channel, rule_type: policy.rule_type, event_type: policy.event_type, enabled: policy.enabled,
+    action: policy.action, source: policy.endpoint_users.length || policy.endpoint_groups.length || policy.endpoint_group_ids.length ? 'selected' : 'all',
+    endpoint_users: listValue(policy.endpoint_users), endpoint_groups: listValue(policy.endpoint_groups),
+    destination_mode: applicationIDs.length || policy.providers.length ? 'managed' : policy.internal_asset_ids.length || policy.destinations.length ? 'specific' : 'any',
+    legacy_providers: policy.providers, destinations: listValue(policy.destinations), internal_asset_ids: policy.internal_asset_ids,
+    data_type_ids: policy.data_type_ids, entity_categories: listValue(policy.entity_categories), file_extensions: policy.file_extensions,
+    file_profile_id: policy.file_profile_id, risk_categories: listValue(policy.risk_categories), comments: policy.comments,
+    warning_text: policy.warning_text || 'Sensitive content may be leaving the approved boundary.', endpoint_group_ids: policy.endpoint_group_ids, managed_application_ids: applicationIDs,
+    minimum_match_count: policy.minimum_match_count || 1, override_reason_required: policy.override_reason_required,
+  }
+}
+
+export function policyInput(draft: Draft, capability: Capability, identity: IdentityAccess, objects: BrowserObjects) {
+  const option = eventOptionFor(capability, draft)
+  const configuredApplicationIDs = identity.managed_applications.filter((application) => application.type === 'configured').map((application) => application.id)
+  const managedApplicationIds = draft.destination_mode === 'genai' ? configuredApplicationIDs : draft.destination_mode === 'managed' ? draft.managed_application_ids : []
+  const selectedCategories = new Set(objects.data_types.filter((item) => draft.data_type_ids.includes(item.id)).flatMap((item) => item.match_categories))
+  const additionalCategories = capability === 'dlp' ? listText(draft.entity_categories).filter((category) => !selectedCategories.has(category)) : []
+  const fileExtensions = draft.file_profile_id ? [] : draft.file_extensions
+  const fileScoped = capability === 'dlp' && ['file_upload', 'file_download'].includes(option.event_type)
+  const scopedFileExtensions = fileScoped ? fileExtensions : []
+  const fileProfileID = fileScoped ? draft.file_profile_id : ''
+  return {
+    name: draft.name.trim(), channel: option.channel, rule_type: draft.rule_type, event_type: option.event_type,
+    enabled: draft.enabled, action: draft.action, activity_actions: [option.activity],
+    endpoint_users: draft.source === 'selected' ? listText(draft.endpoint_users) : [], endpoint_groups: draft.source === 'selected' ? listText(draft.endpoint_groups) : [],
+    endpoint_group_ids: draft.source === 'selected' ? draft.endpoint_group_ids : [], managed_application_ids: managedApplicationIds,
+    providers: draft.destination_mode === 'specific' ? draft.legacy_providers : [], destinations: draft.destination_mode === 'specific' ? listText(draft.destinations) : [], internal_asset_ids: draft.destination_mode === 'specific' ? draft.internal_asset_ids : [],
+    data_type_ids: capability === 'dlp' ? draft.data_type_ids : [], entity_categories: additionalCategories,
+    file_extensions: scopedFileExtensions, file_profile_id: fileProfileID, risk_categories: listText(draft.risk_categories),
+    comments: draft.comments.trim(), warning_text: draft.warning_text.trim(), override_allowed: true, override_reason_required: draft.override_reason_required,
+    minimum_match_count: capability === 'dlp' ? draft.minimum_match_count : 1,
+    minimum_agent_version: option.event_type === 'paste' ? '0.1.25' : draft.minimum_match_count > 1 ? '0.1.24' : ['web_access', 'browser_download', 'password_reuse', 'phishing_protection'].includes(option.channel) || scopedFileExtensions.length || fileProfileID ? '0.1.22' : '0.1.18',
+  }
+}

@@ -123,7 +123,7 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 		// submission until this response arrives when its gate hint is set.
 		channelContext := themis.ChannelPolicyContext{
 			Channel:        "browser_prompt",
-			Action:         "submit",
+			Action:         browserChannelActivityAction(attempt.Message.Action),
 			Provider:       attempt.Message.Provider,
 			Host:           host,
 			ServiceName:    host,

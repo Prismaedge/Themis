@@ -79,7 +79,17 @@ export function DataTypeMultiSelect({ items, selectedIds, onChange }: {
   items: DataTypeObject[]; selectedIds: string[]; onChange: (ids: string[]) => void
 }) {
   const [query, setQuery] = useState('')
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['Personal information']))
+  const [expanded, setExpanded] = useState<Set<string>>(() => {
+    const initial = new Set(['Personal information'])
+    const selected = new Set(selectedIds)
+    for (const section of buildDataTypeSections(items)) {
+      if (section.items.some((item) => selected.has(item.id))) initial.add(section.id)
+      for (const group of section.groups) {
+        if (group.items.some((item) => selected.has(item.id))) initial.add(group.id)
+      }
+    }
+    return initial
+  })
   const needle = query.trim().toLowerCase()
   const visible = useMemo(() => items.filter((item) => matchesQuery(item, needle)), [items, needle])
   const sections = useMemo(() => buildDataTypeSections(visible), [visible])
