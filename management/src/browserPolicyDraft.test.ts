@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { defaultDraft, draftFor, eventOptionFor, policyInput } from './browserPolicyDraft.ts'
+import { defaultDraft, draftFor, eventOptionFor, policyInput, withEventTypes } from './browserPolicyDraft.ts'
 import type { BrowserObjects, ChannelPolicy, IdentityAccess } from './types.ts'
 
 const identity: IdentityAccess = {
@@ -60,16 +60,14 @@ test('File Profile selection replaces inline extensions while legacy values rema
   const reusable = policyInput(draft, 'dlp', identity, objects)
   assert.deepEqual(reusable.file_extensions, [])
   assert.equal(reusable.file_profile_id, 'documents')
-  draft.event_type = 'prompt'
-  draft.channel = 'browser_prompt'
-  const prompt = policyInput(draft, 'dlp', identity, objects)
+  const promptDraft = withEventTypes(draft, 'dlp', ['prompt'])
+  const prompt = policyInput(promptDraft, 'dlp', identity, objects)
   assert.deepEqual(prompt.file_extensions, [])
   assert.equal(prompt.file_profile_id, '')
 })
 
 test('Prompt and Paste share a channel but retain distinct activity and release contracts', () => {
-  const draft = defaultDraft('dlp')
-  draft.event_type = 'paste'
+  const draft = withEventTypes(defaultDraft('dlp'), 'dlp', ['paste'])
   const option = eventOptionFor('dlp', draft)
   assert.equal(option.channel, 'browser_prompt')
   assert.equal(option.activity, 'paste')
@@ -77,4 +75,20 @@ test('Prompt and Paste share a channel but retain distinct activity and release 
   assert.equal(input.event_type, 'paste')
   assert.deepEqual(input.activity_actions, ['paste'])
   assert.equal(input.minimum_agent_version, '0.1.25')
+})
+
+
+test('multi-event selection preserves exact scopes and shares file matching only through the logical rule', () => {
+  let draft = withEventTypes(defaultDraft('dlp'), 'dlp', ['file_upload', 'prompt', 'paste'])
+  draft.file_profile_id = 'documents'
+  const input = policyInput(draft, 'dlp', identity, objects)
+  assert.deepEqual(input.event_types, ['prompt', 'file_upload', 'paste'])
+  assert.equal(input.channel, 'browser_prompt')
+  assert.equal(input.event_type, 'prompt')
+  assert.deepEqual(input.activity_actions, ['submit'])
+  assert.equal(input.file_profile_id, 'documents')
+  assert.equal(input.minimum_agent_version, '0.1.25')
+  draft = withEventTypes(draft, 'dlp', [])
+  assert.deepEqual(draft.event_types, [])
+  assert.deepEqual(policyInput(draft, 'dlp', identity, objects).event_types, [])
 })

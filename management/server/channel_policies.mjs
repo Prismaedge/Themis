@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { expandPolicyObjects } from './browser_objects.mjs'
 import { expandIdentityPolicyObjects } from './identity_access.mjs'
 
@@ -7,6 +8,15 @@ const activityActions = new Set(['select', 'copy', 'paste', 'upload', 'download'
 const minimumAgentVersion = '0.1.18'
 const ruleTypes = new Set(['genai', 'browse', 'access', 'browsing', 'extensions'])
 const eventTypes = new Set(['file_upload', 'file_download', 'prompt', 'paste', 'access', 'password_reuse', 'phishing_event', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'extension'])
+const scopedEventDefinitions = {
+  prompt: { channel: 'browser_prompt', activity: 'submit' },
+  paste: { channel: 'browser_prompt', activity: 'paste' },
+  file_upload: { channel: 'browser_upload', activity: 'upload' },
+  file_download: { channel: 'browser_download', activity: 'download' },
+  access: { channel: 'web_access', activity: 'connect' },
+  password_reuse: { channel: 'password_reuse', activity: 'submit' },
+  phishing_event: { channel: 'phishing_protection', activity: 'connect' },
+}
 
 const defaults = [
   { id: 'browser-uploads', name: 'AI browser uploads', channel: 'browser_upload', warning_text: 'Sensitive content may be leaving the approved AI boundary.' },
@@ -79,6 +89,30 @@ function defaultEventType(channel) {
   return ({ browser_upload: 'file_upload', browser_prompt: 'prompt', browser_download: 'file_download', browser_extension: 'extension', web_access: 'access', password_reuse: 'password_reuse', phishing_protection: 'phishing_event' })[channel] || channel
 }
 
+function policyEventTypes(policy, fallback) {
+  if (policy.event_types === undefined) return [fallback]
+  const selected = [...new Set(textList(policy.event_types, 'event type').map(validEventType))]
+  if (!selected.length) throw new Error('at least one event type is required')
+  if (selected.length > 1) {
+    for (const eventType of selected) {
+      if (!scopedEventDefinitions[eventType]) throw new Error(`event type cannot be combined: ${eventType}`)
+    }
+  }
+  return selected
+}
+
+function withSignedPolicyIDs(policy) {
+  const selected = policy.event_types || [policy.event_type]
+  return {
+    ...policy,
+    signed_policy_ids: selected.map((eventType, index) => {
+      if (index === 0) return policy.id
+      const digest = createHash('sha256').update(`${policy.id}:${eventType}`).digest('hex').slice(0, 16)
+      return `scope-${digest}`
+    }),
+  }
+}
+
 function extensionList(value) {
   const extensions = textList(value, 'file extension').map((item) => item.toLowerCase())
   for (const extension of extensions) {
@@ -113,16 +147,21 @@ function policyURL(value) {  if (!value) return ''
 }
 
 function normalizePolicy(policy) {
+  const eventType = validEventType(policy.event_type || defaultEventType(policy.channel))
+  const selectedEventTypes = policyEventTypes(policy, eventType)
+  const primary = policy.event_types === undefined ? null : scopedEventDefinitions[selectedEventTypes[0]]
+  const channel = primary?.channel || policy.channel
   return {
     id: policy.id,
     priority: policy.priority || 0,
     name: safeText(policy.name || policy.id, 128, 'policy name'),
-    channel: policy.channel,
-    rule_type: validRuleType(policy.rule_type || defaultRuleType(policy.channel)),
-    event_type: validEventType(policy.event_type || defaultEventType(policy.channel)),
+    channel,
+    rule_type: validRuleType(policy.rule_type || defaultRuleType(channel)),
+    event_type: primary ? selectedEventTypes[0] : eventType,
+    event_types: selectedEventTypes,
     enabled: policy.enabled === true,
     action: policy.action,
-    activity_actions: actionList(policy.activity_actions || []),
+    activity_actions: primary ? [primary.activity] : actionList(policy.activity_actions || []),
     entity_categories: textList(policy.entity_categories || [], 'entity category'),
     minimum_match_count: minimumMatchCount(policy.minimum_match_count),
     endpoint_users: textList(policy.endpoint_users || [], 'endpoint user'),
@@ -208,7 +247,7 @@ export function channelPolicies(store) {
     policies = policies.slice().sort((left, right) => legacySpecificity(right) - legacySpecificity(left) || actionPrecedence(right.action) - actionPrecedence(left.action))
   }
   const byId = new Map(policies.map((policy) => [policy.id, policy]))
-  return orderedIDs(store, policies).map((id, index) => ({ ...byId.get(id), priority: index + 1 }))
+  return orderedIDs(store, policies).map((id, index) => withSignedPolicyIDs({ ...byId.get(id), priority: index + 1 }))
 }
 
 export function updateChannelPolicy(store, id, patch) {
@@ -228,7 +267,11 @@ export function updateChannelPolicy(store, id, patch) {
     updated.channel = channel
   }
   if (patch.rule_type !== undefined) updated.rule_type = safeText(patch.rule_type, 16, 'rule type')
-  if (patch.event_type !== undefined) updated.event_type = safeText(patch.event_type, 32, 'event type')
+  if (patch.event_type !== undefined) {
+    updated.event_type = safeText(patch.event_type, 32, 'event type')
+    if (patch.event_types === undefined) updated.event_types = [updated.event_type]
+  }
+  if (patch.event_types !== undefined) updated.event_types = textList(patch.event_types, 'event type').map(validEventType)
   if (typeof patch.enabled === 'boolean') updated.enabled = patch.enabled
   if (patch.action !== undefined) {
     if (!actions.has(patch.action)) throw new Error('action must be audit, warn, block, or off')
@@ -266,7 +309,7 @@ export function updateChannelPolicy(store, id, patch) {
   updated.updated_at = new Date().toISOString()
   const normalized = normalizePolicy(updated)
   store.channel_policies = [...(store.channel_policies || []).filter((policy) => policy.id !== id), normalized]
-  return normalized
+  return channelPolicies(store).find((policy) => policy.id === id)
 }
 
 export function createChannelPolicy(store, input) {
@@ -335,8 +378,31 @@ export function deleteChannelPolicy(store, id) {
 }
 
 export function signedChannelPolicies(store) {
-  return channelPolicies(store).map((policy) => expandIdentityPolicyObjects(store, expandPolicyObjects(store, {
-    ...policy,
-    action: policy.action === 'audit' ? 'observe' : policy.action,
-  })))
+  const expanded = channelPolicies(store).flatMap((policy) => {
+    const selected = policy.event_types || [policy.event_type]
+    const multiple = selected.length > 1
+    return selected.map((eventType, index) => {
+      const definition = multiple ? scopedEventDefinitions[eventType] : null
+      if (multiple && !definition) throw new Error(`event type cannot be combined: ${eventType}`)
+      const fileScoped = ['file_upload', 'file_download'].includes(eventType)
+      return {
+        ...policy,
+        id: policy.signed_policy_ids[index],
+        channel: definition?.channel || policy.channel,
+        event_type: eventType,
+        event_types: undefined,
+        activity_actions: definition ? [definition.activity] : policy.activity_actions,
+        file_extensions: multiple && !fileScoped ? [] : policy.file_extensions,
+        file_profile_id: multiple && !fileScoped ? '' : policy.file_profile_id,
+        signed_policy_ids: undefined,
+        action: policy.action === 'audit' ? 'observe' : policy.action,
+      }
+    })
+  }).map((policy) => expandIdentityPolicyObjects(store, expandPolicyObjects(store, policy)))
+  const seen = new Set()
+  return expanded.map((policy, index) => {
+    if (seen.has(policy.id)) throw new Error(`duplicate signed policy identity: ${policy.id}`)
+    seen.add(policy.id)
+    return { ...policy, priority: index + 1 }
+  })
 }

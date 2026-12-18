@@ -8,10 +8,10 @@ function metadata(event: ThemisEvent, policies: ChannelPolicy[]) {
   const capability = findings.some((finding) => finding.kind === 'web_access') || event.decision.attribution.channel === 'web_access' ? 'Access Control'
     : findings.some((finding) => ['phishing', 'phishing_protection', 'password_reuse', 'malicious_site'].includes(finding.kind)) ? 'Secure Browsing'
       : browser || findings.some((finding) => ['secret_or_dlp', 'pii', 'activity_policy', 'attachment'].includes(finding.kind)) ? 'DLP' : 'Other activity'
-  const eventType = browser ? browser.artifact_kind === 'prompt' ? 'Prompt' : browser.action === 'download' ? 'File Download' : 'File Upload'
+  const eventType = browser ? browser.action === 'paste' ? 'Paste' : browser.artifact_kind === 'prompt' ? 'Prompt' : browser.action === 'download' ? 'File Download' : 'File Upload'
     : event.decision.sensor?.event_type || (capability === 'Access Control' ? 'Access' : event.decision.transport.toUpperCase())
   const ruleIDs = findings.map((finding) => finding.rule_id).filter((value): value is string => Boolean(value))
-  const matchedPolicy = policies.find((policy) => ruleIDs.includes(policy.id))
+  const matchedPolicy = policies.find((policy) => ruleIDs.includes(policy.id) || policy.signed_policy_ids?.some((id) => ruleIDs.includes(id)))
   const ruleName = matchedPolicy?.name || ruleIDs.join(', ') || 'Not exported'
   const dataTypes = [...new Set(findings.flatMap((finding) => finding.data_categories || []))]
   const resource = event.decision.host || event.decision.attribution.service_name || event.decision.attribution.provider
