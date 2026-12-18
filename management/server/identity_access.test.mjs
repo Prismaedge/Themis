@@ -19,7 +19,7 @@ test('directory groups and managed applications expand into signed endpoint scop
   assert.deepEqual(group.member_ids, [enabled.id, disabled.id])
   const signed = signedChannelPolicies(store).find((item) => item.id === policy.id)
   assert.deepEqual(signed.endpoint_users, ['DOMAIN\\enabled'])
-  assert.deepEqual(signed.destinations, ['https://ai.example.com/', 'https://ai-eu.example.com/'])
+  assert.deepEqual(signed.destinations, ['https://ai.example.com/', 'https://ai-eu.example.com/', 'ai.example.com', 'ai-eu.example.com'])
   assert.deepEqual(channelPolicies(store).find((item) => item.id === policy.id).endpoint_users, [])
   assert.equal(identityAccess(store).managed_applications.some((item) => item.id === 'gemini'), true)
 })

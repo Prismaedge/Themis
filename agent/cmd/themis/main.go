@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	agentVersion   = "0.1.24"
+	agentVersion   = "0.1.25"
 	maxRequestBody = 1 << 20
 )
 

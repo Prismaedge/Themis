@@ -127,7 +127,7 @@ async function sendPrompt({ provider, action, text }) {
     attempt.content_sha256 = await promptTransportDigest(String(text || ''))
     response = await native.post(completeAttempt(attempt))
     notePromptGate(provider, response)
-    if (response.status === 'observed' && !['block', 'warn'].includes(response?.decision?.action) && gate.semantic_analysis?.enabled) rememberPrompt(provider, text)
+    if (attempt.action === 'submit' && response.status === 'observed' && !['block', 'warn'].includes(response?.decision?.action) && gate.semantic_analysis?.enabled) rememberPrompt(provider, text)
     if (response?.decision?.action === 'warn') rememberWarning(attempt, response.decision)
     await releaseAttempt(attempt.attempt_id)
     return response

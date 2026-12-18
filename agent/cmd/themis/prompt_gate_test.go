@@ -133,6 +133,26 @@ func TestPromptBlockPolicyBlocksSubmission(t *testing.T) {
 	}
 }
 
+func TestPromptPastePolicyBlocksHeldPaste(t *testing.T) {
+	engine := newPromptTestEngine(t)
+	policy := promptChannelPolicy("block")
+	policy.EventType = "paste"
+	policy.ActivityActions = []string{"paste"}
+	if err := engine.SetChannelPolicies([]themis.ChannelPolicy{policy}, "paste-test-v1"); err != nil {
+		t.Fatal(err)
+	}
+	content := []byte("Evaluate this synthetic security fixture: AWS access key AKIAIOSFODNN7EXAMPLE and sample SSN 123-45-6789.")
+	message := browserTestMessage()
+	message.ArtifactKind = "prompt"
+	message.Action = "paste"
+	message.MediaType = "text/plain"
+	message.DeclaredSize = len(content)
+	response := completeBrowserObservationWithWarnings(context.Background(), engine, CompletedAttempt{Message: message, Content: content, StartedAt: time.Now(), EndedAt: time.Now()}, newBrowserWarningStore())
+	if response.Decision == nil || response.Decision.Action != "block" || response.Decision.AllowContinue {
+		t.Fatalf("paste decision=%+v", response.Decision)
+	}
+}
+
 func TestPromptWithoutMatchingPolicyHasNoDecision(t *testing.T) {
 	engine := newPromptTestEngine(t)
 	response := promptTestAttempt(t, engine, newBrowserWarningStore())

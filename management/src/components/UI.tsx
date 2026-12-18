@@ -24,9 +24,9 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="grid min-h-40 place-items-center p-8 text-center text-sm text-slate-400">{children}</div>
 }
 
-export function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Drawer({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return <div className="fixed inset-0 z-40 flex justify-end bg-[#02080d]/75" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-    <aside role="dialog" aria-modal="true" aria-label={title} className="h-full w-full max-w-lg overflow-y-auto border-l border-slate-700 bg-[#0a151e] shadow-2xl">
+    <aside role="dialog" aria-modal="true" aria-label={title} className={`h-full w-full overflow-y-auto border-l border-slate-700 bg-[#0a151e] shadow-2xl ${wide ? 'sm:max-w-2xl lg:max-w-3xl' : 'max-w-lg'}`}>
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-700/60 bg-[#0a151e] px-6 py-5"><h2 className="text-base font-semibold text-slate-100">{title}</h2><button className="grid size-11 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-100" onClick={onClose} aria-label="Close details"><X size={20} /></button></div>
       <div className="p-6">{children}</div>
     </aside>

@@ -3,7 +3,7 @@ import { expandIdentityPolicyObjects } from './identity_access.mjs'
 
 const channels = new Set(['browser_upload', 'browser_prompt', 'browser_download', 'browser_extension', 'password_reuse', 'phishing_protection', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'web_access'])
 const actions = new Set(['audit', 'warn', 'block', 'off'])
-const activityActions = new Set(['select', 'copy', 'upload', 'download', 'write', 'print', 'open', 'connect', 'disconnect', 'submit', 'tool_call'])
+const activityActions = new Set(['select', 'copy', 'paste', 'upload', 'download', 'write', 'print', 'open', 'connect', 'disconnect', 'submit', 'tool_call'])
 const minimumAgentVersion = '0.1.18'
 const ruleTypes = new Set(['genai', 'browse', 'access', 'browsing', 'extensions'])
 const eventTypes = new Set(['file_upload', 'file_download', 'prompt', 'paste', 'access', 'password_reuse', 'phishing_event', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'extension'])
@@ -13,7 +13,7 @@ const defaults = [
   { id: 'browser-prompts', name: 'AI browser prompts', channel: 'browser_prompt', warning_text: 'Sensitive content may be submitted to an AI provider.' },
   {
     id: 'hkid-bulk-ask', name: 'HKID bulk submission confirmation', channel: 'browser_prompt', enabled: true, action: 'warn',
-    activity_actions: ['submit'], entity_categories: ['HKID'], providers: ['gemini', 'microsoft_copilot'], minimum_match_count: 4,
+    activity_actions: ['submit'], entity_categories: [], data_type_ids: ['presidio-hkid'], providers: ['gemini', 'microsoft_copilot'], minimum_match_count: 4,
     minimum_agent_version: '0.1.24', override_allowed: true, override_reason_required: false,
     warning_text: 'Four or more valid Hong Kong identity card numbers were detected. Confirm before submitting this content.',
     comments: 'Ask for user confirmation when a GenAI prompt contains more than three checksum-valid HKIDs.',
@@ -149,6 +149,15 @@ function normalizePolicy(policy) {
   }
 }
 
+function normalizeStoredPolicy(policy) {
+  const normalized = normalizePolicy(policy)
+  if (normalized.id === 'hkid-bulk-ask' && normalized.entity_categories.includes('HKID')) {
+    normalized.data_type_ids = [...new Set([...normalized.data_type_ids, 'presidio-hkid'])]
+    normalized.entity_categories = normalized.entity_categories.filter((category) => category !== 'HKID')
+  }
+  return normalized
+}
+
 function legacySpecificity(policy) {
   let score = 0
   for (const key of ['activity_actions', 'entity_categories', 'endpoint_users', 'endpoint_groups', 'providers', 'destinations', 'file_extensions', 'risk_categories', 'extension_ids', 'extension_stores', 'extension_permissions']) score += policy[key].length
@@ -190,7 +199,7 @@ export function channelPolicies(store) {
     policy_url: policy.policy_url || '', override_allowed: policy.override_allowed ?? true, override_reason_required: policy.override_reason_required ?? true,
   })]))
   for (const policy of store.channel_policies || []) {
-    if (policy?.id && channels.has(policy.channel) && actions.has(policy.action)) byID.set(policy.id, normalizePolicy(policy))
+    if (policy?.id && channels.has(policy.channel) && actions.has(policy.action)) byID.set(policy.id, normalizeStoredPolicy(policy))
   }
   let policies = [...byID.values()]
   if (!Array.isArray(store.channel_policy_order) || store.channel_policy_order.length === 0) {
@@ -212,6 +221,11 @@ export function updateChannelPolicy(store, id, patch) {
     const name = safeText(patch.name, 128, 'policy name')
     if (!name) throw new Error('policy name is required')
     updated.name = name
+  }
+  if (patch.channel !== undefined) {
+    const channel = safeText(patch.channel, 32, 'channel')
+    if (!channels.has(channel)) throw new Error('invalid channel')
+    updated.channel = channel
   }
   if (patch.rule_type !== undefined) updated.rule_type = safeText(patch.rule_type, 16, 'rule type')
   if (patch.event_type !== undefined) updated.event_type = safeText(patch.event_type, 32, 'event type')

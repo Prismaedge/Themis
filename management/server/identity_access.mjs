@@ -158,9 +158,10 @@ export function expandIdentityPolicyObjects(store, policy) {
   const usersByID = new Map(objects.users.map((user) => [user.id, user]))
   const groupMembers = objects.groups.filter((group) => policy.endpoint_group_ids.includes(group.id)).flatMap((group) => group.member_ids.map((id) => usersByID.get(id)).filter((user) => user?.enabled).map((user) => user.subject))
   const applicationURLs = objects.managed_applications.filter((application) => policy.managed_application_ids.includes(application.id)).flatMap((application) => [application.main_url, ...application.related_urls])
+  const applicationHosts = applicationURLs.map((entry) => new URL(entry).hostname)
   return {
     ...policy,
     endpoint_users: [...new Set([...policy.endpoint_users, ...groupMembers])],
-    destinations: [...new Set([...policy.destinations, ...applicationURLs])],
+    destinations: [...new Set([...policy.destinations, ...applicationURLs, ...applicationHosts])],
   }
 }

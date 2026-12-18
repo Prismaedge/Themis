@@ -1,5 +1,6 @@
 import { replayFileAction, stageFiles } from './upload-gate.js'
 import { holdPromptSubmission } from './prompt-gate.js'
+import { capturePasteSelection, insertPastedText } from './paste-gate.js'
 
 export function normalizeAction(action) {
   if (!['paste', 'file_select', 'drop', 'submit'].includes(action)) throw new Error('unsupported action')
@@ -43,10 +44,6 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
   const promptGate = typeof options.promptGate === 'function' ? options.promptGate : () => ({ hold: false, fail_closed: false, disabled: false })
   let pendingUploads = 0
   let replaying = false
-  const onPaste = (event) => {
-    if (promptGate().disabled) return
-    notify({ action: 'paste', provider, text: event.clipboardData?.getData('text/plain') || editorText(root) })
-  }
   const resolveWarn = async (response) => {
     const decision = response.decision
     if (!decision.override_allowed || !onWarn) {
@@ -60,14 +57,42 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
       return false
     }
     let override
-    try {
-      override = await onOverride({ attempt_id: response.attempt_id, artifact_id: response.artifact_id, justification: String(answer.justification || '') })
-    } catch { override = null }
+    try { override = await onOverride({ attempt_id: response.attempt_id, artifact_id: response.artifact_id, justification: String(answer.justification || '') }) } catch { override = null }
     if (override?.decision?.action !== 'allow') {
       outcome({ status: 'blocked', reason_code: override?.reason_code || 'override_rejected' })
       return false
     }
     return true
+  }
+  const inspectHeldPaste = async (editor, range, text, gate) => {
+    let response
+    try { response = await notify({ action: 'paste', provider, text }) } catch { response = { status: 'unavailable', reason_code: 'agent_unavailable' } }
+    if (response?.decision?.action === 'block') {
+      outcome({ status: 'blocked', reason_code: response.decision.reason_code || 'sensitive_data' })
+      return
+    }
+    if (response?.decision?.action === 'warn' && !(await resolveWarn(response))) return
+    if (response?.status !== 'observed' && gate.fail_closed && response?.decision?.action !== 'allow') {
+      outcome({ status: 'blocked', reason_code: response?.reason_code || 'agent_unavailable' })
+      return
+    }
+    let inserted = false
+    try { inserted = insertPastedText(editor, range, text) } catch { inserted = false }
+    outcome(inserted ? { status: 'observed', reason_code: 'paste_applied' } : { status: 'incomplete', reason_code: 'paste_replay_failed' })
+  }
+  const onPaste = (event) => {
+    const gate = promptGate()
+    if (gate.disabled) return
+    const text = event.clipboardData?.getData('text/plain') || ''
+    if (!text) return
+    if (!gate.hold) {
+      void Promise.resolve(notify({ action: 'paste', provider, text })).catch(() => undefined)
+      return
+    }
+    const editor = event.target?.closest?.(editorSelectors) || root.querySelector(editorSelectors)
+    const range = capturePasteSelection(event, editor)
+    holdSubmission(event, outcome)
+    void inspectHeldPaste(editor, range, text, gate)
   }
   const onFiles = async (event, action) => {
     if (replaying || promptGate().disabled) return
