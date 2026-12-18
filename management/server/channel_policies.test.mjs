@@ -158,3 +158,34 @@ test('targeted capability move skips unrelated hidden channel rules', () => {
   assert.ok(ids.indexOf(second.id) < ids.indexOf(first.id))
   assert.ok(ids.indexOf(first.id) < ids.indexOf(middle.id))
 })
+
+
+test('multi-event logical rules fan out into exact signed scopes with stable identities and file-filter isolation', () => {
+  const store = {}
+  const created = createChannelPolicy(store, {
+    name: 'Combined sensitive activity', channel: 'browser_prompt', rule_type: 'genai', event_type: 'prompt',
+    event_types: ['prompt', 'file_upload', 'file_download', 'paste'], action: 'warn', enabled: true,
+    activity_actions: ['submit'], entity_categories: ['HKID'], file_extensions: ['.pdf'], minimum_agent_version: '0.1.25',
+    warning_text: 'Confirm this sensitive activity.', override_allowed: true, override_reason_required: false,
+  })
+  assert.deepEqual(created.event_types, ['prompt', 'file_upload', 'file_download', 'paste'])
+  assert.equal(created.signed_policy_ids[0], created.id)
+  assert.equal(new Set(created.signed_policy_ids).size, 4)
+  const signed = signedChannelPolicies(store)
+  const scopes = created.signed_policy_ids.map((id) => signed.find((policy) => policy.id === id))
+  assert.deepEqual(scopes.map((policy) => ({ channel: policy.channel, event_type: policy.event_type, activity: policy.activity_actions, files: policy.file_extensions })), [
+    { channel: 'browser_prompt', event_type: 'prompt', activity: ['submit'], files: [] },
+    { channel: 'browser_upload', event_type: 'file_upload', activity: ['upload'], files: ['.pdf'] },
+    { channel: 'browser_download', event_type: 'file_download', activity: ['download'], files: ['.pdf'] },
+    { channel: 'browser_prompt', event_type: 'paste', activity: ['paste'], files: [] },
+  ])
+  assert.ok(scopes.every((policy) => policy.minimum_agent_version === '0.1.25'))
+  assert.deepEqual(signed.map((policy) => policy.priority), signed.map((_, index) => index + 1))
+  assert.equal(new Set(signed.map((policy) => policy.id)).size, signed.length)
+  const wirePolicies = JSON.parse(JSON.stringify(signed))
+  assert.ok(wirePolicies.every((policy) => !('event_types' in policy) && !('signed_policy_ids' in policy)))
+  const single = updateChannelPolicy(store, created.id, { event_types: ['prompt'], file_extensions: [], file_profile_id: '' })
+  assert.deepEqual(single.event_types, ['prompt'])
+  assert.deepEqual(single.signed_policy_ids, [created.id])
+  assert.throws(() => updateChannelPolicy(store, created.id, { event_types: [] }), /at least one event type/)
+})

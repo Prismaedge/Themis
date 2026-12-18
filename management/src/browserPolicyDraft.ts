@@ -19,7 +19,7 @@ export const eventOptions: Record<Capability, EventOption[]> = {
 }
 
 export type Draft = {
-  name: string; channel: string; rule_type: ChannelPolicy['rule_type']; event_type: string; enabled: boolean; action: ChannelPolicy['action']
+  name: string; channel: string; rule_type: ChannelPolicy['rule_type']; event_type: string; event_types: string[]; enabled: boolean; action: ChannelPolicy['action']
   source: 'all' | 'selected'; endpoint_users: string; endpoint_groups: string; endpoint_group_ids: string[]; destination_mode: DestinationMode
   legacy_providers: string[]; destinations: string; internal_asset_ids: string[]; data_type_ids: string[]; entity_categories: string
   file_extensions: string[]; file_profile_id: string; risk_categories: string; comments: string; warning_text: string
@@ -50,10 +50,26 @@ export function eventOptionFor(capability: Capability, draft: Pick<Draft, 'chann
     || eventOptions[capability][0]
 }
 
+export function selectedEventOptions(capability: Capability, draft: Pick<Draft, 'channel' | 'event_type' | 'event_types'>) {
+  const selected = draft.event_types || [draft.event_type]
+  return eventOptions[capability].filter((item) => selected.includes(item.event_type))
+}
+
+export function withEventTypes(draft: Draft, capability: Capability, selected: string[]): Draft {
+  const options = eventOptions[capability].filter((item) => selected.includes(item.event_type))
+  const primary = options[0]
+  return {
+    ...draft,
+    event_types: options.map((item) => item.event_type),
+    channel: primary?.channel || draft.channel,
+    event_type: primary?.event_type || draft.event_type,
+  }
+}
+
 export function defaultDraft(capability: Capability): Draft {
   const option = eventOptions[capability][0]
   return {
-    name: '', channel: option.channel, rule_type: capability === 'dlp' ? 'genai' : capability, event_type: option.event_type,
+    name: '', channel: option.channel, rule_type: capability === 'dlp' ? 'genai' : capability, event_type: option.event_type, event_types: [option.event_type],
     enabled: true, action: capability === 'dlp' ? 'block' : 'audit', source: 'all', endpoint_users: '', endpoint_groups: '',
     destination_mode: capability === 'dlp' ? 'genai' : 'any', legacy_providers: [], destinations: '', internal_asset_ids: [], data_type_ids: [],
     entity_categories: '', file_extensions: [], file_profile_id: '', risk_categories: '', comments: '',
@@ -65,7 +81,7 @@ export function defaultDraft(capability: Capability): Draft {
 export function draftFor(policy: ChannelPolicy, identity: IdentityAccess): Draft {
   const applicationIDs = managedApplicationIDs(policy, identity)
   return {
-    name: policy.name, channel: policy.channel, rule_type: policy.rule_type, event_type: policy.event_type, enabled: policy.enabled,
+    name: policy.name, channel: policy.channel, rule_type: policy.rule_type, event_type: policy.event_type, event_types: policy.event_types?.length ? policy.event_types : [policy.event_type], enabled: policy.enabled,
     action: policy.action, source: policy.endpoint_users.length || policy.endpoint_groups.length || policy.endpoint_group_ids.length ? 'selected' : 'all',
     endpoint_users: listValue(policy.endpoint_users), endpoint_groups: listValue(policy.endpoint_groups),
     destination_mode: applicationIDs.length || policy.providers.length ? 'managed' : policy.internal_asset_ids.length || policy.destinations.length ? 'specific' : 'any',
@@ -78,17 +94,18 @@ export function draftFor(policy: ChannelPolicy, identity: IdentityAccess): Draft
 }
 
 export function policyInput(draft: Draft, capability: Capability, identity: IdentityAccess, objects: BrowserObjects) {
-  const option = eventOptionFor(capability, draft)
+  const selectedOptions = selectedEventOptions(capability, draft)
+  const option = selectedOptions[0] || eventOptionFor(capability, draft)
   const configuredApplicationIDs = identity.managed_applications.filter((application) => application.type === 'configured').map((application) => application.id)
   const managedApplicationIds = draft.destination_mode === 'genai' ? configuredApplicationIDs : draft.destination_mode === 'managed' ? draft.managed_application_ids : []
   const selectedCategories = new Set(objects.data_types.filter((item) => draft.data_type_ids.includes(item.id)).flatMap((item) => item.match_categories))
   const additionalCategories = capability === 'dlp' ? listText(draft.entity_categories).filter((category) => !selectedCategories.has(category)) : []
   const fileExtensions = draft.file_profile_id ? [] : draft.file_extensions
-  const fileScoped = capability === 'dlp' && ['file_upload', 'file_download'].includes(option.event_type)
+  const fileScoped = capability === 'dlp' && selectedOptions.some((item) => ['file_upload', 'file_download'].includes(item.event_type))
   const scopedFileExtensions = fileScoped ? fileExtensions : []
   const fileProfileID = fileScoped ? draft.file_profile_id : ''
   return {
-    name: draft.name.trim(), channel: option.channel, rule_type: draft.rule_type, event_type: option.event_type,
+    name: draft.name.trim(), channel: option.channel, rule_type: draft.rule_type, event_type: option.event_type, event_types: selectedOptions.map((item) => item.event_type),
     enabled: draft.enabled, action: draft.action, activity_actions: [option.activity],
     endpoint_users: draft.source === 'selected' ? listText(draft.endpoint_users) : [], endpoint_groups: draft.source === 'selected' ? listText(draft.endpoint_groups) : [],
     endpoint_group_ids: draft.source === 'selected' ? draft.endpoint_group_ids : [], managed_application_ids: managedApplicationIds,
@@ -97,6 +114,6 @@ export function policyInput(draft: Draft, capability: Capability, identity: Iden
     file_extensions: scopedFileExtensions, file_profile_id: fileProfileID, risk_categories: listText(draft.risk_categories),
     comments: draft.comments.trim(), warning_text: draft.warning_text.trim(), override_allowed: true, override_reason_required: draft.override_reason_required,
     minimum_match_count: capability === 'dlp' ? draft.minimum_match_count : 1,
-    minimum_agent_version: option.event_type === 'paste' ? '0.1.25' : draft.minimum_match_count > 1 ? '0.1.24' : ['web_access', 'browser_download', 'password_reuse', 'phishing_protection'].includes(option.channel) || scopedFileExtensions.length || fileProfileID ? '0.1.22' : '0.1.18',
+    minimum_agent_version: selectedOptions.some((item) => item.event_type === 'paste') ? '0.1.25' : draft.minimum_match_count > 1 ? '0.1.24' : ['web_access', 'browser_download', 'password_reuse', 'phishing_protection'].includes(option.channel) || scopedFileExtensions.length || fileProfileID ? '0.1.22' : '0.1.18',
   }
 }

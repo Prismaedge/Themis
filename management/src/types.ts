@@ -25,7 +25,7 @@ export interface Incident { id: string; event_id: string; title: string; provide
 export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
 export interface ChannelPolicy {
-  id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing' | 'extensions'; event_type: string; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
+  id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing' | 'extensions'; event_type: string; event_types?: string[]; signed_policy_ids?: string[]; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
   activity_actions: string[]; entity_categories: string[]; minimum_match_count: number; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]; file_extensions: string[]; risk_categories: string[]
   internal_asset_ids: string[]; data_type_ids: string[]; file_profile_id: string; comments: string
   endpoint_group_ids: string[]; managed_application_ids: string[]; extension_ids: string[]; extension_stores: string[]; extension_permissions: string[]
