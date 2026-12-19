@@ -217,13 +217,13 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     }
     notify({ action: 'submit', provider, text })
   }
-  root.addEventListener('paste', onPaste)
+  root.addEventListener('paste', onPaste, true)
   root.addEventListener('change', onChange, true)
   root.addEventListener('drop', onDrop, true)
   root.addEventListener('keydown', onKeydown, true)
   root.addEventListener('click', onSubmit, true)
   return () => {
-    root.removeEventListener('paste', onPaste)
+    root.removeEventListener('paste', onPaste, true)
     root.removeEventListener('change', onChange, true)
     root.removeEventListener('drop', onDrop, true)
     root.removeEventListener('keydown', onKeydown, true)

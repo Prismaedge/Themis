@@ -7,7 +7,7 @@
     "48": "assets/icon-48.png",
     "128": "assets/icon-128.png"
   },
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Local Gemini and Copilot prompt, paste, and policy-enforced upload protection through the Themis endpoint.",
   "permissions": ["nativeMessaging", "storage"],
   "background": {
