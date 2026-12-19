@@ -73,3 +73,21 @@ test('Paste capture enters the existing native prompt inspection path', async (t
   assert.equal(response.status, 'observed')
   assert.deepEqual(messages.map((message) => ({ type: message.type, action: message.action })), [{ type: 'themis.prompt', action: 'paste' }])
 })
+
+
+test('Paste hold registers in capture phase before provider target handlers', () => {
+  const registrations = []
+  const removals = []
+  const root = {
+    querySelector: () => null,
+    addEventListener: (name, handler, capture) => registrations.push({ name, handler, capture }),
+    removeEventListener: (name, handler, capture) => removals.push({ name, handler, capture }),
+  }
+  const cleanup = captureWithProvider('gemini', root, () => {})
+  const registration = registrations.find((item) => item.name === 'paste')
+  assert.equal(registration.capture, true)
+  cleanup()
+  const removal = removals.find((item) => item.name === 'paste')
+  assert.equal(removal.capture, true)
+  assert.equal(removal.handler, registration.handler)
+})
