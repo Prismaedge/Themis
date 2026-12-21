@@ -118,7 +118,7 @@ Copy-Item -Path (Join-Path $RulesDir '*') -Destination $installedRules -Recurse 
 Copy-Item -Path (Join-Path $BrowserSensorDir '*') -Destination $installedBrowserSensorDir -Recurse -Force
 $browserExtensionId = Get-ThemisUnpackedExtensionId -ManifestPath (Join-Path $installedBrowserSensorDir 'manifest.json')
 $browserManifest = Get-Content -LiteralPath (Join-Path $installedBrowserSensorDir 'manifest.json') -Raw | ConvertFrom-Json
-foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\pdf.worker.mjs')) {
+foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\navigation-gate.js', 'dist\secure-browsing-content.js', 'dist\search-reputation-content.js', 'dist\pdf.worker.mjs', 'navigation-gate.html', 'navigation-gate.css')) {
     if (-not (Test-Path -LiteralPath (Join-Path $installedBrowserSensorDir $relativePath) -PathType Leaf)) {
         throw "The installed browser sensor package is incomplete: $relativePath"
     }

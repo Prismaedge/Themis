@@ -31,7 +31,7 @@ const listText = (value: string) => value.split(/[\n,]+/).map((item) => item.tri
 export function DlpRuleDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (input: CreateRuleInput) => Promise<void> }) {
   const [name, setName] = useState('')
   const [channel, setChannel] = useState('browser_upload')
-  const [action, setAction] = useState<'audit' | 'warn' | 'block' | 'off'>('audit')
+  const [action, setAction] = useState<'audit' | 'warn' | 'block' | 'prevent' | 'off'>('audit')
   const [categories, setCategories] = useState('')
   const [providers, setProviders] = useState('')
   const [destinations, setDestinations] = useState('')

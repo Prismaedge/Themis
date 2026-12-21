@@ -49,3 +49,34 @@ test('Copilot Enter is observed before the provider prevents default', () => {
   for (const listener of keydownListeners.filter((item) => !item.capture)) listener.handler(event)
   assert.deepEqual(emitted, [{ action: 'submit', provider: 'microsoft_copilot', text: 'synthetic prompt' }])
 })
+
+
+test('expanded application catalog maps web, social, and cloud hosts with explicit capture coverage', () => {
+  const expected = new Map([
+    ['https://mail.google.com/', 'gmail'],
+    ['https://outlook.office.com/', 'outlook'],
+    ['https://www.facebook.com/', 'facebook'],
+    ['https://onedrive.live.com/', 'onedrive'],
+    ['https://drive.google.com/', 'google_drive'],
+  ])
+  for (const [origin, provider] of expected) assert.equal(providerForOrigin(origin), provider)
+  const registrations = []
+  const root = {
+    querySelector: () => null,
+    addEventListener: (name) => registrations.push(name),
+    removeEventListener: () => {},
+  }
+  captureWithProvider('google_drive', root, () => {})
+  assert.deepEqual(registrations.sort(), ['change', 'drop'])
+  const emailRegistrations = []
+  const emailRoot = {
+    querySelector: () => null,
+    addEventListener: (name) => emailRegistrations.push(name),
+    removeEventListener: () => {},
+  }
+  captureWithProvider('gmail', emailRoot, () => {})
+  assert.ok(emailRegistrations.includes('paste'))
+  assert.ok(emailRegistrations.includes('copy'))
+  assert.ok(emailRegistrations.includes('keydown'))
+  assert.ok(emailRegistrations.includes('click'))
+})

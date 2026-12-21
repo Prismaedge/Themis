@@ -70,6 +70,7 @@ type Flow struct {
 	IdentitySource        string            `json:"identity_source,omitempty"`
 	EvidenceFindings      []Finding         `json:"evidence_findings,omitempty"`
 	DestinationCategories []string          `json:"destination_categories,omitempty"`
+	PasswordReuseVerified bool              `json:"password_reuse_verified,omitempty"`
 	PolicyHash            string            `json:"policy_hash,omitempty"`
 	Activity              *Activity         `json:"activity,omitempty"`
 }

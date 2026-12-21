@@ -24,6 +24,20 @@ Discovery metadata is sampled per provider, host, and session over two minutes. 
 
 If the asynchronous evidence queue reaches capacity, low-priority discovery metadata is shed with an informational log instead of a gateway error; queue-full conversation or security evidence still reports an error. The separate Docker connection log remains available for troubleshooting sampled connections. Existing offline evidence is preserved during upgrades and may take time to replay.
 
+## Optional URL category and reputation service
+
+The `url-verdict` profile provides a separate authenticated SQLite-backed service using UT1 and Phishing.Database. It is not started by the ordinary stack. Feed updates are disabled unless `THEMIS_URL_VERDICT_UPDATE=1` is set explicitly.
+
+```sh
+cd /home/tsupport/Themis/deploy
+# Set a dedicated THEMIS_URL_VERDICT_TOKEN in .env and provision TLS files first.
+docker compose --profile url-verdict up -d --build url-verdict
+```
+
+The service uses `deploy/tls/url-verdict.crt`, `url-verdict.key`, and the configured issuing CA. The default host binding is `127.0.0.1:9092`; expose it remotely only after TLS and authorization checks. UT1 data is CC BY-SA 4.0 (Université Toulouse Capitole / Fabrice Prigent); Phishing.Database is MIT. Phishing feed downloads are SHA-256 verified. A failed feed update preserves the last working transactional dataset. URLhaus is not enabled implicitly.
+
+The endpoint adapter uses host-only provider requests by default. Set `url_verdict_scope=url` in the protected endpoint configuration only when exact URL IOC matching and path/query disclosure have been approved. See [Windows deployment](../docs/windows-deployment.md) for the provider contract and policy behavior.
+
 ## Start and verify
 
 The active source directory is `/home/tsupport/Themis`:

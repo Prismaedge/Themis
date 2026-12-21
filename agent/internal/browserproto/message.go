@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -57,6 +58,9 @@ type Message struct {
 	InspectionTextSHA256 string        `json:"inspection_text_sha256,omitempty"`
 	Justification        string        `json:"justification,omitempty"`
 	SemanticTurn         *SemanticTurn `json:"semantic_turn,omitempty"`
+	URL                  string        `json:"url,omitempty"`
+	Capability           string        `json:"capability,omitempty"`
+	ReuseVerified        bool          `json:"reuse_verified,omitempty"`
 }
 
 type Response struct {
@@ -69,7 +73,28 @@ type Response struct {
 	AnalysisID    string           `json:"analysis_id,omitempty"`
 	// PromptGate tells the extension whether any signed browser_prompt warn or
 	// block policy is active, so submissions are held only when necessary.
-	PromptGate *PromptGate `json:"prompt_gate,omitempty"`
+	PromptGate     *PromptGate                    `json:"prompt_gate,omitempty"`
+	URLVerdict     *URLVerdictMetadata            `json:"url_verdict,omitempty"`
+	NavigationGate *NavigationGate                `json:"navigation_gate,omitempty"`
+	SecureBrowsing *themis.SecureBrowsingSettings `json:"secure_browsing,omitempty"`
+}
+
+type URLVerdictMetadata struct {
+	Status          string    `json:"status"`
+	Provider        string    `json:"provider,omitempty"`
+	ProviderVersion string    `json:"provider_version,omitempty"`
+	Categories      []string  `json:"categories,omitempty"`
+	Confidence      float64   `json:"confidence,omitempty"`
+	ExpiresAt       time.Time `json:"expires_at,omitempty"`
+	ObservedAt      time.Time `json:"observed_at,omitempty"`
+	Stale           bool      `json:"stale,omitempty"`
+	FailureMode     string    `json:"failure_mode"`
+}
+
+type NavigationGate struct {
+	Enabled         bool   `json:"enabled"`
+	DownloadEnabled bool   `json:"download_enabled"`
+	FailureMode     string `json:"failure_mode"`
 }
 
 type PromptGate struct {
@@ -123,7 +148,7 @@ func (d BrowserDecision) Validate() error {
 	if d.Action != "allow" && d.Action != "observe" && d.Action != "block" && d.Action != "warn" {
 		return fmt.Errorf("invalid browser action")
 	}
-	if d.PolicyAction != "" && d.PolicyAction != "block" && d.PolicyAction != "observe" && d.PolicyAction != "redact" && d.PolicyAction != "warn" && d.PolicyAction != "off" {
+	if d.PolicyAction != "" && d.PolicyAction != "block" && d.PolicyAction != "observe" && d.PolicyAction != "redact" && d.PolicyAction != "warn" && d.PolicyAction != "prevent" && d.PolicyAction != "off" {
 		return fmt.Errorf("invalid browser policy action")
 	}
 	if d.PolicyHash == "" || d.ReasonCode == "" || d.ExpiresAt.IsZero() || len(d.Findings) > 32 {
@@ -157,14 +182,26 @@ func ValidateMessage(m Message) error {
 	if _, err := uuid.Parse(m.ArtifactID); err != nil {
 		return fmt.Errorf("invalid artifact")
 	}
-	if m.Provider != "gemini" && m.Provider != "microsoft_copilot" {
+	switch m.Provider {
+	case "gemini", "microsoft_copilot", "gmail", "outlook", "facebook", "onedrive", "google_drive":
+	case "browser":
+		if m.ArtifactKind != "navigation" {
+			return fmt.Errorf("invalid browser navigation provider")
+		}
+	default:
 		return fmt.Errorf("invalid provider")
 	}
-	if m.Action != "paste" && m.Action != "file_select" && m.Action != "drop" && m.Action != "submit" {
+	if m.Action != "paste" && m.Action != "copy" && m.Action != "file_select" && m.Action != "drop" && m.Action != "submit" && m.Action != "connect" && m.Action != "download" {
 		return fmt.Errorf("invalid action")
 	}
-	if m.ArtifactKind != "prompt" && m.ArtifactKind != "attachment" {
+	if m.ArtifactKind != "prompt" && m.ArtifactKind != "attachment" && m.ArtifactKind != "navigation" {
 		return fmt.Errorf("invalid artifact kind")
+	}
+	if m.ArtifactKind == "navigation" && (m.Provider != "browser" || m.Action != "connect" && m.Action != "submit" && m.Action != "download") {
+		return fmt.Errorf("invalid navigation metadata")
+	}
+	if m.ArtifactKind != "navigation" && (m.Provider == "browser" || m.Action == "connect" || m.Action == "download" || m.Action == "submit" && m.Provider == "browser") {
+		return fmt.Errorf("navigation metadata requires a navigation artifact")
 	}
 	if m.ExtensionVersion == "" || len(m.ExtensionVersion) > 32 || len(m.MediaType) > 128 {
 		return fmt.Errorf("invalid metadata")
@@ -176,13 +213,22 @@ func ValidateMessage(m Message) error {
 	if m.ArtifactKind == "prompt" {
 		limit = MaxPromptBytes
 	}
+	if m.ArtifactKind == "navigation" {
+		limit = 0
+		if m.Capability == "file_download" {
+			limit = 1 << 40
+		}
+	}
 	if m.DeclaredSize < 0 || m.DeclaredSize > limit {
 		return fmt.Errorf("invalid declared size")
 	}
 	if m.FileExtension != "" && !fileExtensionPattern.MatchString(m.FileExtension) {
 		return fmt.Errorf("invalid file extension")
 	}
-	if m.ArtifactKind != "attachment" && (m.FileExtension != "" || m.InspectionTextBase64 != "" || m.InspectionTextSHA256 != "") {
+	if m.ArtifactKind != "attachment" && m.FileExtension != "" && m.Capability != "file_download" {
+		return fmt.Errorf("file extension requires a file activity")
+	}
+	if m.ArtifactKind != "attachment" && (m.InspectionTextBase64 != "" || m.InspectionTextSHA256 != "") {
 		return fmt.Errorf("inspection text requires an attachment")
 	}
 	if (m.InspectionTextBase64 == "") != (m.InspectionTextSHA256 == "") {
@@ -205,7 +251,24 @@ func ValidateMessage(m Message) error {
 			return fmt.Errorf("inspection text digest mismatch")
 		}
 	}
+	if m.Type != "web_policy" && (m.URL != "" || m.Capability != "" || m.ReuseVerified) {
+		return fmt.Errorf("destination fields require web policy evaluation")
+	}
 	switch m.Type {
+	case "web_policy":
+		validCapability := m.Capability == "web_access" || m.Capability == "phishing_protection" || m.Capability == "password_reuse" || m.Capability == "search_reputation" || m.Capability == "file_download" || m.Capability == "navigation"
+		if m.ArtifactKind != "navigation" || !validCapability || len(m.URL) == 0 || len(m.URL) > 2048 || m.ContentBase64 != "" || m.ContentSHA256 != "" || m.InspectionTextBase64 != "" || m.InspectionTextSHA256 != "" || m.Justification != "" {
+			return fmt.Errorf("invalid web policy envelope")
+		}
+		validAction := m.Capability == "password_reuse" && m.Action == "submit" && m.ReuseVerified || m.Capability == "file_download" && m.Action == "download" && !m.ReuseVerified || m.Capability != "password_reuse" && m.Capability != "file_download" && m.Action == "connect" && !m.ReuseVerified
+		if !validAction {
+			return fmt.Errorf("invalid browser policy activity evidence")
+		}
+		parsed, err := url.Parse(m.URL)
+		if err != nil || parsed.Hostname() == "" || parsed.User != nil || parsed.Scheme != "https" && parsed.Scheme != "http" {
+			return fmt.Errorf("invalid web policy URL")
+		}
+		return nil
 	case "semantic_turn":
 		return validateSemanticTurn(m)
 	case "start", "abort":

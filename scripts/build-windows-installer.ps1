@@ -3,7 +3,7 @@ param(
     [string]$ISCC = 'ISCC.exe',
     [string]$SignTool = 'signtool.exe',
     [string]$Go = 'go',
-    [string]$Version = '0.1.25',
+    [string]$Version = '0.1.26',
     [string]$CertificateSubject = 'Themis Test Code Signing',
     [string]$ManagementUrl = 'http://10.128.1.93:8081/api/events',
     [string]$PresidioUrl = 'http://10.128.1.93:5003',
@@ -26,7 +26,7 @@ $browserSensorDir = Join-Path $repo 'browser-extension\unpacked'
 . (Join-Path $repo 'browser-extension\scripts\Get-ThemisExtensionId.ps1')
 $browserExtensionId = Get-ThemisUnpackedExtensionId -ManifestPath (Join-Path $browserSensorDir 'manifest.json')
 $browserManifest = Get-Content -LiteralPath (Join-Path $browserSensorDir 'manifest.json') -Raw | ConvertFrom-Json
-foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\pdf.worker.mjs')) {
+foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\navigation-gate.js', 'dist\secure-browsing-content.js', 'dist\search-reputation-content.js', 'dist\pdf.worker.mjs', 'navigation-gate.html', 'navigation-gate.css')) {
     if (-not (Test-Path -LiteralPath (Join-Path $browserSensorDir $relativePath) -PathType Leaf)) { throw "The unpacked browser sensor is incomplete: $relativePath" }
 }
 $forbiddenBrowserFiles = @(Get-ChildItem -LiteralPath $browserSensorDir -Recurse -File | Where-Object { $_.Name -like '*fixture*' -or $_.Name -like '*private*' -or $_.Extension -in @('.pem', '.key', '.ps1') })

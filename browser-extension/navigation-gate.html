@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Themis Browser Security</title>
+  <link rel="stylesheet" href="navigation-gate.css">
+</head>
+<body>
+  <main>
+    <div class="shield" aria-hidden="true">T</div>
+    <p class="eyebrow">THEMIS BROWSER SECURITY</p>
+    <h1 id="title">Checking this destination</h1>
+    <p id="description">A local policy decision is required before this navigation can continue.</p>
+    <p id="host" class="host"></p>
+    <div id="warning" hidden>
+      <p id="warning-text"></p>
+      <a id="policy-link" target="_blank" rel="noreferrer" hidden>View policy</a>
+      <label id="justification-label">Justification<textarea id="justification" maxlength="1000" rows="4"></textarea></label>
+      <p id="justification-hint">The justification is used to authorize this exception. Only its digest and length are retained as evidence.</p>
+      <div class="actions"><button id="cancel" type="button">Cancel</button><button id="continue" type="button" class="primary">Continue anyway</button></div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="dist/navigation-gate.js"></script>
+</body>
+</html>

@@ -53,3 +53,18 @@ test('custom applications enforce count related URL limits and configured identi
   assert.deepEqual(configured.organization_identifiers, ['example.com', 'tenant-123'])
   assert.equal(saveManagedApplicationConfig(store, 'unknown', []), null)
 })
+
+
+test('web, social, and cloud managed applications migrate with explicit kinds', () => {
+  const store = {}
+  const applications = identityAccess(store).managed_applications
+  assert.equal(applications.find((item) => item.id === 'gmail').application_kind, 'web')
+  assert.equal(applications.find((item) => item.id === 'outlook').application_kind, 'web')
+  assert.equal(applications.find((item) => item.id === 'facebook').application_kind, 'social')
+  assert.equal(applications.find((item) => item.id === 'onedrive').application_kind, 'cloud')
+  assert.equal(applications.find((item) => item.id === 'google_drive').application_kind, 'cloud')
+  assert.equal(applications.find((item) => item.id === 'gemini').application_kind, 'genai')
+  const existing = store.connection_profiles.filter((profile) => ['copilot', 'gemini', 'deepseek', 'kimi', 'grok'].includes(profile.id))
+  const migrated = identityAccess({ connection_profiles: existing }).managed_applications
+  assert.ok(migrated.some((item) => item.id === 'google_drive'))
+})

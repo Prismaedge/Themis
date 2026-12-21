@@ -50,13 +50,17 @@ export async function packageLayout(sourceDir) {
   if (manifest.manifest_version !== 3 || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error('invalid browser sensor manifest')
   const scripts = [manifest.background?.service_worker, ...(manifest.content_scripts || []).flatMap((item) => item.js || [])].filter(Boolean)
   const icons = Object.values(manifest.icons || {})
+  const resources = (manifest.web_accessible_resources || []).flatMap((item) => item.resources || [])
+  for (const relative of resources) {
+    if (typeof relative !== 'string' || !/^(?:dist|assets)\/[a-z0-9._-]+$|^navigation-gate\.(?:html|css)$/i.test(relative)) throw new Error('invalid browser sensor resource path')
+  }
   for (const relative of scripts) {
     if (!/^dist\/[a-z0-9._-]+$/i.test(relative)) throw new Error('invalid browser sensor script path')
   }
   for (const relative of icons) {
     if (typeof relative !== 'string' || !/^assets\/[a-z0-9._-]+$/i.test(relative)) throw new Error('invalid browser sensor icon path')
   }
-  return { manifest, files: ['manifest.json', ...new Set([...scripts, ...icons, 'dist/pdf.worker.mjs'])] }
+  return { manifest, files: ['manifest.json', ...new Set([...scripts, ...icons, ...resources, 'dist/pdf.worker.mjs'])] }
 }
 
 async function sourceFingerprint(sourceDir, files) {

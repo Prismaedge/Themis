@@ -1,4 +1,4 @@
-import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session } from './types'
+import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus } from './types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options?.headers } })
@@ -23,7 +23,7 @@ export const api = {
   presidioCatalog: () => request<{ name: string; label: string; default_mode: 'balanced' | 'strict' }[]>('/api/presidio/catalog'),
   updatePresidioSettings: (patch: Partial<Pick<PresidioSettings, 'contextual_mode' | 'person_mode' | 'minimum_score' | 'entities'>>) => request<PresidioSettings>('/api/presidio/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
   updateGuardrailSettings: (patch: Partial<GuardrailModelConfig>) => request<GuardrailSettings>('/api/guardrail/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
-  updateBrowserSensorSettings: (patch: { inspection_failure_mode: 'fail_open' | 'fail_closed' }) => request<BrowserSensorSettings>('/api/browser-sensor/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
+  updateBrowserSensorSettings: (patch: BrowserSensorSettingsUpdate) => request<BrowserSensorSettings>('/api/browser-sensor/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
   updatePolicy: (id: string, patch: Partial<Pick<Policy, 'enabled' | 'action'>>) => request<Policy>(`/api/policies/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   createChannelPolicy: (input: Partial<Omit<ChannelPolicy, 'id' | 'updated_at'>> & { name: string; channel: string }) => request<ChannelPolicy>('/api/channel-policies', { method: 'POST', body: JSON.stringify(input) }),
   updateChannelPolicy: (id: string, patch: Partial<Pick<ChannelPolicy, 'name' | 'channel' | 'rule_type' | 'event_type' | 'event_types' | 'enabled' | 'action' | 'activity_actions' | 'entity_categories' | 'minimum_match_count' | 'minimum_agent_version' | 'endpoint_users' | 'endpoint_groups' | 'endpoint_group_ids' | 'managed_application_ids' | 'extension_ids' | 'extension_stores' | 'extension_permissions' | 'providers' | 'destinations' | 'file_extensions' | 'risk_categories' | 'internal_asset_ids' | 'data_type_ids' | 'file_profile_id' | 'comments' | 'warning_text' | 'policy_url' | 'override_allowed' | 'override_reason_required'>>) => request<ChannelPolicy>(`/api/channel-policies/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
@@ -44,4 +44,8 @@ export const api = {
     return request<IncidentPage>(`/api/incidents?${parameters.toString()}`)
   },
   resolveIncident: (id: string) => request(`/api/incidents/${id}/resolve`, { method: 'POST', body: '{}' }),
+  updateUrlVerdictSettings: (patch: Partial<Pick<UrlVerdictSettings, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale'>>) => request<UrlVerdictSettings>('/api/url-verdict/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
+  urlVerdictProviderStatus: () => request<{ sources: UrlVerdictSourceStatus[] }>('/api/url-verdict/provider/status'),
+  urlVerdictProviderConfig: () => request<UrlVerdictProviderConfig>('/api/url-verdict/provider/config'),
+  updateUrlVerdictProviderConfig: (config: UrlVerdictProviderConfig) => request<UrlVerdictProviderConfig>('/api/url-verdict/provider/config', { method: 'PUT', body: JSON.stringify(config) }),
 }

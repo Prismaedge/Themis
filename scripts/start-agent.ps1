@@ -21,6 +21,7 @@ $tokenMap = @{
     guardrail_token = 'THEMIS_GUARDRAIL_TOKEN'
     firewall_token = 'THEMIS_FIREWALL_TOKEN'
     management_token = 'THEMIS_MANAGEMENT_TOKEN'
+    url_verdict_token = 'THEMIS_URL_VERDICT_TOKEN'
 }
 foreach ($entry in $tokenMap.GetEnumerator()) {
     $value = $config.($entry.Key)
@@ -36,6 +37,9 @@ $environmentMap = @{
     management_key_file = 'THEMIS_MANAGEMENT_KEY_FILE'
     management_tls_server_name = 'THEMIS_MANAGEMENT_TLS_SERVER_NAME'
     management_require_https = 'THEMIS_MANAGEMENT_REQUIRE_HTTPS'
+    url_verdict_url = 'THEMIS_URL_VERDICT_URL'
+    url_verdict_scope = 'THEMIS_URL_VERDICT_SCOPE'
+    url_verdict_cache_file = 'THEMIS_URL_VERDICT_CACHE_FILE'
 }
 foreach ($entry in $environmentMap.GetEnumerator()) {
     $value = $config.($entry.Key)

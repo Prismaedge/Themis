@@ -195,6 +195,38 @@ services:
       retries: 5
       start_period: 15s
 
+  url-verdict:
+    profiles: [url-verdict]
+    build:
+      context: ..
+      dockerfile: deploy/url-verdict.Dockerfile
+    env_file: .env
+    environment:
+      THEMIS_URL_VERDICT_TOKEN: ${THEMIS_URL_VERDICT_TOKEN:-}
+      THEMIS_URL_VERDICT_UPDATE: ${THEMIS_URL_VERDICT_UPDATE:-0}
+      THEMIS_URL_VERDICT_TLS_CERT_FILE: /tls/url-verdict.crt
+      THEMIS_URL_VERDICT_TLS_KEY_FILE: /tls/url-verdict.key
+      THEMIS_URL_VERDICT_CA_FILE: ${THEMIS_URL_VERDICT_CA_FILE:-/tls/sic-ca.pem}
+      THEMIS_URL_VERDICT_HEALTH_URL: https://localhost:8790/health
+    ports:
+      - "${THEMIS_URL_VERDICT_BIND:-127.0.0.1}:${THEMIS_URL_VERDICT_PORT:-9092}:8790"
+    volumes:
+      - themis_url_verdict_data:/data
+      - ./tls:/tls:ro
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/themis-url-verdict-healthcheck"]
+      interval: 30s
+      timeout: 8s
+      retries: 4
+      start_period: 30s
+
 volumes:
   themis_management_data:
   themis_semantic_keys:
@@ -203,3 +235,4 @@ volumes:
   themis_public_keys:
   themis_gateway_queue:
   themis_firewall_queue:
+  themis_url_verdict_data:

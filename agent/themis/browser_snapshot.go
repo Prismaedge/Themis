@@ -8,8 +8,12 @@ import (
 // BrowserPolicy controls endpoint-local browser upload enforcement. FailureMode
 // applies only to incomplete or unavailable inspection, never to clean results.
 type BrowserPolicy struct {
-	Action      string
-	FailureMode string
+	Action               string
+	FailureMode          string
+	NavigationEnabled    bool
+	DownloadsEnabled     bool
+	URLVerdictCacheDays  int
+	URLVerdictAllowStale bool
 }
 
 // BrowserScanSnapshot exposes the engine's immutable config, scanner, and
@@ -37,12 +41,38 @@ func (e *Engine) BrowserScanSnapshot() BrowserScanSnapshot {
 
 func (e *Engine) SetBrowserPolicy(policy BrowserPolicy) {
 	e.policyMu.Lock()
-	defer e.policyMu.Unlock()
 	if policy.Action == "" {
 		policy.Action = "observe"
 	}
 	if policy.FailureMode == "" {
 		policy.FailureMode = "fail_open"
 	}
+	if policy.URLVerdictCacheDays == 0 {
+		policy.URLVerdictCacheDays = 30
+	}
 	e.browserPolicy = policy
+	cache := e.urlVerdicts
+	e.policyMu.Unlock()
+	if cache != nil {
+		_ = cache.setPolicy(policy.URLVerdictCacheDays, policy.URLVerdictAllowStale)
+	}
+}
+
+// SetURLVerdictProvider activates the signed Management relay or an explicitly
+// configured direct provider while preserving the configured persistent cache.
+func (e *Engine) SetURLVerdictProvider(provider URLVerdictProvider) error {
+	e.policyMu.RLock()
+	file, policy := e.urlVerdictCacheFile, e.browserPolicy
+	e.policyMu.RUnlock()
+	cache, err := newPersistentURLVerdictCache(provider, file)
+	if err != nil {
+		return err
+	}
+	if err := cache.setPolicy(policy.URLVerdictCacheDays, policy.URLVerdictAllowStale); err != nil {
+		return err
+	}
+	e.policyMu.Lock()
+	e.urlVerdicts = cache
+	e.policyMu.Unlock()
+	return nil
 }

@@ -37,7 +37,12 @@ type signedConnectionProfile struct {
 }
 
 type signedBrowserSensor struct {
-	InspectionFailureMode string `json:"inspection_failure_mode"`
+	InspectionFailureMode  string `json:"inspection_failure_mode"`
+	NavigationEnforcement  bool   `json:"navigation_enforcement_enabled"`
+	DownloadEnforcement    bool   `json:"download_enforcement_enabled"`
+	URLVerdictRelayEnabled bool   `json:"url_verdict_relay_enabled"`
+	URLVerdictCacheDays    int    `json:"url_verdict_cache_days"`
+	URLVerdictAllowStale   *bool  `json:"url_verdict_allow_stale"`
 }
 
 type signedPolicyManifest struct {
@@ -151,7 +156,7 @@ func syncSignedPolicies(ctx context.Context, engine *themis.Engine, browser *bro
 			return fmt.Errorf("signed connection profile verification failed")
 		}
 	}
-	browserPolicy := themis.BrowserPolicy{Action: browserPolicyFor(manifest.Policies).Action, FailureMode: "fail_open"}
+	browserPolicy := themis.BrowserPolicy{Action: browserPolicyFor(manifest.Policies).Action, FailureMode: "fail_open", URLVerdictCacheDays: 30, URLVerdictAllowStale: true}
 	if manifest.BrowserSensorPayload != "" {
 		if manifest.BrowserSensor == nil {
 			return fmt.Errorf("signed browser sensor payload missing settings")
@@ -171,6 +176,17 @@ func syncSignedPolicies(ctx context.Context, engine *themis.Engine, browser *bro
 			return fmt.Errorf("invalid browser sensor failure mode")
 		}
 		browserPolicy.FailureMode = manifest.BrowserSensor.InspectionFailureMode
+		browserPolicy.NavigationEnabled = manifest.BrowserSensor.NavigationEnforcement
+		browserPolicy.DownloadsEnabled = manifest.BrowserSensor.DownloadEnforcement
+		if manifest.BrowserSensor.URLVerdictCacheDays != 0 {
+			if manifest.BrowserSensor.URLVerdictCacheDays < 1 || manifest.BrowserSensor.URLVerdictCacheDays > 30 {
+				return fmt.Errorf("invalid URL verdict cache retention")
+			}
+			browserPolicy.URLVerdictCacheDays = manifest.BrowserSensor.URLVerdictCacheDays
+		}
+		if manifest.BrowserSensor.URLVerdictAllowStale != nil {
+			browserPolicy.URLVerdictAllowStale = *manifest.BrowserSensor.URLVerdictAllowStale
+		}
 	}
 	semanticPolicy := themis.SemanticAnalysisPolicy{
 		Configured: true, Enabled: false, ContentMode: "redacted", MaxTextBytes: 256 * 1024,
@@ -227,8 +243,27 @@ func syncSignedPolicies(ctx context.Context, engine *themis.Engine, browser *bro
 		if err := engine.SetChannelPolicies(channelPolicies, manifest.Version); err != nil {
 			return err
 		}
+		if err := applyIncognitoPolicy(engine.SecureBrowsingSettings().IncognitoMode); err != nil {
+			return fmt.Errorf("apply secure browsing browser policy: %w", err)
+		}
 	}
 	engine.SetBrowserPolicy(browserPolicy)
+	if manifest.BrowserSensorPayload != "" {
+		if manifest.BrowserSensor.URLVerdictRelayEnabled {
+			client, err := managementHTTPClient(managementURL, 10*time.Second)
+			if err != nil {
+				return fmt.Errorf("configure URL verdict SIC relay: %w", err)
+			}
+			provider := &themis.HTTPURLVerdictProvider{Endpoint: managementEndpointURL(managementURL, "/api/url-verdict/lookup"), BearerToken: os.Getenv("THEMIS_MANAGEMENT_TOKEN"), Client: client, Scope: os.Getenv("THEMIS_URL_VERDICT_SCOPE")}
+			if err := engine.SetURLVerdictProvider(provider); err != nil {
+				return fmt.Errorf("activate URL verdict relay: %w", err)
+			}
+		} else if strings.TrimSpace(os.Getenv("THEMIS_URL_VERDICT_URL")) == "" {
+			if err := engine.SetURLVerdictProvider(nil); err != nil {
+				return err
+			}
+		}
+	}
 	if err := engine.SetSemanticAnalysisPolicy(semanticPolicy); err != nil {
 		return err
 	}

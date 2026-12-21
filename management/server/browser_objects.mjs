@@ -47,12 +47,21 @@ function normalizeAsset(input) {
 
 function normalizeFileProfile(input) {
   if (!['allow', 'block'].includes(input.unsupported_files)) throw new Error('unsupported_files must be allow or block')
+  const maximumSize = input.maximum_file_size_mb ?? 0
+  if (!Number.isInteger(maximumSize) || maximumSize < 0 || maximumSize > 1048576) throw new Error('maximum_file_size_mb must be an integer from 0 to 1048576')
+  const failures = {}
+  for (const key of ['size_exceeded_upload', 'size_exceeded_download', 'inspection_error_upload', 'inspection_error_download']) {
+    failures[key] = input[key] || 'allow'
+    if (!['allow', 'block'].includes(failures[key])) throw new Error(`${key} must be allow or block`)
+  }
   return {
     id: input.id,
     name: safeText(input.name, 128, 'file profile name'),
     description: safeText(input.description || '', 500, 'file profile description'),
     file_extensions: extensionList(input.file_extensions || []),
     unsupported_files: input.unsupported_files,
+    maximum_file_size_mb: maximumSize,
+    ...failures,
     comments: safeText(input.comments || '', 500, 'file profile comments'),
     created_at: input.created_at || '',
     updated_at: input.updated_at || '',
@@ -205,16 +214,26 @@ export function expandPolicyObjects(store, policy) {
     if (!asset.include_subdomains || !/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(entry)) return [entry]
     return [entry, `*.${entry}`]
   }))
+  const expandAssetSelection = (ids) => objects.internal_assets.filter((asset) => ids.includes(asset.id)).flatMap((asset) => asset.entries.flatMap((entry) => {
+    if (!asset.include_subdomains || !/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(entry)) return [entry]
+    return [entry, `*.${entry}`]
+  }))
   const dataTypes = objects.data_types.filter((dataType) => policy.data_type_ids.includes(dataType.id))
   const profiles = objects.file_profiles.filter((profile) => policy.file_profile_id === profile.id)
   const profileExtensions = profiles.flatMap((profile) => [
     ...profile.file_extensions,
     ...(profile.unsupported_files === 'block' ? ['.unsupported'] : []),
   ])
+  const profile = profiles[0]
   return {
     ...policy,
     destinations: [...new Set([...policy.destinations, ...assetDestinations])],
     entity_categories: [...new Set([...policy.entity_categories, ...dataTypes.flatMap((dataType) => dataType.match_categories)])],
     file_extensions: [...new Set([...policy.file_extensions, ...profileExtensions])],
+    protected_destinations: [...new Set([...(policy.protected_destinations || []), ...expandAssetSelection(policy.protected_asset_ids || [])])],
+    exclusions: [...new Set([...(policy.exclusions || []), ...expandAssetSelection(policy.excluded_asset_ids || [])])],
+    file_size_limit_bytes: profile ? profile.maximum_file_size_mb * 1048576 : 0,
+    upload_size_exceeded: profile?.size_exceeded_upload || '', download_size_exceeded: profile?.size_exceeded_download || '',
+    upload_inspection_error: profile?.inspection_error_upload || '', download_inspection_error: profile?.inspection_error_download || '',
   }
 }

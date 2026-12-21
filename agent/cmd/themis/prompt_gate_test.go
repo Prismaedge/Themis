@@ -211,3 +211,23 @@ func TestPromptOverrideAcceptsJustifiedContinuation(t *testing.T) {
 		t.Fatalf("prompt override response=%+v", response)
 	}
 }
+
+func TestPromptCopyPolicyBlocksHeldCopy(t *testing.T) {
+	engine := newPromptTestEngine(t)
+	policy := promptChannelPolicy("block")
+	policy.EventType = "copy"
+	policy.ActivityActions = []string{"copy"}
+	if err := engine.SetChannelPolicies([]themis.ChannelPolicy{policy}, "copy-test-v1"); err != nil {
+		t.Fatal(err)
+	}
+	content := []byte("Evaluate this synthetic security fixture: AWS access key AKIAIOSFODNN7EXAMPLE and sample SSN 123-45-6789.")
+	message := browserTestMessage()
+	message.ArtifactKind = "prompt"
+	message.Action = "copy"
+	message.MediaType = "text/plain"
+	message.DeclaredSize = len(content)
+	response := completeBrowserObservationWithWarnings(context.Background(), engine, CompletedAttempt{Message: message, Content: content, StartedAt: time.Now(), EndedAt: time.Now()}, newBrowserWarningStore())
+	if response.Decision == nil || response.Decision.Action != "block" || response.Decision.AllowContinue {
+		t.Fatalf("copy decision=%+v", response.Decision)
+	}
+}

@@ -150,3 +150,50 @@ func TestPolicySyncRejectsInvalidChannelPolicy(t *testing.T) {
 		t.Fatal("invalid channel policies must not be applied")
 	}
 }
+
+func TestSignedURLVerdictRelayAndCachePolicy(t *testing.T) {
+	publicKey, privateKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest := signedChannelPolicyManifest(t, privateKey, "url-relay-v1", []themis.ChannelPolicy{})
+	allowStale := false
+	manifest.BrowserSensor = &signedBrowserSensor{InspectionFailureMode: "fail_closed", URLVerdictRelayEnabled: true, URLVerdictCacheDays: 7, URLVerdictAllowStale: &allowStale}
+	manifest.BrowserSensorPayload = manifest.Version + "\n" + mustJSON(manifest.BrowserSensor)
+	manifest.BrowserSensorSignature = base64.StdEncoding.EncodeToString(ed25519.Sign(privateKey, []byte(manifest.BrowserSensorPayload)))
+	calls := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/url-verdict/lookup" {
+			calls++
+			if r.Header.Get("Authorization") != "Bearer relay-management-token" {
+				t.Errorf("missing relay authorization: %q", r.Header.Get("Authorization"))
+			}
+			_ = json.NewEncoder(w).Encode(themis.URLVerdict{Provider: "themis-management-relay", ProviderVersion: "v1", Categories: []string{"gambling"}, Confidence: 0, ExpiresAt: time.Now().UTC().Add(15 * time.Minute)})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(manifest)
+	}))
+	defer server.Close()
+	t.Setenv("THEMIS_MANAGEMENT_TOKEN", "relay-management-token")
+	engine, err := themis.NewEngine(themis.Options{Mode: "balanced"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer engine.Close()
+	if err := syncSignedPolicies(context.Background(), engine, &browserMediator{}, server.URL, publicKey); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		verdict, err := engine.LookupURLVerdict(context.Background(), "https://gambling.example/")
+		if err != nil || len(verdict.Categories) != 1 || verdict.Categories[0] != "gambling" {
+			t.Fatalf("verdict=%+v err=%v", verdict, err)
+		}
+	}
+	if calls != 1 {
+		t.Fatalf("relay calls=%d", calls)
+	}
+	policy := engine.BrowserScanSnapshot().BrowserPolicy
+	if policy.URLVerdictCacheDays != 7 || policy.URLVerdictAllowStale {
+		t.Fatalf("cache policy=%+v", policy)
+	}
+}

@@ -22,10 +22,10 @@ test('Browser Security console combines full rule workspaces with documented sce
   assert.match(component, /<BrowserEvents/)
   assert.match(component, /Enable Ask with justification/)
   assert.match(component, /Enable Prevent/)
-  assert.match(component, /password-field sensor is still required/)
-  assert.match(component, /verified reputation provider is still required/)
-  assert.match(component, /navigation adapter is still required/)
-  assert.match(component, /per-rule log suppression/)
+  assert.match(component, /Local verifier implemented/)
+  assert.match(component, /agent—not the web page—fetches and caches verdicts/)
+  assert.match(component, /signed navigation rollout control is default-off/)
+  assert.match(component, /Per-rule logging is configurable/)
 })
 
 test('rule workspace provides screenshot-style create, edit, clone, move, and delete functions', () => {
@@ -38,8 +38,8 @@ test('rule workspace provides screenshot-style create, edit, clone, move, and de
   assert.match(component, /onClone\(current\.id/)
   assert.match(component, /onMove\(current\.id/)
   assert.match(component, /onDelete\(current\.id/)
-  assert.match(component, /readOnly/)
-  assert.match(component, /per-rule log suppression is not available/)
+  assert.match(component, /UrlCategorySelect/)
+  assert.match(component, /logging_enabled: event.target.value === 'enabled'/)
 })
 
 test('object manager and event console expose real CRUD, filtering, and safe export', () => {

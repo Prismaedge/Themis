@@ -68,3 +68,16 @@ func TestBrowserDecisionResponseValidationAndPrivacy(t *testing.T) {
 		t.Fatal("unsafe action accepted")
 	}
 }
+
+func TestExpandedApplicationCopyMessages(t *testing.T) {
+	for _, provider := range []string{"gemini", "microsoft_copilot", "gmail", "outlook", "facebook", "onedrive", "google_drive"} {
+		t.Run(provider, func(t *testing.T) {
+			message := validMessage()
+			message.Provider = provider
+			message.Action = "copy"
+			if err := ValidateMessage(message); err != nil {
+				t.Fatalf("valid expanded-application Copy message rejected: %v", err)
+			}
+		})
+	}
+}

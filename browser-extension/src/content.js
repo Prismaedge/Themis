@@ -1,4 +1,5 @@
-import { captureWithProvider, providerForOrigin } from './provider-adapters.js'
+import { captureWithProvider } from './provider-adapters.js'
+import { applicationForProvider, providerForOrigin } from './application-catalog.js'
 import { emitCaptureEvent } from './capture-events.js'
 import { createResponseObserver } from './response-observer.js'
 
@@ -110,15 +111,18 @@ async function refreshPromptGate(provider) {
 }
 
 const provider = providerForOrigin(location.origin)
-if (provider) {
+const application = applicationForProvider(provider)
+if (application) {
   captureWithProvider(provider, document, (event) => emitCaptureEvent(event, showObservation), showObservation, {
     onWarn: showWarningDialog,
     promptGate: () => promptGateState,
   })
-  responseObserver = createResponseObserver(provider, document, async (turn) => {
-    const response = await chrome.runtime.sendMessage({ type: 'themis.semantic.turn', provider, ...turn })
-    showObservation(response)
-  }, { isEnabled: () => promptGateState.semantic_analysis?.enabled === true })
+  if (application.response) {
+    responseObserver = createResponseObserver(provider, document, async (turn) => {
+      const response = await chrome.runtime.sendMessage({ type: 'themis.semantic.turn', provider, ...turn })
+      showObservation(response)
+    }, { isEnabled: () => promptGateState.semantic_analysis?.enabled === true })
+  }
   void refreshPromptGate(provider)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshPromptGate(provider) })
   setInterval(() => { void refreshPromptGate(provider) }, 30000)

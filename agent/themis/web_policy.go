@@ -4,9 +4,12 @@
 package themis
 
 import (
+	"context"
+	"fmt"
 	"net/url"
 	"path"
 	"strings"
+	"time"
 )
 
 func flowDestination(flow Flow) (string, string) {
@@ -50,14 +53,14 @@ func applySignedChannelDecision(decision *Decision, channel string, match Channe
 		description = "Signed web access policy matched this destination"
 	}
 	severity := "medium"
-	if match.Action == "block" {
+	if match.Action == "block" || match.Action == "prevent" {
 		severity = "high"
 	}
 	decision.Findings = append(decision.Findings, Finding{
 		Source: "themis", Kind: kind, RuleID: match.PolicyID, Severity: severity, Action: match.Action,
 		Description: description, Confidence: 1, ConfidenceBasis: "signed_channel_policy", PolicyVersion: match.PolicyVersion,
 	})
-	if match.Action == "block" && !observeOnly {
+	if (match.Action == "block" || match.Action == "prevent") && !observeOnly {
 		decision.Verdict = VerdictBlock
 	}
 }
@@ -74,7 +77,7 @@ func (e *Engine) WebPolicyDecision(flow Flow, capability string) (ChannelPolicyD
 	case "password_reuse":
 		// A password-field submission is itself the metadata signal. No password
 		// value is accepted by this decision boundary.
-		context.Channel, context.Action, context.HasFindings = "password_reuse", "submit", true
+		context.Channel, context.Action, context.HasFindings = "password_reuse", "submit", flow.PasswordReuseVerified
 	case "phishing_protection":
 		context.Channel, context.Action = "phishing_protection", "connect"
 		context.HasFindings = len(flow.DestinationCategories) > 0
@@ -82,6 +85,60 @@ func (e *Engine) WebPolicyDecision(flow Flow, capability string) (ChannelPolicyD
 		return ChannelPolicyDecision{}, false
 	}
 	return e.ChannelPolicyDecision(context)
+}
+
+// EvaluateWebPolicy adds a trusted verdict only when an enabled rule needs
+// category or reputation evidence. Static destination policy still works when
+// the provider is unavailable; the caller applies its configured failure mode
+// only when no definitive static rule matches.
+func (e *Engine) EvaluateWebPolicy(ctx context.Context, flow Flow, capability string) (ChannelPolicyDecision, bool, *URLVerdict, error) {
+	if capability != "web_access" && capability != "phishing_protection" {
+		decision, matched := e.WebPolicyDecision(flow, capability)
+		return decision, matched, nil, nil
+	}
+	required := false
+	e.policyMu.RLock()
+	for _, policy := range e.channelPolicies {
+		if policy.Enabled && policy.Channel == capability && len(policy.RiskCategories) > 0 {
+			required = true
+			break
+		}
+	}
+	e.policyMu.RUnlock()
+	if !required {
+		decision, matched := e.WebPolicyDecision(flow, capability)
+		return decision, matched, nil, nil
+	}
+	if e.urlVerdicts == nil {
+		decision, matched := e.WebPolicyDecision(flow, capability)
+		return decision, matched, nil, fmt.Errorf("URL verdict provider is not configured")
+	}
+	lookupContext, cancel := context.WithTimeout(ctx, 3*time.Second)
+	verdict, err := e.urlVerdicts.lookup(lookupContext, flow.URL)
+	cancel()
+	if err != nil {
+		decision, matched := e.WebPolicyDecision(flow, capability)
+		return decision, matched, nil, err
+	}
+	flow.DestinationCategories = append([]string(nil), verdict.Categories...)
+	decision, matched := e.WebPolicyDecision(flow, capability)
+	return decision, matched, &verdict, nil
+}
+
+// NavigationGateEnabled reports whether pre-delivery navigation interception is
+// necessary. Observe-only rules remain asynchronous and never intercept sites.
+func (e *Engine) NavigationGateEnabled() bool {
+	e.policyMu.RLock()
+	defer e.policyMu.RUnlock()
+	if !e.browserPolicy.NavigationEnabled {
+		return false
+	}
+	for _, policy := range e.channelPolicies {
+		if policy.Enabled && (policy.Channel == "web_access" || policy.Channel == "phishing_protection") && (policy.Action == "block" || policy.Action == "warn") {
+			return true
+		}
+	}
+	return false
 }
 
 func (e *Engine) applyDestinationPolicies(flow Flow, decision *Decision) {

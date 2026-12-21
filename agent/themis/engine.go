@@ -35,6 +35,8 @@ type Options struct {
 	ApprovedProviders      []string
 	Analyzers              []Analyzer
 	Sinks                  []EvidenceSink
+	URLVerdicts            URLVerdictProvider
+	URLVerdictCacheFile    string
 	AnalyzerTimeout        time.Duration
 	FailClosed             bool
 	IncludeRedactedContent bool
@@ -52,6 +54,8 @@ type Engine struct {
 	toolConfig             *mcptools.ToolScanConfig
 	analyzers              []Analyzer
 	sinks                  []EvidenceSink
+	urlVerdicts            *urlVerdictCache
+	urlVerdictCacheFile    string
 	approved               map[string]bool
 	endpointID             string
 	endpointUser           string
@@ -112,10 +116,18 @@ func NewEngine(opts Options) (*Engine, error) {
 	if timeout <= 0 {
 		timeout = 5 * time.Second
 	}
+	var verdicts *urlVerdictCache
+	if opts.URLVerdicts != nil || opts.URLVerdictCacheFile != "" {
+		var err error
+		verdicts, err = newPersistentURLVerdictCache(opts.URLVerdicts, opts.URLVerdictCacheFile)
+		if err != nil {
+			return nil, fmt.Errorf("load URL verdict cache: %w", err)
+		}
+	}
 	return &Engine{
 		cfg: cfg, scanner: core, toolConfig: toolConfig, analyzers: opts.Analyzers, sinks: opts.Sinks,
-		approved: approved, endpointID: opts.EndpointID, endpointUser: opts.EndpointUser, policyHash: cfg.CanonicalPolicyHash(),
-		browserPolicy:   BrowserPolicy{Action: "observe", FailureMode: "fail_open"},
+		approved: approved, endpointID: opts.EndpointID, endpointUser: opts.EndpointUser, policyHash: cfg.CanonicalPolicyHash(), urlVerdicts: verdicts, urlVerdictCacheFile: opts.URLVerdictCacheFile,
+		browserPolicy:   BrowserPolicy{Action: "observe", FailureMode: "fail_open", URLVerdictCacheDays: 30, URLVerdictAllowStale: true},
 		analyzerTimeout: timeout, failClosed: opts.FailClosed, observeOnly: observeOnly,
 		includeRedactedContent: opts.IncludeRedactedContent, now: time.Now, policySyncStatus: "unknown",
 		sessions: make(map[string]*sessionState),

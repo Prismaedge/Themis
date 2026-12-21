@@ -1,11 +1,12 @@
 {
   "name": "themis-browser-sensor",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/service-worker.js --bundle --format=esm --outdir=dist && esbuild src/content.js --bundle --format=iife --outdir=dist && node scripts/copy-pdf-worker.mjs",
-    "build:fixture": "esbuild src/service-worker.js --bundle --format=esm --outdir=dist && esbuild src/fixture-content.js --bundle --format=iife --outdir=dist && node scripts/copy-pdf-worker.mjs",
+    "build": "esbuild src/service-worker.js --bundle --format=esm --outdir=dist && esbuild src/content.js --bundle --format=iife --outdir=dist && esbuild src/navigation-gate-page.js --bundle --format=esm --outfile=dist/navigation-gate.js && esbuild src/secure-browsing-content.js --bundle --format=iife --outdir=dist && esbuild src/search-reputation-content.js --bundle --format=iife --outdir=dist && node scripts/copy-pdf-worker.mjs",
+    "build:unpacked": "npm run build && node ../management/tools/prepare_unpacked_browser_sensor.mjs",
+    "build:fixture": "esbuild src/service-worker.js --bundle --format=esm --outdir=dist && esbuild src/fixture-content.js --bundle --format=iife --outdir=dist && esbuild src/navigation-gate-page.js --bundle --format=esm --outfile=dist/navigation-gate.js && esbuild src/secure-browsing-content.js --bundle --format=iife --outdir=dist && esbuild src/search-reputation-content.js --bundle --format=iife --outdir=dist && node scripts/copy-pdf-worker.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
