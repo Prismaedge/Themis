@@ -18,7 +18,7 @@ import (
 func TestOfflineSnapshotImportVerifiesSHA256(t *testing.T) {
 	directory := t.TempDir()
 	snapshot := filepath.Join(directory, "domains.txt")
-	data := []byte("phish.example\n")
+	data := []byte("phish.example\ninvalid_host.example\n")
 	if err := os.WriteFile(snapshot, data, 0600); err != nil {
 		t.Fatal(err)
 	}
