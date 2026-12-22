@@ -27,11 +27,11 @@ import (
 )
 
 const (
-	maxChecksumBytes     = 64 * 1024
-	maxTextFeedBytes     = 128 * 1024 * 1024
-	maxUT1ArchiveBytes   = 256 * 1024 * 1024
-	maxUT1MemberBytes    = 256 * 1024 * 1024
-	maxUT1InvalidEntries = 10000
+	maxChecksumBytes      = 64 * 1024
+	maxTextFeedBytes      = 128 * 1024 * 1024
+	maxUT1ArchiveBytes    = 256 * 1024 * 1024
+	maxUT1MemberBytes     = 256 * 1024 * 1024
+	maxInvalidFeedEntries = 10000
 )
 
 type FeedClient struct {
@@ -164,6 +164,16 @@ func readLines(reader io.Reader, consume func(string) error) error {
 	return scanner.Err()
 }
 
+func invalidFeedEntrySkipper(invalidEntries *int) func() error {
+	return func() error {
+		*invalidEntries++
+		if *invalidEntries > maxInvalidFeedEntries {
+			return fmt.Errorf("invalid feed entry limit exceeded")
+		}
+		return nil
+	}
+}
+
 var skippedUT1Categories = map[string]bool{
 	"examen_pix": true, "tricheur_pix": true, "reaffected": true,
 }
@@ -178,13 +188,7 @@ func ImportUT1(ctx context.Context, store *Store, client *FeedClient, archiveURL
 	}
 	defer download.Close()
 	invalidEntries := 0
-	skipInvalid := func() error {
-		invalidEntries++
-		if invalidEntries > maxUT1InvalidEntries {
-			return fmt.Errorf("UT1 invalid entry limit exceeded")
-		}
-		return nil
-	}
+	skipInvalid := invalidFeedEntrySkipper(&invalidEntries)
 	err = store.ReplaceSource(ctx, SourceUpdate{Name: "ut1", Version: download.SHA256, License: "CC BY-SA 4.0 — Université Toulouse Capitole / Fabrice Prigent", Write: func(ctx context.Context, inserter *Inserter) error {
 		file, err := os.Open(download.Path)
 		if err != nil {
@@ -272,14 +276,26 @@ func ImportTextReader(ctx context.Context, store *Store, feed TextFeed, reader i
 	if err != nil || len(version) != 32 {
 		return fmt.Errorf("verified text snapshot SHA-256 is required")
 	}
-	return store.ReplaceSource(ctx, SourceUpdate{Name: feed.Name, Version: feed.ExpectedSHA256, License: feed.License, Write: func(ctx context.Context, inserter *Inserter) error {
+	invalidEntries := 0
+	skipInvalid := invalidFeedEntrySkipper(&invalidEntries)
+	err = store.ReplaceSource(ctx, SourceUpdate{Name: feed.Name, Version: feed.ExpectedSHA256, License: feed.License, Write: func(ctx context.Context, inserter *Inserter) error {
 		return readLines(reader, func(line string) error {
 			if feed.Kind == "domain" {
+				if _, err := NormalizeHost(line); err != nil {
+					return skipInvalid()
+				}
 				return inserter.AddCategory(ctx, line, "phishing")
+			}
+			if _, _, err := normalizeURLKey(line); err != nil {
+				return skipInvalid()
 			}
 			return inserter.AddURL(ctx, line, "phishing")
 		})
 	}})
+	if err == nil && invalidEntries > 0 {
+		log.Printf("text feed %s import skipped %d invalid entries", feed.Name, invalidEntries)
+	}
+	return err
 }
 
 func ImportTextFeed(ctx context.Context, store *Store, client *FeedClient, feed TextFeed) error {
