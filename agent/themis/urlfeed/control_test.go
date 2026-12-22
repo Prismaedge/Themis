@@ -18,6 +18,9 @@ import (
 func TestControlValidationAndPersistence(t *testing.T) {
 	store := testStore(t)
 	config := DefaultControlConfig()
+	if config.UT1.URL != "https://heimdall2.ut-capitole.fr/blacklists/download/blacklists.tar.gz" {
+		t.Fatalf("UT1 default must use the direct HTTPS download, got %s", config.UT1.URL)
+	}
 	if _, err := NormalizeControlConfig(config); err != nil {
 		t.Fatal(err)
 	}

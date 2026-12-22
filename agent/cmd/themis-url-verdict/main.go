@@ -5,16 +5,20 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
+	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -33,7 +37,61 @@ func validListenAddress(listen string, tlsEnabled bool) error {
 	return nil
 }
 
+func runImport(args []string) error {
+	flags := flag.NewFlagSet("import", flag.ContinueOnError)
+	database := flags.String("db", "url-verdict.db", "SQLite verdict database path")
+	filePath := flags.String("file", "", "Verified text snapshot path")
+	name := flags.String("name", "", "Imported source name")
+	kind := flags.String("kind", "domain", "Snapshot entry kind: domain or url")
+	license := flags.String("license", "", "Snapshot license")
+	expected := flags.String("sha256", "", "Expected snapshot SHA-256")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if flags.NArg() != 0 || *filePath == "" || *name == "" || *license == "" {
+		return fmt.Errorf("snapshot file, source name, and license are required")
+	}
+	expectedValue := strings.ToLower(strings.TrimSpace(*expected))
+	decoded, err := hex.DecodeString(expectedValue)
+	if err != nil || len(decoded) != 32 {
+		return fmt.Errorf("a valid expected SHA-256 is required")
+	}
+	file, err := os.Open(*filePath)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	stat, err := file.Stat()
+	if err != nil || stat.Size() <= 0 || stat.Size() > 128*1024*1024 {
+		return fmt.Errorf("snapshot is empty or exceeds the 128 MiB limit")
+	}
+	hash := sha256.New()
+	if _, err := io.Copy(hash, file); err != nil {
+		return err
+	}
+	actual := hex.EncodeToString(hash.Sum(nil))
+	if actual != expectedValue {
+		return fmt.Errorf("snapshot SHA-256 mismatch; existing data was preserved")
+	}
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(*database), 0700); err != nil {
+		return err
+	}
+	store, err := urlfeed.Open(*database)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	feed := urlfeed.TextFeed{Name: *name, Kind: *kind, License: *license, ExpectedSHA256: actual}
+	return urlfeed.ImportTextReader(context.Background(), store, feed, file)
+}
+
 func run() error {
+	if len(os.Args) > 1 && os.Args[1] == "import" {
+		return runImport(os.Args[2:])
+	}
 	listen := flag.String("listen", "127.0.0.1:8790", "Authenticated verdict API listen address")
 	database := flag.String("db", "url-verdict.db", "SQLite verdict database path")
 	tlsCert := flag.String("tls-cert", "", "TLS certificate path for non-loopback deployment")
