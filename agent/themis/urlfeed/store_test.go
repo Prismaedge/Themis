@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -149,6 +150,7 @@ func syntheticUT1Archive(t *testing.T) []byte {
 	archive := tar.NewWriter(compressed)
 	entries := map[string]string{
 		"blacklists/adult/domains":            "adult.example\n",
+		"blacklists/bank/domains":             "valid-bank.example\nw-w-i-s-.com\n",
 		"blacklists/gambling/domains":         "betting.example\n",
 		"blacklists/drogue/domains":           "drugs.example\n",
 		"blacklists/sexual_education/domains": "sex-ed.example\n",
@@ -183,6 +185,7 @@ func TestUT1ArchiveImportAndTaxonomyMapping(t *testing.T) {
 	}
 	cases := map[string]string{
 		"https://adult.example/":           "adult_content",
+		"https://valid-bank.example/":      "finance",
 		"https://betting.example/":         "gambling",
 		"https://drugs.example/":           "drugs",
 		"https://sex-ed.example/":          "health",
@@ -197,8 +200,32 @@ func TestUT1ArchiveImportAndTaxonomyMapping(t *testing.T) {
 		}
 	}
 	status, err := store.Status(context.Background())
-	if err != nil || len(status) != 1 || status[0].Name != "ut1" || status[0].EntryCount == 0 {
+	if err != nil || len(status) != 1 || status[0].Name != "ut1" || status[0].EntryCount != 6 {
 		t.Fatalf("status=%+v err=%v", status, err)
+	}
+}
+
+func TestUT1RejectsExcessiveInvalidEntries(t *testing.T) {
+	var buffer bytes.Buffer
+	compressed := gzip.NewWriter(&buffer)
+	archive := tar.NewWriter(compressed)
+	content := "valid-bank.example\n" + strings.Repeat("invalid_host.example\n", 10001)
+	if err := archive.WriteHeader(&tar.Header{Name: "blacklists/bank/domains", Mode: 0600, Size: int64(len(content))}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := archive.Write([]byte(content)); err != nil {
+		t.Fatal(err)
+	}
+	if err := archive.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := compressed.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(buffer.Bytes()) }))
+	defer server.Close()
+	if err := ImportUT1(context.Background(), testStore(t), &FeedClient{}, server.URL); err == nil {
+		t.Fatal("a feed exceeding the invalid-entry bound was accepted")
 	}
 }
 

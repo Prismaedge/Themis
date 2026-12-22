@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	DefaultUT1URL                  = "https://dsi.ut-capitole.fr/blacklists/download/blacklists.tar.gz"
+	DefaultUT1URL                  = "https://heimdall2.ut-capitole.fr/blacklists/download/blacklists.tar.gz"
 	DefaultPhishingDomainsURL      = "https://phish.co.za/latest/phishing-domains-ACTIVE.txt"
 	DefaultPhishingDomainsChecksum = "https://raw.githubusercontent.com/Phishing-Database/checksums/master/phishing-domains-ACTIVE.txt.sha256"
 	DefaultPhishingLinksURL        = "https://phish.co.za/latest/phishing-links-ACTIVE.txt"

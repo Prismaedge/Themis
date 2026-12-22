@@ -14,6 +14,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -26,10 +27,11 @@ import (
 )
 
 const (
-	maxChecksumBytes   = 64 * 1024
-	maxTextFeedBytes   = 128 * 1024 * 1024
-	maxUT1ArchiveBytes = 256 * 1024 * 1024
-	maxUT1MemberBytes  = 256 * 1024 * 1024
+	maxChecksumBytes     = 64 * 1024
+	maxTextFeedBytes     = 128 * 1024 * 1024
+	maxUT1ArchiveBytes   = 256 * 1024 * 1024
+	maxUT1MemberBytes    = 256 * 1024 * 1024
+	maxUT1InvalidEntries = 10000
 )
 
 type FeedClient struct {
@@ -167,15 +169,23 @@ var skippedUT1Categories = map[string]bool{
 }
 
 // ImportUT1 streams a UT1 SquidGuard archive into one transaction. Archive
-// paths are inspected but never materialized, and an invalid entry rolls back
-// the entire source update.
+// paths are inspected but never materialized. A bounded number of malformed
+// records are skipped; excessive invalid entries roll back the source update.
 func ImportUT1(ctx context.Context, store *Store, client *FeedClient, archiveURL string) error {
 	download, err := client.Download(ctx, archiveURL, maxUT1ArchiveBytes)
 	if err != nil {
 		return err
 	}
 	defer download.Close()
-	return store.ReplaceSource(ctx, SourceUpdate{Name: "ut1", Version: download.SHA256, License: "CC BY-SA 4.0 — Université Toulouse Capitole / Fabrice Prigent", Write: func(ctx context.Context, inserter *Inserter) error {
+	invalidEntries := 0
+	skipInvalid := func() error {
+		invalidEntries++
+		if invalidEntries > maxUT1InvalidEntries {
+			return fmt.Errorf("UT1 invalid entry limit exceeded")
+		}
+		return nil
+	}
+	err = store.ReplaceSource(ctx, SourceUpdate{Name: "ut1", Version: download.SHA256, License: "CC BY-SA 4.0 — Université Toulouse Capitole / Fabrice Prigent", Write: func(ctx context.Context, inserter *Inserter) error {
 		file, err := os.Open(download.Path)
 		if err != nil {
 			return err
@@ -210,10 +220,16 @@ func ImportUT1(ctx context.Context, store *Store, client *FeedClient, archiveURL
 			kind := parts[2]
 			if err := readLines(io.LimitReader(archive, maxUT1MemberBytes+1), func(line string) error {
 				if kind == "domains" {
+					if _, err := NormalizeHost(line); err != nil {
+						return skipInvalid()
+					}
 					return inserter.AddCategory(ctx, line, category)
 				}
 				if !strings.Contains(line, "://") {
 					line = "https://" + line
+				}
+				if _, _, err := normalizeURLKey(line); err != nil {
+					return skipInvalid()
 				}
 				return inserter.AddURL(ctx, line, category)
 			}); err != nil {
@@ -221,6 +237,10 @@ func ImportUT1(ctx context.Context, store *Store, client *FeedClient, archiveURL
 			}
 		}
 	}})
+	if err == nil && invalidEntries > 0 {
+		log.Printf("UT1 import skipped %d invalid entries", invalidEntries)
+	}
+	return err
 }
 
 type TextFeed struct {
@@ -232,26 +252,50 @@ type TextFeed struct {
 	License        string
 }
 
-func ImportTextFeed(ctx context.Context, store *Store, client *FeedClient, feed TextFeed) error {
+func validateTextFeed(feed TextFeed) error {
 	if feed.Kind != "domain" && feed.Kind != "url" || !validSourceField(feed.Name, 64) || !validSourceField(feed.License, 256) {
 		return fmt.Errorf("invalid text feed configuration")
 	}
-	download, err := client.VerifiedDownload(ctx, feed.URL, feed.ChecksumURL, feed.ExpectedSHA256, maxTextFeedBytes)
-	if err != nil {
+	return nil
+}
+
+// ImportTextReader transactionally imports a verified text snapshot. The
+// expected SHA-256 becomes the source version after the caller has verified it.
+func ImportTextReader(ctx context.Context, store *Store, feed TextFeed, reader io.Reader) error {
+	if err := validateTextFeed(feed); err != nil {
 		return err
 	}
-	defer download.Close()
-	return store.ReplaceSource(ctx, SourceUpdate{Name: feed.Name, Version: download.SHA256, License: feed.License, Write: func(ctx context.Context, inserter *Inserter) error {
-		file, err := os.Open(download.Path)
-		if err != nil {
-			return err
-		}
-		defer file.Close()
-		return readLines(file, func(line string) error {
+	if reader == nil {
+		return fmt.Errorf("text snapshot reader is required")
+	}
+	version, err := hex.DecodeString(feed.ExpectedSHA256)
+	if err != nil || len(version) != 32 {
+		return fmt.Errorf("verified text snapshot SHA-256 is required")
+	}
+	return store.ReplaceSource(ctx, SourceUpdate{Name: feed.Name, Version: feed.ExpectedSHA256, License: feed.License, Write: func(ctx context.Context, inserter *Inserter) error {
+		return readLines(reader, func(line string) error {
 			if feed.Kind == "domain" {
 				return inserter.AddCategory(ctx, line, "phishing")
 			}
 			return inserter.AddURL(ctx, line, "phishing")
 		})
 	}})
+}
+
+func ImportTextFeed(ctx context.Context, store *Store, client *FeedClient, feed TextFeed) error {
+	if err := validateTextFeed(feed); err != nil {
+		return err
+	}
+	download, err := client.VerifiedDownload(ctx, feed.URL, feed.ChecksumURL, feed.ExpectedSHA256, maxTextFeedBytes)
+	if err != nil {
+		return err
+	}
+	defer download.Close()
+	file, err := os.Open(download.Path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	feed.ExpectedSHA256 = download.SHA256
+	return ImportTextReader(ctx, store, feed, file)
 }
