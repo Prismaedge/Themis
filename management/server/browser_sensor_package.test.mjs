@@ -42,6 +42,14 @@ test('navigation and secure browsing resources are included in the CRX layout', 
 })
 
 
+test('Management Docker image includes navigation gate root resources', async () => {
+  const dockerfile = await readFile(path.resolve(directory, '../../deploy/management.Dockerfile'), 'utf8')
+  for (const relative of ['navigation-gate.html', 'navigation-gate.css']) {
+    assert.ok(dockerfile.includes(`/browser-extension/${relative}`), `${relative} is missing from the Management image build`)
+  }
+})
+
+
 test('every declared extension icon exists and is included in the package layout', async () => {
   const sourceDir = path.resolve(directory, '../../browser-extension')
   const { files } = await packageLayout(sourceDir)

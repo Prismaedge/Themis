@@ -30,6 +30,7 @@ COPY --chown=themis:themis agent/themis/presidio-entities.json ./server/presidio
 COPY --from=browser-build --chown=themis:themis /browser-extension/manifest.json /browser-extension/manifest.json
 COPY --from=browser-build --chown=themis:themis /browser-extension/dist /browser-extension/dist
 COPY --from=browser-build --chown=themis:themis /browser-extension/assets /browser-extension/assets
+COPY --from=browser-build --chown=themis:themis /browser-extension/navigation-gate.html /browser-extension/navigation-gate.css /browser-extension/
 USER themis
 EXPOSE 8787
 VOLUME ["/data"]
