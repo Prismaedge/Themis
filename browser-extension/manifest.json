@@ -7,20 +7,40 @@
     "48": "assets/icon-48.png",
     "128": "assets/icon-128.png"
   },
-  "version": "0.1.4",
-  "description": "Local Gemini and Copilot prompt, paste, and policy-enforced upload protection through the Themis endpoint.",
-  "permissions": ["nativeMessaging", "storage"],
+  "version": "0.2.0",
+  "description": "Local GenAI, email, social, and cloud-storage DLP with policy-enforced prompt, paste, copy, and upload protection.",
+  "permissions": ["nativeMessaging", "storage", "clipboardWrite", "webNavigation", "webRequest", "declarativeNetRequest", "declarativeNetRequestWithHostAccess", "downloads", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "dist/service-worker.js",
     "type": "module"
   },
   "content_scripts": [
     {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["dist/secure-browsing-content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.google.com/search*", "https://www.google.co.uk/search*", "https://www.google.com.hk/search*", "https://www.bing.com/search*", "https://duckduckgo.com/*", "https://html.duckduckgo.com/*"],
+      "js": ["dist/search-reputation-content.js"],
+      "run_at": "document_idle"
+    },
+    {
       "matches": [
         "https://gemini.google.com/*",
         "https://copilot.com/*",
         "https://copilot.microsoft.com/*",
-        "https://copilot.cloud.microsoft/*"
+        "https://copilot.cloud.microsoft/*",
+        "https://mail.google.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://outlook.live.com/*",
+        "https://*.facebook.com/*",
+        "https://*.messenger.com/*",
+        "https://onedrive.live.com/*",
+        "https://*.sharepoint.com/*",
+        "https://drive.google.com/*"
       ],
       "js": ["dist/content.js"],
       "run_at": "document_idle"
@@ -28,12 +48,25 @@
   ],
   "web_accessible_resources": [
     {
+      "resources": ["navigation-gate.html", "dist/navigation-gate.js", "navigation-gate.css"],
+      "matches": ["http://*/*", "https://*/*"]
+    },
+    {
       "resources": ["dist/pdf.worker.mjs"],
       "matches": [
         "https://gemini.google.com/*",
         "https://copilot.com/*",
         "https://copilot.microsoft.com/*",
-        "https://copilot.cloud.microsoft/*"
+        "https://copilot.cloud.microsoft/*",
+        "https://mail.google.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://outlook.live.com/*",
+        "https://*.facebook.com/*",
+        "https://*.messenger.com/*",
+        "https://onedrive.live.com/*",
+        "https://*.sharepoint.com/*",
+        "https://drive.google.com/*"
       ]
     }
   ]

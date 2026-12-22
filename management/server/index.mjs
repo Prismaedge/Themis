@@ -30,6 +30,7 @@ import { reconcileBrowserEventHistory, reconcileBrowserEvents } from './browser_
 import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSettings, updateSICSettings } from './sic.mjs'
 import { SemanticAnalysisBroker } from './semantic_analysis.mjs'
 import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './semantic_analysis_settings.mjs'
+import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderConfig, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -88,7 +89,9 @@ function agentUpdateManifest() {
 }
 
 function signedBrowserSensorManifest(store, version) {
-  const value = { inspection_failure_mode: getBrowserSensorSettings(store).inspection_failure_mode }
+  const settings = getBrowserSensorSettings(store)
+  const verdict = getURLVerdictSettings(store)
+  const value = { inspection_failure_mode: settings.inspection_failure_mode, navigation_enforcement_enabled: settings.navigation_enforcement_enabled, download_enforcement_enabled: settings.download_enforcement_enabled, url_verdict_relay_enabled: verdict.relay_enabled, url_verdict_cache_days: verdict.cache_days, url_verdict_allow_stale: verdict.allow_stale }
   const payload = `${version}\n${JSON.stringify(value)}`
   return {
     browser_sensor: value,
@@ -111,7 +114,7 @@ function signedPolicyManifest(store) {
   const policies = store.policies.map(canonicalBrowserPolicyForSignature)
   const profiles = signedConnectionProfiles(store)
   const channelPolicyValues = signedChannelPolicies(store)
-  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
+  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store), getURLVerdictSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
   const payload = `${version}\n${JSON.stringify(policies)}`
   const profilesPayload = `${version}\n${JSON.stringify(profiles)}`
   const channelPayload = `${version}\n${JSON.stringify(channelPolicyValues)}`
@@ -432,6 +435,9 @@ function integrationStatus(store) {
     { name: 'AI Firewall', status: 'ready', detail: 'Analyzer-only orchestration, finding correlation, and privacy-safe evidence delivery; no duplicate Pipelock rescanning.' },
     withWarning('AI Guardrail', 'ai_guardrail', 'Independent semantic challenger in observation-only shadow mode; no duplicate Pipelock scanning.', 'shadow'),
     withWarning('Microsoft Presidio', 'presidio', 'PII detection and local redaction adapter.'),
+    { name: 'URL category and reputation provider', status: 'configuration required', detail: 'Endpoint adapter available. Configure a trusted provider URL and token in the protected endpoint launcher configuration; category and threat decisions never accept classifications supplied by a web page.' },
+    { name: 'Enterprise identity and MDM', status: 'integration required', detail: 'Local users, groups, and managed applications are available. External IdP synchronization and Intune, Jamf, Kandji, JumpCloud, or Workspace ONE deployment require real credentials and administrator consent; no connector is simulated.' },
+    { name: 'Migration, sensitivity labels, and emulation', status: 'integration required', detail: 'Check Point migration requires a verified exported schema and never imports DLP implicitly. Purview labels require actual label metadata. File emulation remains unavailable until an emulation backend is configured and validated.' },
   ]
 }
 
@@ -461,6 +467,7 @@ async function bootstrap(store) {
     extension_governance: await extensionGovernance(store),
     presidio_settings: getPresidioSettings(store),
     browser_sensor_settings: getBrowserSensorSettings(store),
+    url_verdict_settings: getURLVerdictSettings(store),
     guardrail_settings: getGuardrailSettings(store),
     connection_profiles: ensureConnectionProfiles(store),
     endpoints: store.endpoints,
@@ -506,7 +513,7 @@ function authorized(req) {
 }
 
 function endpointRoute(req, pathname) {
-  if (req.method === 'POST' && ['/api/endpoints/enroll', '/api/endpoints/heartbeat', '/api/events', '/api/events/batch', '/api/semantic-analysis/requests'].includes(pathname)) return true
+  if (req.method === 'POST' && ['/api/endpoints/enroll', '/api/endpoints/heartbeat', '/api/events', '/api/events/batch', '/api/semantic-analysis/requests', '/api/url-verdict/lookup'].includes(pathname)) return true
   if (req.method === 'POST' && /^\/api\/semantic-analysis\/requests\/[0-9a-fA-F-]{36}\/cancel$/.test(pathname)) return true
   if (req.method === 'GET' && /^\/api\/semantic-analysis\/requests\/[0-9a-fA-F-]{36}$/.test(pathname)) return true
   if (['GET', 'HEAD'].includes(req.method) && pathname === '/downloads/agent/themis-agent.exe') return true
@@ -852,6 +859,39 @@ const requestHandler = async (req, res) => {
       } catch (error) {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid Presidio settings' }); return
       }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
+    if (req.method === 'PATCH' && url.pathname === '/api/url-verdict/settings') {
+      try {
+        const settings = updateURLVerdictSettings(store, await body(req))
+        await persist(store)
+        json(res, 200, settings); return
+      } catch (error) {
+        json(res, error.statusCode || 400, { error: error instanceof Error ? error.message : 'invalid URL verdict settings' }); return
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/url-verdict/lookup') {
+      try {
+        const raw = await rawBody(req)
+        if (raw.length > 4096) { json(res, 413, { error: 'URL verdict lookup is too large' }); return }
+        if (!await sharedEndpointAuthorized(req, res, store, url)) return
+        const input = JSON.parse(raw.toString('utf8'))
+        json(res, 200, await lookupURLVerdict(store, input)); return
+      } catch (error) {
+        json(res, error.statusCode || 400, { error: error instanceof Error ? error.message : 'URL verdict lookup failed' }); return
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/url-verdict/provider/status') {
+      try { json(res, 200, await providerStatus(store)) } catch (error) { json(res, error.statusCode || 503, { error: error instanceof Error ? error.message : 'provider unavailable' }) }
+      return
+    }
+    if (req.method === 'GET' && url.pathname === '/api/url-verdict/provider/config') {
+      try { json(res, 200, await getProviderConfig(store)) } catch (error) { json(res, error.statusCode || 503, { error: error instanceof Error ? error.message : 'provider configuration unavailable' }) }
+      return
+    }
+    if (req.method === 'PUT' && url.pathname === '/api/url-verdict/provider/config') {
+      try { json(res, 200, await updateProviderConfig(store, await body(req))) } catch (error) { json(res, error.statusCode || 503, { error: error instanceof Error ? error.message : 'provider configuration update failed' }) }
+      return
     }
     if (req.method === 'GET' && url.pathname === '/api/browser-sensor/settings') { json(res, 200, getBrowserSensorSettings(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/browser-sensor/metadata') {

@@ -3,14 +3,15 @@ import { expandPolicyObjects } from './browser_objects.mjs'
 import { expandIdentityPolicyObjects } from './identity_access.mjs'
 
 const channels = new Set(['browser_upload', 'browser_prompt', 'browser_download', 'browser_extension', 'password_reuse', 'phishing_protection', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'web_access'])
-const actions = new Set(['audit', 'warn', 'block', 'off'])
+const actions = new Set(['audit', 'warn', 'block', 'prevent', 'off'])
 const activityActions = new Set(['select', 'copy', 'paste', 'upload', 'download', 'write', 'print', 'open', 'connect', 'disconnect', 'submit', 'tool_call'])
 const minimumAgentVersion = '0.1.18'
 const ruleTypes = new Set(['genai', 'browse', 'access', 'browsing', 'extensions'])
-const eventTypes = new Set(['file_upload', 'file_download', 'prompt', 'paste', 'access', 'password_reuse', 'phishing_event', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'extension'])
+const eventTypes = new Set(['file_upload', 'file_download', 'prompt', 'paste', 'copy', 'access', 'password_reuse', 'phishing_event', 'clipboard', 'usb', 'file_access', 'desktop_app', 'print', 'http', 'mcp', 'websocket', 'extension'])
 const scopedEventDefinitions = {
   prompt: { channel: 'browser_prompt', activity: 'submit' },
   paste: { channel: 'browser_prompt', activity: 'paste' },
+  copy: { channel: 'browser_prompt', activity: 'copy' },
   file_upload: { channel: 'browser_upload', activity: 'upload' },
   file_download: { channel: 'browser_download', activity: 'download' },
   access: { channel: 'web_access', activity: 'connect' },
@@ -147,10 +148,25 @@ function policyURL(value) {  if (!value) return ''
 }
 
 function normalizePolicy(policy) {
+  if (!['none', 'enable', 'disable'].includes(policy.incognito_mode || 'none')) throw new Error('invalid incognito mode')
+  for (const key of ['safe_search', 'search_reputation']) {
+    if (policy[key] !== undefined && policy[key] !== null && typeof policy[key] !== 'boolean') throw new Error(`${key} must be boolean`)
+  }
   const eventType = validEventType(policy.event_type || defaultEventType(policy.channel))
   const selectedEventTypes = policyEventTypes(policy, eventType)
   const primary = policy.event_types === undefined ? null : scopedEventDefinitions[selectedEventTypes[0]]
   const channel = primary?.channel || policy.channel
+  if (policy.action === 'prevent' && !['browser_upload', 'browser_prompt', 'browser_download'].includes(channel)) throw new Error('prevent requires a DLP channel')
+  if (!Number.isInteger(policy.file_size_limit_bytes || 0) || (policy.file_size_limit_bytes || 0) < 0 || (policy.file_size_limit_bytes || 0) > 1099511627776) throw new Error('invalid file size limit')
+  for (const key of ['upload_size_exceeded', 'download_size_exceeded', 'upload_inspection_error', 'download_inspection_error']) {
+    if (!['', 'allow', 'block'].includes(policy[key] || '')) throw new Error(`invalid ${key}`)
+  }
+  for (const key of ['access_upload_action', 'access_download_action']) {
+    if (!['', 'allow', 'audit', 'block'].includes(policy[key] || '')) throw new Error(`invalid ${key}`)
+    if (channel !== 'web_access' && policy[key]) throw new Error(`${key} requires Access Control`)
+  }
+  const secure = ['password_reuse', 'phishing_protection'].includes(channel)
+  if (!secure && (policy.safe_search != null || policy.search_reputation != null || !['', 'none'].includes(policy.incognito_mode || '') || (policy.protected_destinations || []).length || (policy.exclusions || []).length || (policy.protected_asset_ids || []).length || (policy.excluded_asset_ids || []).length)) throw new Error('secure browsing settings require a secure browsing channel')
   return {
     id: policy.id,
     priority: policy.priority || 0,
@@ -178,12 +194,24 @@ function normalizePolicy(policy) {
     internal_asset_ids: idList(policy.internal_asset_ids || [], 'internal asset ID'),
     data_type_ids: idList(policy.data_type_ids || [], 'data type ID'),
     file_profile_id: safeText(policy.file_profile_id || '', 64, 'file profile ID'),
+    file_size_limit_bytes: policy.file_size_limit_bytes || 0,
+    upload_size_exceeded: policy.upload_size_exceeded || '', download_size_exceeded: policy.download_size_exceeded || '',
+    upload_inspection_error: policy.upload_inspection_error || '', download_inspection_error: policy.download_inspection_error || '',
+    access_upload_action: policy.access_upload_action || '', access_download_action: policy.access_download_action || '',
     comments: safeText(policy.comments || '', 500, 'policy comments'),
     warning_text: safeText(policy.warning_text || '', 500, 'warning text'),
     policy_url: policyURL(policy.policy_url || ''),
     override_allowed: policy.override_allowed === true,
     override_reason_required: policy.override_reason_required === true,
     minimum_agent_version: policy.minimum_agent_version || minimumAgentVersion,
+    logging_enabled: policy.logging_enabled !== false,
+    protected_destinations: textList(policy.protected_destinations || [], 'protected destination'),
+    exclusions: textList(policy.exclusions || [], 'exclusion'),
+    protected_asset_ids: idList(policy.protected_asset_ids || [], 'protected asset ID'),
+    excluded_asset_ids: idList(policy.excluded_asset_ids || [], 'excluded asset ID'),
+    safe_search: typeof policy.safe_search === 'boolean' ? policy.safe_search : null,
+    search_reputation: typeof policy.search_reputation === 'boolean' ? policy.search_reputation : null,
+    incognito_mode: policy.incognito_mode || 'none',
     updated_at: policy.updated_at || '',
   }
 }
@@ -208,7 +236,7 @@ function legacySpecificity(policy) {
 }
 
 function actionPrecedence(action) {
-  return ({ block: 4, warn: 3, audit: 2, observe: 2, off: 1 })[action] || 0
+  return ({ block: 4, prevent: 4, warn: 3, audit: 2, observe: 2, off: 1 })[action] || 0
 }
 
 function orderedIDs(store, policies) {
@@ -274,7 +302,7 @@ export function updateChannelPolicy(store, id, patch) {
   if (patch.event_types !== undefined) updated.event_types = textList(patch.event_types, 'event type').map(validEventType)
   if (typeof patch.enabled === 'boolean') updated.enabled = patch.enabled
   if (patch.action !== undefined) {
-    if (!actions.has(patch.action)) throw new Error('action must be audit, warn, block, or off')
+    if (!actions.has(patch.action)) throw new Error('action must be audit, warn, block, prevent, or off')
     updated.action = patch.action
   }
   if (patch.activity_actions !== undefined) updated.activity_actions = actionList(patch.activity_actions)
@@ -284,7 +312,7 @@ export function updateChannelPolicy(store, id, patch) {
     if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('invalid minimum agent version')
     updated.minimum_agent_version = version
   }
-  for (const key of ['entity_categories', 'endpoint_users', 'endpoint_groups', 'endpoint_group_ids', 'managed_application_ids', 'providers', 'destinations']) {
+  for (const key of ['entity_categories', 'endpoint_users', 'endpoint_groups', 'endpoint_group_ids', 'managed_application_ids', 'providers', 'destinations', 'protected_destinations', 'exclusions', 'protected_asset_ids', 'excluded_asset_ids']) {
     if (patch[key] !== undefined) updated[key] = textList(patch[key], key)
   }
   if (patch.file_extensions !== undefined) updated.file_extensions = extensionList(patch.file_extensions)
@@ -295,6 +323,9 @@ export function updateChannelPolicy(store, id, patch) {
   if (patch.extension_stores !== undefined) updated.extension_stores = extensionStoreList(patch.extension_stores)
   if (patch.extension_permissions !== undefined) updated.extension_permissions = extensionPermissionList(patch.extension_permissions)
   if (patch.file_profile_id !== undefined) updated.file_profile_id = safeText(patch.file_profile_id, 64, 'file profile ID')
+  for (const key of ['access_upload_action', 'access_download_action']) {
+    if (patch[key] !== undefined) updated[key] = patch[key]
+  }
   if (patch.comments !== undefined) updated.comments = safeText(patch.comments, 500, 'policy comments')
   if (patch.warning_text !== undefined) updated.warning_text = safeText(patch.warning_text, 500, 'warning text')
   if (patch.policy_url !== undefined) updated.policy_url = policyURL(patch.policy_url)
@@ -306,6 +337,17 @@ export function updateChannelPolicy(store, id, patch) {
     if (typeof patch.override_reason_required !== 'boolean') throw new Error('override_reason_required must be boolean')
     updated.override_reason_required = patch.override_reason_required
   }
+  if (patch.logging_enabled !== undefined) {
+    if (typeof patch.logging_enabled !== 'boolean') throw new Error('logging_enabled must be boolean')
+    updated.logging_enabled = patch.logging_enabled
+  }
+  for (const key of ['safe_search', 'search_reputation']) {
+    if (patch[key] !== undefined) {
+      if (typeof patch[key] !== 'boolean') throw new Error(`${key} must be boolean`)
+      updated[key] = patch[key]
+    }
+  }
+  if (patch.incognito_mode !== undefined) updated.incognito_mode = patch.incognito_mode
   updated.updated_at = new Date().toISOString()
   const normalized = normalizePolicy(updated)
   store.channel_policies = [...(store.channel_policies || []).filter((policy) => policy.id !== id), normalized]
@@ -317,7 +359,7 @@ export function createChannelPolicy(store, input) {
   const name = safeText(input.name, 128, 'policy name')
   if (!name) throw new Error('policy name is required')
   if (!channels.has(input.channel)) throw new Error('invalid channel')
-  if (!actions.has(input.action)) throw new Error('action must be audit, warn, block, or off')
+  if (!actions.has(input.action)) throw new Error('action must be audit, warn, block, prevent, or off')
   const priorOrder = pinOrder(store)
   const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'dlp-rule'
   const used = new Set(channelPolicies(store).map((policy) => policy.id))
@@ -385,6 +427,7 @@ export function signedChannelPolicies(store) {
       const definition = multiple ? scopedEventDefinitions[eventType] : null
       if (multiple && !definition) throw new Error(`event type cannot be combined: ${eventType}`)
       const fileScoped = ['file_upload', 'file_download'].includes(eventType)
+      const scopedAction = eventType === 'file_upload' && policy.access_upload_action ? policy.access_upload_action : eventType === 'file_download' && policy.access_download_action ? policy.access_download_action : policy.action
       return {
         ...policy,
         id: policy.signed_policy_ids[index],
@@ -395,7 +438,8 @@ export function signedChannelPolicies(store) {
         file_extensions: multiple && !fileScoped ? [] : policy.file_extensions,
         file_profile_id: multiple && !fileScoped ? '' : policy.file_profile_id,
         signed_policy_ids: undefined,
-        action: policy.action === 'audit' ? 'observe' : policy.action,
+        action: scopedAction === 'audit' ? 'observe' : scopedAction,
+        access_upload_action: undefined, access_download_action: undefined,
       }
     })
   }).map((policy) => expandIdentityPolicyObjects(store, expandPolicyObjects(store, policy)))

@@ -19,6 +19,11 @@ export function defaultConnectionProfiles() {
     { id: 'deepseek', provider: 'DeepSeek', enabled: true, inspection_mode: 'discovery', inspection_domains: ['chat.deepseek.com', 'api.deepseek.com'], inspection_urls: ['https://chat.deepseek.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
     { id: 'kimi', provider: 'Kimi', enabled: true, inspection_mode: 'discovery', inspection_domains: ['kimi.com', 'kimi.moonshot.cn', 'api.moonshot.cn', 'api.moonshot.ai'], inspection_urls: ['https://kimi.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
     { id: 'grok', provider: 'Grok', enabled: true, inspection_mode: 'discovery', inspection_domains: ['grok.com', 'x.ai', 'api.x.ai'], inspection_urls: ['https://grok.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
+    { id: 'gmail', provider: 'Gmail', application_kind: 'web', enabled: true, inspection_mode: 'discovery', inspection_domains: ['mail.google.com'], inspection_urls: ['https://mail.google.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
+    { id: 'outlook', provider: 'Outlook', application_kind: 'web', enabled: true, inspection_mode: 'discovery', inspection_domains: ['outlook.office.com', 'outlook.office365.com', 'outlook.live.com'], inspection_urls: ['https://outlook.office.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
+    { id: 'facebook', provider: 'Facebook', application_kind: 'social', enabled: true, inspection_mode: 'discovery', inspection_domains: ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'messenger.com'], inspection_urls: ['https://www.facebook.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
+    { id: 'onedrive', provider: 'OneDrive', application_kind: 'cloud', enabled: true, inspection_mode: 'discovery', inspection_domains: ['onedrive.live.com', '*.sharepoint.com'], inspection_urls: ['https://onedrive.live.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
+    { id: 'google_drive', provider: 'Google Drive', application_kind: 'cloud', enabled: true, inspection_mode: 'discovery', inspection_domains: ['drive.google.com'], inspection_urls: ['https://drive.google.com/*'], bypass_domains: [], bypass_urls: [], updated_at: now },
   ]
 }
 
@@ -56,6 +61,14 @@ export function ensureConnectionProfiles(store) {
       if (!gemini.inspection_domains.includes(domain)) { gemini.inspection_domains.push(domain); migrated = true }
     }
     if (migrated) gemini.updated_at = new Date().toISOString()
+  }
+  for (const fallback of defaults) {
+    if (store.connection_profiles.some((profile) => profile.id === fallback.id)) continue
+    store.connection_profiles.push({
+      ...fallback,
+      inspection_domains: [...fallback.inspection_domains], inspection_urls: [...fallback.inspection_urls],
+      bypass_domains: [...fallback.bypass_domains], bypass_urls: [...fallback.bypass_urls],
+    })
   }
   return store.connection_profiles
 }

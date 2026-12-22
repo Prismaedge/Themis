@@ -18,36 +18,49 @@ var (
 )
 
 type ChannelPolicy struct {
-	ID                     string   `json:"id"`
-	Priority               int      `json:"priority"`
-	Name                   string   `json:"name,omitempty"`
-	Channel                string   `json:"channel"`
-	RuleType               string   `json:"rule_type,omitempty"`
-	EventType              string   `json:"event_type,omitempty"`
-	Enabled                bool     `json:"enabled"`
-	Action                 string   `json:"action"`
-	ActivityActions        []string `json:"activity_actions"`
-	EntityCategories       []string `json:"entity_categories"`
-	MinimumMatchCount      int      `json:"minimum_match_count"`
-	EndpointUsers          []string `json:"endpoint_users"`
-	EndpointGroups         []string `json:"endpoint_groups"`
-	Providers              []string `json:"providers"`
-	Destinations           []string `json:"destinations"`
-	FileExtensions         []string `json:"file_extensions"`
-	RiskCategories         []string `json:"risk_categories"`
-	InternalAssetIDs       []string `json:"internal_asset_ids"`
-	DataTypeIDs            []string `json:"data_type_ids"`
-	FileProfileID          string   `json:"file_profile_id"`
-	ExtensionIDs           []string `json:"extension_ids"`
-	ExtensionStores        []string `json:"extension_stores"`
-	ExtensionPermissions   []string `json:"extension_permissions"`
-	Comments               string   `json:"comments"`
-	WarningText            string   `json:"warning_text"`
-	PolicyURL              string   `json:"policy_url"`
-	OverrideAllowed        bool     `json:"override_allowed"`
-	OverrideReasonRequired bool     `json:"override_reason_required"`
-	MinimumAgentVersion    string   `json:"minimum_agent_version"`
-	UpdatedAt              string   `json:"updated_at"`
+	ID                      string   `json:"id"`
+	Priority                int      `json:"priority"`
+	Name                    string   `json:"name,omitempty"`
+	Channel                 string   `json:"channel"`
+	RuleType                string   `json:"rule_type,omitempty"`
+	EventType               string   `json:"event_type,omitempty"`
+	Enabled                 bool     `json:"enabled"`
+	Action                  string   `json:"action"`
+	ActivityActions         []string `json:"activity_actions"`
+	EntityCategories        []string `json:"entity_categories"`
+	MinimumMatchCount       int      `json:"minimum_match_count"`
+	EndpointUsers           []string `json:"endpoint_users"`
+	EndpointGroups          []string `json:"endpoint_groups"`
+	Providers               []string `json:"providers"`
+	Destinations            []string `json:"destinations"`
+	FileExtensions          []string `json:"file_extensions"`
+	RiskCategories          []string `json:"risk_categories"`
+	InternalAssetIDs        []string `json:"internal_asset_ids"`
+	DataTypeIDs             []string `json:"data_type_ids"`
+	FileProfileID           string   `json:"file_profile_id"`
+	ExtensionIDs            []string `json:"extension_ids"`
+	ExtensionStores         []string `json:"extension_stores"`
+	ExtensionPermissions    []string `json:"extension_permissions"`
+	Comments                string   `json:"comments"`
+	WarningText             string   `json:"warning_text"`
+	PolicyURL               string   `json:"policy_url"`
+	OverrideAllowed         bool     `json:"override_allowed"`
+	OverrideReasonRequired  bool     `json:"override_reason_required"`
+	MinimumAgentVersion     string   `json:"minimum_agent_version"`
+	LoggingEnabled          *bool    `json:"logging_enabled,omitempty"`
+	ProtectedDestinations   []string `json:"protected_destinations,omitempty"`
+	Exclusions              []string `json:"exclusions,omitempty"`
+	ProtectedAssetIDs       []string `json:"protected_asset_ids,omitempty"`
+	ExcludedAssetIDs        []string `json:"excluded_asset_ids,omitempty"`
+	SafeSearch              *bool    `json:"safe_search,omitempty"`
+	SearchReputation        *bool    `json:"search_reputation,omitempty"`
+	IncognitoMode           string   `json:"incognito_mode,omitempty"`
+	FileSizeLimitBytes      int64    `json:"file_size_limit_bytes,omitempty"`
+	UploadSizeExceeded      string   `json:"upload_size_exceeded,omitempty"`
+	DownloadSizeExceeded    string   `json:"download_size_exceeded,omitempty"`
+	UploadInspectionError   string   `json:"upload_inspection_error,omitempty"`
+	DownloadInspectionError string   `json:"download_inspection_error,omitempty"`
+	UpdatedAt               string   `json:"updated_at"`
 }
 
 type ChannelPolicyMatch struct {
@@ -56,22 +69,24 @@ type ChannelPolicyMatch struct {
 }
 
 type ChannelPolicyContext struct {
-	Channel        string
-	Action         string
-	Provider       string
-	Host           string
-	URL            string
-	ServiceName    string
-	FileExtension  string
-	RiskCategories []string
-	EndpointUser   string
-	EndpointGroups []string
-	DataCategories []string
-	Matches        []ChannelPolicyMatch
-	HasFindings    bool
-	ExtensionID    string
-	Store          string
-	Permissions    []string
+	Channel              string
+	Action               string
+	Provider             string
+	Host                 string
+	URL                  string
+	ServiceName          string
+	FileExtension        string
+	RiskCategories       []string
+	EndpointUser         string
+	EndpointGroups       []string
+	DataCategories       []string
+	Matches              []ChannelPolicyMatch
+	HasFindings          bool
+	ExtensionID          string
+	Store                string
+	Permissions          []string
+	FileSize             int64
+	InspectionIncomplete bool
 }
 
 type ChannelPolicyDecision struct {
@@ -82,6 +97,8 @@ type ChannelPolicyDecision struct {
 	PolicyURL              string
 	OverrideAllowed        bool
 	OverrideReasonRequired bool
+	LoggingEnabled         bool
+	ReasonCode             string
 }
 
 func safePolicyText(value string, maximum int, label string) error {
@@ -120,7 +137,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 		return fmt.Errorf("invalid channel policy channel")
 	}
 	switch policy.Action {
-	case "observe", "warn", "block", "off":
+	case "observe", "warn", "block", "prevent", "off":
 	default:
 		return fmt.Errorf("invalid channel policy action")
 	}
@@ -133,7 +150,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	}
 	if policy.EventType != "" {
 		switch policy.EventType {
-		case "file_upload", "file_download", "prompt", "paste", "access", "password_reuse", "phishing_event", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "extension":
+		case "file_upload", "file_download", "prompt", "paste", "copy", "access", "password_reuse", "phishing_event", "clipboard", "usb", "file_access", "desktop_app", "print", "http", "mcp", "websocket", "extension":
 		default:
 			return fmt.Errorf("invalid channel policy event type")
 		}
@@ -144,7 +161,25 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 	if policy.FileProfileID != "" && !channelPolicyIDPattern.MatchString(policy.FileProfileID) {
 		return fmt.Errorf("invalid channel policy file profile")
 	}
-	for _, id := range append(append([]string(nil), policy.InternalAssetIDs...), policy.DataTypeIDs...) {
+	if policy.FileSizeLimitBytes < 0 || policy.FileSizeLimitBytes > 1<<40 {
+		return fmt.Errorf("invalid file size limit")
+	}
+	for _, action := range []string{policy.UploadSizeExceeded, policy.DownloadSizeExceeded, policy.UploadInspectionError, policy.DownloadInspectionError} {
+		if action != "" && action != "allow" && action != "block" {
+			return fmt.Errorf("invalid file profile failure action")
+		}
+	}
+	if policy.FileSizeLimitBytes > 0 && policy.FileProfileID == "" {
+		return fmt.Errorf("file size limit requires a file profile")
+	}
+	if policy.IncognitoMode != "" && policy.IncognitoMode != "none" && policy.IncognitoMode != "enable" && policy.IncognitoMode != "disable" {
+		return fmt.Errorf("invalid incognito mode")
+	}
+	secureBrowsing := policy.Channel == "password_reuse" || policy.Channel == "phishing_protection"
+	if !secureBrowsing && (policy.IncognitoMode != "none" && policy.IncognitoMode != "" || policy.SafeSearch != nil || policy.SearchReputation != nil || len(policy.ProtectedDestinations) > 0 || len(policy.Exclusions) > 0 || len(policy.ProtectedAssetIDs) > 0 || len(policy.ExcludedAssetIDs) > 0) {
+		return fmt.Errorf("secure browsing settings require a secure browsing policy")
+	}
+	for _, id := range append(append(append(append([]string(nil), policy.InternalAssetIDs...), policy.DataTypeIDs...), policy.ProtectedAssetIDs...), policy.ExcludedAssetIDs...) {
 		if !channelPolicyIDPattern.MatchString(id) {
 			return fmt.Errorf("invalid channel policy object reference")
 		}
@@ -174,6 +209,7 @@ func validateChannelPolicy(policy ChannelPolicy) error {
 		{"activity action", policy.ActivityActions}, {"entity category", policy.EntityCategories}, {"endpoint user", policy.EndpointUsers},
 		{"endpoint group", policy.EndpointGroups}, {"provider", policy.Providers}, {"destination", policy.Destinations}, {"file extension", policy.FileExtensions}, {"risk category", policy.RiskCategories},
 		{"internal asset ID", policy.InternalAssetIDs}, {"data type ID", policy.DataTypeIDs},
+		{"protected destination", policy.ProtectedDestinations}, {"exclusion", policy.Exclusions}, {"protected asset ID", policy.ProtectedAssetIDs}, {"excluded asset ID", policy.ExcludedAssetIDs},
 		{"extension ID", policy.ExtensionIDs}, {"extension store", policy.ExtensionStores}, {"extension permission", policy.ExtensionPermissions},
 	}
 	for _, list := range lists {
@@ -304,24 +340,80 @@ func policySpecificity(policy ChannelPolicy) int {
 	return score
 }
 
+func fileProfileFailure(policy ChannelPolicy, context ChannelPolicyContext) (string, string, bool) {
+	if policy.FileProfileID == "" || context.Channel != "browser_upload" && context.Channel != "browser_download" {
+		return "", "", false
+	}
+	failure := ""
+	action := ""
+	if policy.FileSizeLimitBytes > 0 && context.FileSize > policy.FileSizeLimitBytes {
+		failure = "file_size_exceeded"
+		if context.Action == "upload" {
+			action = policy.UploadSizeExceeded
+		} else if context.Action == "download" {
+			action = policy.DownloadSizeExceeded
+		}
+	} else if context.InspectionIncomplete {
+		failure = "inspection_incomplete"
+		if context.Action == "upload" {
+			action = policy.UploadInspectionError
+		} else if context.Action == "download" {
+			action = policy.DownloadInspectionError
+		}
+	}
+	if failure == "" {
+		return "", "", false
+	}
+	if action == "block" {
+		return "block", failure, true
+	}
+	return "off", failure + "_open", true
+}
+
+func channelPolicyNeedsFindings(policy ChannelPolicy) bool {
+	if policy.Action != "warn" && policy.Action != "block" && policy.Action != "prevent" {
+		return false
+	}
+	if policy.Channel == "web_access" || policy.Channel == "browser_extension" || policy.Channel == "password_reuse" || len(policy.FileExtensions) > 0 {
+		return false
+	}
+	// Block is an unconditional file-action control. Prevent and Ask require
+	// selected data-type evidence, as do content-inspection policies.
+	if policy.Action == "block" && (policy.Channel == "browser_upload" || policy.Channel == "browser_download") {
+		return false
+	}
+	return true
+}
+
 func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bool {
+	if len(policy.Exclusions) > 0 && policyScopeMatches(policy.Exclusions, context.Host, context.URL) {
+		return false
+	}
 	if !policy.Enabled || policy.Channel != context.Channel {
 		return false
 	}
+	if policy.Channel == "password_reuse" && !context.HasFindings {
+		return false
+	}
+	_, _, fileFailure := fileProfileFailure(policy, context)
 	if !policyScopeMatches(policy.ActivityActions, context.Action) {
 		return false
 	}
-	if (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "browser_extension" && policy.Channel != "password_reuse" && len(policy.FileExtensions) == 0 {
+	if channelPolicyNeedsFindings(policy) && !context.HasFindings {
+		if _, _, failed := fileProfileFailure(policy, context); !failed {
+			return false
+		}
+	}
+	if !fileFailure && !policyScopeMatches(policy.EntityCategories, context.DataCategories...) {
 		return false
 	}
-	if !policyScopeMatches(policy.EntityCategories, context.DataCategories...) {
+	if !fileFailure && !channelPolicyMinimumMatches(policy, context) {
 		return false
 	}
-	if !channelPolicyMinimumMatches(policy, context) {
-		return false
-	}
-	if len(policy.EntityCategories) == 0 && (policy.Action == "warn" || policy.Action == "block") && !context.HasFindings && policy.Channel != "web_access" && policy.Channel != "browser_extension" && len(policy.FileExtensions) == 0 {
-		return false
+	if len(policy.EntityCategories) == 0 && channelPolicyNeedsFindings(policy) && !context.HasFindings {
+		if _, _, failed := fileProfileFailure(policy, context); !failed {
+			return false
+		}
 	}
 	if !policyScopeMatches(policy.EndpointUsers, context.EndpointUser) {
 		return false
@@ -349,7 +441,7 @@ func channelPolicyMatches(policy ChannelPolicy, context ChannelPolicyContext) bo
 
 func channelPolicyPrecedence(action string) int {
 	switch action {
-	case "block":
+	case "block", "prevent":
 		return 4
 	case "warn":
 		return 3
@@ -428,6 +520,10 @@ func (e *Engine) SetChannelPolicies(policies []ChannelPolicy, version string) er
 		policy.ExtensionIDs = append([]string(nil), policy.ExtensionIDs...)
 		policy.ExtensionStores = append([]string(nil), policy.ExtensionStores...)
 		policy.ExtensionPermissions = append([]string(nil), policy.ExtensionPermissions...)
+		policy.ProtectedDestinations = append([]string(nil), policy.ProtectedDestinations...)
+		policy.Exclusions = append([]string(nil), policy.Exclusions...)
+		policy.ProtectedAssetIDs = append([]string(nil), policy.ProtectedAssetIDs...)
+		policy.ExcludedAssetIDs = append([]string(nil), policy.ExcludedAssetIDs...)
 		for index := range policy.FileExtensions {
 			policy.FileExtensions[index] = strings.ToLower(policy.FileExtensions[index])
 		}
@@ -453,7 +549,21 @@ func (e *Engine) PromptGateHold() bool {
 	e.policyMu.RLock()
 	defer e.policyMu.RUnlock()
 	for _, policy := range e.channelPolicies {
-		if policy.Enabled && policy.Channel == "browser_prompt" && (policy.Action == "warn" || policy.Action == "block") {
+		if policy.Enabled && policy.Channel == "browser_prompt" && (policy.Action == "warn" || policy.Action == "block" || policy.Action == "prevent") {
+			return true
+		}
+	}
+	return false
+}
+
+func (e *Engine) DownloadPolicyEnabled() bool {
+	e.policyMu.RLock()
+	defer e.policyMu.RUnlock()
+	if !e.browserPolicy.DownloadsEnabled {
+		return false
+	}
+	for _, policy := range e.channelPolicies {
+		if policy.Enabled && policy.Channel == "browser_download" {
 			return true
 		}
 	}
@@ -469,10 +579,15 @@ func (e *Engine) ChannelPolicyDecision(context ChannelPolicyContext) (ChannelPol
 		if !channelPolicyMatches(policy, context) {
 			continue
 		}
-		return ChannelPolicyDecision{
+		decision := ChannelPolicyDecision{
 			PolicyID: policy.ID, PolicyVersion: version, Action: policy.Action, WarningText: policy.WarningText, PolicyURL: policy.PolicyURL,
 			OverrideAllowed: policy.OverrideAllowed, OverrideReasonRequired: policy.OverrideReasonRequired,
-		}, true
+			LoggingEnabled: policy.LoggingEnabled == nil || *policy.LoggingEnabled,
+		}
+		if failureAction, reason, failed := fileProfileFailure(policy, context); failed && !(policy.Action == "block" && !channelPolicyNeedsFindings(policy)) {
+			decision.Action, decision.ReasonCode = failureAction, reason
+		}
+		return decision, true
 	}
 	return ChannelPolicyDecision{}, false
 }

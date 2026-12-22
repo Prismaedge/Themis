@@ -108,6 +108,77 @@ themis-agent.exe mcp --help
 
 Review the selected Pipelock preset and TLS behavior before enforcement. Direct connections, TLS passthrough, and traffic outside the configured mediation path are not content-inspected. The capture observer exports supported Pipelock proxy decisions through Themis Engine without rescanning raw content.
 
+## Endpoint-local Browser Security
+
+Agent 0.1.26 and Browser Sensor 0.2.0 add local enforcement for supported Chrome and Edge flows without requiring the central web proxy for every decision:
+
+- Access Control can evaluate signed destination rules before main-frame delivery only when an active Block or Ask rule exists and Settings → General → pre-delivery navigation interception is explicitly enabled. This rollout flag is default-off until real-browser acceptance succeeds. Continue creates a tab-bound, exact-URL, one-time exception. Static host rules do not require an external provider.
+- Secure Browsing supports protected-domain password-verifier enrollment, verified password-reuse decisions, exclusions, Safe Search on supported Google/Bing/DuckDuckGo destinations, provider-backed Search Reputation annotations, and Windows Chrome/Edge Incognito enterprise policy. `None` leaves existing Incognito configuration untouched.
+- DLP supports Gemini, Microsoft Copilot, Gmail, Outlook, Facebook, OneDrive, and Google Drive according to each adapter's declared capabilities. Prompt, Paste, Copy, and upload inspection remain limited to captured actions. Upload Block is unconditional; Prevent and Ask require matching data-type evidence.
+- File Profiles provide extension restrictions, optional size limits, and independent upload/download Open/Close behavior for size or incomplete-inspection outcomes. When the separately signed, default-off download rollout flag is enabled, downloads pause for a local metadata decision and then resume or cancel. This is in-progress containment, not pre-delivery file-content inspection.
+- Per-rule Logging controls privacy-safe matched-rule evidence. Raw justification is never exported; only its digest and length are retained when supplied.
+
+These are browser-adapter capabilities, not automatic interception of every application, request, or response. Real Chrome and Edge acceptance tests are required before enabling fleet-wide blocking. The unpacked production build must be regenerated with `npm run build:unpacked`; it preserves the established public key and extension ID.
+
+### URL category and reputation provider
+
+Set `url_verdict_url` and, when required, `url_verdict_token` in the protected `C:\ProgramData\Themis\agent.json`, then restart the Themis endpoint task. The launcher maps these values to `THEMIS_URL_VERDICT_URL` and `THEMIS_URL_VERDICT_TOKEN` for the agent process. Do not put provider credentials in policy comments, command-line arguments, or signed policy payloads. `url_verdict_scope` defaults to `host`, so only scheme/host/port are sent to the provider. Set it to `url` only when exact URL IOC matching is approved and path/query disclosure is acceptable. When the Management relay is enabled, signed policy automatically selects Management's `/api/url-verdict/lookup` route and its SIC-aware client; a configured direct provider URL is only an explicit alternative.
+
+The agent sends a destination-only request:
+
+```json
+{"url":"https://destination.example/path"}
+```
+
+The provider returns bounded JSON with this contract:
+
+```json
+{
+  "provider": "organization-url-verdict",
+  "provider_version": "2026.12",
+  "categories": ["business"],
+  "confidence": 0.95,
+  "expires_at": "2026-12-21T12:00:00Z"
+}
+```
+
+Management provides 60 canonical URL labels in a searchable, grouped multi-select shared by Access Control and Secure Browsing. The catalog covers security/reputation, regulated content, web applications, general destinations, and infrastructure/unclassified labels. Selected IDs are signed into `risk_categories`; the configured provider must return equivalent IDs or supported aliases. The agent maps common provider labels such as `betting` to `gambling`, `pornography` to `adult_content`, `credential_theft` to `phishing`, and `cloud_storage` to `online_storage`. Spaces and hyphens in known labels are normalized, duplicate aliases collapse to one canonical ID, and unknown custom labels remain lowercase and otherwise unchanged. Existing provider-specific custom labels are preserved during rule edits, but selecting a canonical label does not create provider coverage.
+
+Use a trusted provider controlled by the organization. The adapter requires HTTPS outside loopback, uses TLS 1.2 or newer, rejects embedded URL credentials and invalid/ancient verdicts, and bounds provider responses. Categories are matched case-insensitively to signed Access Control or Zero Phishing rules. Results are cached only until the provider expiry, capped at 24 hours. Lookup timeout is 3 seconds. If no definitive static rule matches, the signed browser failure mode determines whether an unknown result is allowed or blocked. Provider response bodies and errors are not copied into evidence.
+
+### Central open-source verdict service
+
+The repository includes `themis-url-verdict`, an authenticated central service backed by SQLite. It imports UT1 domain/URL categories and Phishing.Database active domains/links, normalizes aliases, and serves the existing provider contract. It stores public feed entries, not endpoint browsing history. No source supplies a numeric confidence value, so the service currently returns `confidence: 0` rather than inventing one.
+
+The Compose service is disabled by default and uses the `url-verdict` profile. It requires a dedicated provider token and TLS certificate/key. Feed updates are separately disabled by default.
+
+```sh
+docker compose --profile url-verdict up -d --build url-verdict
+```
+
+Set `THEMIS_URL_VERDICT_TOKEN`, place `url-verdict.crt`, `url-verdict.key`, and the issuing CA certificate in `deploy/tls`, then set `THEMIS_URL_VERDICT_UPDATE=1` only after approving feed use. The default host binding is `127.0.0.1:9092`; remote endpoint access requires an explicit bind override and a certificate valid for the service hostname. The default healthcheck uses `https://localhost:8790/health` and the configured CA.
+
+- UT1 is synchronized daily when updates are enabled, streamed into a transactional database replacement, and used under **CC BY-SA 4.0** with Université Toulouse Capitole / Fabrice Prigent attribution. Archive members are never extracted by untrusted path, and failed imports preserve working data.
+- Phishing.Database domains and links are refreshed every six hours when enabled, verified against published SHA-256 checksums, and used under its **MIT** license. Empty or invalid replacements are rejected.
+- URLhaus is not enabled by this implementation. It can be added later with an organization Auth-Key and a separate terms/commercial-use review.
+
+### Management SIC relay and endpoint cache
+
+Enable **Settings → General → Central URL category and reputation → centralized lookups** to route endpoint verdict requests through Management's authenticated `/api/url-verdict/lookup` SIC route. Management validates the signed raw body and forwards only the host-only destination to the configured central provider. It does not append the destination to the event store. The provider token is read from `THEMIS_URL_VERDICT_TOKEN` in Management's protected environment and is never returned to the browser or endpoint policy payload.
+
+The same console section configures the central service's UT1 and Phishing.Database source URLs, checksum URLs, update intervals, and update enablement through authenticated provider-control calls. The central service persists this configuration in SQLite and checks it every minute; enabled sources run only when their configured interval is due. Provider status displays actual source version, entry count, update timestamp, and license metadata.
+
+Endpoint cache retention is configurable from 1 to 30 days and defaults to 30 days. The cache stores only destinations actually looked up, is capped at 10,000 entries, and uses an atomic mode-0600 JSON file at `C:\ProgramData\Themis\url-verdict-cache.json`. Fresh verdicts still honor the provider's `expires_at`. When fresh lookup fails, an expired cached verdict can be used only within the configured retention period and only when **Allow stale cached verdicts on provider failure** is enabled. Such results carry `stale: true` and their original observation metadata; they do not extend freshness. Disable stale fallback when a fresh decision is mandatory. A relay-disabled endpoint does not use stale cache entries to continue category enforcement.
+
+The central provider defaults to `https://url-verdict:8790`. Its certificate should include both the `url-verdict` service hostname and `localhost` for the container healthcheck. Management must trust the issuing internal CA explicitly, for example with `NODE_EXTRA_CA_CERTS=/tls/sic-ca.pem` in its protected deployment environment.
+
+### Integration boundaries
+
+- External IdP synchronization and Intune, Jamf, Kandji, JumpCloud, and Workspace ONE operations require real credentials, administrator consent, and platform-specific validation. Local directory objects do not imply an external connector is connected.
+- Microsoft Purview sensitivity-label enforcement requires actual label metadata extraction; label names or UUIDs alone are not detection evidence.
+- Check Point migration requires a verified exported policy schema. Threat Prevention and Global Exclusions can be mapped additively only after that contract exists; DLP must not be migrated implicitly, and old device groups remain read-only references.
+- File emulation, content extraction beyond the existing supported formats, and Redact replay for held browser actions require separately verified backends and offset-safe enforcement. Do not enable these through metadata-only UI settings.
+
 ## Signed updates and policy rollout
 
 The bootstrap installer downloads Management's pinned Ed25519 update public key and stores it at `C:\ProgramData\Themis\update-public.pem`. The tray checks the signed agent manifest every 5 minutes. Updates are accepted only after payload signature and binary SHA-256 verification. A hidden helper stages the replacement, restarts the Themis task, checks `/health`, and restores `themis-agent.backup.exe` if validation fails. Update diagnostics are written to `C:\ProgramData\Themis\logs\update.log`.

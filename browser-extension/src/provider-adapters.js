@@ -1,22 +1,18 @@
+import { applicationForProvider, providerForOrigin } from './application-catalog.js'
 import { replayFileAction, stageFiles } from './upload-gate.js'
 import { holdPromptSubmission } from './prompt-gate.js'
 import { capturePasteSelection, insertPastedText } from './paste-gate.js'
+import { copySelection, replayCopiedText } from './copy-gate.js'
+
+export { providerForOrigin }
 
 export function normalizeAction(action) {
-  if (!['paste', 'file_select', 'drop', 'submit'].includes(action)) throw new Error('unsupported action')
+  if (!['paste', 'copy', 'file_select', 'drop', 'submit'].includes(action)) throw new Error('unsupported action')
   return action
-}
-
-export function providerForOrigin(origin) {
-  const host = new URL(origin).hostname.toLowerCase()
-  if (host === 'gemini.google.com') return 'gemini'
-  if (['copilot.com', 'copilot.microsoft.com', 'copilot.cloud.microsoft'].includes(host)) return 'microsoft_copilot'
-  return ''
 }
 
 const editorSelectors = '[contenteditable="true"], textarea'
 const fileSelector = 'input[type="file"]'
-const submitSelectors = 'button[aria-label*="Send" i], button[type="submit"]'
 
 function editorText(root) {
   const editor = root.querySelector(editorSelectors)
@@ -35,8 +31,10 @@ function defaultOverrideRequest(message) {
 }
 
 export function captureWithProvider(provider, root, emit, report = () => {}, options = {}) {
-  if (!['gemini', 'microsoft_copilot'].includes(provider)) throw new Error('unsupported provider')
+  const application = applicationForProvider(provider)
+  if (!application) throw new Error('unsupported provider')
   if (!root || typeof root.addEventListener !== 'function') throw new Error('invalid capture root')
+  const submitSelectors = application.submitSelectors.join(', ')
   const notify = typeof emit === 'function' ? emit : () => {}
   const outcome = typeof report === 'function' ? report : () => {}
   const onWarn = typeof options.onWarn === 'function' ? options.onWarn : null
@@ -82,7 +80,7 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
   }
   const onPaste = (event) => {
     const gate = promptGate()
-    if (gate.disabled) return
+    if (!application.paste || gate.disabled) return
     const text = event.clipboardData?.getData('text/plain') || ''
     if (!text) return
     if (!gate.hold) {
@@ -94,8 +92,36 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     holdSubmission(event, outcome)
     void inspectHeldPaste(editor, range, text, gate)
   }
+  const inspectHeldCopy = async (text, gate) => {
+    let response
+    try { response = await notify({ action: 'copy', provider, text }) } catch { response = { status: 'unavailable', reason_code: 'agent_unavailable' } }
+    if (response?.decision?.action === 'block') {
+      outcome({ status: 'blocked', reason_code: response.decision.reason_code || 'sensitive_data' })
+      return
+    }
+    if (response?.decision?.action === 'warn' && !(await resolveWarn(response))) return
+    if (response?.status !== 'observed' && gate.fail_closed && response?.decision?.action !== 'allow') {
+      outcome({ status: 'blocked', reason_code: response?.reason_code || 'agent_unavailable' })
+      return
+    }
+    let copied = false
+    try { copied = await replayCopiedText(root, text) } catch { copied = false }
+    outcome(copied ? { status: 'observed', reason_code: 'copy_applied' } : { status: 'incomplete', reason_code: 'copy_replay_failed' })
+  }
+  const onCopy = (event) => {
+    const gate = promptGate()
+    if (!application.copy || gate.disabled) return
+    const text = copySelection(root)
+    if (!text) return
+    if (!gate.hold) {
+      void Promise.resolve(notify({ action: 'copy', provider, text })).catch(() => undefined)
+      return
+    }
+    holdSubmission(event, outcome)
+    void inspectHeldCopy(text, gate)
+  }
   const onFiles = async (event, action) => {
-    if (replaying || promptGate().disabled) return
+    if (replaying || !application.upload || promptGate().disabled) return
     const files = stageFiles(event)
     if (!files.length) return
     pendingUploads += 1
@@ -173,7 +199,7 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     outcome({ status: 'observed', reason_code: 'approved_resubmit' })
   }
   const onKeydown = (event) => {
-    if (replaying || promptGate().disabled) return
+    if (replaying || !application.text || promptGate().disabled) return
     if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
     if (!event.target?.closest?.(editorSelectors)) return
     if (pendingUploads > 0) {
@@ -195,7 +221,7 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     notify({ action: 'submit', provider, text })
   }
   const onSubmit = (event) => {
-    if (replaying || promptGate().disabled) return
+    if (replaying || !application.text || promptGate().disabled) return
     if (!event.target?.closest?.(submitSelectors)) return
     if (pendingUploads > 0) {
       holdSubmission(event, outcome)
@@ -217,16 +243,26 @@ export function captureWithProvider(provider, root, emit, report = () => {}, opt
     }
     notify({ action: 'submit', provider, text })
   }
-  root.addEventListener('paste', onPaste, true)
-  root.addEventListener('change', onChange, true)
-  root.addEventListener('drop', onDrop, true)
-  root.addEventListener('keydown', onKeydown, true)
-  root.addEventListener('click', onSubmit, true)
+  if (application.paste) root.addEventListener('paste', onPaste, true)
+  if (application.copy) root.addEventListener('copy', onCopy, true)
+  if (application.upload) {
+    root.addEventListener('change', onChange, true)
+    root.addEventListener('drop', onDrop, true)
+  }
+  if (application.text) {
+    root.addEventListener('keydown', onKeydown, true)
+    root.addEventListener('click', onSubmit, true)
+  }
   return () => {
-    root.removeEventListener('paste', onPaste, true)
-    root.removeEventListener('change', onChange, true)
-    root.removeEventListener('drop', onDrop, true)
-    root.removeEventListener('keydown', onKeydown, true)
-    root.removeEventListener('click', onSubmit, true)
+    if (application.paste) root.removeEventListener('paste', onPaste, true)
+    if (application.copy) root.removeEventListener('copy', onCopy, true)
+    if (application.upload) {
+      root.removeEventListener('change', onChange, true)
+      root.removeEventListener('drop', onDrop, true)
+    }
+    if (application.text) {
+      root.removeEventListener('keydown', onKeydown, true)
+      root.removeEventListener('click', onSubmit, true)
+    }
   }
 }

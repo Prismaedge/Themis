@@ -82,3 +82,26 @@ test('built-in data type duplicates are editable independent custom objects', ()
   assert.deepEqual(browserObjects(store).data_types.find((item) => item.id === 'pii').match_categories, ['pii', 'personal_data'])
   assert.throws(() => saveBrowserObject(store, 'data-types', { name: 'Invalid lineage', match_categories: ['pii'], source_id: 'invalid id' }), /source data type ID/)
 })
+
+
+test('file profiles sign size limits and directional failure behavior with legacy Open defaults', () => {
+  const store = {}
+  const legacy = saveBrowserObject(store, 'file-profiles', { name: 'Legacy documents', file_extensions: ['.pdf'], unsupported_files: 'allow' })
+  assert.equal(legacy.maximum_file_size_mb, 0)
+  assert.equal(legacy.size_exceeded_upload, 'allow')
+  assert.equal(legacy.inspection_error_download, 'allow')
+  const profile = saveBrowserObject(store, 'file-profiles', {
+    name: 'Controlled documents', file_extensions: ['.docx'], unsupported_files: 'block', maximum_file_size_mb: 25,
+    size_exceeded_upload: 'block', size_exceeded_download: 'allow', inspection_error_upload: 'allow', inspection_error_download: 'block',
+  })
+  const expanded = expandPolicyObjects(store, {
+    destinations: [], internal_asset_ids: [], data_type_ids: [], file_profile_id: profile.id, entity_categories: [], file_extensions: [],
+  })
+  assert.equal(expanded.file_size_limit_bytes, 25 * 1048576)
+  assert.equal(expanded.upload_size_exceeded, 'block')
+  assert.equal(expanded.download_size_exceeded, 'allow')
+  assert.equal(expanded.upload_inspection_error, 'allow')
+  assert.equal(expanded.download_inspection_error, 'block')
+  assert.throws(() => saveBrowserObject(store, 'file-profiles', { name: 'Invalid size', file_extensions: [], unsupported_files: 'allow', maximum_file_size_mb: 1.5 }), /maximum_file_size_mb/)
+  assert.throws(() => saveBrowserObject(store, 'file-profiles', { name: 'Invalid failure', file_extensions: [], unsupported_files: 'allow', size_exceeded_upload: 'ask' }), /size_exceeded_upload/)
+})

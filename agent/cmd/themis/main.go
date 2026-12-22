@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	agentVersion   = "0.1.25"
+	agentVersion   = "0.1.26"
 	maxRequestBody = 1 << 20
 )
 
@@ -151,6 +151,9 @@ func newEngine(opts *agentFlags) (*themis.Engine, error) {
 			engineOpts.ApprovedProviders = append(engineOpts.ApprovedProviders, provider)
 		}
 	}
+	if verdictURL := strings.TrimSpace(os.Getenv("THEMIS_URL_VERDICT_URL")); verdictURL != "" {
+		engineOpts.URLVerdicts = &themis.HTTPURLVerdictProvider{Endpoint: verdictURL, BearerToken: os.Getenv("THEMIS_URL_VERDICT_TOKEN"), Scope: os.Getenv("THEMIS_URL_VERDICT_SCOPE")}
+	}
 	if opts.localAnalysis && opts.presidioURL != "" {
 		engineOpts.Analyzers = append(engineOpts.Analyzers, &themis.PresidioAnalyzer{AnalyzerURL: opts.presidioURL, BearerToken: os.Getenv("THEMIS_PRESIDIO_TOKEN")})
 	}
@@ -195,6 +198,13 @@ func newEngine(opts *agentFlags) (*themis.Engine, error) {
 			return nil, err
 		}
 		engineOpts.Sinks[index] = buffered
+	}
+	if !opts.gatewayMode {
+		cacheFile := strings.TrimSpace(os.Getenv("THEMIS_URL_VERDICT_CACHE_FILE"))
+		if cacheFile == "" && os.Getenv("ProgramData") != "" {
+			cacheFile = filepath.Join(os.Getenv("ProgramData"), "Themis", "url-verdict-cache.json")
+		}
+		engineOpts.URLVerdictCacheFile = cacheFile
 	}
 	return themis.NewEngine(engineOpts)
 }

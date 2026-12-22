@@ -8,7 +8,7 @@ $extensionId = Get-ThemisUnpackedExtensionId -ManifestPath $manifestPath
 if ($extensionId -notmatch '^[a-p]{32}$') { throw 'The unpacked production package has an invalid extension identity.' }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ([int]$manifest.manifest_version -ne 3 -or -not [string]$manifest.key) { throw 'The unpacked production manifest is incomplete.' }
-foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\pdf.worker.mjs', 'assets\icon-128.png')) {
+foreach ($relativePath in @('dist\service-worker.js', 'dist\content.js', 'dist\navigation-gate.js', 'dist\secure-browsing-content.js', 'dist\search-reputation-content.js', 'dist\pdf.worker.mjs', 'navigation-gate.html', 'navigation-gate.css', 'assets\icon-128.png')) {
     if (-not (Test-Path -LiteralPath (Join-Path $packageDir $relativePath) -PathType Leaf)) { throw "Missing unpacked runtime file: $relativePath" }
 }
 $forbidden = @(Get-ChildItem -LiteralPath $packageDir -Recurse -File | Where-Object { $_.Name -like '*fixture*' -or $_.Name -like '*private*' -or $_.Extension -in @('.pem', '.key', '.ps1') })

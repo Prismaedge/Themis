@@ -189,3 +189,71 @@ test('multi-event logical rules fan out into exact signed scopes with stable ide
   assert.deepEqual(single.signed_policy_ids, [created.id])
   assert.throws(() => updateChannelPolicy(store, created.id, { event_types: [] }), /at least one event type/)
 })
+
+
+test('Copy event scopes use the validated copy activity and expanded agent contract', () => {
+  const store = {}
+  const created = createChannelPolicy(store, {
+    name: 'Copy sensitive text', channel: 'browser_prompt', rule_type: 'genai', event_type: 'prompt', event_types: ['prompt', 'copy'],
+    action: 'warn', enabled: true, activity_actions: ['submit'], data_type_ids: ['presidio-hkid'], minimum_agent_version: '0.1.26',
+    warning_text: 'Confirm this copy action.', override_allowed: true,
+  })
+  const signed = signedChannelPolicies(store)
+  const copy = signed.find((policy) => policy.id === created.signed_policy_ids[1])
+  assert.equal(copy.channel, 'browser_prompt')
+  assert.equal(copy.event_type, 'copy')
+  assert.deepEqual(copy.activity_actions, ['copy'])
+  assert.equal(copy.minimum_agent_version, '0.1.26')
+  assert.deepEqual(copy.entity_categories, ['HKID'])
+})
+
+
+test('Secure Browsing settings and per-rule logging are signed and validated', () => {
+  const store = {}
+  const created = createChannelPolicy(store, {
+    name: 'Corporate password protection', channel: 'password_reuse', rule_type: 'browsing', event_type: 'password_reuse', action: 'warn', enabled: true,
+    activity_actions: ['submit'], protected_destinations: ['login.corp.example'], exclusions: ['trusted.example'],
+    protected_asset_ids: [], excluded_asset_ids: [], safe_search: true, search_reputation: true, incognito_mode: 'disable', logging_enabled: false,
+    minimum_agent_version: '0.1.26', warning_text: 'Protected password reuse detected.', override_allowed: true,
+  })
+  assert.equal(created.safe_search, true)
+  assert.equal(created.search_reputation, true)
+  assert.equal(created.incognito_mode, 'disable')
+  assert.equal(created.logging_enabled, false)
+  const signed = signedChannelPolicies(store).find((policy) => policy.id === created.id)
+  assert.deepEqual(signed.protected_destinations, ['login.corp.example'])
+  assert.deepEqual(signed.exclusions, ['trusted.example'])
+  assert.throws(() => updateChannelPolicy(store, created.id, { incognito_mode: 'sometimes' }), /incognito/)
+  assert.throws(() => updateChannelPolicy(store, created.id, { safe_search: 'yes' }), /safe_search/)
+  assert.throws(() => updateChannelPolicy(store, created.id, { channel: 'browser_prompt', event_type: 'prompt' }), /secure browsing settings/)
+})
+
+
+test('Access Control file actions fan out into independent signed upload and download scopes', () => {
+  const store = { file_profiles: [{ id: 'documents', name: 'Documents', description: '', file_extensions: ['.pdf'], unsupported_files: 'allow', maximum_file_size_mb: 10, size_exceeded_upload: 'block', size_exceeded_download: 'allow', inspection_error_upload: 'block', inspection_error_download: 'allow', comments: '' }] }
+  const created = createChannelPolicy(store, {
+    name: 'Research site file controls', channel: 'web_access', rule_type: 'access', event_type: 'access', event_types: ['access', 'file_upload', 'file_download'], action: 'warn', enabled: true,
+    activity_actions: ['connect'], access_upload_action: 'audit', access_download_action: 'block', file_profile_id: 'documents', minimum_agent_version: '0.1.26', warning_text: 'Confirm access', override_allowed: true,
+  })
+  const signed = signedChannelPolicies(store).filter((policy) => policy.id === created.id || created.signed_policy_ids.includes(policy.id))
+  assert.equal(signed.length, 3)
+  assert.equal(signed.find((policy) => policy.event_type === 'access').action, 'warn')
+  const upload = signed.find((policy) => policy.event_type === 'file_upload')
+  const download = signed.find((policy) => policy.event_type === 'file_download')
+  assert.equal(upload.channel, 'browser_upload')
+  assert.equal(upload.action, 'observe')
+  assert.equal(upload.file_size_limit_bytes, 10 * 1048576)
+  assert.equal(upload.upload_size_exceeded, 'block')
+  assert.equal(download.channel, 'browser_download')
+  assert.equal(download.action, 'block')
+  assert.deepEqual(download.file_extensions, ['.pdf'])
+  assert.equal(upload.access_upload_action, undefined)
+  assert.equal(download.access_download_action, undefined)
+})
+
+test('DLP Prevent is distinct from unconditional file Block', () => {
+  const store = {}
+  const prevented = createChannelPolicy(store, { name: 'Prevent sensitive upload', channel: 'browser_upload', event_type: 'file_upload', action: 'prevent', enabled: true, data_type_ids: ['presidio-hkid'], minimum_agent_version: '0.1.26' })
+  assert.equal(prevented.action, 'prevent')
+  assert.throws(() => createChannelPolicy(store, { name: 'Invalid access prevent', channel: 'web_access', event_type: 'access', action: 'prevent', enabled: true }), /prevent/)
+})

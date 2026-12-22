@@ -62,9 +62,11 @@ function normalizeGroup(input) {
 
 function normalizeApplication(input) {
   if (!['configured', 'custom'].includes(input.type)) throw new Error('invalid managed application type')
+  const applicationKind = input.application_kind || 'genai'
+  if (!['genai', 'web', 'cloud', 'social'].includes(applicationKind)) throw new Error('invalid managed application kind')
   if (!Array.isArray(input.related_urls || []) || (input.type === 'custom' && (input.related_urls || []).length > 5)) throw new Error('related URL limit is 5')
   return {
-    id: input.id, name: safeText(input.name, 128, 'application name'), type: input.type,
+    id: input.id, name: safeText(input.name, 128, 'application name'), type: input.type, application_kind: applicationKind,
     organization_identifiers: textList(input.organization_identifiers || [], 'organization identifier'),
     main_url: validURL(input.main_url, 'main URL'), related_urls: (input.related_urls || []).map((url) => validURL(url, 'related URL')),
     comments: safeText(input.comments || '', 500, 'application comments'),
@@ -75,7 +77,7 @@ function normalizeApplication(input) {
 function configuredApplications(store) {
   const configs = store.managed_application_configs || {}
   return ensureConnectionProfiles(store).map((profile) => normalizeApplication({
-    id: profile.id, name: profile.provider, type: 'configured',
+    id: profile.id, name: profile.provider, type: 'configured', application_kind: profile.application_kind || 'genai',
     organization_identifiers: Array.isArray(configs[profile.id]) ? configs[profile.id] : [],
     main_url: profile.inspection_urls[0] || `https://${profile.inspection_domains[0] || profile.provider.toLowerCase()}`,
     related_urls: profile.inspection_domains.slice(1).map((domain) => `https://${domain}`), comments: '', created_at: '', updated_at: '',

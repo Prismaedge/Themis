@@ -25,20 +25,24 @@ export interface Incident { id: string; event_id: string; title: string; provide
 export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }
 export interface ChannelPolicy {
-  id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing' | 'extensions'; event_type: string; event_types?: string[]; signed_policy_ids?: string[]; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'off'
+  id: string; priority: number; name: string; channel: string; rule_type: 'genai' | 'browse' | 'access' | 'browsing' | 'extensions'; event_type: string; event_types?: string[]; signed_policy_ids?: string[]; enabled: boolean; action: 'audit' | 'warn' | 'block' | 'prevent' | 'off'
   activity_actions: string[]; entity_categories: string[]; minimum_match_count: number; endpoint_users: string[]; endpoint_groups: string[]; providers: string[]; destinations: string[]; file_extensions: string[]; risk_categories: string[]
   internal_asset_ids: string[]; data_type_ids: string[]; file_profile_id: string; comments: string
   endpoint_group_ids: string[]; managed_application_ids: string[]; extension_ids: string[]; extension_stores: string[]; extension_permissions: string[]
   warning_text: string; policy_url: string; override_allowed: boolean; override_reason_required: boolean
-  minimum_agent_version: string; updated_at: string
+  minimum_agent_version: string; logging_enabled: boolean; updated_at: string
+  protected_destinations: string[]; exclusions: string[]; protected_asset_ids: string[]; excluded_asset_ids: string[]
+  safe_search: boolean | null; search_reputation: boolean | null; incognito_mode: 'none' | 'enable' | 'disable'
+  access_upload_action: '' | 'allow' | 'audit' | 'block'; access_download_action: '' | 'allow' | 'audit' | 'block'
+  file_size_limit_bytes: number; upload_size_exceeded: string; download_size_exceeded: string; upload_inspection_error: string; download_inspection_error: string
 }
 export interface InternalAsset { id: string; name: string; entries: string[]; include_subdomains: boolean; comments: string; created_at: string; updated_at: string }
-export interface FileProfile { id: string; name: string; description: string; file_extensions: string[]; unsupported_files: 'allow' | 'block'; comments: string; created_at: string; updated_at: string }
+export interface FileProfile { id: string; name: string; description: string; file_extensions: string[]; unsupported_files: 'allow' | 'block'; maximum_file_size_mb: number; size_exceeded_upload: 'allow' | 'block'; size_exceeded_download: 'allow' | 'block'; inspection_error_upload: 'allow' | 'block'; inspection_error_download: 'allow' | 'block'; comments: string; created_at: string; updated_at: string }
 export interface DataTypeObject { id: string; name: string; category: string; match_categories: string[]; detection: string; description: string; geography: string; subcategory: string; default_mode: string; source_id: string; custom: boolean; comments: string; created_at: string; updated_at: string }
 export interface BrowserObjects { internal_assets: InternalAsset[]; file_profiles: FileProfile[]; data_types: DataTypeObject[] }
 export interface IdentityUser { id: string; name: string; subject: string; email: string; phone: string; enabled: boolean; comments: string; created_at: string; updated_at: string }
 export interface IdentityGroup { id: string; name: string; description: string; member_ids: string[]; comments: string; created_at: string; updated_at: string }
-export interface ManagedApplication { id: string; name: string; type: 'configured' | 'custom'; organization_identifiers: string[]; main_url: string; related_urls: string[]; comments: string; created_at: string; updated_at: string }
+export interface ManagedApplication { id: string; name: string; type: 'configured' | 'custom'; application_kind?: 'genai' | 'web' | 'cloud' | 'social'; organization_identifiers: string[]; main_url: string; related_urls: string[]; comments: string; created_at: string; updated_at: string }
 export interface IdentityAccess { users: IdentityUser[]; groups: IdentityGroup[]; managed_applications: ManagedApplication[] }
 export interface ExtensionPackage { id: string; version: string; sha256: string; minimum_agent_version: string; crx_url: string; manifest_url: string; public_key_url: string; install_modes: string[] }
 export interface ExtensionGovernance {
@@ -50,6 +54,7 @@ export interface ExtensionGovernance {
 export type BrowserObjectKind = 'internal-assets' | 'file-profiles' | 'data-types'
 export interface BrowserObjectInput {
   name: string; entries?: string[]; include_subdomains?: boolean; description?: string; file_extensions?: string[]; unsupported_files?: 'allow' | 'block'
+  maximum_file_size_mb?: number; size_exceeded_upload?: 'allow' | 'block'; size_exceeded_download?: 'allow' | 'block'; inspection_error_upload?: 'allow' | 'block'; inspection_error_download?: 'allow' | 'block'
   category?: string; match_categories?: string[]; comments?: string; source_id?: string
 }
 export type IdentityObjectKind = 'users' | 'groups' | 'managed-applications'
@@ -57,13 +62,18 @@ export interface IdentityObjectInput {
   name: string; subject?: string; email?: string; phone?: string; enabled?: boolean; description?: string; member_ids?: string[]
   type?: 'configured' | 'custom'; organization_identifiers?: string[]; main_url?: string; related_urls?: string[]; comments?: string
 }
-export interface ConnectionProfile { id: string; provider: string; enabled: boolean; inspection_mode: 'discovery' | 'conversation'; inspection_domains: string[]; inspection_urls: string[]; bypass_domains: string[]; bypass_urls: string[]; updated_at: string }
+export interface ConnectionProfile { id: string; provider: string; application_kind?: 'genai' | 'web' | 'cloud' | 'social'; enabled: boolean; inspection_mode: 'discovery' | 'conversation'; inspection_domains: string[]; inspection_urls: string[]; bypass_domains: string[]; bypass_urls: string[]; updated_at: string }
 export type PresidioMode = 'balanced' | 'strict' | 'suppress'
 export interface PresidioEntityConfig { mode?: PresidioMode; minimum_score?: number }
 export interface PresidioSettings { contextual_mode: PresidioMode; person_mode: PresidioMode; minimum_score: number; entities: Record<string, PresidioEntityConfig>; updated_at: string }
 export interface GuardrailModelConfig { temperature: number; seed: number; num_predict: number; num_context: number; threads: number; timeout_seconds: number; keep_alive_seconds: number; max_runes: number; finding_confidence: number; thinking: boolean }
 export interface GuardrailSettings extends GuardrailModelConfig { updated_at: string }
-export interface BrowserSensorSettings { inspection_failure_mode: 'fail_open' | 'fail_closed'; updated_at: string }
+export interface BrowserSensorSettings { inspection_failure_mode: 'fail_open' | 'fail_closed'; navigation_enforcement_enabled: boolean; download_enforcement_enabled: boolean; updated_at: string }
+export type BrowserSensorSettingsUpdate = Pick<BrowserSensorSettings, 'inspection_failure_mode'> & Partial<Pick<BrowserSensorSettings, 'navigation_enforcement_enabled' | 'download_enforcement_enabled'>>
+export interface UrlVerdictSettings { relay_enabled: boolean; provider_url: string; cache_days: number; allow_stale: boolean; updated_at: string }
+export interface UrlVerdictFeedConfig { enabled: boolean; url: string; checksum_url?: string; expected_sha256?: string; interval_hours: number }
+export interface UrlVerdictProviderConfig { update_enabled: boolean; ut1: UrlVerdictFeedConfig; phishing_domains: UrlVerdictFeedConfig; phishing_links: UrlVerdictFeedConfig }
+export interface UrlVerdictSourceStatus { name: string; version: string; license: string; entry_count: number; updated_at: string }
 export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {
@@ -107,6 +117,7 @@ export interface Bootstrap {
   presidio_settings: PresidioSettings
   guardrail_settings: GuardrailSettings
   browser_sensor_settings: BrowserSensorSettings
+  url_verdict_settings: UrlVerdictSettings
   updated_at: string
   metrics: { mediated_flows: number; throughput_per_hour: number; open_incidents: number; blocked: number; shadow_ai: number; protected_endpoints: number; redactions: number; numbat: { events: number; findings: number; dlp_findings: number; entropy: { high: number; medium: number; low: number }; agents: string[] }; series: { label: string; total: number; blocked: number }[] }
   events: ThemisEvent[]; incident_page: IncidentPage; policies: Policy[]; channel_policies: ChannelPolicy[]; browser_objects: BrowserObjects; identity_access: IdentityAccess; extension_governance: ExtensionGovernance; connection_profiles: ConnectionProfile[]; endpoints: Endpoint[]; behavior: BehaviorRisk[]; shadow_ai_inventory: ShadowAIRecord[]

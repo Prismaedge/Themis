@@ -18,9 +18,11 @@ jobs:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.sum
       - name: Test Themis inspection boundary
-        run: go test -count=1 ./themis ./cmd/themis
+        run: go test -count=1 ./internal/browserproto ./themis ./themis/urlfeed ./cmd/themis ./cmd/themis-url-verdict
       - name: Build Windows agent
         run: go build -o themis-agent.exe ./cmd/themis
+      - name: Build URL verdict service
+        run: go build -o themis-url-verdict.exe ./cmd/themis-url-verdict
       - name: Check executable
         run: .\themis-agent.exe version
 
@@ -35,9 +37,31 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: management/package-lock.json
+          cache-dependency-path: |
+            management/package-lock.json
+            browser-extension/package-lock.json
       - run: npm ci
+      - name: Build Browser Sensor package inputs
+        run: npm ci --prefix ../browser-extension && npm run build --prefix ../browser-extension
+      - name: Test Management contracts and routes serially
+        run: node --experimental-strip-types --test --test-concurrency=1 src/*.test.ts server/*.test.mjs tests/*.test.mjs
       - run: npm run lint
+      - run: npm run build
+
+  browser-sensor:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: browser-extension/package-lock.json
+      - run: npm ci
+      - run: npm test
       - run: npm run build
 
   observability:

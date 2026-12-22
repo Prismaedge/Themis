@@ -53,9 +53,7 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 		BrowserEvidence:    evidence, CreatedAt: attempt.EndedAt.UTC(),
 	}
 	event := themis.Event{EventID: "browser:" + attempt.Message.AttemptID, OccurredAt: attempt.EndedAt.UTC(), Decision: decision, PolicyHash: snapshot.PolicyHash}
-	if err := engine.ExportMediated(ctx, event); err != nil {
-		response.Status, response.ReasonCode = browserproto.StatusUnavailable, "agent_unavailable"
-	}
+	var signedChannel *themis.ChannelPolicyDecision
 	if attempt.Message.ArtifactKind == "attachment" {
 		action := "allow"
 		reason := response.ReasonCode
@@ -79,25 +77,28 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 		// A matched signed channel policy governs this channel and supersedes
 		// the legacy single browser projection for the decision response.
 		channelContext := themis.ChannelPolicyContext{
-			Channel:        "browser_upload",
-			Action:         browserChannelActivityAction(attempt.Message.Action),
-			Provider:       attempt.Message.Provider,
-			Host:           host,
-			ServiceName:    host,
-			FileExtension:  strings.ToLower(attempt.Message.FileExtension),
-			EndpointUser:   snapshot.EndpointUser,
-			DataCategories: browserFindingCategories(findings),
-			Matches:        themis.ChannelPolicyMatchesFromFindings(findings),
-			HasFindings:    len(findings) > 0,
+			Channel:              "browser_upload",
+			Action:               browserChannelActivityAction(attempt.Message.Action),
+			Provider:             attempt.Message.Provider,
+			Host:                 host,
+			ServiceName:          host,
+			FileExtension:        strings.ToLower(attempt.Message.FileExtension),
+			EndpointUser:         snapshot.EndpointUser,
+			DataCategories:       browserFindingCategories(findings),
+			Matches:              themis.ChannelPolicyMatchesFromFindings(findings),
+			HasFindings:          len(findings) > 0,
+			FileSize:             int64(attempt.Message.DeclaredSize),
+			InspectionIncomplete: response.Status != browserproto.StatusObserved,
 		}
 		if channelDecision, matched := engine.ChannelPolicyDecision(channelContext); matched {
+			signedChannel = &channelDecision
 			policyAction = channelDecision.Action
 			switch channelDecision.Action {
 			case "off":
 				action, reason = "allow", "policy_off"
 			case "observe":
 				action, reason = "observe", response.ReasonCode
-			case "block":
+			case "block", "prevent":
 				action, reason = "block", "policy_restricted"
 				if len(findings) > 0 {
 					reason = "sensitive_data"
@@ -133,13 +134,14 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 			HasFindings:    len(findings) > 0,
 		}
 		if channelDecision, matched := engine.ChannelPolicyDecision(channelContext); matched {
+			signedChannel = &channelDecision
 			action := "observe"
 			reason := response.ReasonCode
 			var warnDecision *themis.ChannelPolicyDecision
 			switch channelDecision.Action {
 			case "off":
 				action, reason = "allow", "policy_off"
-			case "block":
+			case "block", "prevent":
 				action, reason = "block", "sensitive_data"
 			case "warn":
 				action, reason = "warn", "policy_warn"
@@ -155,6 +157,25 @@ func completeBrowserObservationWithWarnings(ctx context.Context, engine *themis.
 			if warnDecision != nil {
 				recordWarnDecision(attempt, &response, *warnDecision, snapshot.EndpointUser, expires, warnings)
 			}
+		}
+	}
+	if signedChannel != nil {
+		response.Decision.PolicyID = signedChannel.PolicyID
+		if signedChannel.ReasonCode != "" {
+			response.Decision.ReasonCode = signedChannel.ReasonCode
+		}
+		if response.Decision.Action == "block" {
+			event.Decision.Verdict = themis.VerdictBlock
+		}
+		event.Decision.Findings = append(event.Decision.Findings, themis.Finding{
+			Source: "themis", Kind: attempt.Message.ArtifactKind, RuleID: signedChannel.PolicyID, Severity: "medium", Action: signedChannel.Action,
+			Description: "Signed browser DLP policy matched; matched content withheld", Confidence: 1, ConfidenceBasis: "signed_channel_policy", PolicyVersion: signedChannel.PolicyVersion,
+		})
+		event.PolicyHash = signedChannel.PolicyVersion
+	}
+	if signedChannel == nil || signedChannel.LoggingEnabled {
+		if err := engine.ExportMediated(ctx, event); err != nil {
+			response.Status, response.ReasonCode = browserproto.StatusUnavailable, "agent_unavailable"
 		}
 	}
 	return response
@@ -173,7 +194,7 @@ func recordWarnDecision(attempt CompletedAttempt, response *browserproto.Respons
 		provider: attempt.Message.Provider, action: attempt.Message.Action, artifactKind: attempt.Message.ArtifactKind,
 		mediaType: attempt.Message.MediaType, declaredSize: attempt.Message.DeclaredSize,
 		fingerprint: attempt.Message.ContentSHA256, decision: *response.Decision,
-		policyVersion: channelDecision.PolicyVersion, endpointUser: endpointUser, expires: expires,
+		policyVersion: channelDecision.PolicyVersion, endpointUser: endpointUser, suppressLogging: !channelDecision.LoggingEnabled, expires: expires,
 	})
 }
 
@@ -277,10 +298,24 @@ func browserDecisionFindings(findings []themis.Finding) []browserproto.BrowserFi
 }
 
 func browserProviderAndHost(provider string) (name, host string) {
-	if provider == "microsoft_copilot" {
+	switch provider {
+	case "gemini":
+		return "Gemini", "gemini.google.com"
+	case "microsoft_copilot":
 		return "Microsoft Copilot", "copilot.cloud.microsoft"
+	case "gmail":
+		return "Gmail", "mail.google.com"
+	case "outlook":
+		return "Outlook", "outlook.office.com"
+	case "facebook":
+		return "Facebook", "facebook.com"
+	case "onedrive":
+		return "OneDrive", "onedrive.live.com"
+	case "google_drive":
+		return "Google Drive", "drive.google.com"
+	default:
+		return "Unclassified", ""
 	}
-	return "Gemini", "gemini.google.com"
 }
 
 func browserInspectionCoverage(result proxy.BodyScanResult, kind string) (coverage, status, reason string) {

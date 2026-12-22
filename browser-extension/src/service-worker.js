@@ -5,6 +5,8 @@ import { createNativeClient } from './native-client.js'
 import { discardStaleAttempts } from './session-recovery.js'
 import { normalizeFileOutcome, policyFromDecision } from './outcome-policy.js'
 import { truncateUtf8, utf8ByteLength } from './utf8.js'
+import { createNavigationController } from './navigation.js'
+import { createDownloadController } from './downloads.js'
 
 const native = createNativeClient()
 const attempts = new Map()
@@ -14,6 +16,8 @@ const recentPrompts = new Map()
 const promptGateTTL = 30000
 const maxPendingWarnings = 256
 const extensionVersion = chrome.runtime.getManifest().version
+const navigation = createNavigationController(native, chrome, extensionVersion)
+const downloads = createDownloadController(navigation, chrome)
 let queue = Promise.resolve()
 let cachedBrowserPolicy = { action: 'observe', failure_mode: 'fail_open' }
 const browserPolicyReady = chrome.storage.local.get('browserPolicy').then((value) => {
@@ -282,6 +286,8 @@ async function overrideWarning({ attempt_id: attemptID, justification }) {
       justification: text,
     })
     notePromptGate(warning.provider, response)
+    navigation.authorizeOverride({ attempt_id: attemptID }, response)
+    downloads.authorizeOverride({ attempt_id: attemptID }, response)
     return response
   } catch {
     return { status: 'unavailable', reason_code: 'agent_unavailable' }
@@ -303,10 +309,29 @@ async function abort({ attempt_id: attemptID }) {
   return normalizeFileResponse({ status: 'incomplete', reason_code: 'cancelled' })
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+async function evaluateNavigation(message, sender) {
+  const response = await navigation.evaluate(message, sender)
+  if (response?.decision?.action === 'warn') {
+    rememberWarning({
+      attempt_id: response.attempt_id, artifact_id: response.artifact_id, provider: 'browser', action: 'connect',
+      artifact_kind: 'navigation', media_type: '', declared_size: 0,
+    }, response.decision)
+  }
+  return response
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const operations = {
     'themis.prompt': () => sendPrompt(message),
     'themis.semantic.turn': () => sendSemanticTurn(message),
+    'themis.navigation.current': () => navigation.current(message, sender),
+    'themis.navigation.evaluate': () => evaluateNavigation(message, sender),
+    'themis.navigation.permit': () => navigation.permit(message, sender),
+    'themis.navigation.configure': () => navigation.configure(),
+    'themis.secure.config': () => navigation.settings(),
+    'themis.download.pending': () => downloads.pending(message),
+    'themis.download.resume': () => downloads.resume(message),
+    'themis.download.cancel': () => downloads.cancel(message),
     'themis.prompt.gate': () => queryPromptGate(message),
     'themis.file.start': () => startFile(message),
     'themis.file.chunk': () => chunkFile(message),
@@ -334,4 +359,14 @@ function recoverStaleAttempts() {
 }
 
 recoverStaleAttempts()
-chrome.runtime.onStartup.addListener(recoverStaleAttempts)
+void enqueue(() => navigation.configure()).catch(() => undefined)
+chrome.runtime.onStartup.addListener(() => {
+  recoverStaleAttempts()
+  void enqueue(() => navigation.configure()).catch(() => undefined)
+})
+if (chrome.alarms?.create) {
+  chrome.alarms.create('themis-signed-policy-refresh', { periodInMinutes: 0.5 })
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === 'themis-signed-policy-refresh') void enqueue(() => navigation.configure()).catch(() => undefined)
+  })
+}

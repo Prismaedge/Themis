@@ -30,6 +30,18 @@ test('CRX package identity and digest remain stable', async (t) => {
 })
 
 
+test('navigation and secure browsing resources are included in the CRX layout', async () => {
+  const sourceDir = path.resolve(directory, '../../browser-extension')
+  const { files, manifest } = await packageLayout(sourceDir)
+  for (const relative of ['navigation-gate.html', 'navigation-gate.css', 'dist/navigation-gate.js', 'dist/secure-browsing-content.js', 'dist/search-reputation-content.js']) {
+    assert.ok(files.includes(relative), `${relative} is missing from package layout`)
+    assert.ok((await readFile(path.join(sourceDir, relative))).length > 0, `${relative} is empty`)
+  }
+  const declared = manifest.web_accessible_resources.flatMap((item) => item.resources)
+  for (const relative of declared) assert.ok(files.includes(relative), `${relative} is declared but not packaged`)
+})
+
+
 test('every declared extension icon exists and is included in the package layout', async () => {
   const sourceDir = path.resolve(directory, '../../browser-extension')
   const { files } = await packageLayout(sourceDir)

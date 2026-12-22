@@ -71,6 +71,12 @@ func (h *browserObservationHandler) ServeHTTP(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
+	if message.Type == "web_policy" {
+		response := h.navigationResponse(r.Context(), message)
+		h.decorate(&response, message)
+		writeJSON(w, http.StatusOK, response)
+		return
+	}
 	if message.Type == "config" {
 		response := browserproto.Response{SchemaVersion: 1, AttemptID: message.AttemptID, ArtifactID: message.ArtifactID, Status: browserproto.StatusObserved, ReasonCode: "ok"}
 		if err := browserproto.ValidateMessage(message); err != nil {
@@ -137,6 +143,12 @@ func (h *browserObservationHandler) decorate(response *browserproto.Response, me
 	response.PromptGate = &browserproto.PromptGate{
 		Hold: !disabled && h.engine.PromptGateHold(), FailClosed: !disabled && snapshot.BrowserPolicy.FailureMode == "fail_closed", Disabled: disabled,
 	}
+	response.NavigationGate = &browserproto.NavigationGate{Enabled: !disabled && h.engine.NavigationGateEnabled(), DownloadEnabled: !disabled && h.engine.DownloadPolicyEnabled(), FailureMode: snapshot.BrowserPolicy.FailureMode}
+	secureBrowsing := h.engine.SecureBrowsingSettings()
+	if disabled {
+		secureBrowsing = themis.SecureBrowsingSettings{PasswordReuseAction: "off", IncognitoMode: "none"}
+	}
+	response.SecureBrowsing = &secureBrowsing
 	if snapshot.SemanticPolicy.Configured {
 		response.PromptGate.SemanticAnalysis = &browserproto.SemanticAnalysisGate{
 			Enabled:     !disabled && h.engine.SemanticAnalysisEnabled(snapshot.EndpointID),
@@ -294,6 +306,13 @@ func (h *browserObservationHandler) resolveOverride(ctx context.Context, message
 	}
 	now := time.Now().UTC()
 	provider, host := browserProviderAndHost(warning.provider)
+	channel := "browser_extension"
+	if warning.host != "" {
+		provider, host = "Browser Security", warning.host
+	}
+	if warning.channel != "" {
+		channel = warning.channel
+	}
 	override := &themis.PolicyOverride{
 		PolicyID: warning.decision.PolicyID, PolicyVersion: warning.policyVersion,
 		Actor: warning.endpointUser, ReasonCode: "user_override", DecidedAt: now,
@@ -306,7 +325,7 @@ func (h *browserObservationHandler) resolveOverride(ctx context.Context, message
 	decision := themis.Decision{
 		ID: "browser-override:" + warning.artifactID, SessionID: "browser:" + warning.attemptID,
 		Verdict: themis.VerdictAllow, Transport: themis.TransportHTTP, Direction: themis.DirectionOutbound, Host: host,
-		Attribution:        themis.Attribution{Provider: provider, ServiceName: provider, Channel: "browser_extension", Evidence: "native_messaging_override", Confidence: 0.98, IdentitySource: "verified-local-extension"},
+		Attribution:        themis.Attribution{Provider: provider, ServiceName: provider, Channel: channel, Evidence: "native_messaging_override", Confidence: 0.98, IdentitySource: "verified-local-extension"},
 		ContentFingerprint: warning.fingerprint,
 		Findings:           []themis.Finding{},
 		Coverage:           themis.Coverage{Mediated: false, ContentInspected: true, Note: "Authorized override of a signed warn policy"},
@@ -317,9 +336,11 @@ func (h *browserObservationHandler) resolveOverride(ctx context.Context, message
 		response.Status, response.ReasonCode = browserproto.StatusUnavailable, "agent_unavailable"
 		return response
 	}
-	if err := h.engine.ExportMediated(ctx, event); err != nil {
-		response.Status, response.ReasonCode = browserproto.StatusUnavailable, "agent_unavailable"
-		return response
+	if !warning.suppressLogging {
+		if err := h.engine.ExportMediated(ctx, event); err != nil {
+			response.Status, response.ReasonCode = browserproto.StatusUnavailable, "agent_unavailable"
+			return response
+		}
 	}
 	response.Decision = &browserproto.BrowserDecision{
 		Action: "allow", PolicyHash: warning.decision.PolicyHash, PolicyAction: "warn",

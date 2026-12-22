@@ -3,7 +3,7 @@ import { Activity, AppWindow, BellRing, Boxes, Cable, ChevronDown, ChevronRight,
 import { api } from './api'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
-import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View } from './types'
+import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View, BrowserSensorSettingsUpdate, UrlVerdictSettings as UrlVerdictSettingsDto } from './types'
 import { ConnectionProfiles, Endpoints, Incidents, Integrations, Overview, ShadowAI } from './views'
 import { GeneralSettings } from './Settings'
 import { IdentityAccessView } from './IdentityAccess'
@@ -134,12 +134,19 @@ export default function App() {
       setNotice('Guardrail model settings applied and persisted')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Guardrail model settings update failed') }
   }
-  const updateBrowserSensor = async (patch: { inspection_failure_mode: 'fail_open' | 'fail_closed' }) => {
+  const updateBrowserSensor = async (patch: BrowserSensorSettingsUpdate) => {
     try {
       await api.updateBrowserSensorSettings(patch)
       await refresh(true)
       setNotice('Browser inspection failure mode applied and persisted')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Browser inspection setting update failed') }
+  }
+  const updateUrlVerdict = async (patch: Partial<Pick<UrlVerdictSettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale'>>) => {
+    try {
+      await api.updateUrlVerdictSettings(patch)
+      await refresh(true)
+      setNotice('Central URL verdict settings applied and signed for rollout')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'URL verdict settings update failed'); throw cause }
   }
   const updateChannelPolicy = async (id: string, patch: Parameters<typeof api.updateChannelPolicy>[1]) => {
     try {
@@ -241,7 +248,7 @@ export default function App() {
         {loading && !data ? <div className="grid min-h-80 place-items-center"><div className="flex items-center gap-3 text-sm text-slate-400"><LoaderCircle className="animate-spin text-teal-300"/>Loading Themis control plane…</div></div> : data ? <>
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
-          {activeView === 'settings-general' && <GeneralSettings policies={data.policies} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
+          {activeView === 'settings-general' && <GeneralSettings policies={data.policies} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} urlVerdictSettings={data.url_verdict_settings} onUpdateUrlVerdict={updateUrlVerdict} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
           {activeView === 'settings-applications' && <><IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/><ConnectionProfiles profiles={data.connection_profiles} onUpdate={(id, patch) => void updateProfile(id, patch)}/></>}
           {activeView === 'settings-identity' && <IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/>}
           {activeView === 'extensions' && <ExtensionGovernanceView governance={data.extension_governance} identity={data.identity_access} onCreate={createChannelPolicy} onUpdate={updateChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy}/>}

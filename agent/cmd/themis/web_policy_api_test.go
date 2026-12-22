@@ -109,15 +109,15 @@ func TestPasswordReuseUsesMetadataAndApprovedOffOverride(t *testing.T) {
 	approved := broad
 	approved.ID, approved.Action, approved.Destinations = "approved-password-site", "off", []string{"login.example.com"}
 	handler := webPolicyTestHandler(t, []themis.ChannelPolicy{broad, approved}, &recordingBrowserSink{})
-	unapproved := webPolicyResponse(t, webPolicyRequest(t, handler.evaluate, webPolicyEvaluationRequest{Capability: "password_reuse", Flow: themis.Flow{URL: "https://personal.example.net/login"}}))
+	unapproved := webPolicyResponse(t, webPolicyRequest(t, handler.evaluate, webPolicyEvaluationRequest{Capability: "password_reuse", Flow: themis.Flow{URL: "https://personal.example.net/login", PasswordReuseVerified: true}}))
 	if unapproved["action"] != "warn" {
 		t.Fatalf("password reuse decision=%+v", unapproved)
 	}
-	allowed := webPolicyResponse(t, webPolicyRequest(t, handler.evaluate, webPolicyEvaluationRequest{Capability: "password_reuse", Flow: themis.Flow{URL: "https://login.example.com/login"}}))
+	allowed := webPolicyResponse(t, webPolicyRequest(t, handler.evaluate, webPolicyEvaluationRequest{Capability: "password_reuse", Flow: themis.Flow{URL: "https://login.example.com/login", PasswordReuseVerified: true}}))
 	if allowed["action"] != "allow" || allowed["policy_id"] != approved.ID {
 		t.Fatalf("approved password destination=%+v", allowed)
 	}
-	rejected := webPolicyRequest(t, handler.evaluate, webPolicyEvaluationRequest{Capability: "password_reuse", Flow: themis.Flow{URL: "https://personal.example.net/login", Text: "must-not-be-accepted"}})
+	rejected := webPolicyRequest(t, handler.evaluate, webPolicyEvaluationRequest{Capability: "password_reuse", Flow: themis.Flow{URL: "https://personal.example.net/login", Text: "must-not-be-accepted", PasswordReuseVerified: true}})
 	if rejected.Code != http.StatusBadRequest {
 		t.Fatalf("password content was accepted: %d", rejected.Code)
 	}

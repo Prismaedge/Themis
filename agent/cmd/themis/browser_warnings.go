@@ -13,18 +13,21 @@ import (
 // browserWarning is the server-side record of a warn decision awaiting a user
 // choice. It carries metadata and the content fingerprint only — never content.
 type browserWarning struct {
-	attemptID     string
-	artifactID    string
-	provider      string
-	action        string
-	artifactKind  string
-	mediaType     string
-	declaredSize  int
-	fingerprint   string
-	decision      browserproto.BrowserDecision
-	policyVersion string
-	endpointUser  string
-	expires       time.Time
+	attemptID       string
+	artifactID      string
+	provider        string
+	action          string
+	artifactKind    string
+	mediaType       string
+	declaredSize    int
+	fingerprint     string
+	decision        browserproto.BrowserDecision
+	policyVersion   string
+	endpointUser    string
+	host            string
+	channel         string
+	suppressLogging bool
+	expires         time.Time
 }
 
 const maxBrowserWarnings = 256
