@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Prismaedge/Themis/agent/themis"
@@ -27,8 +28,9 @@ import (
 const verdictTTL = 15 * time.Minute
 
 type Store struct {
-	db  *sql.DB
-	now func() time.Time
+	db         *sql.DB
+	now        func() time.Time
+	reviewedMu sync.Mutex
 }
 
 type SourceStatus struct {
@@ -91,6 +93,10 @@ func validSourceField(value string, maximum int) bool {
 }
 
 func (s *Store) ReplaceSource(ctx context.Context, update SourceUpdate) error {
+	return s.replaceSource(ctx, update, false)
+}
+
+func (s *Store) replaceSource(ctx context.Context, update SourceUpdate, allowEmpty bool) error {
 	if !validSourceField(update.Name, 64) || !validSourceField(update.Version, 128) || !validSourceField(update.License, 256) || update.Write == nil {
 		return fmt.Errorf("invalid source metadata")
 	}
@@ -118,7 +124,7 @@ func (s *Store) ReplaceSource(ctx context.Context, update SourceUpdate) error {
 	if err := update.Write(ctx, inserter); err != nil {
 		return err
 	}
-	if inserter.entryCount == 0 {
+	if !allowEmpty && inserter.entryCount == 0 {
 		return fmt.Errorf("source produced no entries; existing data was preserved")
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO sources(name, version, license, entry_count, updated_at) VALUES(?, ?, ?, ?, ?)`, update.Name, update.Version, update.License, inserter.entryCount, s.now().UTC().Format(time.RFC3339Nano)); err != nil {

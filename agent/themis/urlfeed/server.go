@@ -62,6 +62,35 @@ func NewHandler(store *Store, token string) (http.Handler, error) {
 		}
 		writeJSON(w, http.StatusOK, verdict)
 	})
+	mux.HandleFunc("PUT /v1/reviewed", func(w http.ResponseWriter, request *http.Request) {
+		if !authorizedToken(request, token) {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+			return
+		}
+		defer request.Body.Close()
+		var input ReviewedSnapshot
+		decoder := json.NewDecoder(http.MaxBytesReader(w, request.Body, 8<<20))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&input); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid reviewed snapshot"})
+			return
+		}
+		var trailing any
+		if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "multiple JSON values are not accepted"})
+			return
+		}
+		result, err := store.ReplaceReviewed(request.Context(), input)
+		if errors.Is(err, ErrReviewedStaleRevision) || errors.Is(err, ErrReviewedRevisionConflict) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+			return
+		}
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "reviewed snapshot validation failed"})
+			return
+		}
+		writeJSON(w, http.StatusOK, result)
+	})
 	mux.HandleFunc("GET /v1/status", func(w http.ResponseWriter, request *http.Request) {
 		if !authorizedToken(request, token) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
