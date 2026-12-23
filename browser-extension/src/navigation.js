@@ -1,3 +1,5 @@
+import { createNavigationState } from './navigation-state.js'
+
 const gateRuleID = 2000000000
 const firstExceptionRuleID = 1900000000
 const maxExceptionRuleID = 1999999999
@@ -29,12 +31,44 @@ function regexExact(value) {
   return `^${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
 }
 
+const regexEscapedCharacters = new Set(['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\'])
+
+function ownedException(rule) {
+  if (!Number.isInteger(rule?.id) || rule.id < firstExceptionRuleID || rule.id > maxExceptionRuleID) return undefined
+  if (rule.priority !== 100 || rule.action?.type !== 'allow' || Object.keys(rule.action).length !== 1) return undefined
+  const condition = rule.condition
+  if (!condition || Object.keys(condition).length !== 3 || !Array.isArray(condition.tabIds) || condition.tabIds.length !== 1
+    || !Number.isInteger(condition.tabIds[0]) || condition.tabIds[0] < 0
+    || !Array.isArray(condition.resourceTypes) || condition.resourceTypes.length !== 1 || condition.resourceTypes[0] !== 'main_frame'
+    || typeof condition.regexFilter !== 'string') return undefined
+  const filter = condition.regexFilter
+  if (filter.length < 2 || filter[0] !== '^' || filter.at(-1) !== '$') return undefined
+  let value = ''
+  for (let index = 1; index < filter.length - 1; index += 1) {
+    const character = filter[index]
+    if (character === '\\') {
+      index += 1
+      if (index >= filter.length - 1 || !regexEscapedCharacters.has(filter[index])) return undefined
+      value += filter[index]
+    } else {
+      if (regexEscapedCharacters.has(character)) return undefined
+      value += character
+    }
+  }
+  try {
+    const url = normalizeNavigationURL(value)
+    if (url !== value || regexExact(url) !== filter) return undefined
+    return { id: rule.id, tabID: condition.tabIds[0], url, key: navigationKey(condition.tabIds[0], url) }
+  } catch { return undefined }
+}
+
 function navigationKey(tabID, url) {
   return `${tabID}\n${url}`
 }
 
 export function createNavigationController(native, browser = chrome, version = browser.runtime.getManifest().version) {
-  if (!browser.webNavigation?.onBeforeNavigate || !browser.declarativeNetRequest?.updateDynamicRules || !browser.declarativeNetRequest?.updateSessionRules) {
+  if (!browser.webNavigation?.onBeforeNavigate || !browser.declarativeNetRequest?.updateDynamicRules
+    || !browser.declarativeNetRequest?.updateSessionRules || !browser.declarativeNetRequest?.getSessionRules) {
     return {
       configure: async () => ({ enabled: false, failure_mode: 'fail_closed', reason_code: 'navigation_unsupported' }),
       evaluate: async () => ({ status: 'unavailable', reason_code: 'navigation_unsupported', navigation_gate: { enabled: false, failure_mode: 'fail_closed' } }),
@@ -48,10 +82,8 @@ export function createNavigationController(native, browser = chrome, version = b
   let downloadEnabled = false
   let secureBrowsing = { password_reuse_action: 'off', protected_destinations: [], exclusions: [], safe_search: false, search_reputation: false, incognito_mode: 'none' }
   let nextExceptionID = firstExceptionRuleID
+  const state = createNavigationState(browser)
   const exceptions = new Map()
-  const pendingDestinations = new Map()
-  const attempts = new Map()
-  const authorizations = new Map()
   let configuring = Promise.resolve()
 
   async function syncGateRule() {
@@ -65,13 +97,42 @@ export function createNavigationController(native, browser = chrome, version = b
     await browser.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [gateRuleID, ...safeSearchRuleIDs], addRules: [...gateRules, ...searchRules] })
   }
 
-  async function clearExceptions() {
-    const ids = [...exceptions.values()]
+  async function reconcileExceptions() {
+    const rules = await browser.declarativeNetRequest.getSessionRules()
+    const owned = rules.filter((rule) => Number.isInteger(rule?.id) && rule.id >= firstExceptionRuleID && rule.id <= maxExceptionRuleID)
+      .sort((left, right) => left.id - right.id)
+    const recovered = new Map()
+    const removeRuleIds = []
+    for (const rule of owned) {
+      const exception = ownedException(rule)
+      if (!exception || recovered.has(exception.key)) removeRuleIds.push(rule.id)
+      else recovered.set(exception.key, exception.id)
+    }
+    if (removeRuleIds.length) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds })
     exceptions.clear()
-    pendingDestinations.clear()
-    authorizations.clear()
-    attempts.clear()
+    for (const [key, id] of recovered) exceptions.set(key, id)
+    const highest = recovered.size ? Math.max(...recovered.values()) : maxExceptionRuleID
+    nextExceptionID = highest === maxExceptionRuleID ? firstExceptionRuleID : highest + 1
+  }
+
+  async function clearExceptions() {
+    const rules = await browser.declarativeNetRequest.getSessionRules()
+    const ids = rules.filter((rule) => Number.isInteger(rule?.id) && rule.id >= firstExceptionRuleID && rule.id <= maxExceptionRuleID)
+      .map((rule) => rule.id)
+    exceptions.clear()
+    nextExceptionID = firstExceptionRuleID
+    await state.clear()
     if (ids.length) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: ids })
+  }
+
+  function allocateExceptionID() {
+    const used = new Set(exceptions.values())
+    for (let attempts = 0; attempts <= maxExceptionRuleID - firstExceptionRuleID; attempts += 1) {
+      const id = nextExceptionID
+      nextExceptionID = id === maxExceptionRuleID ? firstExceptionRuleID : id + 1
+      if (!used.has(id)) return id
+    }
+    throw new Error('navigation exception rule IDs exhausted')
   }
 
   async function configure() {
@@ -100,7 +161,8 @@ export function createNavigationController(native, browser = chrome, version = b
       if (response?.secure_browsing && typeof response.secure_browsing.password_reuse_action === 'string') secureBrowsing = response.secure_browsing
       await browser.storage.local.set({ navigationGate: { enabled, failure_mode: failureMode, download_enabled: downloadEnabled, updated_at: Date.now() }, secureBrowsing })
       await syncGateRule()
-      if (!enabled) await clearExceptions()
+      if (enabled) await reconcileExceptions()
+      else await clearExceptions()
       return { enabled, failure_mode: failureMode, secure_browsing: secureBrowsing, navigation_gate: { enabled, failure_mode: failureMode, download_enabled: downloadEnabled } }
     }
     configuring = configuring.catch(() => undefined).then(async () => {
@@ -112,12 +174,8 @@ export function createNavigationController(native, browser = chrome, version = b
     return configuring
   }
 
-  function prune() {
-    const now = Date.now()
-    for (const [id, attempt] of attempts) if (attempt.expires <= now) attempts.delete(id)
-    for (const [id, destination] of pendingDestinations) if (destination.expires <= now) pendingDestinations.delete(id)
-    for (const [key, authorization] of authorizations) if (authorization.expires <= now) authorizations.delete(key)
-    while (attempts.size > 256) attempts.delete(attempts.keys().next().value)
+  async function prune() {
+    await state.prune()
   }
 
   async function evaluate(message, sender) {
@@ -138,7 +196,7 @@ export function createNavigationController(native, browser = chrome, version = b
         url, capability, reuse_verified: capability === 'password_reuse' && message.reuse_verified === true,
       }, 5000)
     } catch { response = null }
-    if (!response || response.status === 'unavailable') {
+    if (!response || response.status === 'unavailable' || !['allow', 'observe', 'block', 'warn'].includes(response?.decision?.action)) {
       response = {
         ...(response || {}), attempt_id: attemptID, navigation_gate: { enabled, failure_mode: failureMode, download_enabled: downloadEnabled },
         decision: failureMode === 'fail_closed'
@@ -146,18 +204,18 @@ export function createNavigationController(native, browser = chrome, version = b
           : { action: 'allow', reason_code: 'agent_unavailable_fail_open', override_allowed: false },
       }
     }
-    prune()
+    await prune()
     const expires = Date.now() + 30000
-    attempts.set(attemptID, { tabID, url, expires })
-    if (['allow', 'observe'].includes(response?.decision?.action)) authorizations.set(navigationKey(tabID, url), { attemptID, expires })
+    await state.putAttempt(attemptID, { tabID, url, expires })
+    if (['allow', 'observe'].includes(response?.decision?.action)) await state.authorize(tabID, url, attemptID, expires)
     return response
   }
 
-  function authorizeOverride(message, response) {
+  async function authorizeOverride(message, response) {
     if (response?.decision?.action !== 'allow') return
-    const attempt = attempts.get(message.attempt_id)
+    const attempt = await state.attempt(message.attempt_id)
     if (!attempt || attempt.expires <= Date.now()) return
-    authorizations.set(navigationKey(attempt.tabID, attempt.url), { attemptID: message.attempt_id, expires: attempt.expires })
+    await state.authorize(attempt.tabID, attempt.url, message.attempt_id, attempt.expires)
   }
 
   async function permit(message, sender) {
@@ -165,13 +223,10 @@ export function createNavigationController(native, browser = chrome, version = b
     const tabID = sender?.tab?.id
     if (!Number.isInteger(tabID) || tabID < 0) return { status: 'incomplete', reason_code: 'invalid_tab' }
     const key = navigationKey(tabID, url)
-    const authorization = authorizations.get(key)
+    const authorization = await state.takeAuthorization(tabID, url)
     if (!authorization || authorization.expires <= Date.now()) return { status: 'incomplete', reason_code: 'navigation_authorization_required' }
-    authorizations.delete(key)
-    pendingDestinations.delete(tabID)
-    const id = nextExceptionID
-    nextExceptionID += 1
-    if (nextExceptionID > maxExceptionRuleID) nextExceptionID = firstExceptionRuleID
+    await state.takeDestination(tabID)
+    const id = allocateExceptionID()
     if (exceptions.has(key)) {
       await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [exceptions.get(key)] })
       exceptions.delete(key)
@@ -186,20 +241,28 @@ export function createNavigationController(native, browser = chrome, version = b
   }
 
   function captureRedirect(details) {
-    if (details.frameId !== 0 || !details.redirectUrl?.startsWith(browser.runtime.getURL('navigation-gate.html'))) return
+    if (details.frameId !== 0 || !Number.isInteger(details.tabId) || !details.redirectUrl?.startsWith(browser.runtime.getURL('navigation-gate.html'))) return
     try {
-      pendingDestinations.set(details.tabId, { url: normalizeNavigationURL(details.url), expires: Date.now() + 30000 })
+      const url = normalizeNavigationURL(details.url)
+      void state.putDestination(details.tabId, url, Date.now() + 30000).catch(() => undefined)
     } catch { /* non-HTTP redirects are not accepted */ }
   }
 
-  function current(_message, sender) {
-    const record = pendingDestinations.get(sender?.tab?.id)
-    if (!record || record.expires <= Date.now()) return { status: 'incomplete', reason_code: 'navigation_context_unavailable' }
-    return { status: 'observed', url: record.url }
+  async function current(_message, sender) {
+    const tabID = sender?.tab?.id
+    if (!Number.isInteger(tabID)) return { status: 'incomplete', reason_code: 'navigation_context_unavailable' }
+    const deadline = Date.now() + 2000
+    for (;;) {
+      const record = await state.destination(tabID)
+      if (record) return { status: 'observed', url: record.url }
+      if (Date.now() >= deadline) return { status: 'incomplete', reason_code: 'navigation_context_unavailable' }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
   }
 
   async function release(details) {
     if (details.frameId !== 0 || !details.url) return
+    await configuring.catch(() => undefined)
     let url
     try { url = normalizeNavigationURL(details.url) } catch { return }
     const key = navigationKey(details.tabId, url)

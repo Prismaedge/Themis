@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createSessionStorage } from './storage-session-fixture.mjs'
 
 test('navigation Ask warning is forwarded to the native override exactly once', async (t) => {
   const originalChrome = globalThis.chrome
@@ -26,6 +27,7 @@ test('navigation Ask warning is forwarded to the native override exactly once', 
     },
     disconnect() {},
   }
+  const session = createSessionStorage()
   globalThis.chrome = {
     runtime: {
       id: 'lgcmhecfokmbihbepahpgjkjgdhkddfk',
@@ -37,9 +39,9 @@ test('navigation Ask warning is forwarded to the native override exactly once', 
     },
     storage: {
       local: { get: async () => ({}), set: async () => {} },
-      session: { get: async () => ({}), set: async () => {}, remove: async () => {} },
+      session,
     },
-    declarativeNetRequest: { updateDynamicRules: async () => {}, updateSessionRules: async () => {} },
+    declarativeNetRequest: { updateDynamicRules: async () => {}, getSessionRules: async () => [], updateSessionRules: async () => {} },
     webNavigation: { onBeforeNavigate: { addListener: () => {} } },
     webRequest: { onBeforeRedirect: { addListener: () => {} } },
   }
@@ -61,4 +63,8 @@ test('navigation Ask warning is forwarded to the native override exactly once', 
   assert.equal(overrides[0].attempt_id, asked.attempt_id)
   assert.equal(overrides[0].artifact_id, asked.artifact_id)
   assert.equal(overrides[0].justification, 'Synthetic navigation approval')
+  const permitted = await request({ type: 'themis.navigation.permit', url: 'https://ask.example/' }, { tab: { id: 7 } })
+  assert.equal(permitted.status, 'observed')
+  const replay = await request({ type: 'themis.navigation.permit', url: 'https://ask.example/' }, { tab: { id: 7 } })
+  assert.equal(replay.reason_code, 'navigation_authorization_required')
 })

@@ -286,7 +286,7 @@ async function overrideWarning({ attempt_id: attemptID, justification }) {
       justification: text,
     })
     notePromptGate(warning.provider, response)
-    navigation.authorizeOverride({ attempt_id: attemptID }, response)
+    await navigation.authorizeOverride({ attempt_id: attemptID, artifact_id: warning.artifact_id }, response)
     downloads.authorizeOverride({ attempt_id: attemptID }, response)
     return response
   } catch {
