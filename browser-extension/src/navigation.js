@@ -1,3 +1,5 @@
+import { createNavigationState } from './navigation-state.js'
+
 const gateRuleID = 2000000000
 const firstExceptionRuleID = 1900000000
 const maxExceptionRuleID = 1999999999
@@ -48,10 +50,8 @@ export function createNavigationController(native, browser = chrome, version = b
   let downloadEnabled = false
   let secureBrowsing = { password_reuse_action: 'off', protected_destinations: [], exclusions: [], safe_search: false, search_reputation: false, incognito_mode: 'none' }
   let nextExceptionID = firstExceptionRuleID
+  const state = createNavigationState(browser)
   const exceptions = new Map()
-  const pendingDestinations = new Map()
-  const attempts = new Map()
-  const authorizations = new Map()
   let configuring = Promise.resolve()
 
   async function syncGateRule() {
@@ -68,9 +68,7 @@ export function createNavigationController(native, browser = chrome, version = b
   async function clearExceptions() {
     const ids = [...exceptions.values()]
     exceptions.clear()
-    pendingDestinations.clear()
-    authorizations.clear()
-    attempts.clear()
+    await state.clear()
     if (ids.length) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: ids })
   }
 
@@ -112,12 +110,8 @@ export function createNavigationController(native, browser = chrome, version = b
     return configuring
   }
 
-  function prune() {
-    const now = Date.now()
-    for (const [id, attempt] of attempts) if (attempt.expires <= now) attempts.delete(id)
-    for (const [id, destination] of pendingDestinations) if (destination.expires <= now) pendingDestinations.delete(id)
-    for (const [key, authorization] of authorizations) if (authorization.expires <= now) authorizations.delete(key)
-    while (attempts.size > 256) attempts.delete(attempts.keys().next().value)
+  async function prune() {
+    await state.prune()
   }
 
   async function evaluate(message, sender) {
@@ -138,7 +132,7 @@ export function createNavigationController(native, browser = chrome, version = b
         url, capability, reuse_verified: capability === 'password_reuse' && message.reuse_verified === true,
       }, 5000)
     } catch { response = null }
-    if (!response || response.status === 'unavailable') {
+    if (!response || response.status === 'unavailable' || !['allow', 'observe', 'block', 'warn'].includes(response?.decision?.action)) {
       response = {
         ...(response || {}), attempt_id: attemptID, navigation_gate: { enabled, failure_mode: failureMode, download_enabled: downloadEnabled },
         decision: failureMode === 'fail_closed'
@@ -146,18 +140,18 @@ export function createNavigationController(native, browser = chrome, version = b
           : { action: 'allow', reason_code: 'agent_unavailable_fail_open', override_allowed: false },
       }
     }
-    prune()
+    await prune()
     const expires = Date.now() + 30000
-    attempts.set(attemptID, { tabID, url, expires })
-    if (['allow', 'observe'].includes(response?.decision?.action)) authorizations.set(navigationKey(tabID, url), { attemptID, expires })
+    await state.putAttempt(attemptID, { tabID, url, expires })
+    if (['allow', 'observe'].includes(response?.decision?.action)) await state.authorize(tabID, url, attemptID, expires)
     return response
   }
 
-  function authorizeOverride(message, response) {
+  async function authorizeOverride(message, response) {
     if (response?.decision?.action !== 'allow') return
-    const attempt = attempts.get(message.attempt_id)
+    const attempt = await state.attempt(message.attempt_id)
     if (!attempt || attempt.expires <= Date.now()) return
-    authorizations.set(navigationKey(attempt.tabID, attempt.url), { attemptID: message.attempt_id, expires: attempt.expires })
+    await state.authorize(attempt.tabID, attempt.url, message.attempt_id, attempt.expires)
   }
 
   async function permit(message, sender) {
@@ -165,10 +159,9 @@ export function createNavigationController(native, browser = chrome, version = b
     const tabID = sender?.tab?.id
     if (!Number.isInteger(tabID) || tabID < 0) return { status: 'incomplete', reason_code: 'invalid_tab' }
     const key = navigationKey(tabID, url)
-    const authorization = authorizations.get(key)
+    const authorization = await state.takeAuthorization(tabID, url)
     if (!authorization || authorization.expires <= Date.now()) return { status: 'incomplete', reason_code: 'navigation_authorization_required' }
-    authorizations.delete(key)
-    pendingDestinations.delete(tabID)
+    await state.takeDestination(tabID)
     const id = nextExceptionID
     nextExceptionID += 1
     if (nextExceptionID > maxExceptionRuleID) nextExceptionID = firstExceptionRuleID
@@ -186,16 +179,23 @@ export function createNavigationController(native, browser = chrome, version = b
   }
 
   function captureRedirect(details) {
-    if (details.frameId !== 0 || !details.redirectUrl?.startsWith(browser.runtime.getURL('navigation-gate.html'))) return
+    if (details.frameId !== 0 || !Number.isInteger(details.tabId) || !details.redirectUrl?.startsWith(browser.runtime.getURL('navigation-gate.html'))) return
     try {
-      pendingDestinations.set(details.tabId, { url: normalizeNavigationURL(details.url), expires: Date.now() + 30000 })
+      const url = normalizeNavigationURL(details.url)
+      void state.putDestination(details.tabId, url, Date.now() + 30000).catch(() => undefined)
     } catch { /* non-HTTP redirects are not accepted */ }
   }
 
-  function current(_message, sender) {
-    const record = pendingDestinations.get(sender?.tab?.id)
-    if (!record || record.expires <= Date.now()) return { status: 'incomplete', reason_code: 'navigation_context_unavailable' }
-    return { status: 'observed', url: record.url }
+  async function current(_message, sender) {
+    const tabID = sender?.tab?.id
+    if (!Number.isInteger(tabID)) return { status: 'incomplete', reason_code: 'navigation_context_unavailable' }
+    const deadline = Date.now() + 2000
+    for (;;) {
+      const record = await state.destination(tabID)
+      if (record) return { status: 'observed', url: record.url }
+      if (Date.now() >= deadline) return { status: 'incomplete', reason_code: 'navigation_context_unavailable' }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
   }
 
   async function release(details) {
