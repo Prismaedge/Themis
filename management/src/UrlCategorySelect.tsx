@@ -2,9 +2,12 @@ import { useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { categoriesForSelection, urlCategoryCatalog, urlCategoryGroups } from './urlCategoryCatalog'
 
-export function UrlCategorySelect({ selected, onChange }: { selected: string[]; onChange: (values: string[]) => void }) {
+export function UrlCategorySelect({ selected, onChange, excludedIds = [] }: { selected: string[]; onChange: (values: string[]) => void; excludedIds?: string[] }) {
   const [query, setQuery] = useState('')
-  const items = useMemo(() => categoriesForSelection(selected), [selected])
+  const items = useMemo(() => {
+    const excluded = new Set(excludedIds)
+    return categoriesForSelection(selected).filter((item) => !excluded.has(item.id))
+  }, [selected, excludedIds])
   const selectedSet = new Set(selected.map((item) => item.toLowerCase()))
   const needle = query.trim().toLowerCase()
   const visible = items.filter((item) => !needle || `${item.id} ${item.label} ${item.group} ${item.description}`.toLowerCase().includes(needle))

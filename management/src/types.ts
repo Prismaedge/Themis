@@ -74,6 +74,11 @@ export interface UrlVerdictSettings { relay_enabled: boolean; provider_url: stri
 export interface UrlVerdictFeedConfig { enabled: boolean; url: string; checksum_url?: string; expected_sha256?: string; interval_hours: number }
 export interface UrlVerdictProviderConfig { update_enabled: boolean; ut1: UrlVerdictFeedConfig; phishing_domains: UrlVerdictFeedConfig; phishing_links: UrlVerdictFeedConfig }
 export interface UrlVerdictSourceStatus { name: string; version: string; license: string; entry_count: number; updated_at: string }
+export type ReviewedUrlStatus = 'pending' | 'approved' | 'rejected' | 'revoked'
+export interface ReviewedUrlEntry { id: string; host: string; url_scope: 'host'; categories: string[]; comment: string; source: 'manual' | 'csv_import'; status: ReviewedUrlStatus; created_at: string; updated_at: string; revision: number }
+export interface ReviewedUrlPublication { published_revision: number; status: 'never' | 'published' | 'failed'; error_class: string; updated_at: string }
+export interface ReviewedUrlList { revision: number; updated_at: string; entries: ReviewedUrlEntry[]; publication: ReviewedUrlPublication }
+export interface ReviewedUrlAudit { id: string; entry_id: string; host: string; action: string; actor: string; from_status: string; to_status: string; revision: number; occurred_at: string }
 export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {
