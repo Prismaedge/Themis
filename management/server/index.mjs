@@ -13,7 +13,7 @@ import { buildSessions } from './sessions.mjs'
 import { buildBehavior } from './behavior.mjs'
 import { getPresidioSettings, updatePresidioSettings } from './presidio_settings.mjs'
 import { getGuardrailSettings, updateGuardrailSettings } from './guardrail_settings.mjs'
-import { getBrowserSensorSettings, updateBrowserSensorSettings } from './browser_sensor_settings.mjs'
+import { getBrowserSensorSettings, navigationEnforcementForEndpoint, updateBrowserSensorSettings } from './browser_sensor_settings.mjs'
 import { channelPolicies, cloneChannelPolicy, createChannelPolicy, deleteChannelPolicy, moveChannelPolicy, signedChannelPolicies, updateChannelPolicy } from './channel_policies.mjs'
 import { browserObjects, deleteBrowserObject, saveBrowserObject } from './browser_objects.mjs'
 import { deleteIdentityObject, identityAccess, saveIdentityObject, saveManagedApplicationConfig } from './identity_access.mjs'
@@ -88,10 +88,10 @@ function agentUpdateManifest() {
   }
 }
 
-function signedBrowserSensorManifest(store, version) {
+function signedBrowserSensorManifest(store, version, endpointID = '') {
   const settings = getBrowserSensorSettings(store)
   const verdict = getURLVerdictSettings(store)
-  const value = { inspection_failure_mode: settings.inspection_failure_mode, navigation_enforcement_enabled: settings.navigation_enforcement_enabled, download_enforcement_enabled: settings.download_enforcement_enabled, url_verdict_relay_enabled: verdict.relay_enabled, url_verdict_cache_days: verdict.cache_days, url_verdict_allow_stale: verdict.allow_stale }
+  const value = { inspection_failure_mode: settings.inspection_failure_mode, navigation_enforcement_enabled: navigationEnforcementForEndpoint(settings, endpointID), download_enforcement_enabled: settings.download_enforcement_enabled, url_verdict_relay_enabled: verdict.relay_enabled, url_verdict_cache_days: verdict.cache_days, url_verdict_allow_stale: verdict.allow_stale }
   const payload = `${version}\n${JSON.stringify(value)}`
   return {
     browser_sensor: value,
@@ -110,7 +110,7 @@ function signedSemanticAnalysisManifest(store, version) {
   }
 }
 
-function signedPolicyManifest(store) {
+function signedPolicyManifest(store, endpointID = '') {
   const policies = store.policies.map(canonicalBrowserPolicyForSignature)
   const profiles = signedConnectionProfiles(store)
   const channelPolicyValues = signedChannelPolicies(store)
@@ -126,7 +126,7 @@ function signedPolicyManifest(store) {
     channel_policies_signature: signPayload(null, Buffer.from(channelPayload), updateKeys.privateKeyPem).toString('base64'),
     profiles_signature: signPayload(null, Buffer.from(profilesPayload), updateKeys.privateKeyPem).toString('base64'),
     signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
-    ...signedBrowserSensorManifest(store, version),
+    ...signedBrowserSensorManifest(store, version, endpointID),
     ...signedSemanticAnalysisManifest(store, version),
     signature_algorithm: 'ed25519',
   }
@@ -713,7 +713,7 @@ const requestHandler = async (req, res) => {
       const authentication = endpointAuthorization(req, store, url)
       if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
       if (authentication.mode === 'sic') await persist(store)
-      json(res, 200, signedPolicyManifest(store)); return
+      json(res, 200, signedPolicyManifest(store, authentication.mode === 'sic' ? authentication.endpoint_id : '')); return
     }
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, await bootstrap(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/extensions/status') { json(res, 200, await extensionGovernance(store)); return }
