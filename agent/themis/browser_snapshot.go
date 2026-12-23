@@ -14,6 +14,7 @@ type BrowserPolicy struct {
 	DownloadsEnabled     bool
 	URLVerdictCacheDays  int
 	URLVerdictAllowStale bool
+	URLVerdictRevision   uint64
 }
 
 // BrowserScanSnapshot exposes the engine's immutable config, scanner, and
@@ -55,6 +56,7 @@ func (e *Engine) SetBrowserPolicy(policy BrowserPolicy) {
 	e.policyMu.Unlock()
 	if cache != nil {
 		_ = cache.setPolicy(policy.URLVerdictCacheDays, policy.URLVerdictAllowStale)
+		cache.setRevision(policy.URLVerdictRevision)
 	}
 }
 
@@ -71,6 +73,7 @@ func (e *Engine) SetURLVerdictProvider(provider URLVerdictProvider) error {
 	if err := cache.setPolicy(policy.URLVerdictCacheDays, policy.URLVerdictAllowStale); err != nil {
 		return err
 	}
+	cache.setRevision(policy.URLVerdictRevision)
 	e.policyMu.Lock()
 	e.urlVerdicts = cache
 	e.policyMu.Unlock()

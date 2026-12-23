@@ -10,7 +10,16 @@ const directory = path.dirname(fileURLToPath(import.meta.url))
 
 test('browser sensor settings are included in a separately signed manifest', async (t) => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'themis-browser-signing-'))
-  await writeFile(path.join(dataDir, 'store.json'), JSON.stringify({ version: 1, events: [], policies: [], endpoints: [] }))
+  await writeFile(path.join(dataDir, 'store.json'), JSON.stringify({
+    version: 1, events: [], policies: [], endpoints: [],
+    reviewed_url_classifications: {
+      revision: 7,
+      updated_at: '2099-01-01T00:00:00.000Z',
+      entries: [{ id: 'rv-signing-fixture', host: 'bet.hkjc.com', url_scope: 'host', categories: ['gambling'], comment: '', source: 'manual', status: 'approved', created_at: '2026-12-24T00:00:00.000Z', updated_at: '2026-12-24T00:00:00.000Z', revision: 7 }],
+      audit: [],
+      publication: { published_revision: 0, status: 'never', error_class: '', updated_at: '' },
+    },
+  }))
   const port = 19000 + Math.floor(Math.random() * 500)
   const base = `http://127.0.0.1:${port}`
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
@@ -45,6 +54,11 @@ test('browser sensor settings are included in a separately signed manifest', asy
   assert.equal(manifest.browser_sensor.url_verdict_relay_enabled, false)
   assert.equal(manifest.browser_sensor.url_verdict_cache_days, 30)
   assert.equal(manifest.browser_sensor.url_verdict_allow_stale, true)
+  assert.equal(manifest.url_verdict_revision, 7)
+  assert.equal(manifest.url_verdict_revision_payload, `${manifest.version}\n7`)
+  assert.equal(Buffer.from(manifest.url_verdict_revision_signature, 'base64').length, 64)
+  assert.equal(Object.hasOwn(manifest.browser_sensor, 'url_verdict_revision'), false)
+  assert.equal(manifest.version, '2099-01-01T00:00:00.000Z')
   assert.equal(manifest.browser_sensor_payload, `${manifest.version}\n${JSON.stringify(manifest.browser_sensor)}`)
   assert.equal(typeof manifest.browser_sensor_signature, 'string')
   assert.equal(Buffer.from(manifest.browser_sensor_signature, 'base64').length, 64)

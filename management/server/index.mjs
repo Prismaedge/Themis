@@ -33,6 +33,7 @@ import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './s
 import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderConfig, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
 import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
 import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
+import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -103,6 +104,16 @@ function signedBrowserSensorManifest(store, version, endpointID = '') {
   }
 }
 
+function signedReviewedVerdictManifest(store, version) {
+  const reviewed = getReviewedPolicyMetadata(store)
+  const payload = `${version}\n${reviewed.revision}`
+  return {
+    url_verdict_revision: reviewed.revision,
+    url_verdict_revision_payload: payload,
+    url_verdict_revision_signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+  }
+}
+
 function signedSemanticAnalysisManifest(store, version) {
   const value = getSemanticAnalysisSettings(store)
   const payload = `${version}\n${JSON.stringify(value)}`
@@ -117,7 +128,7 @@ function signedPolicyManifest(store, endpointID = '') {
   const policies = store.policies.map(canonicalBrowserPolicyForSignature)
   const profiles = signedConnectionProfiles(store)
   const channelPolicyValues = signedChannelPolicies(store)
-  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store), getURLVerdictSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
+  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store), getURLVerdictSettings(store), getReviewedPolicyMetadata(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
   const payload = `${version}\n${JSON.stringify(policies)}`
   const profilesPayload = `${version}\n${JSON.stringify(profiles)}`
   const channelPayload = `${version}\n${JSON.stringify(channelPolicyValues)}`
@@ -131,6 +142,7 @@ function signedPolicyManifest(store, endpointID = '') {
     signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
     ...signedBrowserSensorManifest(store, version, endpointID),
     ...signedSemanticAnalysisManifest(store, version),
+    ...signedReviewedVerdictManifest(store, version),
     signature_algorithm: 'ed25519',
   }
 }
