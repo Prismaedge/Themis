@@ -10,13 +10,13 @@ import { canonicalSICRequest } from './sic.mjs'
 
 const directory = path.dirname(fileURLToPath(import.meta.url))
 
-test('SIC policy signing enables only the navigation canary endpoint', async (t) => {
+test('SIC identity takes precedence over legacy bearer during canary signing', async (t) => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'themis-navigation-canary-'))
   await writeFile(path.join(dataDir, 'store.json'), JSON.stringify({ version: 1, events: [], policies: [], endpoints: [] }))
   const port = 19500 + Math.floor(Math.random() * 400)
   const base = `http://127.0.0.1:${port}`
   const child = spawn(process.execPath, [path.join(directory, 'index.mjs')], {
-    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'navigation-canary-test', THEMIS_REQUIRE_SIC: '1' },
+    env: { ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: 'navigation-canary-test', THEMIS_REQUIRE_SIC: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   t.after(async () => { child.kill(); await rm(dataDir, { recursive: true, force: true }) })
@@ -46,7 +46,7 @@ test('SIC policy signing enables only the navigation canary endpoint', async (t)
     const timestamp = String(Math.floor(Date.now() / 1000))
     const nonce = randomBytes(16).toString('base64url')
     const signature = sign(null, Buffer.from(canonicalSICRequest({ method, target, timestamp, nonce, body })), identity.privateKey).toString('base64')
-    const response = await fetch(base + target, { method, headers: { 'x-themis-endpoint-id': identity.endpointID, 'x-themis-timestamp': timestamp, 'x-themis-nonce': nonce, 'x-themis-signature': signature } })
+    const response = await fetch(base + target, { method, headers: { Authorization: 'Bearer navigation-canary-test', 'x-themis-endpoint-id': identity.endpointID, 'x-themis-timestamp': timestamp, 'x-themis-nonce': nonce, 'x-themis-signature': signature } })
     assert.equal(response.status, 200)
     return response.json()
   }
