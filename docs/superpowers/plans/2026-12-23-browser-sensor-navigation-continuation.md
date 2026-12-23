@@ -706,3 +706,31 @@ Production deployment, endpoint package versioning, installer publication, and c
 - The state store contains no page content, prompts, credentials, or new telemetry.
 - Real Chrome and Edge verified-unknown continuation is required; native policy alone cannot establish success.
 - AI classification, webpage fetching, shared model skills, and Behavior intent are deliberately left to subsequent independently testable plans.
+
+
+---
+
+## Final Review Addendum: Owned Session-DNR Rule Recovery
+
+The final whole-branch review identified a remaining MV3 lifecycle gap after Task 4. The original plan retained the volatile `exceptions` map and allocator, which was insufficient when a worker was reconstructed after `permit()` installed a browser-session Allow rule but before `release()` removed it.
+
+The approved correction must:
+
+- Add `getSessionRules()` to the required navigation capability boundary.
+- Reconstruct owned exception mappings from browser-session rules during `configure()`.
+- Trust only rules in the owned ID range `1900000000`–`1999999999` with `action.type="allow"`, exactly one tab ID, `main_frame`, and a canonical exact-URL regex that round-trips through `regexExact()` and `normalizeNavigationURL()`.
+- Remove malformed, foreign-shaped, or duplicate owned rules rather than leaving an unreleasable Allow.
+- Allocate the next unused rule ID without collisions, including after wraparound.
+- Make `release()` wait for in-flight configuration/reconciliation before looking up an exception.
+- Make disabled-policy cleanup remove every owned session-rule ID returned by the browser, not only IDs present in worker memory.
+- Preserve the existing gate and Safe Search rule IDs outside the owned exception range.
+
+Add a stateful session-DNR fixture and regressions for:
+
+1. Restart after `permit()` but before `release()`, followed by successful release and stale-rule removal.
+2. Repeated navigation requiring fresh native evaluation after reconstruction.
+3. Collision-free allocation when a reconstructed rule survives and another exact URL is permitted.
+4. Disabled-policy cleanup after reconstruction, including malformed/duplicate owned rules and preservation of unrelated session rules.
+5. Full existing Browser Sensor coverage with no change to Block, Ask, exact-URL, one-time, or failure-mode semantics.
+
+Run focused tests and the complete Browser Sensor suite. Use the existing isolated Chrome/Edge CDP fixtures for a targeted worker-stop-after-permit continuation check where the installed rule can be inspected after worker reconstruction; record actual evidence and do not claim a browser result from unit tests alone. Production configuration and registrations remain unchanged.

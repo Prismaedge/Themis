@@ -41,7 +41,7 @@ test('navigation Ask warning is forwarded to the native override exactly once', 
       local: { get: async () => ({}), set: async () => {} },
       session,
     },
-    declarativeNetRequest: { updateDynamicRules: async () => {}, updateSessionRules: async () => {} },
+    declarativeNetRequest: { updateDynamicRules: async () => {}, getSessionRules: async () => [], updateSessionRules: async () => {} },
     webNavigation: { onBeforeNavigate: { addListener: () => {} } },
     webRequest: { onBeforeRedirect: { addListener: () => {} } },
   }

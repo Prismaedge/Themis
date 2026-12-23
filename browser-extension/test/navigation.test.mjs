@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createNavigationController, normalizeNavigationURL } from '../src/navigation.js'
 import { createSessionStorage } from './storage-session-fixture.mjs'
+import { createSessionRules } from './session-dnr-fixture.mjs'
 
 function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
   const updates = { dynamic: [], session: [] }
@@ -10,12 +11,17 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
   let redirectListener
   let redirectFilter
   const session = createSessionStorage()
+  const sessionRules = createSessionRules()
   const browser = {
     runtime: { id: 'lgcmhecfokmbihbepahpgjkjgdhkddfk', getManifest: () => ({ version: '0.2.0' }), getURL: (path) => `chrome-extension://lgcmhecfokmbihbepahpgjkjgdhkddfk/${path}` },
     storage: { local: { get: async () => ({}), set: async () => {} }, session },
     declarativeNetRequest: {
       updateDynamicRules: async (update) => { updates.dynamic.push(update) },
-      updateSessionRules: async (update) => { updates.session.push(update) },
+      getSessionRules: sessionRules.getSessionRules,
+      updateSessionRules: async (update) => {
+        updates.session.push(update)
+        await sessionRules.updateSessionRules(update)
+      },
     },
     webNavigation: { onBeforeNavigate: { addListener: (listener) => { navigationListener = listener } } },
     webRequest: { onBeforeRedirect: { addListener: (listener, filter) => { redirectListener = listener; redirectFilter = filter } } },
@@ -27,7 +33,39 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
       : decision ? { status: 'observed', attempt_id: message.attempt_id, artifact_id: message.artifact_id, decision: typeof decision === 'function' ? decision(message) : decision }
         : { status: 'unavailable', reason_code: 'agent_unavailable' }
   } }
-  return { browser, native, updates, messages, session, listener: () => navigationListener, redirectFilter: () => redirectFilter, redirect: (details) => redirectListener(details) }
+  return { browser, native, updates, messages, session, sessionRules, listener: () => navigationListener, redirectFilter: () => redirectFilter, redirect: (details) => redirectListener(details) }
+}
+
+function exactAllowRule(id, tabID, url) {
+  return {
+    id, priority: 100,
+    action: { type: 'allow' },
+    condition: { regexFilter: `^${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, tabIds: [tabID], resourceTypes: ['main_frame'] },
+  }
+}
+
+function sessionRuleExamples() {
+  const url = 'https://allowed.example/restart?q=1'
+  const canonical = exactAllowRule(1900000000, 36, url)
+  return {
+    url,
+    canonical,
+    owned: [
+      canonical,
+      exactAllowRule(1900000001, 36, url),
+      { ...exactAllowRule(1900000002, 36, 'https://allowed.example/other'), condition: { regexFilter: '^https?://.*', tabIds: [36], resourceTypes: ['main_frame'] } },
+      { ...exactAllowRule(1900000003, 36, 'https://allowed.example/blocked'), action: { type: 'block' } },
+      { ...exactAllowRule(1900000004, 36, 'https://allowed.example/tabs'), condition: { regexFilter: '^https://allowed\\.example/tabs$', tabIds: [36, 37], resourceTypes: ['main_frame'] } },
+      { ...exactAllowRule(1900000005, 36, 'https://allowed.example/frames'), condition: { regexFilter: '^https://allowed\\.example/frames$', tabIds: [36], resourceTypes: ['main_frame', 'sub_frame'] } },
+      { ...exactAllowRule(1900000006, 36, 'https://allowed.example/noncanonical'), condition: { regexFilter: '^https://allowed.example/noncanonical$', tabIds: [36], resourceTypes: ['main_frame'] } },
+      { ...exactAllowRule(1900000007, 36, 'https://allowed.example/foreign'), condition: { ...exactAllowRule(1900000007, 36, 'https://allowed.example/foreign').condition, initiatorDomains: ['foreign.example'] } },
+    ],
+    unrelated: [
+      exactAllowRule(1800000000, 40, 'http://127.0.0.1:18800/source'),
+      { id: 2000000000, priority: 1, action: { type: 'redirect', redirect: { extensionPath: '/navigation-gate.html' } }, condition: { regexFilter: '^https?://.*', resourceTypes: ['main_frame'] } },
+      { id: 2000000100, priority: 2, action: { type: 'redirect', redirect: { transform: { queryTransform: { addOrReplaceParams: [{ key: 'safe', value: 'active' }] } } } }, condition: { requestDomains: ['google.com'], resourceTypes: ['main_frame'] } },
+    ],
+  }
 }
 
 test('navigation accepts only bounded HTTP(S) destinations without credentials', () => {
@@ -171,4 +209,137 @@ test('incomplete native responses follow signed failure mode and fail open with 
     const permitted = await controller.permit({ url: 'http://unknown.example/' }, { tab: { id: 22 } })
     assert.equal(permitted.status, failureMode === 'fail_open' ? 'observed' : 'incomplete')
   }
+})
+
+
+test('navigation requires session-rule inspection for safe worker recovery', async () => {
+  const context = harness({ action: 'allow' })
+  delete context.browser.declarativeNetRequest.getSessionRules
+  const controller = createNavigationController(context.native, context.browser)
+  const configured = await controller.configure()
+  assert.equal(configured.enabled, false)
+  assert.equal(configured.reason_code, 'navigation_unsupported')
+})
+
+test('worker reconstruction releases an owned Allow installed before release', async () => {
+  const context = harness({ action: 'allow' })
+  const url = 'https://allowed.example/restart?q=1'
+  const first = createNavigationController(context.native, context.browser)
+  await first.configure()
+  await first.evaluate({ url }, { tab: { id: 30 } })
+  await first.permit({ url }, { tab: { id: 30 } })
+  const installed = context.sessionRules.dump()
+  assert.equal(installed.length, 1)
+
+  const second = createNavigationController(context.native, context.browser)
+  await second.configure()
+  assert.deepEqual(context.sessionRules.dump(), installed)
+  await second.release({ frameId: 0, tabId: 30, url })
+  assert.deepEqual(context.sessionRules.dump(), [])
+})
+
+test('release waits for in-flight reconciliation after worker reconstruction', async () => {
+  const context = harness({ action: 'allow' })
+  const url = 'https://allowed.example/in-flight'
+  context.sessionRules.seed([exactAllowRule(1900000000, 31, url)])
+  let finishConfiguration
+  const blocked = new Promise((resolve) => { finishConfiguration = resolve })
+  const post = context.native.post.bind(context.native)
+  context.native.post = async (message) => {
+    if (message.type === 'config') await blocked
+    return post(message)
+  }
+  const controller = createNavigationController(context.native, context.browser)
+  const configuring = controller.configure()
+  const released = controller.release({ frameId: 0, tabId: 31, url })
+  let releaseFinished = false
+  void released.then(() => { releaseFinished = true })
+  await new Promise((resolve) => setImmediate(resolve))
+  const finishedBeforeConfiguration = releaseFinished
+  finishConfiguration()
+  await Promise.all([configuring, released])
+  assert.equal(finishedBeforeConfiguration, false)
+  assert.deepEqual(context.sessionRules.dump(), [])
+})
+
+test('repeat navigation after reconstructed release requires fresh native evaluation', async () => {
+  const context = harness({ action: 'allow' })
+  const url = 'https://allowed.example/repeat'
+  const first = createNavigationController(context.native, context.browser)
+  await first.configure()
+  await first.evaluate({ url }, { tab: { id: 32 } })
+  await first.permit({ url }, { tab: { id: 32 } })
+  const evaluations = () => context.messages.filter((message) => message.type === 'web_policy').length
+  assert.equal(evaluations(), 1)
+
+  const second = createNavigationController(context.native, context.browser)
+  await second.configure()
+  await second.release({ frameId: 0, tabId: 32, url })
+  assert.deepEqual(context.sessionRules.dump(), [])
+  await second.evaluate({ url }, { tab: { id: 32 } })
+  assert.equal(evaluations(), 2)
+  assert.equal((await second.permit({ url }, { tab: { id: 32 } })).status, 'observed')
+  assert.equal(context.sessionRules.dump().length, 1)
+})
+
+test('a reconstructed exception does not collide with another exact URL permit', async () => {
+  const context = harness({ action: 'allow' })
+  const firstURL = 'https://allowed.example/first'
+  const secondURL = 'https://allowed.example/second'
+  const first = createNavigationController(context.native, context.browser)
+  await first.configure()
+  await first.evaluate({ url: firstURL }, { tab: { id: 33 } })
+  await first.permit({ url: firstURL }, { tab: { id: 33 } })
+
+  const second = createNavigationController(context.native, context.browser)
+  await second.configure()
+  await second.evaluate({ url: secondURL }, { tab: { id: 33 } })
+  await second.permit({ url: secondURL }, { tab: { id: 33 } })
+  const rules = context.sessionRules.dump()
+  assert.deepEqual(rules.map((rule) => rule.id), [1900000000, 1900000001])
+  assert.equal(new Set(rules.map((rule) => rule.id)).size, 2)
+})
+
+test('exception allocation wraps around and skips reconstructed rule IDs', async () => {
+  const context = harness({ action: 'allow' })
+  context.sessionRules.seed([
+    exactAllowRule(1900000000, 34, 'https://allowed.example/first'),
+    exactAllowRule(1999999999, 34, 'https://allowed.example/last'),
+  ])
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  const url = 'https://allowed.example/after-wrap'
+  await controller.evaluate({ url }, { tab: { id: 34 } })
+  await controller.permit({ url }, { tab: { id: 34 } })
+  assert.deepEqual(context.sessionRules.dump().map((rule) => rule.id), [1900000000, 1900000001, 1999999999])
+})
+
+test('enabled reconciliation removes malformed and duplicate owned rules only', async () => {
+  const context = harness({ action: 'allow' })
+  const example = sessionRuleExamples()
+  context.sessionRules.seed([...example.owned, ...example.unrelated])
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  assert.deepEqual(context.sessionRules.dump(), [example.unrelated[0], example.canonical, ...example.unrelated.slice(1)])
+  await controller.release({ frameId: 0, tabId: 36, url: example.url })
+  assert.deepEqual(context.sessionRules.dump(), example.unrelated)
+})
+
+test('disabled cleanup removes every browser-owned rule and preserves unrelated rules', async () => {
+  const context = harness({ action: 'allow' })
+  const example = sessionRuleExamples()
+  context.sessionRules.seed([...example.owned, ...example.unrelated])
+  const post = context.native.post.bind(context.native)
+  context.native.post = async (message) => {
+    const response = await post(message)
+    return message.type === 'config'
+      ? { ...response, navigation_gate: { ...response.navigation_gate, enabled: false } }
+      : response
+  }
+  const controller = createNavigationController(context.native, context.browser)
+  const configured = await controller.configure()
+  assert.equal(configured.enabled, false)
+  assert.deepEqual(context.sessionRules.dump(), example.unrelated)
+  const removed = context.updates.session.flatMap((update) => update.removeRuleIds || [])
+  for (const rule of example.owned) assert.ok(removed.includes(rule.id), `owned rule ${rule.id} was not removed`)
 })

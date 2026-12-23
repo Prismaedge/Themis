@@ -31,12 +31,44 @@ function regexExact(value) {
   return `^${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`
 }
 
+const regexEscapedCharacters = new Set(['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\'])
+
+function ownedException(rule) {
+  if (!Number.isInteger(rule?.id) || rule.id < firstExceptionRuleID || rule.id > maxExceptionRuleID) return undefined
+  if (rule.priority !== 100 || rule.action?.type !== 'allow' || Object.keys(rule.action).length !== 1) return undefined
+  const condition = rule.condition
+  if (!condition || Object.keys(condition).length !== 3 || !Array.isArray(condition.tabIds) || condition.tabIds.length !== 1
+    || !Number.isInteger(condition.tabIds[0]) || condition.tabIds[0] < 0
+    || !Array.isArray(condition.resourceTypes) || condition.resourceTypes.length !== 1 || condition.resourceTypes[0] !== 'main_frame'
+    || typeof condition.regexFilter !== 'string') return undefined
+  const filter = condition.regexFilter
+  if (filter.length < 2 || filter[0] !== '^' || filter.at(-1) !== '$') return undefined
+  let value = ''
+  for (let index = 1; index < filter.length - 1; index += 1) {
+    const character = filter[index]
+    if (character === '\\') {
+      index += 1
+      if (index >= filter.length - 1 || !regexEscapedCharacters.has(filter[index])) return undefined
+      value += filter[index]
+    } else {
+      if (regexEscapedCharacters.has(character)) return undefined
+      value += character
+    }
+  }
+  try {
+    const url = normalizeNavigationURL(value)
+    if (url !== value || regexExact(url) !== filter) return undefined
+    return { id: rule.id, tabID: condition.tabIds[0], url, key: navigationKey(condition.tabIds[0], url) }
+  } catch { return undefined }
+}
+
 function navigationKey(tabID, url) {
   return `${tabID}\n${url}`
 }
 
 export function createNavigationController(native, browser = chrome, version = browser.runtime.getManifest().version) {
-  if (!browser.webNavigation?.onBeforeNavigate || !browser.declarativeNetRequest?.updateDynamicRules || !browser.declarativeNetRequest?.updateSessionRules) {
+  if (!browser.webNavigation?.onBeforeNavigate || !browser.declarativeNetRequest?.updateDynamicRules
+    || !browser.declarativeNetRequest?.updateSessionRules || !browser.declarativeNetRequest?.getSessionRules) {
     return {
       configure: async () => ({ enabled: false, failure_mode: 'fail_closed', reason_code: 'navigation_unsupported' }),
       evaluate: async () => ({ status: 'unavailable', reason_code: 'navigation_unsupported', navigation_gate: { enabled: false, failure_mode: 'fail_closed' } }),
@@ -65,11 +97,42 @@ export function createNavigationController(native, browser = chrome, version = b
     await browser.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [gateRuleID, ...safeSearchRuleIDs], addRules: [...gateRules, ...searchRules] })
   }
 
-  async function clearExceptions() {
-    const ids = [...exceptions.values()]
+  async function reconcileExceptions() {
+    const rules = await browser.declarativeNetRequest.getSessionRules()
+    const owned = rules.filter((rule) => Number.isInteger(rule?.id) && rule.id >= firstExceptionRuleID && rule.id <= maxExceptionRuleID)
+      .sort((left, right) => left.id - right.id)
+    const recovered = new Map()
+    const removeRuleIds = []
+    for (const rule of owned) {
+      const exception = ownedException(rule)
+      if (!exception || recovered.has(exception.key)) removeRuleIds.push(rule.id)
+      else recovered.set(exception.key, exception.id)
+    }
+    if (removeRuleIds.length) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds })
     exceptions.clear()
+    for (const [key, id] of recovered) exceptions.set(key, id)
+    const highest = recovered.size ? Math.max(...recovered.values()) : maxExceptionRuleID
+    nextExceptionID = highest === maxExceptionRuleID ? firstExceptionRuleID : highest + 1
+  }
+
+  async function clearExceptions() {
+    const rules = await browser.declarativeNetRequest.getSessionRules()
+    const ids = rules.filter((rule) => Number.isInteger(rule?.id) && rule.id >= firstExceptionRuleID && rule.id <= maxExceptionRuleID)
+      .map((rule) => rule.id)
+    exceptions.clear()
+    nextExceptionID = firstExceptionRuleID
     await state.clear()
     if (ids.length) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: ids })
+  }
+
+  function allocateExceptionID() {
+    const used = new Set(exceptions.values())
+    for (let attempts = 0; attempts <= maxExceptionRuleID - firstExceptionRuleID; attempts += 1) {
+      const id = nextExceptionID
+      nextExceptionID = id === maxExceptionRuleID ? firstExceptionRuleID : id + 1
+      if (!used.has(id)) return id
+    }
+    throw new Error('navigation exception rule IDs exhausted')
   }
 
   async function configure() {
@@ -98,7 +161,8 @@ export function createNavigationController(native, browser = chrome, version = b
       if (response?.secure_browsing && typeof response.secure_browsing.password_reuse_action === 'string') secureBrowsing = response.secure_browsing
       await browser.storage.local.set({ navigationGate: { enabled, failure_mode: failureMode, download_enabled: downloadEnabled, updated_at: Date.now() }, secureBrowsing })
       await syncGateRule()
-      if (!enabled) await clearExceptions()
+      if (enabled) await reconcileExceptions()
+      else await clearExceptions()
       return { enabled, failure_mode: failureMode, secure_browsing: secureBrowsing, navigation_gate: { enabled, failure_mode: failureMode, download_enabled: downloadEnabled } }
     }
     configuring = configuring.catch(() => undefined).then(async () => {
@@ -162,9 +226,7 @@ export function createNavigationController(native, browser = chrome, version = b
     const authorization = await state.takeAuthorization(tabID, url)
     if (!authorization || authorization.expires <= Date.now()) return { status: 'incomplete', reason_code: 'navigation_authorization_required' }
     await state.takeDestination(tabID)
-    const id = nextExceptionID
-    nextExceptionID += 1
-    if (nextExceptionID > maxExceptionRuleID) nextExceptionID = firstExceptionRuleID
+    const id = allocateExceptionID()
     if (exceptions.has(key)) {
       await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [exceptions.get(key)] })
       exceptions.delete(key)
@@ -200,6 +262,7 @@ export function createNavigationController(native, browser = chrome, version = b
 
   async function release(details) {
     if (details.frameId !== 0 || !details.url) return
+    await configuring.catch(() => undefined)
     let url
     try { url = normalizeNavigationURL(details.url) } catch { return }
     const key = navigationKey(details.tabId, url)
