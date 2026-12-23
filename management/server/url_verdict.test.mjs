@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getProviderConfig, getURLVerdictSettings, lookupURLVerdict, providerStatus, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
+import { getProviderConfig, getURLVerdictSettings, lookupURLVerdict, providerStatus, publishReviewedVerdicts, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
 
 const env = { THEMIS_URL_VERDICT_TOKEN: 'test-provider-token' }
 const verdict = () => ({ provider: 'themis-open-verdict', provider_version: 'v1', categories: ['Gambling'], confidence: 0, expires_at: new Date(Date.now() + 900000).toISOString() })
@@ -69,4 +69,23 @@ test('provider status and configuration use authenticated control endpoints', as
   assert.equal(calls[2].options.headers.Authorization, 'Bearer test-provider-token')
   updated.ut1.interval_hours = 0
   await assert.rejects(() => updateProviderConfig(store, updated, env, fetcher), /interval/)
+})
+
+
+test('reviewed publication uses authenticated provider control and validates revision', async () => {
+  const store = { url_verdict_settings: { relay_enabled: true, provider_url: 'http://127.0.0.1:8790' } }
+  const snapshot = { revision: 1, entries: [{ host: 'bet.hkjc.com', categories: ['gambling'] }] }
+  const calls = []
+  const fetcher = async (url, options) => {
+    calls.push({ url, options })
+    return { status: 200, text: async () => JSON.stringify({ revision: 1, entry_count: 1, provider_version: 'v1' }) }
+  }
+  const result = await publishReviewedVerdicts(store, snapshot, env, fetcher)
+  assert.equal(result.revision, 1)
+  assert.equal(calls[0].url, 'http://127.0.0.1:8790/v1/reviewed')
+  assert.equal(calls[0].options.method, 'PUT')
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer test-provider-token')
+  assert.deepEqual(JSON.parse(calls[0].options.body), snapshot)
+  const mismatch = async () => ({ status: 200, text: async () => JSON.stringify({ revision: 2, entry_count: 1, provider_version: 'v2' }) })
+  await assert.rejects(() => publishReviewedVerdicts(store, snapshot, env, mismatch), /invalid reviewed publication result/)
 })

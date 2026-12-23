@@ -31,6 +31,8 @@ import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSe
 import { SemanticAnalysisBroker } from './semantic_analysis.mjs'
 import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './semantic_analysis_settings.mjs'
 import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderConfig, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
+import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
+import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -57,6 +59,7 @@ let bootstrapCache = { revision: -1, value: null }
 let sessionHistoryCache = { revision: -1, value: null }
 let behaviorCache = { key: '', value: null }
 let semanticBroker
+let reviewedPublisher
 
 function ensureUpdateKeys() {
   mkdirSync(dataDir, { recursive: true })
@@ -558,22 +561,22 @@ async function semanticEndpointAuthorized(req, res, store, url) {
   return authentication
 }
 
-async function rawBody(req) {
+async function rawBody(req, maximum = 1_048_576) {
   if (req.themisRawBody !== undefined) return req.themisRawBody
   const chunks = []
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    if (size > 1_048_576) throw new Error('request too large')
+    if (size > maximum) throw new Error('request too large')
     chunks.push(chunk)
   }
   req.themisRawBody = Buffer.concat(chunks)
   return req.themisRawBody
 }
 
-async function body(req) {
+async function body(req, maximum = 1_048_576) {
   if (req.themisBody !== undefined) return req.themisBody
-  const raw = await rawBody(req)
+  const raw = await rawBody(req, maximum)
   req.themisBody = JSON.parse(raw.toString('utf8') || '{}')
   return req.themisBody
 }
@@ -861,6 +864,7 @@ const requestHandler = async (req, res) => {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid Presidio settings' }); return
       }
     }
+    if (await handleReviewedURLRequest(req, res, url, { store, persist, publisher: reviewedPublisher, body: (maximum) => body(req, maximum), json })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
     if (req.method === 'PATCH' && url.pathname === '/api/url-verdict/settings') {
       try {
@@ -1087,6 +1091,8 @@ try {
   await load()
   semanticBroker = new SemanticAnalysisBroker({ store: cachedStore, persist, dataDir })
   await semanticBroker.start()
+  reviewedPublisher = new ReviewedUrlPublisher()
+  await reviewedPublisher.start(cachedStore, persist)
 } catch (error) {
   console.error(JSON.stringify({ event: 'management_startup_failed', code: error?.code || error?.name || 'startup_error' }))
   process.exit(1)
