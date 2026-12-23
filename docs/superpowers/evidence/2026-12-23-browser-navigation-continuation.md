@@ -175,3 +175,47 @@ After restarting only the disposable provider, its health returned `{"service":"
 ## Production rollout boundary
 
 No production endpoint policy, native-host registration, installed extension, canary configuration, endpoint package, remote container, or production service was changed. Production deployment and navigation enablement require separate approval.
+
+---
+
+## Final Review Addendum: Worker-stop-after-permit verification — 2026-12-24
+
+### Tested source and scope
+
+- Tested source: `45cad12e63b7b7d5f2f7fc581d3842cb8fa62886` (`fix: restore navigation session rules after worker restart`).
+- Browser Sensor `0.2.0`, extension ID `lgcmhecfokmbihbepahpgjkjgdhkddfk`, using a fresh disposable copy bound only to `com.prismaedge.themis.acceptance`.
+- Chrome for Testing `159.0.8154.112` on CDP `19222`; Microsoft Edge `159.0.4402.55` on CDP `19224`; both used fresh `worker-restart-*-2026-12-24` profiles.
+- The existing isolated provider, Management, endpoint agent, and synthetic destination were used only on loopback. Isolated enabled policy hash: `2026-12-23T17:08:54.598Z`; downloads remained disabled and failure mode remained `fail_closed`.
+- Each run bootstrapped from the real HTTP source, held an Ask gate without contacting its destination, and used the existing runtime messages to evaluate, override, and permit a different unique exact URL. This held the real controller in the required post-`permit()`/pre-`release()` state without modifying source or weakening assertions.
+
+### Commands and actual results
+
+```bash
+node .cache/browser-navigation-continuation-2026-12-23/run-worker-restart-check.mjs chrome
+node .cache/browser-navigation-continuation-2026-12-23/run-worker-restart-check.mjs edge
+```
+
+The runner used CDP `ServiceWorker.stopWorker`, required the old service-worker target to disappear, and required a different reconstructed target after a runtime message. It inspected `chrome.declarativeNetRequest.getSessionRules()` before stopping, after reconstruction, after continuation, and after repeat navigation. Native evaluation was established by distinct `browser-navigation:<attempt_id>` Management events with an `acceptance-ask` finding whose action was `warn`; the visible repeat Ask page and exact destination-contact deltas were asserted independently.
+
+| Assertion | Chrome for Testing | Microsoft Edge |
+|---|---|---|
+| Owned Allow before stop | ID `1900000000`, exact URL, tab `695251508`, `main_frame`; 0 target contacts | ID `1900000000`, exact URL, tab `508255453`, `main_frame`; 0 target contacts |
+| Worker reconstruction | Target `A7E0C6A350B33F78842639A7F2DC1A17` stopped; target `60ABA2FD7C210FCA41D2BAFFFCE105EC` started | Target `93C57A13232DCC3040556C3A7382856C` stopped; target `85551E072284C54455FE5843730461E3` started |
+| Owned rule after reconstruction | Same canonical rule preserved | Same canonical rule preserved |
+| Continued navigation and release | Exactly 1 target contact; owned rules `[]` | Exactly 1 target contact; owned rules `[]` |
+| Repeated identical navigation | Fresh Ask; new native attempt `87b0d761-431c-4840-a996-2e84bf44891c`; 0 additional target contacts; owned rules `[]` | Fresh Ask; new native attempt `c11026cd-a710-4299-b8b5-0c939e0f121c`; 0 additional target contacts; owned rules `[]` |
+| Final result | Pass | Pass |
+
+Initial authorized native attempts were `7e73f8bb-956d-47df-a368-8c8cd5638ebc` for Chrome and `a3e53a45-234d-486a-8268-1c226fd0e7c4` for Edge; each repeat attempt ID was different. Machine evidence: `chrome-worker-restart-evidence.json`, `edge-worker-restart-evidence.json`, and the corresponding output files in `.cache/browser-navigation-continuation-2026-12-23/`.
+
+Early disposable-runner setup attempts did not constitute product failures: the existing helper could not navigate a fresh `about:blank` target, the browser-level CDP endpoint did not expose `ServiceWorker.enable`, and one event collector checked the top-level navigation verdict rather than the Ask finding action. The final runner used the supported page-target ServiceWorker domain and required both a fresh Ask page and a distinct native `warn` finding. Final paths were unique per run so cumulative destination history could not weaken zero-contact assertions.
+
+### Cleanup and production boundary
+
+- Isolated navigation was restored to disabled at hash `2026-12-23T17:18:18.370Z`; the isolated agent applied that hash. Direct `getSessionRules()` inspection in both browsers then returned owned session-rule arrays `[]`.
+- Chrome, Edge, the isolated agent, Management, provider, and destination were stopped. Post-cleanup inspection found **0 isolated listeners**, **0 disposable browser processes**, and **0 disposable service processes**.
+- Only the Chrome and Edge `com.prismaedge.themis.acceptance` registrations were removed; both remain absent.
+- Production Chrome and Edge `com.prismaedge.themis` registrations remain present at `C:\Users\tsupport\AppData\Local\Themis\com.prismaedge.themis.json`.
+- Installed production endpoint health after cleanup remained `status=ok`, `version=0.1.26`, `policy_hash=2026-12-23T13:01:15.269Z`, `browser_sensor=available`, matching the pre-run sample. No production settings, endpoint policy, installed extension, registration, remote service, or container was modified.
+
+This evidence supplements the prior isolated acceptance; it does not authorize production navigation enablement or deployment.
