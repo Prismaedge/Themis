@@ -53,3 +53,34 @@ test('stored records are bounded by earliest expiry', async () => {
   assert.equal(await state.attempt('attempt-0'), undefined)
   assert.equal((await state.attempt('attempt-259')).url, 'https://example.com/259')
 })
+
+test('concurrent takes across store instances consume authorization once', async () => {
+  const context = setup()
+  const first = createNavigationState(context.browser, context.now)
+  const second = createNavigationState(context.browser, context.now)
+  await first.authorize(10, 'https://unknown.example/once', 'attempt-once', 31000)
+  const get = context.browser.storage.session.get.bind(context.browser.storage.session)
+  let delayFirstRead = true
+  context.browser.storage.session.get = async (key) => {
+    const values = await get(key)
+    if (delayFirstRead) {
+      delayFirstRead = false
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    return values
+  }
+  const results = await Promise.all([
+    first.takeAuthorization(10, 'https://unknown.example/once'),
+    second.takeAuthorization(10, 'https://unknown.example/once'),
+  ])
+  assert.equal(results.filter(Boolean).length, 1)
+  assert.equal(await second.takeAuthorization(10, 'https://unknown.example/once'), undefined)
+})
+
+test('authorization lifetime is capped at 30 seconds', async () => {
+  const context = setup()
+  const state = createNavigationState(context.browser, context.now)
+  await state.authorize(11, 'https://unknown.example/short-lived', 'attempt-long', 61000)
+  context.advance(30001)
+  assert.equal(await state.takeAuthorization(11, 'https://unknown.example/short-lived'), undefined)
+})

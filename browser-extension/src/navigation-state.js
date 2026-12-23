@@ -1,5 +1,7 @@
 const prefix = 'themis.navigation.v1.'
 const maximumRecords = 256
+const maximumAuthorizationLifetime = 30000
+let navigationStateQueue = Promise.resolve()
 const destinationKey = (tabID) => `${prefix}destination.${tabID}`
 const attemptKey = (attemptID) => `${prefix}attempt.${attemptID}`
 
@@ -14,10 +16,9 @@ function fresh(record, now) {
 }
 
 export function createNavigationState(browser = chrome, now = () => Date.now()) {
-  let queue = Promise.resolve()
   function schedule(operation) {
-    const result = queue.then(operation, operation)
-    queue = result.catch(() => undefined)
+    const result = navigationStateQueue.then(operation, operation)
+    navigationStateQueue = result.catch(() => undefined)
     return result
   }
   async function getRecord(key) {
@@ -58,7 +59,8 @@ export function createNavigationState(browser = chrome, now = () => Date.now()) 
     },
     async authorize(tabID, url, attemptID, expires) {
       const key = await authorizationKey(tabID, url)
-      return putRecord(key, { url, attemptID, expires })
+      const boundedExpires = Math.min(expires, now() + maximumAuthorizationLifetime)
+      return putRecord(key, { url, attemptID, expires: boundedExpires })
     },
     async takeAuthorization(tabID, url) {
       const key = await authorizationKey(tabID, url)

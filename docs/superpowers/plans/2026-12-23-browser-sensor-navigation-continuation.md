@@ -260,6 +260,27 @@ test('stored records are bounded by earliest expiry', async () => {
   assert.equal(await state.attempt('attempt-0'), undefined)
   assert.equal((await state.attempt('attempt-259')).url, 'https://example.com/259')
 })
+
+test('concurrent takes across store instances consume authorization once', async () => {
+  const context = setup()
+  const first = createNavigationState(context.browser, context.now)
+  const second = createNavigationState(context.browser, context.now)
+  await first.authorize(10, 'https://unknown.example/once', 'attempt-once', 31000)
+  const results = await Promise.all([
+    first.takeAuthorization(10, 'https://unknown.example/once'),
+    second.takeAuthorization(10, 'https://unknown.example/once'),
+  ])
+  assert.equal(results.filter(Boolean).length, 1)
+  assert.equal(await second.takeAuthorization(10, 'https://unknown.example/once'), undefined)
+})
+
+test('authorization lifetime is capped at 30 seconds', async () => {
+  const context = setup()
+  const state = createNavigationState(context.browser, context.now)
+  await state.authorize(11, 'https://unknown.example/short-lived', 'attempt-long', 61000)
+  context.advance(30001)
+  assert.equal(await state.takeAuthorization(11, 'https://unknown.example/short-lived'), undefined)
+})
 ```
 
 Run:
@@ -277,6 +298,8 @@ Create `browser-extension/src/navigation-state.js`:
 ```js
 const prefix = 'themis.navigation.v1.'
 const maximumRecords = 256
+const maximumAuthorizationLifetime = 30000
+let navigationStateQueue = Promise.resolve()
 const destinationKey = (tabID) => `${prefix}destination.${tabID}`
 const attemptKey = (attemptID) => `${prefix}attempt.${attemptID}`
 
@@ -291,10 +314,9 @@ function fresh(record, now) {
 }
 
 export function createNavigationState(browser = chrome, now = () => Date.now()) {
-  let queue = Promise.resolve()
   function schedule(operation) {
-    const result = queue.then(operation, operation)
-    queue = result.catch(() => undefined)
+    const result = navigationStateQueue.then(operation, operation)
+    navigationStateQueue = result.catch(() => undefined)
     return result
   }
   async function getRecord(key) {
@@ -335,7 +357,8 @@ export function createNavigationState(browser = chrome, now = () => Date.now()) 
     },
     async authorize(tabID, url, attemptID, expires) {
       const key = await authorizationKey(tabID, url)
-      return putRecord(key, { url, attemptID, expires })
+      const boundedExpires = Math.min(expires, now() + maximumAuthorizationLifetime)
+      return putRecord(key, { url, attemptID, expires: boundedExpires })
     },
     async takeAuthorization(tabID, url) {
       const key = await authorizationKey(tabID, url)
@@ -372,7 +395,7 @@ export function createNavigationState(browser = chrome, now = () => Date.now()) 
 node --test test/navigation-state.test.mjs
 ```
 
-Expected: all three tests PASS.
+Expected: all five tests PASS.
 
 - [ ] **Step 4: Commit the state module**
 
