@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createNavigationController, normalizeNavigationURL } from '../src/navigation.js'
+import { createSessionStorage } from './storage-session-fixture.mjs'
 
 function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
   const updates = { dynamic: [], session: [] }
@@ -8,9 +9,10 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
   let navigationListener
   let redirectListener
   let redirectFilter
+  const session = createSessionStorage()
   const browser = {
     runtime: { id: 'lgcmhecfokmbihbepahpgjkjgdhkddfk', getManifest: () => ({ version: '0.2.0' }), getURL: (path) => `chrome-extension://lgcmhecfokmbihbepahpgjkjgdhkddfk/${path}` },
-    storage: { local: { get: async () => ({}), set: async () => {} } },
+    storage: { local: { get: async () => ({}), set: async () => {} }, session },
     declarativeNetRequest: {
       updateDynamicRules: async (update) => { updates.dynamic.push(update) },
       updateSessionRules: async (update) => { updates.session.push(update) },
@@ -25,7 +27,7 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
       : decision ? { status: 'observed', attempt_id: message.attempt_id, artifact_id: message.artifact_id, decision: typeof decision === 'function' ? decision(message) : decision }
         : { status: 'unavailable', reason_code: 'agent_unavailable' }
   } }
-  return { browser, native, updates, messages, listener: () => navigationListener, redirectFilter: () => redirectFilter, redirect: (details) => redirectListener(details) }
+  return { browser, native, updates, messages, session, listener: () => navigationListener, redirectFilter: () => redirectFilter, redirect: (details) => redirectListener(details) }
 }
 
 test('navigation accepts only bounded HTTP(S) destinations without credentials', () => {
@@ -76,7 +78,7 @@ test('Ask Continue is bound to the native attempt and consumed once', async () =
   await controller.configure()
   const response = await controller.evaluate({ url: 'https://ask.example/' }, { tab: { id: 4 } })
   assert.equal((await controller.permit({ url: 'https://ask.example/' }, { tab: { id: 4 } })).status, 'incomplete')
-  controller.authorizeOverride({ attempt_id: response.attempt_id }, { decision: { action: 'allow' } })
+  await controller.authorizeOverride({ attempt_id: response.attempt_id }, { decision: { action: 'allow' } })
   assert.equal((await controller.permit({ url: 'https://ask.example/' }, { tab: { id: 4 } })).status, 'observed')
 })
 
@@ -121,9 +123,52 @@ test('redirect context recovers original URL without placing it in the gate addr
   await controller.configure()
   assert.deepEqual(context.redirectFilter(), { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
   context.redirect({ frameId: 0, tabId: 11, url: 'http://allowed.example/path', redirectUrl: context.browser.runtime.getURL('navigation-gate.html') })
-  assert.deepEqual(controller.current({}, { tab: { id: 11 } }), { status: 'observed', url: 'http://allowed.example/path' })
-  assert.equal(controller.current({}, { tab: { id: 12 } }).status, 'incomplete')
+  assert.deepEqual(await controller.current({}, { tab: { id: 11 } }), { status: 'observed', url: 'http://allowed.example/path' })
+  assert.equal((await controller.current({}, { tab: { id: 12 } })).status, 'incomplete')
   await controller.evaluate({ url: 'http://allowed.example/path' }, { tab: { id: 11 } })
   await controller.permit({ url: 'http://allowed.example/path' }, { tab: { id: 11 } })
-  assert.equal(controller.current({}, { tab: { id: 11 } }).status, 'incomplete')
+  assert.equal((await controller.current({}, { tab: { id: 11 } })).status, 'incomplete')
+})
+
+test('redirect context and one-time Allow authorization survive controller restart', async () => {
+  const context = harness({ action: 'allow' })
+  const first = createNavigationController(context.native, context.browser)
+  await first.configure()
+  await context.redirect({
+    frameId: 0,
+    tabId: 21,
+    url: 'http://unknown.example/path?q=1',
+    redirectUrl: context.browser.runtime.getURL('navigation-gate.html'),
+  })
+
+  const second = createNavigationController(context.native, context.browser)
+  await second.configure()
+  assert.deepEqual(await second.current({}, { tab: { id: 21 } }), {
+    status: 'observed',
+    url: 'http://unknown.example/path?q=1',
+  })
+  const evaluated = await second.evaluate({ url: 'http://unknown.example/path?q=1' }, { tab: { id: 21 } })
+  assert.equal(evaluated.decision.action, 'allow')
+
+  const third = createNavigationController(context.native, context.browser)
+  assert.equal((await third.permit({ url: 'http://unknown.example/other' }, { tab: { id: 21 } })).reason_code, 'navigation_authorization_required')
+  assert.equal((await third.permit({ url: 'http://unknown.example/path?q=1' }, { tab: { id: 21 } })).status, 'observed')
+  assert.equal((await third.permit({ url: 'http://unknown.example/path?q=1' }, { tab: { id: 21 } })).reason_code, 'navigation_authorization_required')
+})
+
+test('incomplete native responses follow signed failure mode and fail open with an authorized continuation', async () => {
+  for (const [failureMode, expectedAction] of [['fail_open', 'allow'], ['fail_closed', 'block']]) {
+    const context = harness({ action: 'allow' }, failureMode)
+    const post = context.native.post.bind(context.native)
+    context.native.post = async (message) => message.type === 'web_policy'
+      ? { status: 'incomplete', reason_code: 'invalid_stream', attempt_id: message.attempt_id, artifact_id: message.artifact_id }
+      : post(message)
+    const controller = createNavigationController(context.native, context.browser)
+    await controller.configure()
+    const response = await controller.evaluate({ url: 'http://unknown.example/' }, { tab: { id: 22 } })
+    assert.equal(response.decision.action, expectedAction)
+    assert.equal(response.decision.reason_code, failureMode === 'fail_open' ? 'agent_unavailable_fail_open' : 'reputation_unavailable')
+    const permitted = await controller.permit({ url: 'http://unknown.example/' }, { tab: { id: 22 } })
+    assert.equal(permitted.status, failureMode === 'fail_open' ? 'observed' : 'incomplete')
+  }
 })
