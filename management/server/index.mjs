@@ -521,8 +521,9 @@ function endpointRoute(req, pathname) {
 }
 
 function endpointAuthorization(req, store, url, endpointID = '', { adminBasic = false } = {}) {
-  if (!requireSIC && authorized(req)) return { ok: true, mode: 'legacy' }
-  if (adminBasic && String(req.headers.authorization || '').startsWith('Basic ') && authorized(req)) return { ok: true, mode: 'admin' }
+  const hasSICHeaders = ['x-themis-endpoint-id', 'x-themis-timestamp', 'x-themis-nonce', 'x-themis-signature'].some((key) => req.headers[key])
+  if (!requireSIC && !hasSICHeaders && authorized(req)) return { ok: true, mode: 'legacy' }
+  if (!hasSICHeaders && adminBasic && String(req.headers.authorization || '').startsWith('Basic ') && authorized(req)) return { ok: true, mode: 'admin' }
   const result = authenticateSIC(store, {
     headers: req.headers, method: req.method, target: `${url.pathname}${url.search}`, body: req.themisRawBody || Buffer.alloc(0),
   })
