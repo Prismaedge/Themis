@@ -68,8 +68,8 @@ export interface PresidioEntityConfig { mode?: PresidioMode; minimum_score?: num
 export interface PresidioSettings { contextual_mode: PresidioMode; person_mode: PresidioMode; minimum_score: number; entities: Record<string, PresidioEntityConfig>; updated_at: string }
 export interface GuardrailModelConfig { temperature: number; seed: number; num_predict: number; num_context: number; threads: number; timeout_seconds: number; keep_alive_seconds: number; max_runes: number; finding_confidence: number; thinking: boolean }
 export interface GuardrailSettings extends GuardrailModelConfig { updated_at: string }
-export interface BrowserSensorSettings { inspection_failure_mode: 'fail_open' | 'fail_closed'; navigation_enforcement_enabled: boolean; download_enforcement_enabled: boolean; updated_at: string }
-export type BrowserSensorSettingsUpdate = Pick<BrowserSensorSettings, 'inspection_failure_mode'> & Partial<Pick<BrowserSensorSettings, 'navigation_enforcement_enabled' | 'download_enforcement_enabled'>>
+export interface BrowserSensorSettings { inspection_failure_mode: 'fail_open' | 'fail_closed'; navigation_enforcement_enabled: boolean; navigation_enforcement_endpoint_ids: string[]; download_enforcement_enabled: boolean; updated_at: string }
+export type BrowserSensorSettingsUpdate = Pick<BrowserSensorSettings, 'inspection_failure_mode'> & Partial<Pick<BrowserSensorSettings, 'navigation_enforcement_enabled' | 'navigation_enforcement_endpoint_ids' | 'download_enforcement_enabled'>>
 export interface UrlVerdictSettings { relay_enabled: boolean; provider_url: string; cache_days: number; allow_stale: boolean; updated_at: string }
 export interface UrlVerdictFeedConfig { enabled: boolean; url: string; checksum_url?: string; expected_sha256?: string; interval_hours: number }
 export interface UrlVerdictProviderConfig { update_enabled: boolean; ut1: UrlVerdictFeedConfig; phishing_domains: UrlVerdictFeedConfig; phishing_links: UrlVerdictFeedConfig }
