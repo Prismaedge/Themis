@@ -8,7 +8,8 @@ Implementation source: `4843b11e010ee18fed9b0dfefb7b9943b6eff848` on `feat/revie
 
 ## Automated verification
 
-- Management: **183 tests passed**, lint passed, production build passed.
+- Management: **183 server/UI tests passed**, lint passed, production build passed.
+- Exact serial CI command including TypeScript tests: **211 tests passed** after adding the required JSON import attribute to the shared catalog import.
 - Browser Sensor: **91 tests passed**, unpacked build passed, installer package wiring passed for extension `lgcmhecfokmbihbepahpgjkjgdhkddfk`.
 - Focused Go packages: **5/5 passed** — `internal/browserproto`, `themis`, `themis/urlfeed`, `cmd/themis`, and `cmd/themis-url-verdict`.
 - Provider regressions cover additive feed conflicts, parent-domain matching, idempotent revision retry, stale/conflicting revision rejection, IP-literal rejection, and empty-snapshot revocation.

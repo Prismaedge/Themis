@@ -1,4 +1,4 @@
-import catalog from '../server/url_category_catalog.json'
+import catalog from '../server/url_category_catalog.json' with { type: 'json' }
 
 export type UrlCategory = { id: string; label: string; group: string; description: string }
 
