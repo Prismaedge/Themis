@@ -1,10 +1,12 @@
-import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus } from './types'
+import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus, ReviewedUrlAudit, ReviewedUrlEntry, ReviewedUrlList } from './types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options?.headers } })
   if (!response.ok) {
     const body = await response.json().catch(() => ({ error: `HTTP ${response.status}` }))
-    throw new Error(body.error || `HTTP ${response.status}`)
+    const failure = new Error(body.error || `HTTP ${response.status}`) as Error & { details?: unknown }
+    failure.details = body
+    throw failure
   }
   return response.json()
 }
@@ -48,4 +50,10 @@ export const api = {
   urlVerdictProviderStatus: () => request<{ sources: UrlVerdictSourceStatus[] }>('/api/url-verdict/provider/status'),
   urlVerdictProviderConfig: () => request<UrlVerdictProviderConfig>('/api/url-verdict/provider/config'),
   updateUrlVerdictProviderConfig: (config: UrlVerdictProviderConfig) => request<UrlVerdictProviderConfig>('/api/url-verdict/provider/config', { method: 'PUT', body: JSON.stringify(config) }),
+  reviewedUrls: () => request<ReviewedUrlList>('/api/reviewed-url-classifications'),
+  createReviewedUrl: (input: { url: string; categories: string[]; comment: string; allow_internal?: boolean }) => request<ReviewedUrlEntry>('/api/reviewed-url-classifications', { method: 'POST', body: JSON.stringify(input) }),
+  importReviewedUrls: (content: string, allow_internal = false) => request<{ imported: number; status: 'pending' }>('/api/reviewed-url-classifications/import', { method: 'POST', body: JSON.stringify({ content, allow_internal }) }),
+  updateReviewedUrl: (id: string, input: { action: 'edit' | 'approve' | 'reject' | 'revoke'; categories?: string[]; comment?: string }) => request<ReviewedUrlEntry>(`/api/reviewed-url-classifications/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(input) }),
+  reconcileReviewedUrls: () => request<{ revision: number; entry_count: number; provider_version: string }>('/api/reviewed-url-classifications/reconcile', { method: 'POST', body: '{}' }),
+  reviewedUrlAudit: () => request<{ audit: ReviewedUrlAudit[] }>('/api/reviewed-url-classifications/audit'),
 }

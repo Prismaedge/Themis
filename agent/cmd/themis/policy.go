@@ -46,21 +46,42 @@ type signedBrowserSensor struct {
 }
 
 type signedPolicyManifest struct {
-	Version                   string                         `json:"version"`
-	Policies                  []signedPolicyItem             `json:"policies"`
-	Profiles                  []signedConnectionProfile      `json:"profiles"`
-	ProfilesPayload           string                         `json:"profiles_payload"`
-	ProfilesSignature         string                         `json:"profiles_signature"`
-	ChannelPoliciesPayload    string                         `json:"channel_policies_payload"`
-	ChannelPoliciesSignature  string                         `json:"channel_policies_signature"`
-	BrowserSensor             *signedBrowserSensor           `json:"browser_sensor"`
-	BrowserSensorPayload      string                         `json:"browser_sensor_payload"`
-	BrowserSensorSignature    string                         `json:"browser_sensor_signature"`
-	SemanticAnalysis          *themis.SemanticAnalysisPolicy `json:"semantic_analysis"`
-	SemanticAnalysisPayload   string                         `json:"semantic_analysis_payload"`
-	SemanticAnalysisSignature string                         `json:"semantic_analysis_signature"`
-	Payload                   string                         `json:"payload"`
-	Signature                 string                         `json:"signature"`
+	Version                     string                         `json:"version"`
+	Policies                    []signedPolicyItem             `json:"policies"`
+	Profiles                    []signedConnectionProfile      `json:"profiles"`
+	ProfilesPayload             string                         `json:"profiles_payload"`
+	ProfilesSignature           string                         `json:"profiles_signature"`
+	ChannelPoliciesPayload      string                         `json:"channel_policies_payload"`
+	ChannelPoliciesSignature    string                         `json:"channel_policies_signature"`
+	BrowserSensor               *signedBrowserSensor           `json:"browser_sensor"`
+	BrowserSensorPayload        string                         `json:"browser_sensor_payload"`
+	BrowserSensorSignature      string                         `json:"browser_sensor_signature"`
+	SemanticAnalysis            *themis.SemanticAnalysisPolicy `json:"semantic_analysis"`
+	SemanticAnalysisPayload     string                         `json:"semantic_analysis_payload"`
+	SemanticAnalysisSignature   string                         `json:"semantic_analysis_signature"`
+	URLVerdictRevision          uint64                         `json:"url_verdict_revision,omitempty"`
+	URLVerdictRevisionPayload   string                         `json:"url_verdict_revision_payload,omitempty"`
+	URLVerdictRevisionSignature string                         `json:"url_verdict_revision_signature,omitempty"`
+	Payload                     string                         `json:"payload"`
+	Signature                   string                         `json:"signature"`
+}
+
+func reviewedRevisionFromManifest(manifest signedPolicyManifest, publicKey ed25519.PublicKey) (uint64, error) {
+	if manifest.URLVerdictRevisionPayload == "" && manifest.URLVerdictRevisionSignature == "" && manifest.URLVerdictRevision == 0 {
+		return 0, nil
+	}
+	expected := fmt.Sprintf("%s\n%d", manifest.Version, manifest.URLVerdictRevision)
+	if manifest.URLVerdictRevisionPayload != expected {
+		return 0, fmt.Errorf("signed URL verdict revision payload mismatch")
+	}
+	signature, err := base64.StdEncoding.DecodeString(manifest.URLVerdictRevisionSignature)
+	if err != nil {
+		return 0, err
+	}
+	if !ed25519.Verify(publicKey, []byte(manifest.URLVerdictRevisionPayload), signature) {
+		return 0, fmt.Errorf("signed URL verdict revision verification failed")
+	}
+	return manifest.URLVerdictRevision, nil
 }
 
 type browserPolicyProjection struct {
@@ -157,6 +178,11 @@ func syncSignedPolicies(ctx context.Context, engine *themis.Engine, browser *bro
 		}
 	}
 	browserPolicy := themis.BrowserPolicy{Action: browserPolicyFor(manifest.Policies).Action, FailureMode: "fail_open", URLVerdictCacheDays: 30, URLVerdictAllowStale: true}
+	reviewedRevision, err := reviewedRevisionFromManifest(manifest, publicKey)
+	if err != nil {
+		return err
+	}
+	browserPolicy.URLVerdictRevision = reviewedRevision
 	if manifest.BrowserSensorPayload != "" {
 		if manifest.BrowserSensor == nil {
 			return fmt.Errorf("signed browser sensor payload missing settings")

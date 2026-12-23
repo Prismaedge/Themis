@@ -50,6 +50,7 @@ type urlVerdictCache struct {
 	disk       *diskVerdictCache
 	retention  time.Duration
 	allowStale bool
+	revision   uint64
 }
 
 func newURLVerdictCache(provider URLVerdictProvider) *urlVerdictCache {
@@ -106,6 +107,21 @@ func (c *urlVerdictCache) setPolicy(retentionDays int, allowStale bool) error {
 	c.retention = time.Duration(retentionDays) * 24 * time.Hour
 	c.allowStale = allowStale
 	return nil
+}
+
+func (c *urlVerdictCache) setRevision(revision uint64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if revision == 0 || revision <= c.revision {
+		return
+	}
+	c.revision = revision
+	c.items = make(map[string]cachedURLVerdict)
+	if c.disk != nil {
+		if err := c.disk.save(c.items); err != nil {
+			log.Printf("URL verdict cache persistence failed")
+		}
+	}
 }
 
 func (c *urlVerdictCache) lookup(ctx context.Context, rawURL string) (URLVerdict, error) {

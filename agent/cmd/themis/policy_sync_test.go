@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -161,6 +162,9 @@ func TestSignedURLVerdictRelayAndCachePolicy(t *testing.T) {
 	manifest.BrowserSensor = &signedBrowserSensor{InspectionFailureMode: "fail_closed", URLVerdictRelayEnabled: true, URLVerdictCacheDays: 7, URLVerdictAllowStale: &allowStale}
 	manifest.BrowserSensorPayload = manifest.Version + "\n" + mustJSON(manifest.BrowserSensor)
 	manifest.BrowserSensorSignature = base64.StdEncoding.EncodeToString(ed25519.Sign(privateKey, []byte(manifest.BrowserSensorPayload)))
+	manifest.URLVerdictRevision = 7
+	manifest.URLVerdictRevisionPayload = fmt.Sprintf("%s\n%d", manifest.Version, manifest.URLVerdictRevision)
+	manifest.URLVerdictRevisionSignature = base64.StdEncoding.EncodeToString(ed25519.Sign(privateKey, []byte(manifest.URLVerdictRevisionPayload)))
 	calls := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/url-verdict/lookup" {
@@ -193,7 +197,28 @@ func TestSignedURLVerdictRelayAndCachePolicy(t *testing.T) {
 		t.Fatalf("relay calls=%d", calls)
 	}
 	policy := engine.BrowserScanSnapshot().BrowserPolicy
-	if policy.URLVerdictCacheDays != 7 || policy.URLVerdictAllowStale {
+	if policy.URLVerdictCacheDays != 7 || policy.URLVerdictAllowStale || policy.URLVerdictRevision != 7 {
 		t.Fatalf("cache policy=%+v", policy)
+	}
+}
+
+func TestReviewedRevisionManifestVerification(t *testing.T) {
+	publicKey, privateKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest := signedPolicyManifest{Version: "v1", URLVerdictRevision: 7, URLVerdictRevisionPayload: "v1\n7"}
+	manifest.URLVerdictRevisionSignature = base64.StdEncoding.EncodeToString(ed25519.Sign(privateKey, []byte(manifest.URLVerdictRevisionPayload)))
+	revision, err := reviewedRevisionFromManifest(manifest, publicKey)
+	if err != nil || revision != 7 {
+		t.Fatalf("revision=%d err=%v", revision, err)
+	}
+	manifest.URLVerdictRevisionPayload = "v1\n8"
+	if _, err := reviewedRevisionFromManifest(manifest, publicKey); err == nil {
+		t.Fatal("tampered revision payload was accepted")
+	}
+	legacy, err := reviewedRevisionFromManifest(signedPolicyManifest{}, publicKey)
+	if err != nil || legacy != 0 {
+		t.Fatalf("legacy revision=%d err=%v", legacy, err)
 	}
 }

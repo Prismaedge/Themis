@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -126,5 +127,41 @@ func TestHostScopeIsDefaultAndSharesCacheByHost(t *testing.T) {
 	provider.Scope = "invalid"
 	if _, err := provider.LookupURL(context.Background(), "https://example.com/"); err == nil {
 		t.Fatal("invalid provider scope accepted")
+	}
+}
+
+func TestReviewedRevisionInvalidatesFreshAndPersistedVerdicts(t *testing.T) {
+	categories := []string{"unknown"}
+	calls := 0
+	provider := urlVerdictProviderFunc(func(_ context.Context, _ string) (URLVerdict, error) {
+		calls++
+		return URLVerdict{Provider: "themis-open-verdict", ProviderVersion: "v1", Categories: append([]string(nil), categories...), Confidence: 0, ExpiresAt: time.Now().Add(15 * time.Minute)}, nil
+	})
+	file := filepath.Join(t.TempDir(), "cache.json")
+	cache, err := newPersistentURLVerdictCache(provider, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cache.lookup(context.Background(), "https://bet.hkjc.com/"); err != nil {
+		t.Fatal(err)
+	}
+	cache.setRevision(1)
+	categories = []string{"gambling"}
+	verdict, err := cache.lookup(context.Background(), "https://bet.hkjc.com/")
+	if err != nil || verdict.Categories[0] != "gambling" || calls != 2 {
+		t.Fatalf("revision refresh=%+v calls=%d err=%v", verdict, calls, err)
+	}
+	cache.setRevision(1)
+	if _, err := cache.lookup(context.Background(), "https://bet.hkjc.com/"); err != nil || calls != 2 {
+		t.Fatalf("same revision cleared cache: calls=%d err=%v", calls, err)
+	}
+
+	restarted, err := newPersistentURLVerdictCache(provider, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restarted.setRevision(1)
+	if _, err := restarted.lookup(context.Background(), "https://bet.hkjc.com/"); err != nil || calls != 3 {
+		t.Fatalf("restart did not invalidate persisted entries: calls=%d err=%v", calls, err)
 	}
 }

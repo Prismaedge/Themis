@@ -31,6 +31,9 @@ import { authenticateSIC, enrollEndpoint, issueActivation, revokeEndpoint, sicSe
 import { SemanticAnalysisBroker } from './semantic_analysis.mjs'
 import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './semantic_analysis_settings.mjs'
 import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderConfig, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
+import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
+import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
+import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -57,6 +60,7 @@ let bootstrapCache = { revision: -1, value: null }
 let sessionHistoryCache = { revision: -1, value: null }
 let behaviorCache = { key: '', value: null }
 let semanticBroker
+let reviewedPublisher
 
 function ensureUpdateKeys() {
   mkdirSync(dataDir, { recursive: true })
@@ -100,6 +104,16 @@ function signedBrowserSensorManifest(store, version, endpointID = '') {
   }
 }
 
+function signedReviewedVerdictManifest(store, version) {
+  const reviewed = getReviewedPolicyMetadata(store)
+  const payload = `${version}\n${reviewed.revision}`
+  return {
+    url_verdict_revision: reviewed.revision,
+    url_verdict_revision_payload: payload,
+    url_verdict_revision_signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
+  }
+}
+
 function signedSemanticAnalysisManifest(store, version) {
   const value = getSemanticAnalysisSettings(store)
   const payload = `${version}\n${JSON.stringify(value)}`
@@ -114,7 +128,7 @@ function signedPolicyManifest(store, endpointID = '') {
   const policies = store.policies.map(canonicalBrowserPolicyForSignature)
   const profiles = signedConnectionProfiles(store)
   const channelPolicyValues = signedChannelPolicies(store)
-  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store), getURLVerdictSettings(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
+  const version = [...store.policies, ...ensureConnectionProfiles(store), ...channelPolicyValues, getBrowserSensorSettings(store), getSemanticAnalysisSettings(store), getURLVerdictSettings(store), getReviewedPolicyMetadata(store)].reduce((latest, item) => (item.updated_at || '') > latest ? item.updated_at : latest, '')
   const payload = `${version}\n${JSON.stringify(policies)}`
   const profilesPayload = `${version}\n${JSON.stringify(profiles)}`
   const channelPayload = `${version}\n${JSON.stringify(channelPolicyValues)}`
@@ -128,6 +142,7 @@ function signedPolicyManifest(store, endpointID = '') {
     signature: signPayload(null, Buffer.from(payload), updateKeys.privateKeyPem).toString('base64'),
     ...signedBrowserSensorManifest(store, version, endpointID),
     ...signedSemanticAnalysisManifest(store, version),
+    ...signedReviewedVerdictManifest(store, version),
     signature_algorithm: 'ed25519',
   }
 }
@@ -558,22 +573,22 @@ async function semanticEndpointAuthorized(req, res, store, url) {
   return authentication
 }
 
-async function rawBody(req) {
+async function rawBody(req, maximum = 1_048_576) {
   if (req.themisRawBody !== undefined) return req.themisRawBody
   const chunks = []
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    if (size > 1_048_576) throw new Error('request too large')
+    if (size > maximum) throw new Error('request too large')
     chunks.push(chunk)
   }
   req.themisRawBody = Buffer.concat(chunks)
   return req.themisRawBody
 }
 
-async function body(req) {
+async function body(req, maximum = 1_048_576) {
   if (req.themisBody !== undefined) return req.themisBody
-  const raw = await rawBody(req)
+  const raw = await rawBody(req, maximum)
   req.themisBody = JSON.parse(raw.toString('utf8') || '{}')
   return req.themisBody
 }
@@ -861,6 +876,7 @@ const requestHandler = async (req, res) => {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid Presidio settings' }); return
       }
     }
+    if (await handleReviewedURLRequest(req, res, url, { store, persist, publisher: reviewedPublisher, body: (maximum) => body(req, maximum), json })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
     if (req.method === 'PATCH' && url.pathname === '/api/url-verdict/settings') {
       try {
@@ -1087,6 +1103,8 @@ try {
   await load()
   semanticBroker = new SemanticAnalysisBroker({ store: cachedStore, persist, dataDir })
   await semanticBroker.start()
+  reviewedPublisher = new ReviewedUrlPublisher()
+  await reviewedPublisher.start(cachedStore, persist)
 } catch (error) {
   console.error(JSON.stringify({ event: 'management_startup_failed', code: error?.code || error?.name || 'startup_error' }))
   process.exit(1)
