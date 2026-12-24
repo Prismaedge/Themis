@@ -34,6 +34,7 @@ import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderCon
 import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
 import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
 import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
+import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -509,6 +510,11 @@ function json(res, status, value) {
   res.end(JSON.stringify(value))
 }
 
+function ndjson(res, body, filename) {
+  res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+  res.end(body)
+}
+
 function sameSecret(actual) {
   const expectedBytes = Buffer.from(managementToken)
   const actualBytes = Buffer.from(actual)
@@ -876,6 +882,7 @@ const requestHandler = async (req, res) => {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid Presidio settings' }); return
       }
     }
+    if (await handleAIFeedbackRequest(req, res, url, { store, persist, body: (maximum) => body(req, maximum), json, ndjson })) return
     if (await handleReviewedURLRequest(req, res, url, { store, persist, publisher: reviewedPublisher, body: (maximum) => body(req, maximum), json })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
     if (req.method === 'PATCH' && url.pathname === '/api/url-verdict/settings') {
