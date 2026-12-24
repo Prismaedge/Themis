@@ -26,7 +26,7 @@
 #define ThemisAgentSignCheck "signcheck"
 #endif
 #ifndef ThemisAppVersion
-#define ThemisAppVersion "0.1.26"
+#define ThemisAppVersion "0.1.27"
 #endif
 
 [Setup]
@@ -62,7 +62,6 @@ Source: "..\browser-extension\scripts\Remove-ThemisManagedBrowser.ps1"; DestDir:
 Source: "..\browser-extension\scripts\Register-ThemisNativeHost.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
 Source: "..\browser-extension\scripts\Get-ThemisExtensionId.ps1"; DestDir: "{app}\browser-extension\scripts"; Flags: ignoreversion
 Source: "..\browser-extension\unpacked\*"; DestDir: "{app}\browser-extension\unpacked"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\browser-extension\package\*"; DestDir: "{app}\browser-extension\package"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\third_party\numbat\*"; DestDir: "{app}\numbat"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\rules\published\*"; DestDir: "{app}\rules\published"; Flags: ignoreversion recursesubdirs createallsubdirs
 

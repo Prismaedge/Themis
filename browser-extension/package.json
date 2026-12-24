@@ -1,7 +1,7 @@
 {
   "name": "themis-browser-sensor",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "scripts": {
     "build": "esbuild src/service-worker.js --bundle --format=esm --outdir=dist && esbuild src/content.js --bundle --format=iife --outdir=dist && esbuild src/navigation-gate-page.js --bundle --format=esm --outfile=dist/navigation-gate.js && esbuild src/secure-browsing-content.js --bundle --format=iife --outdir=dist && esbuild src/search-reputation-content.js --bundle --format=iife --outdir=dist && node scripts/copy-pdf-worker.mjs",
