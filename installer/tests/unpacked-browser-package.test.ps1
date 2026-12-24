@@ -25,6 +25,7 @@ $inno = Get-Content -LiteralPath (Join-Path $repoRoot 'installer\themis.iss') -R
 foreach ($required in @('..\browser-extension\unpacked\*', '{app}\browser-extension\unpacked', 'Load unpacked', '{commonappdata}\Themis\browser-sensor', 'Get-ThemisExtensionId.ps1')) {
     if (-not $inno.Contains($required)) { throw "Inno manual browser installation is missing: $required" }
 }
+if ($inno.Contains('..\browser-extension\package\*')) { throw 'The installer must not bundle an environment-specific CRX package; Management generates the deployment-signed CRX.' }
 $build = Get-Content -LiteralPath (Join-Path $repoRoot 'scripts\build-windows-installer.ps1') -Raw
 if (-not $build.Contains('Get-ThemisUnpackedExtensionId')) { throw 'The installer build does not validate the unpacked extension identity.' }
 if (-not $build.Contains('*fixture*')) { throw 'The installer build does not reject fixture payloads.' }
