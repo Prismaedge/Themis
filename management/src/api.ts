@@ -1,4 +1,4 @@
-import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus, ReviewedUrlAudit, ReviewedUrlEntry, ReviewedUrlList } from './types'
+import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus, ReviewedUrlAudit, ReviewedUrlEntry, ReviewedUrlList, AITrainingFeedbackAudit, AITrainingFeedbackEntry, AITrainingFeedbackList } from './types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options?.headers } })
@@ -9,6 +9,18 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw failure
   }
   return response.json()
+}
+
+async function download(path: string): Promise<{ blob: Blob; filename: string }> {
+  const response = await fetch(path)
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({ error: `HTTP ${response.status}` }))
+    throw new Error(body.error || `HTTP ${response.status}`)
+  }
+  const disposition = response.headers.get('Content-Disposition') || ''
+  const matched = /filename="?([^";]+)"?/i.exec(disposition)?.[1]
+  const filename = (matched || 'themis-url-feedback.ndjson').replace(/[^A-Za-z0-9._-]/g, '_')
+  return { blob: await response.blob(), filename }
 }
 
 export type BehaviorFilters = { provider?: string; endpoint_id?: string; intent?: string; classification?: string; destination?: string; severity?: string }
@@ -56,4 +68,9 @@ export const api = {
   updateReviewedUrl: (id: string, input: { action: 'edit' | 'approve' | 'reject' | 'revoke'; categories?: string[]; comment?: string }) => request<ReviewedUrlEntry>(`/api/reviewed-url-classifications/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(input) }),
   reconcileReviewedUrls: () => request<{ revision: number; entry_count: number; provider_version: string }>('/api/reviewed-url-classifications/reconcile', { method: 'POST', body: '{}' }),
   reviewedUrlAudit: () => request<{ audit: ReviewedUrlAudit[] }>('/api/reviewed-url-classifications/audit'),
+  aiTrainingFeedback: () => request<AITrainingFeedbackList>('/api/ai-training-feedback'),
+  createAITrainingFeedback: (input: { source_entry_id: string; corrected_categories: string[]; rationale: string }) => request<AITrainingFeedbackEntry>('/api/ai-training-feedback', { method: 'POST', body: JSON.stringify(input) }),
+  updateAITrainingFeedback: (id: string, action: 'approve' | 'reject' | 'revoke') => request<AITrainingFeedbackEntry>(`/api/ai-training-feedback/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ action }) }),
+  aiTrainingFeedbackAudit: () => request<{ audit: AITrainingFeedbackAudit[] }>('/api/ai-training-feedback/audit'),
+  exportAITrainingFeedback: () => download('/api/ai-training-feedback/export'),
 }

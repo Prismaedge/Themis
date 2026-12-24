@@ -79,6 +79,10 @@ export interface ReviewedUrlEntry { id: string; host: string; url_scope: 'host';
 export interface ReviewedUrlPublication { published_revision: number; status: 'never' | 'published' | 'failed'; error_class: string; updated_at: string }
 export interface ReviewedUrlList { revision: number; updated_at: string; entries: ReviewedUrlEntry[]; publication: ReviewedUrlPublication }
 export interface ReviewedUrlAudit { id: string; entry_id: string; host: string; action: string; actor: string; from_status: string; to_status: string; revision: number; occurred_at: string }
+export type AITrainingFeedbackStatus = 'pending' | 'approved' | 'rejected' | 'revoked'
+export interface AITrainingFeedbackEntry { id: string; schema_version: number; taxonomy_version: string; source_entry_id: string; source_revision: number; host: string; previous_categories: string[]; corrected_categories: string[]; feedback_kind: 'correction' | 'confirmation'; rationale: string; status: AITrainingFeedbackStatus; actor: string; created_at: string; updated_at: string; created_revision: number; decision_revision: number; decision_actor: string; decided_at: string }
+export interface AITrainingFeedbackList { schema_version: number; revision: number; dataset_revision: number; entries: AITrainingFeedbackEntry[] }
+export interface AITrainingFeedbackAudit { id: string; feedback_id: string; host: string; action: string; actor: string; from_status: string; to_status: string; revision: number; dataset_revision: number; occurred_at: string }
 export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {
