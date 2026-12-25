@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -37,6 +38,106 @@ func navigationHandler(t *testing.T, sink *recordingBrowserSink, policies []them
 	return newBrowserObservationHandler(engine, nil).(*browserObservationHandler)
 }
 
+func TestNavigationEvidenceExportsProviderCategoriesWithoutExtraLookup(t *testing.T) {
+	sink := &recordingBrowserSink{}
+	logging := true
+	calls := 0
+	handler := navigationHandler(t, sink, []themis.ChannelPolicy{{ID: "gambling-block", Channel: "web_access", Enabled: true, Action: "block", RiskCategories: []string{"gambling"}, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging}})
+	if err := handler.engine.SetURLVerdictProvider(navigationVerdictProviderFunc(func(context.Context, string) (themis.URLVerdict, error) {
+		calls++
+		return themis.URLVerdict{Provider: "test-provider", ProviderVersion: "v1", Categories: []string{"gambling"}, Confidence: 1, ExpiresAt: time.Now().UTC().Add(15 * time.Minute)}, nil
+	})); err != nil {
+		t.Fatal(err)
+	}
+	response := handler.navigationResponse(context.Background(), navigationMessage("https://betting.example/"))
+	if response.Decision == nil || response.Decision.Action != "block" || calls != 1 || len(sink.events) != 1 {
+		t.Fatalf("response=%+v calls=%d events=%d", response, calls, len(sink.events))
+	}
+	event := sink.events[0]
+	if len(event.Decision.DestinationCategories) != 1 || event.Decision.DestinationCategories[0] != "gambling" {
+		t.Fatalf("categories=%+v", event.Decision.DestinationCategories)
+	}
+	encoded, err := json.Marshal(event)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(encoded), `"destination_categories":["gambling"]`) || calls != 1 {
+		t.Fatalf("event=%s calls=%d", encoded, calls)
+	}
+	if event.EventID != "browser-navigation:"+navigationMessage("").AttemptID || event.Decision.Findings[0].RuleID != "gambling-block" {
+		t.Fatalf("event identity changed=%+v", event)
+	}
+}
+
+func TestNavigationEvidenceProviderCategoriesPreserveWarnAndObserve(t *testing.T) {
+	for _, action := range []string{"warn", "observe"} {
+		t.Run(action, func(t *testing.T) {
+			sink := &recordingBrowserSink{}
+			logging := true
+			handler := navigationHandler(t, sink, []themis.ChannelPolicy{
+				{ID: "gate", Channel: "web_access", Enabled: true, Action: "block", RiskCategories: []string{"malicious"}, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging},
+				{ID: "specific", Channel: "web_access", Enabled: true, Action: action, Destinations: []string{"specific.example"}, WarningText: "Controlled confirmation", OverrideAllowed: true, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging},
+			})
+			if err := handler.engine.SetURLVerdictProvider(navigationVerdictProviderFunc(func(context.Context, string) (themis.URLVerdict, error) {
+				return themis.URLVerdict{Provider: "test-provider", ProviderVersion: "v1", Categories: []string{"gambling"}, Confidence: 1, ExpiresAt: time.Now().UTC().Add(15 * time.Minute)}, nil
+			})); err != nil {
+				t.Fatal(err)
+			}
+			response := handler.navigationResponse(context.Background(), navigationMessage("https://specific.example/"))
+			if response.Decision == nil || response.Decision.Action != action || len(sink.events) != 1 {
+				t.Fatalf("response=%+v events=%d", response, len(sink.events))
+			}
+			event := sink.events[0]
+			if event.Decision.Findings[0].Action != action || len(event.Decision.DestinationCategories) != 1 || event.Decision.DestinationCategories[0] != "gambling" {
+				t.Fatalf("event changed=%+v", event)
+			}
+		})
+	}
+}
+
+func TestNavigationEvidenceExportsVerifiedUnknown(t *testing.T) {
+	sink := &recordingBrowserSink{}
+	logging := true
+	handler := navigationHandler(t, sink, []themis.ChannelPolicy{
+		{ID: "category-lookup", Channel: "web_access", Enabled: true, Action: "block", RiskCategories: []string{"malicious"}, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging},
+		{ID: "unknown-destination", Channel: "web_access", Enabled: true, Action: "block", Destinations: []string{"unknown.example"}, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging},
+	})
+	if err := handler.engine.SetURLVerdictProvider(navigationVerdictProviderFunc(func(context.Context, string) (themis.URLVerdict, error) {
+		return themis.URLVerdict{Provider: "test-provider", ProviderVersion: "v1", Categories: []string{"unknown"}, Confidence: 0, ExpiresAt: time.Now().UTC().Add(15 * time.Minute)}, nil
+	})); err != nil {
+		t.Fatal(err)
+	}
+	response := handler.navigationResponse(context.Background(), navigationMessage("https://unknown.example/"))
+	if response.Decision == nil || response.Decision.Action != "block" || len(sink.events) != 1 {
+		t.Fatalf("response=%+v events=%d", response, len(sink.events))
+	}
+	categories := sink.events[0].Decision.DestinationCategories
+	if len(categories) != 1 || categories[0] != "unknown" {
+		t.Fatalf("verified unknown was not preserved: %+v", categories)
+	}
+}
+
+func TestNavigationEvidenceOmitsCategoriesOnProviderError(t *testing.T) {
+	sink := &recordingBrowserSink{}
+	handler := navigationHandler(t, sink, []themis.ChannelPolicy{{ID: "risk", Channel: "web_access", Enabled: true, Action: "block", RiskCategories: []string{"malicious"}, MinimumAgentVersion: "0.1.26"}})
+	if err := handler.engine.SetURLVerdictProvider(navigationVerdictProviderFunc(func(context.Context, string) (themis.URLVerdict, error) {
+		return themis.URLVerdict{}, errors.New("provider unavailable")
+	})); err != nil {
+		t.Fatal(err)
+	}
+	_ = handler.navigationResponse(context.Background(), navigationMessage("https://unknown.example/"))
+	if len(sink.events) != 1 || len(sink.events[0].Decision.DestinationCategories) != 0 {
+		t.Fatalf("provider error exported categories: %+v", sink.events)
+	}
+	encoded, err := json.Marshal(sink.events[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), "destination_categories") {
+		t.Fatalf("empty categories serialized: %s", encoded)
+	}
+}
+
 func TestNavigationBlockAndAskUseNativeSignedPolicy(t *testing.T) {
 	sink := &recordingBrowserSink{}
 	logging := true
@@ -54,6 +155,9 @@ func TestNavigationBlockAndAskUseNativeSignedPolicy(t *testing.T) {
 	evidence, _ := json.Marshal(sink.events[0])
 	if strings.Contains(string(evidence), "must-not-leak") || strings.Contains(string(evidence), "/private") || sink.events[0].Decision.Host != "blocked.example" {
 		t.Fatalf("unsafe navigation evidence=%s", evidence)
+	}
+	if len(sink.events[0].Decision.DestinationCategories) != 0 || strings.Contains(string(evidence), "destination_categories") {
+		t.Fatalf("explicit destination exported provider categories=%s", evidence)
 	}
 	asked := handler.navigationResponse(context.Background(), navigationMessage("https://ask.example/login"))
 	if asked.Decision == nil || asked.Decision.Action != "warn" || !asked.Decision.OverrideAllowed {
