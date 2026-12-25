@@ -50,9 +50,11 @@ test('object manager and event console expose real CRUD, filtering, and safe exp
   assert.match(objects, /Used in Policies/)
   assert.match(objects, /Existing detector categories/)
   const events = source('src/BrowserEvents.tsx')
-  for (const label of ['Capability', 'Event type', 'Action', 'User / endpoint', 'Resource', 'Rule Name', 'Data Types', 'Time', 'Export CSV']) {
+  for (const label of ['Capability', 'Event type', 'Action', 'User / endpoint', 'Resource', 'URL Label', 'Rule Name', 'Data Types', 'Time', 'Export CSV']) {
     assert.ok(events.includes(label), `missing event control: ${label}`)
   }
+  assert.equal(events.split("'Resource', 'URL Label', 'Description'").length - 1, 2, 'table and CSV must place URL Label after Resource')
+  assert.match(events, /meta\.urlLabel.*meta\.urlLabelIDs/)
   assert.match(events, /raw prompts, matched values, and file contents are never included/)
   assert.match(source('src/api.ts'), /saveBrowserObject/)
   assert.match(source('server/index.mjs'), /browser-object/)
