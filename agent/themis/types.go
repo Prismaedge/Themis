@@ -206,26 +206,27 @@ type PolicyOverride struct {
 }
 
 type Decision struct {
-	ID                 string            `json:"id"`
-	SessionID          string            `json:"session_id,omitempty"`
-	Verdict            Verdict           `json:"verdict"`
-	Transport          Transport         `json:"transport"`
-	Direction          Direction         `json:"direction"`
-	Host               string            `json:"host,omitempty"`
-	ContentFingerprint string            `json:"content_fingerprint,omitempty"`
-	BrowserEvidence    *BrowserEvidence  `json:"browser_evidence,omitempty"`
-	ToolMethod         string            `json:"tool_method,omitempty"`
-	Attribution        Attribution       `json:"attribution"`
-	Intent             *IntentAssessment `json:"intent,omitempty"`
-	Sensor             *SensorEvidence   `json:"sensor,omitempty"`
-	Activity           *Activity         `json:"activity,omitempty"`
-	PolicyOverride     *PolicyOverride   `json:"policy_override,omitempty"`
-	Findings           []Finding         `json:"findings"`
-	RedactedText       string            `json:"redacted_text,omitempty"`
-	Coverage           Coverage          `json:"coverage"`
-	DeliveryErrors     []string          `json:"delivery_errors,omitempty"`
-	CreatedAt          time.Time         `json:"created_at"`
-	redactions         []Redaction
+	ID                    string            `json:"id"`
+	SessionID             string            `json:"session_id,omitempty"`
+	Verdict               Verdict           `json:"verdict"`
+	Transport             Transport         `json:"transport"`
+	Direction             Direction         `json:"direction"`
+	Host                  string            `json:"host,omitempty"`
+	DestinationCategories []string          `json:"destination_categories,omitempty"`
+	ContentFingerprint    string            `json:"content_fingerprint,omitempty"`
+	BrowserEvidence       *BrowserEvidence  `json:"browser_evidence,omitempty"`
+	ToolMethod            string            `json:"tool_method,omitempty"`
+	Attribution           Attribution       `json:"attribution"`
+	Intent                *IntentAssessment `json:"intent,omitempty"`
+	Sensor                *SensorEvidence   `json:"sensor,omitempty"`
+	Activity              *Activity         `json:"activity,omitempty"`
+	PolicyOverride        *PolicyOverride   `json:"policy_override,omitempty"`
+	Findings              []Finding         `json:"findings"`
+	RedactedText          string            `json:"redacted_text,omitempty"`
+	Coverage              Coverage          `json:"coverage"`
+	DeliveryErrors        []string          `json:"delivery_errors,omitempty"`
+	CreatedAt             time.Time         `json:"created_at"`
+	redactions            []Redaction
 }
 
 type Event struct {

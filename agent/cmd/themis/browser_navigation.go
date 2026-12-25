@@ -81,13 +81,17 @@ func (h *browserObservationHandler) navigationResponse(ctx context.Context, mess
 		response.ReasonCode = "reputation_unavailable"
 		response.URLVerdict = &browserproto.URLVerdictMetadata{Status: "unknown", FailureMode: snapshot.BrowserPolicy.FailureMode}
 	}
+	var destinationCategories []string
+	if verdict != nil && verdictErr == nil {
+		destinationCategories = append([]string(nil), verdict.Categories...)
+	}
 	if !matched && verdictErr != nil {
 		action := "allow"
 		if snapshot.BrowserPolicy.FailureMode == "fail_closed" {
 			action = "block"
 		}
 		response.Decision = &browserproto.BrowserDecision{Action: action, PolicyHash: snapshot.PolicyHash, ReasonCode: "reputation_unavailable", FailClosed: snapshot.BrowserPolicy.FailureMode == "fail_closed", ExpiresAt: now.Add(30 * time.Second), ContentFingerprint: navigationFingerprint(host)}
-		h.exportNavigationEvent(ctx, message, host, snapshot.PolicyHash, "allow", "web_policy_provider", "reputation_unavailable", "URL verdict unavailable; signed failure mode applied", now, true)
+		h.exportNavigationEvent(ctx, message, host, snapshot.PolicyHash, "allow", "web_policy_provider", "reputation_unavailable", "URL verdict unavailable; signed failure mode applied", now, true, nil)
 		return response
 	}
 	if !matched {
@@ -127,7 +131,7 @@ func (h *browserObservationHandler) navigationResponse(ctx context.Context, mess
 	if findingAction == "off" {
 		findingAction = "allow"
 	}
-	h.exportNavigationEvent(ctx, message, host, match.PolicyVersion, findingAction, message.Capability, match.PolicyID, "Signed browser navigation policy matched", now, match.LoggingEnabled)
+	h.exportNavigationEvent(ctx, message, host, match.PolicyVersion, findingAction, message.Capability, match.PolicyID, "Signed browser navigation policy matched", now, match.LoggingEnabled, destinationCategories)
 	return response
 }
 
@@ -162,7 +166,7 @@ func evaluateBrowserNavigation(ctx context.Context, engine *themis.Engine, flow 
 	return selected, matched, verdict, capability, errors.Join(accessErr, phishingErr)
 }
 
-func (h *browserObservationHandler) exportNavigationEvent(ctx context.Context, message browserproto.Message, host, policyVersion, action, kind, ruleID, description string, now time.Time, logging bool) {
+func (h *browserObservationHandler) exportNavigationEvent(ctx context.Context, message browserproto.Message, host, policyVersion, action, kind, ruleID, description string, now time.Time, logging bool, destinationCategories []string) {
 	if !logging {
 		return
 	}
@@ -184,10 +188,11 @@ func (h *browserObservationHandler) exportNavigationEvent(ctx context.Context, m
 	}
 	decision := themis.Decision{
 		ID: "browser-navigation:" + message.AttemptID, Verdict: verdict, Transport: themis.TransportHTTP, Direction: direction, Host: host,
-		Attribution: themis.Attribution{Provider: "Browser Security", Channel: message.Capability, Evidence: "native_navigation_policy", Confidence: 1, IdentitySource: "verified-local-extension"},
-		Sensor:      &themis.SensorEvidence{Name: "themis-browser-sensor", Version: message.ExtensionVersion, RecordType: "browser_navigation", EventType: message.Capability + "." + eventAction},
-		Findings:    []themis.Finding{{Source: "themis", Kind: kind, RuleID: ruleID, Severity: "medium", Action: action, Description: description, Confidence: 1, ConfidenceBasis: "signed_channel_policy", PolicyVersion: policyVersion}},
-		Coverage:    themis.Coverage{Mediated: false, ContentInspected: false, Note: coverageNote}, CreatedAt: now,
+		DestinationCategories: append([]string(nil), destinationCategories...),
+		Attribution:           themis.Attribution{Provider: "Browser Security", Channel: message.Capability, Evidence: "native_navigation_policy", Confidence: 1, IdentitySource: "verified-local-extension"},
+		Sensor:                &themis.SensorEvidence{Name: "themis-browser-sensor", Version: message.ExtensionVersion, RecordType: "browser_navigation", EventType: message.Capability + "." + eventAction},
+		Findings:              []themis.Finding{{Source: "themis", Kind: kind, RuleID: ruleID, Severity: "medium", Action: action, Description: description, Confidence: 1, ConfidenceBasis: "signed_channel_policy", PolicyVersion: policyVersion}},
+		Coverage:              themis.Coverage{Mediated: false, ContentInspected: false, Note: coverageNote}, CreatedAt: now,
 	}
 	event := themis.Event{EventID: "browser-navigation:" + message.AttemptID, OccurredAt: now, Decision: decision, PolicyHash: policyVersion}
 	if err := h.engine.ExportMediated(ctx, event); err != nil && agentLog != nil {

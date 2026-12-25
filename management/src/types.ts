@@ -15,7 +15,7 @@ export interface BrowserEvidence {
 
 export interface Decision {
   id: string; session_id: string; verdict: Verdict; transport: string; direction: string; created_at: string
-  host?: string; tool_method?: string; intent?: IntentAssessment; content_fingerprint?: string; browser_evidence?: BrowserEvidence
+  host?: string; destination_categories?: string[]; tool_method?: string; intent?: IntentAssessment; content_fingerprint?: string; browser_evidence?: BrowserEvidence
   attribution: { provider: string; channel: string; evidence: string; confidence: number; shadow_ai: boolean; service_name?: string; identity_source?: string }
   findings: Finding[]; coverage: { mediated: boolean; content_inspected: boolean }
   sensor?: { name: string; version?: string; record_type: string; event_type?: string; entropy_band?: 'high' | 'medium' | 'low' | 'insufficient'; content_bytes?: number }
