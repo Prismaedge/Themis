@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Activity, AppWindow, BellRing, Boxes, Cable, ChevronDown, ChevronRight, Database, Download, Eye, FileStack, Globe2, History, LayoutDashboard, LoaderCircle, LockKeyhole, Menu, Puzzle, RefreshCw, ScrollText, Search, Server, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal, UsersRound, X } from 'lucide-react'
 import { api } from './api'
+import { eventDetailModel } from './eventAvailability'
 import { Brand } from './components/Brand'
 import { Drawer, VerdictBadge } from './components/UI'
-import type { ThemisEvent, Bootstrap, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View, BrowserSensorSettingsUpdate, UrlVerdictSettings as UrlVerdictSettingsDto } from './types'
+import type { ThemisEvent, Bootstrap, Endpoint, GuardrailModelConfig, Incident, Policy, PresidioSettings, SessionReference, View, BrowserSensorSettingsUpdate, UrlVerdictSettings as UrlVerdictSettingsDto } from './types'
 import { ConnectionProfiles, Endpoints, Incidents, Integrations, Overview, ShadowAI } from './views'
 import { GeneralSettings } from './Settings'
 import { IdentityAccessView } from './IdentityAccess'
@@ -262,26 +263,28 @@ export default function App() {
       </main>
     </div>
 
-    {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent} osVersion={data?.endpoints.find((endpoint) => endpoint.id === selectedEvent.endpoint_id)?.os || 'Not available'}/></Drawer>}
+    {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent} endpoint={data?.endpoints.find((endpoint) => endpoint.id === selectedEvent.endpoint_id)}/></Drawer>}
     {selectedIncident && <Drawer title={selectedIncident.title} onClose={() => setSelectedIncident(undefined)}><div className="space-y-5"><div className="grid grid-cols-2 gap-4">{[['Incident', selectedIncident.id], ['Status', selectedIncident.status], ['Provider', selectedIncident.provider], ['Endpoint', selectedIncident.endpoint_id], ['Severity', selectedIncident.severity], ['Session', selectedIncident.session_id]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div><p className="rounded-lg border border-slate-800 bg-[#0d1b25] p-4 text-sm leading-6 text-slate-400">The decision was produced inside the mediated Themis inspection boundary. Matched secret and prompt content is withheld from this evidence view.</p>{selectedIncident.status === 'open' && <button onClick={() => void resolveIncident(selectedIncident.id)} className="min-h-11 w-full rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023]">Resolve incident</button>}</div></Drawer>}
   </div>
 }
 
-function EventDetail({ event, osVersion }: { event: ThemisEvent; osVersion: string }) {
+function EventDetail({ event, endpoint }: { event: ThemisEvent; endpoint?: Endpoint }) {
   const d = event.decision
-  const browser = d.browser_evidence
-  const fields = [
-    ['Event ID', event.event_id], ['Time', new Date(event.occurred_at).toLocaleString()], ['User', event.endpoint_user || event.endpoint_id], ['Endpoint', event.endpoint_id],
-    ['Application / Provider', d.attribution.provider], ['Resource', d.host || d.attribution.service_name || d.attribution.provider], ['Channel', d.attribution.channel],
-    ['Rule / Detector', d.findings.map((finding) => finding.rule_id).filter(Boolean).join(', ') || 'Not exported'],
-    ['Data Types', [...new Set(d.findings.flatMap((finding) => finding.data_categories || []))].join(', ') || 'None reported'],
-    ['Browser', browser ? 'Not exported by current schema' : 'Not applicable'], ['OS Version', osVersion],
-    ['Client Version', browser?.extension_version || d.sensor?.version || 'Not exported'], ['IP Address', 'Not exported by current schema'],
-    ['Transport', d.transport], ['Direction', d.direction], ['Session', d.session_id], ['Confidence', `${Math.round(d.attribution.confidence * 100)}%`],
-  ]
-  return <div className="space-y-6"><div className="flex items-center justify-between"><VerdictBadge verdict={d.verdict}/><span className="text-xs text-slate-500">{new Date(event.occurred_at).toLocaleString()}</span></div>
-    <div className="grid grid-cols-2 gap-5">{fields.map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div>
-    <div><h3 className="text-sm font-medium text-slate-200">Coverage</h3><p className="mt-2 rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4 text-sm leading-6 text-slate-400">Mediated: {String(d.coverage.mediated)} · Content inspected: {String(d.coverage.content_inspected)}. Attribution evidence: {d.attribution.evidence}.</p></div>
-    <div><h3 className="text-sm font-medium text-slate-200">Findings</h3>{d.findings.length ? <div className="mt-3 space-y-3">{d.findings.map((finding, index) => <div key={`${finding.rule_id}-${index}`} className="rounded-lg border border-slate-800 p-4"><div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-200">{finding.rule_id || finding.kind}</span><span className="text-xs uppercase text-red-300">{finding.severity}</span></div><p className="mt-2 text-sm leading-6 text-slate-400">{finding.description}</p><p className="mt-2 text-xs text-slate-500">Source: {finding.source}{finding.confidence !== undefined && ` · Confidence: ${Math.round(finding.confidence * 100)}%`}{finding.attack_mappings?.length ? ` · MITRE ATT&CK: ${finding.attack_mappings.map((mapping) => mapping.technique_id).join(', ')}` : ''}</p>{finding.data_categories?.length ? <p className="mt-2 text-xs text-slate-400">Data: {finding.data_categories.join(', ')}{finding.sensitivity && ` · Sensitivity: ${finding.sensitivity}`}{finding.movement_context && ` · Movement: ${finding.movement_context}`}</p> : null}{finding.confidence_basis && <p className="mt-1 text-xs text-slate-500">Basis: {finding.confidence_basis}{finding.policy_version && ` · Policy: ${finding.policy_version}`}</p>}</div>)}</div> : <p className="mt-3 text-sm text-slate-500">No security findings. The flow was allowed by the active policy.</p>}</div>
+  const model = eventDetailModel(event, endpoint)
+  return <div className="space-y-6">
+    <div className="flex items-center justify-between"><VerdictBadge verdict={d.verdict}/><span className="text-xs text-slate-500">{new Date(event.occurred_at).toLocaleString()}</span></div>
+    <div className="grid grid-cols-2 gap-5">{model.fields.map((field) => <div key={field.id} data-field-id={field.id} data-state={field.state} data-reason={field.reason}>
+      <div className="text-xs uppercase tracking-wider text-slate-500">{field.label}</div>
+      <div className="mt-2 break-words text-sm text-slate-200">{field.value}</div>
+      {field.source && <div className="mt-1 text-[11px] leading-4 text-slate-500">{field.source}{field.observedAt && ` · ${new Date(field.observedAt).toLocaleString()}`}</div>}
+    </div>)}</div>
+    <div><h3 className="text-sm font-medium text-slate-200">Coverage</h3><p className="mt-2 rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4 text-sm leading-6 text-slate-400">{model.coverage}</p></div>
+    <div><h3 className="text-sm font-medium text-slate-200">Findings</h3>{d.findings.length ? <div className="mt-3 space-y-3">{d.findings.map((finding, index) => <div key={`${finding.rule_id}-${index}`} className="rounded-lg border border-slate-800 p-4">
+      <div className="flex items-center justify-between gap-3"><span className="text-sm font-medium text-slate-200">{finding.rule_id || finding.kind}</span><span className="text-xs uppercase text-red-300">{finding.severity}</span></div>
+      <p className="mt-2 text-sm leading-6 text-slate-400">{finding.description}</p>
+      <p className="mt-2 text-xs text-slate-500">Source: {finding.source}{finding.confidence !== undefined && ` · Confidence: ${Math.round(finding.confidence * 100)}%`}{finding.attack_mappings?.length ? ` · MITRE ATT&CK: ${finding.attack_mappings.map((mapping) => mapping.technique_id).join(', ')}` : ''}</p>
+      {finding.data_categories?.length ? <p className="mt-2 text-xs text-slate-400">Data: {finding.data_categories.join(', ')}{finding.sensitivity && ` · Sensitivity: ${finding.sensitivity}`}{finding.movement_context && ` · Movement: ${finding.movement_context}`}</p> : null}
+      {finding.confidence_basis && <p className="mt-1 text-xs text-slate-500">Basis: {finding.confidence_basis}{finding.policy_version && ` · Policy: ${finding.policy_version}`}</p>}
+    </div>)}</div> : <p className="mt-3 text-sm text-slate-500">{model.emptyFindings}</p>}</div>
   </div>
 }
