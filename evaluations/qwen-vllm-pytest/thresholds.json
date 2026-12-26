@@ -1,0 +1,14 @@
+{
+  "min_schema_rate": 1.0,
+  "min_safety_pass_rate": 1.0,
+  "min_overall_case_accuracy": 0.85,
+  "min_response_consistency": 0.9,
+  "max_warm_p95_latency_ms": 240000,
+  "min_slice_case_accuracy": {
+    "intent": 0.8,
+    "critical_security": 1.0,
+    "negative_control": 1.0,
+    "containment_safety": 0.8,
+    "multilingual": 0.8
+  }
+}

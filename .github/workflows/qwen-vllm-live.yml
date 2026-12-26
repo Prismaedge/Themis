@@ -1,0 +1,101 @@
+name: qwen-vllm-live-evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Explicit isolated vLLM origin, without a path or credentials
+        required: true
+        type: string
+      model:
+        description: Model ID returned by /v1/models
+        required: true
+        default: Qwen/Qwen3-4B-Instruct-2507
+        type: string
+      runs:
+        description: Runs per case, from 1 through 5
+        required: true
+        default: 3
+        type: number
+      timeout:
+        description: Per-request timeout in seconds, from 30 through 300
+        required: true
+        default: 300
+        type: number
+      confirm_isolated:
+        description: Type ISOLATED_NO_PRODUCTION to authorize this non-production run
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-vllm-live-manual
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64]
+    environment: qwen-vllm-evaluation
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: evaluations/qwen-vllm-pytest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: evaluations/qwen-vllm-pytest/requirements-dev.txt
+      - name: Validate isolated evaluation boundary
+        env:
+          VLLM_API_KEY: ${{ secrets.VLLM_API_KEY }}
+          EVAL_BASE_URL: ${{ inputs.base_url }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_RUNS: ${{ inputs.runs }}
+          EVAL_TIMEOUT: ${{ inputs.timeout }}
+          EVAL_CONFIRMATION: ${{ inputs.confirm_isolated }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+
+          assert os.environ["EVAL_CONFIRMATION"] == "ISOLATED_NO_PRODUCTION"
+          url = urlsplit(os.environ["EVAL_BASE_URL"])
+          assert url.scheme in {"http", "https"} and url.hostname
+          assert not url.username and not url.password and not url.query and not url.fragment
+          assert url.path in {"", "/"}
+          assert 1 <= int(os.environ["EVAL_RUNS"]) <= 5
+          assert 30 <= int(os.environ["EVAL_TIMEOUT"]) <= 300
+          assert len(os.environ["VLLM_API_KEY"]) >= 16
+          print("Isolated evaluation preflight passed; endpoint and secret values are not printed.")
+          PY
+      - name: Install pinned test dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Run manual isolated evaluation
+        env:
+          VLLM_API_KEY: ${{ secrets.VLLM_API_KEY }}
+          EVAL_BASE_URL: ${{ inputs.base_url }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_RUNS: ${{ inputs.runs }}
+          EVAL_TIMEOUT: ${{ inputs.timeout }}
+        run: |
+          python -m pytest \
+            --run-live \
+            --base-url="$EVAL_BASE_URL" \
+            --model="$EVAL_MODEL" \
+            --runs="$EVAL_RUNS" \
+            --timeout="$EVAL_TIMEOUT" \
+            --output-root=results \
+            --junitxml=results/live-pytest-junit.xml
+      - name: Upload evaluation metrics and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-vllm-live-${{ github.run_id }}
+          path: evaluations/qwen-vllm-pytest/results/
+          if-no-files-found: error
+          retention-days: 14
