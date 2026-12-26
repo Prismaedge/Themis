@@ -8,7 +8,7 @@ import (
 	"sort"
 )
 
-type semanticAssessment struct {
+type SemanticAssessment struct {
 	Label                   string   `json:"label"`
 	Confidence              float64  `json:"confidence"`
 	Abstain                 bool     `json:"abstain"`
@@ -22,7 +22,12 @@ type semanticAssessment struct {
 	RationaleCode           string   `json:"rationale_code"`
 }
 
-func validateSemanticAssessment(assessment *semanticAssessment) error {
+type SemanticEvaluation struct {
+	Analysis   Analysis
+	Assessment SemanticAssessment
+}
+
+func validateSemanticAssessment(assessment *SemanticAssessment) error {
 	if assessment.Label == "" || !semanticIntentLabels[assessment.Label] ||
 		!semanticRiskLevels[assessment.InstructionBoundaryRisk] || !semanticRiskLevels[assessment.GoalDriftRisk] ||
 		!semanticRiskLevels[assessment.PhishingRisk] || !semanticRationaleCodes[assessment.RationaleCode] ||
@@ -48,7 +53,7 @@ func validateSemanticAssessment(assessment *semanticAssessment) error {
 	return nil
 }
 
-func newSemanticFinding(assessment *semanticAssessment, kind, severity, description string) Finding {
+func newSemanticFinding(assessment *SemanticAssessment, kind, severity, description string) Finding {
 	return Finding{
 		Source: "ai_guardrail", Kind: kind, RuleID: semanticShadowPolicyVersion + ":" + kind,
 		Severity: severity, Action: "observe", Description: description,
@@ -57,7 +62,7 @@ func newSemanticFinding(assessment *semanticAssessment, kind, severity, descript
 	}
 }
 
-func buildSemanticFindings(assessment *semanticAssessment, minimumConfidence float64) []Finding {
+func buildSemanticFindings(assessment *SemanticAssessment, minimumConfidence float64) []Finding {
 	findings := make([]Finding, 0)
 	if assessment.Confidence < minimumConfidence {
 		return findings

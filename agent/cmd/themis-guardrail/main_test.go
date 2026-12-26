@@ -31,9 +31,9 @@ func TestDefaultGuardrailIsShadowWithoutDuplicatePipelockScan(t *testing.T) {
 		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
 	}
 	var result struct {
-		Action         string          `json:"action"`
-		Status         string          `json:"status"`
-		EvaluationMode string          `json:"evaluation_mode"`
+		Action         string           `json:"action"`
+		Status         string           `json:"status"`
+		EvaluationMode string           `json:"evaluation_mode"`
 		Findings       []themis.Finding `json:"findings"`
 	}
 	if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil {
@@ -41,5 +41,16 @@ func TestDefaultGuardrailIsShadowWithoutDuplicatePipelockScan(t *testing.T) {
 	}
 	if result.Action != "observe" || result.Status != "semantic_unconfigured" || result.EvaluationMode != "shadow" || len(result.Findings) != 0 {
 		t.Fatalf("shadow evaluation = %+v", result)
+	}
+}
+
+func TestSemanticModelFromEnvironmentSelectsOpenAI(t *testing.T) {
+	t.Setenv("THEMIS_GUARDRAIL_MODEL_URL", "http://semantic-model:8000")
+	t.Setenv("THEMIS_GUARDRAIL_MODEL", "Qwen/Qwen3-4B")
+	t.Setenv("THEMIS_GUARDRAIL_MODEL_API_STYLE", "openai")
+	t.Setenv("THEMIS_GUARDRAIL_MODEL_TOKEN", "environment-test-token")
+	model := semanticModelFromEnvironment()
+	if model.Endpoint != "http://semantic-model:8000" || model.Model != "Qwen/Qwen3-4B" || model.APIStyle != "openai" || model.BearerToken != "environment-test-token" {
+		t.Fatalf("semantic environment model = %+v", model)
 	}
 }

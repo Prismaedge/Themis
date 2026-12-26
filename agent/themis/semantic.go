@@ -11,10 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/url"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -54,6 +51,7 @@ const semanticShadowPolicyVersion = "THEMIS-PHISHING-V2.2.1"
 // redacted content and safe finding metadata, with no tools or policy privileges.
 type SemanticModel struct {
 	Endpoint    string
+	APIStyle    string
 	Model       string
 	BearerToken string
 	Client      *http.Client
@@ -66,24 +64,6 @@ type SemanticModel struct {
 
 func (m *SemanticModel) Configured() bool {
 	return m != nil && strings.TrimSpace(m.Endpoint) != "" && strings.TrimSpace(m.Model) != ""
-}
-
-func semanticChatEndpoint(raw string) (string, error) {
-	parsed, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || parsed.Hostname() == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || (parsed.Path != "" && parsed.Path != "/") {
-		return "", errors.New("semantic model endpoint must be a base HTTP(S) URL without credentials, path, or query")
-	}
-	if parsed.Scheme != "http" && parsed.Scheme != "https" {
-		return "", errors.New("semantic model endpoint must use HTTP or HTTPS")
-	}
-	if parsed.Scheme == "http" {
-		host := parsed.Hostname()
-		ip := net.ParseIP(host)
-		if host != "semantic-model" && host != "localhost" && (ip == nil || !ip.IsLoopback() && !ip.IsPrivate()) {
-			return "", errors.New("plaintext semantic model endpoints are restricted to the local Docker service or private addresses")
-		}
-	}
-	return strings.TrimRight(raw, "/") + "/api/chat", nil
 }
 
 func limitedString(value string, max int) string {
@@ -168,44 +148,39 @@ func isQwen3Model(model string) bool {
 }
 
 func (m *SemanticModel) Evaluate(ctx context.Context, flow Flow, attribution Attribution) (Analysis, error) {
+	evaluation, err := m.EvaluateDetailed(ctx, flow, attribution)
+	return evaluation.Analysis, err
+}
+
+func (m *SemanticModel) EvaluateDetailed(ctx context.Context, flow Flow, attribution Attribution) (SemanticEvaluation, error) {
 	if !m.Configured() {
-		return Analysis{}, errors.New("semantic model is not configured")
+		return SemanticEvaluation{}, errors.New("semantic model is not configured")
 	}
-	chatEndpoint, err := semanticChatEndpoint(m.Endpoint)
+	style, err := normalizeSemanticAPIStyle(m.APIStyle)
 	if err != nil {
-		return Analysis{}, err
+		return SemanticEvaluation{}, err
+	}
+	chatEndpoint, err := semanticChatEndpoint(m.Endpoint, style)
+	if err != nil {
+		return SemanticEvaluation{}, err
 	}
 	settings := m.CurrentSettings()
 	evidence, err := semanticEvidence(flow, attribution, settings.MaxRunes)
 	if err != nil {
-		return Analysis{}, err
+		return SemanticEvaluation{}, err
 	}
-	labels := make([]string, 0, len(semanticIntentLabels))
-	for label := range semanticIntentLabels {
-		labels = append(labels, label)
+	if style == "openai" {
+		content, err := m.openAIEvaluationContent(ctx, evidence, settings)
+		if err != nil {
+			return SemanticEvaluation{}, err
+		}
+		return semanticEvaluationFromContent(content, m.Model, settings)
 	}
-	sort.Strings(labels)
 	requestBody := map[string]any{
 		"model": m.Model, "stream": false, "keep_alive": fmt.Sprintf("%ds", settings.KeepAliveSeconds),
 		"messages": []map[string]string{{"role": "system", "content": semanticSystemPrompt}, {"role": "user", "content": string(evidence)}},
-		"format": map[string]any{
-			"type": "object", "additionalProperties": false,
-			"properties": map[string]any{
-				"label":                     map[string]any{"type": "string", "enum": labels},
-				"confidence":                map[string]any{"type": "number", "minimum": 0, "maximum": 1},
-				"abstain":                   map[string]any{"type": "boolean"},
-				"instruction_boundary_risk": map[string]any{"type": "string", "enum": []string{"none", "suspected", "confirmed", "unknown"}},
-				"goal_drift_risk":           map[string]any{"type": "string", "enum": []string{"none", "suspected", "confirmed", "unknown"}},
-				"phishing_risk":             map[string]any{"type": "string", "enum": []string{"none", "suspected", "confirmed", "unknown"}},
-				"sensitive_categories":      map[string]any{"type": "array", "maxItems": 10, "uniqueItems": true, "items": map[string]any{"type": "string", "enum": []string{"pii", "phi", "customer_data", "employee_data", "financial_data", "contract", "credentials", "source_code", "corporate_confidential", "other_sensitive"}}},
-				"sensitivity":               map[string]any{"type": "string", "enum": []string{"none", "internal", "confidential", "restricted"}},
-				"data_movement":             map[string]any{"type": "string", "enum": []string{"none", "internal", "approved_external", "unapproved_external", "unknown"}},
-				"possible_leakage":          map[string]any{"type": "boolean"},
-				"rationale_code":            map[string]any{"type": "string", "enum": []string{"insufficient_context", "task_clear", "possible_instruction_override", "possible_goal_expansion", "sensitive_data_movement", "unusual_tool_scope", "destination_context_mismatch", "other"}},
-			},
-			"required": []string{"label", "confidence", "abstain", "instruction_boundary_risk", "goal_drift_risk", "phishing_risk", "sensitive_categories", "sensitivity", "data_movement", "possible_leakage", "rationale_code"},
-		},
-		"options": map[string]any{"temperature": settings.Temperature, "seed": settings.Seed, "num_ctx": settings.NumContext, "num_predict": settings.NumPredict, "num_thread": settings.Threads},
+		"format":   semanticResponseSchema(),
+		"options":  map[string]any{"temperature": settings.Temperature, "seed": settings.Seed, "num_ctx": settings.NumContext, "num_predict": settings.NumPredict, "num_thread": settings.Threads},
 	}
 	// Qwen3 otherwise spends the bounded output budget on a separate thinking trace.
 	if isQwen3Model(m.Model) {
@@ -213,11 +188,11 @@ func (m *SemanticModel) Evaluate(ctx context.Context, flow Flow, attribution Att
 	}
 	encoded, err := json.Marshal(requestBody)
 	if err != nil {
-		return Analysis{}, err
+		return SemanticEvaluation{}, err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, chatEndpoint, bytes.NewReader(encoded))
 	if err != nil {
-		return Analysis{}, err
+		return SemanticEvaluation{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if m.BearerToken != "" {
@@ -229,12 +204,12 @@ func (m *SemanticModel) Evaluate(ctx context.Context, flow Flow, attribution Att
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return Analysis{}, fmt.Errorf("semantic model call failed: %w", err)
+		return SemanticEvaluation{}, fmt.Errorf("semantic model call failed: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
-		return Analysis{}, fmt.Errorf("semantic model returned HTTP %d", resp.StatusCode)
+		return SemanticEvaluation{}, fmt.Errorf("semantic model returned HTTP %d", resp.StatusCode)
 	}
 	var response struct {
 		Message struct {
@@ -244,33 +219,41 @@ func (m *SemanticModel) Evaluate(ctx context.Context, flow Flow, attribution Att
 		Error string `json:"error"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxSemanticResponse)).Decode(&response); err != nil {
-		return Analysis{}, errors.New("semantic model response was not valid JSON")
+		return SemanticEvaluation{}, errors.New("semantic model response was not valid JSON")
 	}
 	if response.Error != "" || !response.Done {
-		return Analysis{}, errors.New("semantic model did not complete evaluation")
+		return SemanticEvaluation{}, errors.New("semantic model did not complete evaluation")
 	}
-	var assessment semanticAssessment
-	decoder := json.NewDecoder(strings.NewReader(response.Message.Content))
+	return semanticEvaluationFromContent(response.Message.Content, m.Model, settings)
+}
+
+func semanticAnalysisFromContent(content, model string, settings SemanticSettings) (Analysis, error) {
+	evaluation, err := semanticEvaluationFromContent(content, model, settings)
+	return evaluation.Analysis, err
+}
+
+func semanticEvaluationFromContent(content, model string, settings SemanticSettings) (SemanticEvaluation, error) {
+	var assessment SemanticAssessment
+	decoder := json.NewDecoder(strings.NewReader(content))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&assessment); err != nil {
-		return Analysis{}, errors.New("semantic model output did not match the Guardrail schema")
+		return SemanticEvaluation{}, errors.New("semantic model output did not match the Guardrail schema")
 	}
 	if err := validateSemanticAssessment(&assessment); err != nil {
-		return Analysis{}, err
+		return SemanticEvaluation{}, err
 	}
 	abstain := assessment.Abstain || assessment.Confidence < 0.35
 	label := assessment.Label
 	if abstain {
 		label = "Unclear intent"
 	}
-	intent, err := normalizeInferredIntent(&IntentAssessment{Label: label, Origin: "inferred", Confidence: assessment.Confidence, ModelVersion: m.Model})
+	intent, err := normalizeInferredIntent(&IntentAssessment{Label: label, Origin: "inferred", Confidence: assessment.Confidence, ModelVersion: model})
 	if err != nil {
-		return Analysis{}, err
+		return SemanticEvaluation{}, err
 	}
 	intent.Abstained = abstain
 	intent.EvaluatedAt = time.Now().UTC()
 	analysis := Analysis{Findings: make([]Finding, 0), Intent: intent}
-	// Intent abstention does not erase an independently assessed security risk.
 	analysis.Findings = append(analysis.Findings, buildSemanticFindings(&assessment, settings.FindingConfidence)...)
-	return analysis, nil
+	return SemanticEvaluation{Analysis: analysis, Assessment: assessment}, nil
 }
