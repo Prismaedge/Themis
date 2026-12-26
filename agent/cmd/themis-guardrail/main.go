@@ -41,6 +41,17 @@ func modelTimeout() time.Duration {
 	return time.Duration(seconds) * time.Second
 }
 
+func semanticModelFromEnvironment() *themis.SemanticModel {
+	return &themis.SemanticModel{
+		Endpoint:    os.Getenv("THEMIS_GUARDRAIL_MODEL_URL"),
+		APIStyle:    os.Getenv("THEMIS_GUARDRAIL_MODEL_API_STYLE"),
+		Model:       os.Getenv("THEMIS_GUARDRAIL_MODEL"),
+		BearerToken: os.Getenv("THEMIS_GUARDRAIL_MODEL_TOKEN"),
+		Threads:     16,
+		Timeout:     modelTimeout(),
+	}
+}
+
 func main() {
 	rulesDir := os.Getenv("THEMIS_RULES_DIR")
 	engine, err := themis.NewEngine(themis.Options{RulesDir: rulesDir, Mode: "balanced", EndpointID: "themis-guardrail", FailClosed: true})
@@ -48,10 +59,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer engine.Close()
-	semantic := &themis.SemanticModel{
-		Endpoint: os.Getenv("THEMIS_GUARDRAIL_MODEL_URL"), Model: os.Getenv("THEMIS_GUARDRAIL_MODEL"),
-		BearerToken: os.Getenv("THEMIS_GUARDRAIL_MODEL_TOKEN"), Threads: 16, Timeout: modelTimeout(),
-	}
+	semantic := semanticModelFromEnvironment()
 	service := &guardrailService{engine: engine, semantic: semantic, semanticSlots: make(chan struct{}, 1), token: os.Getenv("THEMIS_GUARDRAIL_TOKEN")}
 	settingsURL := os.Getenv("THEMIS_MANAGEMENT_GUARDRAIL_SETTINGS_URL")
 	if settingsURL == "" {

@@ -1,5 +1,6 @@
 # Windows binaries and local build output
 /.cache/
+agent/.cache/
 agent/*.exe
 agent/*.dll
 third_party/numbat/*.exe

@@ -18,7 +18,7 @@ jobs:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.sum
       - name: Test Themis inspection boundary
-        run: go test -count=1 ./internal/browserproto ./themis ./themis/urlfeed ./cmd/themis ./cmd/themis-guardrail ./cmd/themis-url-verdict
+        run: go test -count=1 ./internal/browserproto ./themis ./themis/urlfeed ./cmd/themis ./cmd/themis-guardrail ./cmd/themis-url-verdict ./cmd/themis-semantic-eval
       - name: Build Windows Guardrail
         run: go build -o themis-guardrail.exe ./cmd/themis-guardrail
       - name: Build Windows agent
