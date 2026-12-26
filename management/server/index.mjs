@@ -35,6 +35,7 @@ import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
 import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
 import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
+import { normalizeSecurityEvent } from './event_envelope.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -201,7 +202,7 @@ async function readEventLog() {
   for await (const line of lines) {
     if (!line.trim()) continue
     try {
-      const event = JSON.parse(line)
+      const event = normalizeSecurityEvent(JSON.parse(line)).event
       if (typeof event.event_id !== 'string' || !event.event_id || !event.decision || typeof event.occurred_at !== 'string') invalidRecords += 1
       else events.push(event)
     } catch {
@@ -379,6 +380,7 @@ function registerEndpoint(store, enrollment) {
 }
 
 function ingestEvent(store, event) {
+  event = normalizeSecurityEvent(event).event
   if (!event.event_id || !event.endpoint_id || !event.decision?.verdict || !event.decision?.attribution?.provider) throw new Error('event_id, endpoint_id, decision.verdict and provider are required')
   const existing = store.events.find((item) => item.event_id === event.event_id)
   if (existing) {
@@ -845,7 +847,8 @@ const requestHandler = async (req, res) => {
       }
     }
     if (req.method === 'POST' && url.pathname === '/api/events') {
-      const event = await body(req)
+      let event
+      try { event = normalizeSecurityEvent(await body(req)).event } catch { json(res, 400, { error: 'invalid security event envelope' }); return }
       if (!event.event_id || !event.endpoint_id || !event.decision?.verdict || !event.decision?.attribution?.provider) { json(res, 400, { error: 'event_id, endpoint_id, decision.verdict and provider are required' }); return }
       const authentication = endpointAuthorization(req, store, url, event.endpoint_id)
       if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }

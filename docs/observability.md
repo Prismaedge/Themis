@@ -16,9 +16,12 @@ This directory defines the target event and metric contracts for the proposed Th
 | Path | Purpose |
 | --- | --- |
 | `schemas/observability/v1/security-event.schema.json` | Versioned privacy-safe security-event contract |
+| `schemas/observability/v2/security-event.schema.json` | Opt-in envelope with producer, event-time context, content/analysis state, and field availability |
 | `schemas/observability/v1/activity.schema.json` | Normalized endpoint activity contract matching `ActivitySchemaV1` |
 | `schemas/observability/v1/telemetry-metrics.schema.json` | Metric catalog and alert-rule contract |
-| `observability/examples/security-event.example.json` | Valid example event with correlation metadata |
+| `observability/examples/security-event.example.json` | Valid v1 example event with correlation metadata |
+| `observability/examples/security-event-v2.example.json` | Valid inspected v2 envelope with producer and event-time context |
+| `observability/examples/security-event-v2-metadata-only.example.json` | Valid v2 metadata-only event with explicit unavailable states |
 | `observability/examples/activity.example.json` | Valid browser-upload activity with metadata-only artifact evidence |
 | `observability/metrics/themis-metrics.json` | Concrete metric names, types, units, labels, histograms, SLOs, and alerts |
 | `observability/clickhouse/001_analytics.sql` | Event table, hourly rollups, retention, and example queries |
@@ -42,6 +45,23 @@ High-cardinality identifiers belong in the event contract:
 - `correlation.request_id` for gateway/Management correlation.
 
 The security-event contract also accepts the newer `clipboard`, `usb`, `file`, `print`, and `desktop` transports. Optional `activity`, `browser_evidence`, `sensor`, `attachment`, and `policy_override` objects carry bounded metadata, digests, coverage, and reason codes only. The standalone activity schema mirrors the normalized `ActivitySchemaV1` channel and action enums; no raw source content is added to either contract.
+
+## Security event envelope v2 — Phase 1
+
+`schemas/observability/v2/security-event.schema.json` defines `themis.security_event.v2`. It retains the v1 decision contract and requires these additional groups:
+
+- `producer`: the actual producing component, version, and contract version.
+- `content_context`: declared inspection state, consistent with `decision.coverage.content_inspected`.
+- `analysis`: request/reference status only; no analyzer response body or reasoning trace.
+- `field_meta_version` and `field_meta`: explicit availability state, reason, provenance, and observation time where supplied.
+
+Optional `endpoint_context`, `browser_context`, extended `correlation`, and `retention` groups carry only the bounded fields in the schema. Producers must not infer missing values. An empty finding list is not, by itself, evidence for `observed_none`. This phase adds no source/destination IP, network-zone, or other network value fields.
+
+The Go `Event` structure and default evidence-sink payload remain legacy-compatible. `NewSecurityEventV2` is an explicit envelope constructor, and `ProjectV1` returns only the original v1 event groups. `HTTPEvidenceSink.Envelope` is an optional decorator: a nil decorator sends the original `Event`; a configured decorator replaces the payload for that sink. Decorator failure returns the content-safe `evidence envelope creation failed` error and sends no HTTP request. Phase 1 does not configure a decorator in agent commands or deployment files.
+
+Management accepts unversioned legacy records, explicit `themis.security_event.v1`, and valid v2 records at ingestion and during JSONL recovery. Invalid or unsupported versioned envelopes are rejected without returning partial event data or exposing record content. Valid v2 groups are preserved through storage and bootstrap. There is no legacy backfill or inferred telemetry, and v2 analysis-result merging is deferred to the semantic-contract phase. Browser Events CSV and Behavior analytics are unchanged.
+
+The event-detail resolver uses observed v2 endpoint/browser context and explicit field availability before legacy fallbacks. Existing verdicts, deterministic findings, coverage, and redacted evidence handling are not overridden by the UI projection.
 
 ## Operational metrics
 
@@ -110,4 +130,21 @@ npm ci
 npm run validate
 ```
 
-Validation checks both JSON instances against their schemas, rejects duplicate metric and alert names, and verifies that the executable ClickHouse schema contains no `redacted_text` column.
+Validation checks each golden instance against its schema, rejects the invalid v2 examples, rejects duplicate metric and alert names, and verifies that the executable ClickHouse schema contains no `redacted_text` column.
+
+Run the complete Phase 1 checks sequentially:
+
+```sh
+# From agent/, with Go 1.26 or newer.
+go test -count=1 ./themis ./cmd/themis-guardrail
+go build -o /tmp/themis-agent ./cmd/themis
+go build -o /tmp/themis-guardrail ./cmd/themis-guardrail
+
+# From management/, with Node.js 22 or newer.
+node --experimental-strip-types --test --test-concurrency=1 src/*.test.ts server/*.test.mjs tests/*.test.mjs
+npm run lint
+npm run build
+
+# From observability/, with Node.js 22 or newer.
+npm run validate
+```

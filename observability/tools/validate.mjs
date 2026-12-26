@@ -9,12 +9,35 @@ const readText = (path) => readFileSync(new URL(path, base), 'utf8')
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false })
 addFormats(ajv)
 ajv.addSchema(readJson('schemas/observability/v1/activity.schema.json'))
+ajv.addSchema(readJson('schemas/observability/v1/security-event.schema.json'))
 
 const validations = [
   {
     name: 'security event example',
     schema: readJson('schemas/observability/v1/security-event.schema.json'),
     instance: readJson('observability/examples/security-event.example.json'),
+  },
+  {
+    name: 'security event v2 example',
+    schema: readJson('schemas/observability/v2/security-event.schema.json'),
+    instance: readJson('observability/examples/security-event-v2.example.json'),
+  },
+  {
+    name: 'security event v2 metadata-only example',
+    schema: readJson('schemas/observability/v2/security-event.schema.json'),
+    instance: readJson('observability/examples/security-event-v2-metadata-only.example.json'),
+  },
+  {
+    name: 'security event v2 missing availability state',
+    schema: readJson('schemas/observability/v2/security-event.schema.json'),
+    instance: readJson('observability/examples/invalid/security-event-v2-missing-state.example.json'),
+    valid: false,
+  },
+  {
+    name: 'security event v2 coverage mismatch',
+    schema: readJson('schemas/observability/v2/security-event.schema.json'),
+    instance: readJson('observability/examples/invalid/security-event-v2-coverage-mismatch.example.json'),
+    valid: false,
   },
   {
     name: 'normalized activity example',
@@ -49,16 +72,17 @@ const validations = [
 ]
 
 let failed = false
-for (const { name, schema, instance } of validations) {
+for (const { name, schema, instance, valid: expectedValid = true } of validations) {
   const validate = ajv.getSchema(schema.$id) || ajv.compile(schema)
-  if (!validate(instance)) {
+  const actualValid = validate(instance)
+  if (actualValid !== expectedValid) {
     failed = true
-    console.error(`${name} failed:`)
-    for (const error of validate.errors || []) {
+    console.error(`${name} failed: expected valid=${expectedValid}, actual valid=${actualValid}`)
+    for (const error of (validate.errors || []).slice(0, 10)) {
       console.error(`  ${error.instancePath || '/'} ${error.message}`)
     }
   } else {
-    console.log(`${name}: valid`)
+    console.log(`${name}: ${actualValid ? 'valid' : 'correctly rejected'}`)
   }
 }
 

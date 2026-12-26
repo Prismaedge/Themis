@@ -293,6 +293,7 @@ type HTTPEvidenceSink struct {
 	URL         string
 	BearerToken string
 	Client      *http.Client
+	Envelope    func(Event) (any, error)
 }
 
 func (s *HTTPEvidenceSink) Name() string {
@@ -307,5 +308,13 @@ func (s *HTTPEvidenceSink) Record(ctx context.Context, event Event) error {
 	if client == nil {
 		client = adapterClient()
 	}
-	return postJSON(ctx, client, s.URL, s.BearerToken, event, nil)
+	payload := any(event)
+	if s.Envelope != nil {
+		envelope, err := s.Envelope(event)
+		if err != nil {
+			return fmt.Errorf("evidence envelope creation failed")
+		}
+		payload = envelope
+	}
+	return postJSON(ctx, client, s.URL, s.BearerToken, payload, nil)
 }
