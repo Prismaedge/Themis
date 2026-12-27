@@ -26,6 +26,8 @@ installer/output/
 !deploy/.env.example
 *.local
 *.log
+__pycache__/
+*.pyc
 /*.har
 
 # Editor and operating-system files

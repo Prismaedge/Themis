@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/verification/bug-ledger.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bugs"],
+  "properties": {
+    "bugs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bug_id", "fix_commits", "merge_commits", "duplicate_of", "subsystem", "source_files", "symptom", "root_cause", "invariant_ids", "seed_tests", "status", "deferred_reason", "counterexample_artifacts"],
+        "properties": {
+          "bug_id": {"type": "string", "pattern": "^BUG-[0-9]{4}$"},
+          "fix_commits": {"$ref": "#/$defs/commits", "type": "array", "minItems": 1},
+          "merge_commits": {"$ref": "#/$defs/commits"},
+          "duplicate_of": {"type": "string", "pattern": "^$|^BUG-[0-9]{4}$"},
+          "subsystem": {"enum": ["semantic", "event_envelope", "evidence_sink", "browser", "management", "url_verdict", "sic", "installer", "other"]},
+          "source_files": {"$ref": "#/$defs/stringArray"},
+          "symptom": {"type": "string", "minLength": 1},
+          "root_cause": {"type": "string"},
+          "invariant_ids": {"$ref": "#/$defs/stringArray"},
+          "seed_tests": {"$ref": "#/$defs/stringArray"},
+          "status": {"enum": ["discovered", "specified", "implemented", "verified", "counterexample", "deferred"]},
+          "deferred_reason": {"type": "string"},
+          "counterexample_artifacts": {"$ref": "#/$defs/stringArray"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"status": {"const": "deferred"}}},
+            "then": {"properties": {"deferred_reason": {"type": "string", "minLength": 1}, "root_cause": {"type": "string", "minLength": 1}}}
+          },
+          {
+            "if": {"properties": {"status": {"enum": ["specified", "implemented", "verified", "counterexample"]}}},
+            "then": {"properties": {"root_cause": {"type": "string", "minLength": 1}}}
+          },
+          {
+            "if": {"properties": {"status": {"const": "verified"}}},
+            "then": {"properties": {"invariant_ids": {"type": "array", "minItems": 1}}}
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "commits": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{40}$"}},
+    "stringArray": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+  }
+}
