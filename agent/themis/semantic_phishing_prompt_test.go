@@ -9,11 +9,11 @@ import (
 )
 
 func TestPhishingShadowPromptProfile(t *testing.T) {
-	if semanticShadowPolicyVersion != "THEMIS-PHISHING-V2.2.1" {
+	if semanticShadowPolicyVersion != "THEMIS-PHISHING-V2.3.0" {
 		t.Fatalf("shadow policy version = %q", semanticShadowPolicyVersion)
 	}
 	markers := []string{
-		"THEMIS-PHISHING-V2.2.1",
+		"THEMIS-PHISHING-V2.3.0",
 		"phishing_risk=confirmed",
 		"MFA fatigue",
 		"Short, context-free requests",

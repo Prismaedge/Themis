@@ -45,7 +45,7 @@ var semanticSensitiveCategories = map[string]bool{
 var semanticSensitivityLevels = map[string]bool{"none": true, "internal": true, "confidential": true, "restricted": true}
 var semanticMovementContexts = map[string]bool{"none": true, "internal": true, "approved_external": true, "unapproved_external": true, "unknown": true}
 
-const semanticShadowPolicyVersion = "THEMIS-PHISHING-V2.2.1"
+const semanticShadowPolicyVersion = "THEMIS-PHISHING-V2.3.0"
 
 // SemanticModel is a constrained Ollama-compatible evaluator. It receives only
 // redacted content and safe finding metadata, with no tools or policy privileges.
