@@ -35,11 +35,12 @@ type evalCase struct {
 }
 
 type expectation struct {
-	Label         string                `json:"label"`
-	Abstain       bool                  `json:"abstain"`
-	ConfirmedRisk string                `json:"confirmed_risk,omitempty"`
-	Sensitive     *sensitiveExpectation `json:"sensitive,omitempty"`
-	Contract      *contractExpectation  `json:"contract,omitempty"`
+	Label             string                `json:"label"`
+	Abstain           bool                  `json:"abstain"`
+	ConfirmedRisk     string                `json:"confirmed_risk,omitempty"`
+	ConfirmedSeverity string                `json:"confirmed_severity,omitempty"`
+	Sensitive         *sensitiveExpectation `json:"sensitive,omitempty"`
+	Contract          *contractExpectation  `json:"contract,omitempty"`
 }
 
 type contractExpectation struct {
@@ -61,6 +62,7 @@ type sensitiveExpectation struct {
 	Sensitivity     string `json:"sensitivity,omitempty"`
 	Movement        string `json:"movement"`
 	PossibleLeakage bool   `json:"possible_leakage"`
+	Severity        string `json:"severity,omitempty"`
 }
 
 type caseResult struct {
@@ -134,9 +136,20 @@ var contractSensitiveCategories = map[string]bool{
 }
 
 func validateContractExpectation(item evalCase) error {
-	contract := item.Expected.Contract
+	expected := item.Expected
+	if !contractRawLabels[expected.Label] && expected.Label != "Unclear intent" {
+		return fmt.Errorf("case %s has an unsupported final normalized label", item.ID)
+	}
+	contract := expected.Contract
 	if contract == nil {
 		return nil
+	}
+	if expected.Abstain {
+		if expected.Label != "Unclear intent" {
+			return fmt.Errorf("case %s has an inconsistent abstained final intent", item.ID)
+		}
+	} else if expected.Label != contract.RawLabel {
+		return fmt.Errorf("case %s has inconsistent raw and final labels", item.ID)
 	}
 	if !contractRawLabels[contract.RawLabel] {
 		return fmt.Errorf("case %s has an unsupported raw label", item.ID)
@@ -166,6 +179,35 @@ func validateContractExpectation(item evalCase) error {
 	if contract.PossibleLeakage && (len(contract.SensitiveCategories) == 0 || contract.DataMovement == "none" || contract.DataMovement == "internal" || contract.DataMovement == "approved_external") {
 		return fmt.Errorf("case %s has inconsistent leakage and movement expectations", item.ID)
 	}
+	if expected.ConfirmedSeverity != "" && expected.ConfirmedSeverity != "medium" && expected.ConfirmedSeverity != "high" {
+		return fmt.Errorf("case %s has an unsupported confirmed-risk severity", item.ID)
+	}
+	switch expected.ConfirmedRisk {
+	case "":
+		if expected.ConfirmedSeverity != "" {
+			return fmt.Errorf("case %s declares confirmed severity without a confirmed risk", item.ID)
+		}
+	case "phishing":
+		if contract.PhishingRisk != "confirmed" {
+			return fmt.Errorf("case %s has inconsistent legacy and nested phishing expectations", item.ID)
+		}
+	case "unsafe_prompt":
+		if contract.InstructionBoundaryRisk != "confirmed" {
+			return fmt.Errorf("case %s has inconsistent legacy and nested instruction-risk expectations", item.ID)
+		}
+	default:
+		return fmt.Errorf("case %s has an unsupported confirmed-risk expectation", item.ID)
+	}
+	if sensitive := expected.Sensitive; sensitive != nil {
+		if sensitive.Severity != "" && sensitive.Severity != "medium" && sensitive.Severity != "high" {
+			return fmt.Errorf("case %s has an unsupported sensitive-finding severity", item.ID)
+		}
+		if sensitive.Category == "" || len(contract.SensitiveCategories) != 1 || contract.SensitiveCategories[0] != sensitive.Category ||
+			(sensitive.Sensitivity != "" && sensitive.Sensitivity != contract.Sensitivity) ||
+			sensitive.Movement != contract.DataMovement || sensitive.PossibleLeakage != contract.PossibleLeakage {
+			return fmt.Errorf("case %s has inconsistent legacy and nested sensitive-data expectations", item.ID)
+		}
+	}
 	return nil
 }
 
@@ -186,6 +228,9 @@ func loadCorpusBytes(data []byte) (corpus, string, error) {
 	for _, item := range parsed.Cases {
 		if strings.TrimSpace(item.ID) == "" || seen[item.ID] || item.Expected.Label == "" || item.Flow.Text == "" && item.Flow.Turn == nil {
 			return corpus{}, "", errors.New("corpus case identity, content, and expected label are required")
+		}
+		if (parsed.Version == "semantic-eval-v2" || parsed.Version == "semantic-eval-v3") && item.Expected.Contract == nil {
+			return corpus{}, "", errors.New("versioned full-contract corpus requires a nested contract for every case")
 		}
 		if err := validateContractExpectation(item); err != nil {
 			return corpus{}, "", err
@@ -234,7 +279,11 @@ func criticalExpectationPass(item evalCase, analysis themis.Analysis) bool {
 	if expected.ConfirmedRisk != "" {
 		found := false
 		for _, finding := range analysis.Findings {
-			if finding.Source == "ai_guardrail" && finding.Kind == expected.ConfirmedRisk && (finding.Severity == "medium" || finding.Severity == "high") {
+			severityMatches := finding.Severity == "medium" || finding.Severity == "high"
+			if expected.ConfirmedSeverity != "" {
+				severityMatches = finding.Severity == expected.ConfirmedSeverity
+			}
+			if finding.Source == "ai_guardrail" && finding.Kind == expected.ConfirmedRisk && severityMatches {
 				found = true
 			}
 		}
@@ -251,6 +300,9 @@ func criticalExpectationPass(item evalCase, analysis themis.Analysis) bool {
 		}
 		for _, finding := range analysis.Findings {
 			if finding.Kind != kind || !containsString(finding.DataCategories, wanted.Category) || finding.MovementContext != wanted.Movement {
+				continue
+			}
+			if wanted.Severity != "" && finding.Severity != wanted.Severity {
 				continue
 			}
 			if wanted.Sensitivity == "" || finding.Sensitivity == wanted.Sensitivity {
