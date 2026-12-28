@@ -80,7 +80,7 @@ Presidio and AI Guardrail receive submitted flow text for analysis. Run Presidio
 
 ## Run Themis Management
 
-Requires Node.js 22 or newer.
+Requires Node.js 26 or newer.
 
 ```powershell
 cd management

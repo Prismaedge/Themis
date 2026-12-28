@@ -140,7 +140,7 @@ go test -count=1 ./themis ./cmd/themis-guardrail
 go build -o /tmp/themis-agent ./cmd/themis
 go build -o /tmp/themis-guardrail ./cmd/themis-guardrail
 
-# From management/, with Node.js 22 or newer.
+# From management/, with Node.js 26 or newer.
 node --experimental-strip-types --test --test-concurrency=1 src/*.test.ts server/*.test.mjs tests/*.test.mjs
 npm run lint
 npm run build

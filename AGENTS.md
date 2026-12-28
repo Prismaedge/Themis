@@ -132,7 +132,7 @@ The focused `./themis ./cmd/themis` tests are the CI gate. The extracted Pipeloc
 
 ### Management
 
-Use Node.js 22 or newer and the committed npm lockfile. From `management/`:
+Use Node.js 26 or newer and the committed npm lockfile. From `management/`:
 
 ```powershell
 npm ci
@@ -166,7 +166,7 @@ python3 -m unittest -v test_gemini_har.py
 `.github/workflows/ci.yml` has three jobs:
 
 - `agent` on `windows-latest`: `go test -count=1 ./themis ./cmd/themis`, build `themis-agent.exe`, and run `version`.
-- `management` on `ubuntu-latest` with Node 22: `npm ci`, `npm run lint`, and `npm run build`.
+- `management` on `ubuntu-latest` with Node 26: `npm ci`, `npm run lint`, and `npm run build`.
 - `observability` on `ubuntu-latest` with Node 22: `npm ci` and `npm run validate` for the event, activity, metric, and alert contracts.
 
 The standalone Node and Python tests are useful additional checks but are not currently CI steps. CI does not run the entire Pipelock `go test ./...` suite or build the Compose deployment.
