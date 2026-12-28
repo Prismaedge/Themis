@@ -1,1 +1,121 @@
-{"invariants":[]}
+{
+  "invariants": [
+    {
+      "invariant_id": "INV-SEM-001",
+      "statement": "For every input in the published API-style domain, only trimmed case-insensitive Ollama and OpenAI forms are accepted; empty style defaults to Ollama, normalized styles are idempotent, and arbitrary E1 strings never produce another accepted style.",
+      "kind": "validation",
+      "generator": "propertyRand with generated style strings and explicit canonical domain",
+      "oracle": "independentStyleExpectationAndNormalizationIdempotence",
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "Nine explicit accepted and rejected API-style forms; broader arbitrary strings remain E1 evidence.",
+        "values": ["", "ollama", "openai", " OLLAMA ", " OpenAI ", "oLlAmA", "\tOPENAI\n", "anthropic", "openai x"]
+      },
+      "property_tests": ["TestExhaustiveSemanticAPIStyleDomain", "TestPropertyNormalizeSemanticAPIStyle"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic_http.go", "agent/themis/semantic_api_style_test.go"]
+    },
+    {
+      "invariant_id": "INV-SEM-002",
+      "statement": "For every generated or explicit endpoint case, accepted plaintext endpoints remain within the local/private endpoint policy, URL credentials/path/query/fragment and unsupported schemes are rejected, and the selected API path is preserved.",
+      "kind": "authorization",
+      "generator": "explicitEndpointClassesAndPropertyURLValidation",
+      "oracle": "independentEndpointPolicyAndPathCheck",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": ["TestPropertySemanticEndpointPolicy", "TestSemanticChatEndpointByAPIStyle"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic_http.go", "agent/themis/semantic_api_style_test.go"]
+    },
+    {
+      "invariant_id": "INV-SEM-003",
+      "statement": "For every generated source schema instance, OpenAI projection differs only by removing properties.sensitive_categories.uniqueItems while every other schema value remains equal and local duplicate validation remains mandatory.",
+      "kind": "parity",
+      "generator": "semanticResponseSchema with independent JSON deep-copy normalization",
+      "oracle": "independentSinglePathSchemaDifference",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": ["TestPropertyOpenAISchemaProjectionOnlyRemovesUniqueItems", "TestOpenAISemanticModelRejectsDuplicateSensitiveCategoriesLocally"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic_schema.go", "agent/themis/semantic_openai_test.go"]
+    },
+    {
+      "invariant_id": "INV-SEM-004",
+      "statement": "For arbitrary synthetic canaries in prompts, HTTP errors, malformed responses, refusals, and reasoning fields, accepted analysis and returned errors never contain the canary.",
+      "kind": "privacy",
+      "generator": "propertySecretCanariesAcrossResponseEnvelopes",
+      "oracle": "canaryAbsenceFromErrorsAndSerializedAnalysis",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": ["TestPropertySemanticCanaryNonLeakage", "TestOpenAISemanticModelDoesNotLeakHTTPErrorBody"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic_openai.go", "agent/themis/semantic.go", "agent/themis/semantic_openai_test.go"]
+    },
+    {
+      "invariant_id": "INV-SEM-005",
+      "statement": "For every generated response-envelope family, only exactly one bounded, completed, nonempty, non-refused evaluation is accepted; disabled reasoning is rejected and enabled reasoning is never projected into analysis.",
+      "kind": "validation",
+      "generator": "propertyResponseEnvelopesAndExistingUnsafeEnvelopeFixtures",
+      "oracle": "independentCompletionAndEnvelopeSafetyPredicates",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": ["TestPropertySemanticCanaryNonLeakage", "TestOpenAISemanticModelRejectsMissingChoiceAndNonStop", "TestOpenAISemanticModelRejectsUnsafeEnvelopes", "TestOpenAISemanticModelRejectsOversizedOrMalformedResponse"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic_openai.go", "agent/themis/semantic.go"]
+    },
+    {
+      "invariant_id": "INV-SEM-006",
+      "statement": "For every raw assessment, detailed evaluation preserves all raw fields; for every published confidence and raw-abstention boundary, final intent follows the independent abstention rule without erasing independent risk evidence.",
+      "kind": "immutability",
+      "generator": "randomAssessment plus explicit confidence-abstention boundary product",
+      "oracle": "rawAssessmentEqualityAndIndependentAbstentionRule",
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "All ten confidence/raw-abstention combinations; raw assessment preservation over arbitrary valid enums is separately E1.",
+        "values": [
+          {"confidence": 0, "abstain": false}, {"confidence": 0, "abstain": true},
+          {"confidence": 0.349999, "abstain": false}, {"confidence": 0.349999, "abstain": true},
+          {"confidence": 0.35, "abstain": false}, {"confidence": 0.35, "abstain": true},
+          {"confidence": 0.350001, "abstain": false}, {"confidence": 0.350001, "abstain": true},
+          {"confidence": 1, "abstain": false}, {"confidence": 1, "abstain": true}
+        ]
+      },
+      "property_tests": ["TestExhaustiveSemanticAbstentionBoundaries", "TestPropertySemanticAssessmentRoundTripAndObservationOnly", "TestEvaluateDetailedPreservesRawAssessmentForFullContract"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic.go", "agent/themis/semantic_findings.go", "agent/themis/semantic_detailed_test.go"]
+    },
+    {
+      "invariant_id": "INV-SEM-007",
+      "statement": "For every generated assessment and all 4,608 label/risk/rationale products, every emitted semantic finding remains sourced from ai_guardrail, uses action observe, and carries the active shadow-policy version without enforcement authority.",
+      "kind": "authorization",
+      "generator": "randomAssessment and exhaustiveSemanticLabelRiskRationaleProduct",
+      "oracle": "observationOnlyFindingPredicate",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": ["TestPropertySemanticAssessmentRoundTripAndObservationOnly", "TestExhaustiveSemanticLabelRiskRationaleProduct"],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": ["agent/themis/semantic_findings.go", "agent/themis/semantic.go"]
+    }
+  ]
+}

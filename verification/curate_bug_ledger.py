@@ -14,6 +14,8 @@ URL = "URL verdict/cache/feed verification is a separate subsystem program."
 
 def entry(number, subsystem, files, symptom, cause, reason, *, fix="", merges=(), seeds=()):
     bug = by_id[f"BUG-{number:04d}"]
+    if bug.get("status") not in {"discovered", "deferred"}:
+        return
     if fix:
         bug["fix_commits"] = [fix]
     bug.update({
@@ -151,7 +153,7 @@ duplicate(31, 30, "2d746d86f825d78371528ff9f58f995a6ec048b1")
 
 assert len(data["bugs"]) == 32
 assert all(bug["root_cause"] for bug in data["bugs"])
-assert all(bug["status"] in {"discovered", "deferred"} for bug in data["bugs"])
+assert all(bug["status"] in {"discovered", "deferred", "specified", "implemented", "verified", "counterexample"} for bug in data["bugs"])
 assert all(bug["duplicate_of"] in by_id for bug in data["bugs"] if bug["duplicate_of"])
 PATH.write_bytes((json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 print("curated 32 entries with canonical fixes, merge references, and follow-up scopes")

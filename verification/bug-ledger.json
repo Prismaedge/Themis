@@ -119,9 +119,13 @@
       ],
       "symptom": "AI traffic evidence, provider observation, and Behavior investigation were incomplete or inconsistent.",
       "root_cause": "The evidence path lacked bounded asynchronous delivery and provider-aware mediation/session projections; the hardening change spans multiple subsystems.",
-      "invariant_ids": [],
+      "invariant_ids": [
+        "INV-SEM-004",
+        "INV-SEM-005",
+        "INV-SEM-007"
+      ],
       "seed_tests": [],
-      "status": "discovered",
+      "status": "specified",
       "deferred_reason": "",
       "counterexample_artifacts": []
     },
