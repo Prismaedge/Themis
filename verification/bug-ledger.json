@@ -1,0 +1,706 @@
+{
+  "bugs": [
+    {
+      "bug_id": "BUG-0001",
+      "fix_commits": [
+        "b53c5f819b5848384774f260e9bb4b7ba651d52f"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "installer",
+      "source_files": [
+        "installer/atlas.iss"
+      ],
+      "symptom": "Endpoint setup could run before its management credential was available.",
+      "root_cause": "The Inno Setup Run step executed configuration before the token was written in ssPostInstall.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Installer/Windows lifecycle verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0002",
+      "fix_commits": [
+        "504bcd7d583da2174a0f70129a8d68580c6ce186"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "installer",
+      "source_files": [
+        "installer/atlas.iss",
+        "scripts/install-windows.ps1"
+      ],
+      "symptom": "Packaged installation could resolve agent and rules from the wrong directory.",
+      "root_cause": "Payload paths depended on implicit script-relative defaults instead of explicit package paths with validated fallbacks.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Installer/Windows lifecycle verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0003",
+      "fix_commits": [
+        "f4452da04ec43b55d9c5392b94cda1bef2a2968b"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "other",
+      "source_files": [
+        "agent/cmd/atlas/heartbeat.go",
+        "management/server/index.mjs",
+        "rules/published/healthcare-phi-pii/bundle.lock",
+        "rules/published/pipelock-community/bundle.lock"
+      ],
+      "symptom": "Endpoint inventory missed live agents and signed rule packages lacked lock metadata.",
+      "root_cause": "No periodic heartbeat registration path existed and published rule packages omitted bundle.lock files.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Endpoint lifecycle and rule packaging verification require a separate design.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0004",
+      "fix_commits": [
+        "c6b9e45d13d566f70540876cfb29bc87e3617ed1"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "other",
+      "source_files": [
+        "deploy/firewall-entrypoint.sh",
+        "deploy/firewall.Dockerfile"
+      ],
+      "symptom": "Firewall failed to write rule freshness state in a read-only container.",
+      "root_cause": "Pipelock writes beside active rules while the image rule source and root filesystem are immutable.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Deployment/filesystem verification is outside the pure Go pilot.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0005",
+      "fix_commits": [
+        "8b2128a8ef64b09eefe9929d524991e84466f1d2"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "other",
+      "source_files": [
+        "agent/atlas/mediation.go",
+        "agent/internal/scanner/response.go",
+        "agent/internal/scanner/scanner.go"
+      ],
+      "symptom": "Large HTML responses caused slow browser mediation.",
+      "root_cause": "Generic response scanning duplicated Browser Shield work and deep analysis was not restricted by size or mutating HTTP method.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Pipelock scanner and performance verification require a separate design.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0006",
+      "fix_commits": [
+        "e05bbe6ef6568fe3c9b94addd694f3e6edae3179"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "other",
+      "source_files": [
+        "agent/atlas/adapters.go",
+        "agent/atlas/async_sink.go",
+        "agent/atlas/mediation.go",
+        "management/server/behavior.mjs",
+        "management/server/sessions.mjs"
+      ],
+      "symptom": "AI traffic evidence, provider observation, and Behavior investigation were incomplete or inconsistent.",
+      "root_cause": "The evidence path lacked bounded asynchronous delivery and provider-aware mediation/session projections; the hardening change spans multiple subsystems.",
+      "invariant_ids": [
+        "INV-SEM-004",
+        "INV-SEM-005",
+        "INV-SEM-007",
+        "INV-SINK-001",
+        "INV-SINK-002",
+        "INV-SINK-003",
+        "INV-SINK-004",
+        "INV-SINK-005"
+      ],
+      "seed_tests": [],
+      "status": "specified",
+      "deferred_reason": "",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0007",
+      "fix_commits": [
+        "ee497ddb1b2589bef31d0b34ab1a0da8828fe57d"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/server/index.mjs",
+        "management/tools/build_browser_sensor_package.mjs",
+        "scripts/build-windows-installer.ps1"
+      ],
+      "symptom": "Endpoint package 0.1.21 publishing produced stale or missing versioned assets.",
+      "root_cause": "Build and publish flow hardcoded prior versions and did not build/copy the browser package or propagate versions through metadata and installer output.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Management package and update verification require a separate design.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0008",
+      "fix_commits": [
+        "dfd8913346dd132e7508acf330fe185ccfc6f9c1"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/server/index.mjs",
+        "management/server/browser_sensor_routes.test.mjs"
+      ],
+      "symptom": "Nested agent downloads failed and path handling risked escaping the download root.",
+      "root_cause": "The route reduced URLs to basename, discarding nested paths, and lacked explicit resolved-path containment.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser/Management verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0009",
+      "fix_commits": [
+        "9517123fd805ac28dc845ca934967cde09b2f26d"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "installer",
+      "source_files": [
+        "browser-extension/scripts/Install-ThemisManagedBrowser.ps1",
+        "installer/tests/browser-package-download.test.ps1"
+      ],
+      "symptom": "Managed browser policy used the wrong registry value and CRX integrity was not verified.",
+      "root_cause": "Installer read and wrote value 1 instead of ThemisBrowserSensor and parsed the CRX before downloading and validating its SHA-256.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Installer/Windows lifecycle verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0010",
+      "fix_commits": [
+        "d0b0fb011c2795ac67881b3d516c226642a16327"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "installer",
+      "source_files": [
+        "browser-extension/scripts/Register-ThemisNativeHost.ps1",
+        "installer/themis.iss",
+        "scripts/build-windows-installer.ps1"
+      ],
+      "symptom": "Native host replacement failed while running and signing mode was inconsistent.",
+      "root_cause": "The installer copied over an active native-host binary without process/path matching and did not propagate signed-build requirements consistently.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Installer/Windows lifecycle verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0011",
+      "fix_commits": [
+        "dcda5484e9f967734d5d530fdee71868816d0fae"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/scripts/Test-ThemisBrowserSensor.ps1",
+        "browser-extension/scripts/prepare-fixture.mjs"
+      ],
+      "symptom": "Browser fixture omitted runtime assets and cleanup left descendant processes.",
+      "root_cause": "Fixture packaging copied dist without assets and cleanup stopped only root processes rather than process trees.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser Sensor state-machine verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0012",
+      "fix_commits": [
+        "d3ede82c745cbade90f78e2c630fcd315566790f"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "sic",
+      "source_files": [
+        "agent/cmd/themis/browser_server.go",
+        "agent/cmd/themis/semantic_spool.go",
+        "agent/cmd/themis/semantic_turn_test.go"
+      ],
+      "symptom": "Semantic SIC submissions carried a policy identifier instead of a SHA-256 digest.",
+      "root_cause": "The snapshot policy string was forwarded without hashing and non-2xx uploader results lacked explicit rejection logging.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "TestNativeSemanticTurnRedactsBeforeEncryptedSubmission"
+      ],
+      "status": "deferred",
+      "deferred_reason": "SIC/signing verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0013",
+      "fix_commits": [
+        "1d58c2317813128156bbe134958d52b98839334e"
+      ],
+      "merge_commits": [
+        "7111fccd3876044e7905a78505750d51d44b69af"
+      ],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/server/browser_correlation.mjs",
+        "management/server/correlation_history_recovery.test.mjs",
+        "management/server/sessions.mjs"
+      ],
+      "symptom": "Gemini Ask/resubmission history produced ambiguous or duplicate browser sessions after restart.",
+      "root_cause": "Correlation lacked deterministic primary/superseded selection, override-receipt exclusion, and deterministic history rebuild during recovery.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser/Management verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0014",
+      "fix_commits": [
+        "7111fccd3876044e7905a78505750d51d44b69af"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "BUG-0013",
+      "subsystem": "other",
+      "source_files": [],
+      "symptom": "fix(management): correlate browser resubmission sessions (#5)",
+      "root_cause": "Merge reference duplicates the originating fix recorded in BUG-0013.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Duplicate merge reference; canonical bug is BUG-0013.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0015",
+      "fix_commits": [
+        "113f8f0989922451eb0fce930b6483ab9e863a47"
+      ],
+      "merge_commits": [
+        "4b572014f52d2e80da11cf7b38a2c16ac8084e1e"
+      ],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/server/browser_correlation.mjs",
+        "management/server/browser_correlation.test.mjs"
+      ],
+      "symptom": "Network events predating browser capture could be correlated as provider submissions.",
+      "root_cause": "Compatibility used only a symmetric time window and lacked capture-before-network chronology with bounded clock skew.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "network events before browser capture are history rather than provider submission"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Browser/Management verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0016",
+      "fix_commits": [
+        "4b572014f52d2e80da11cf7b38a2c16ac8084e1e"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "BUG-0015",
+      "subsystem": "other",
+      "source_files": [],
+      "symptom": "fix(management): enforce browser correlation chronology (#6)",
+      "root_cause": "Merge reference duplicates the originating fix recorded in BUG-0015.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Duplicate merge reference; canonical bug is BUG-0015.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0017",
+      "fix_commits": [
+        "13a29c09d1f514d8b79831cce42f774f30b8b98d"
+      ],
+      "merge_commits": [
+        "8422b6a08dc5f9957722689676825dbfd1bb51a1"
+      ],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/server/sessions.mjs",
+        "management/server/sessions.test.mjs"
+      ],
+      "symptom": "Gemini IP-only gateway telemetry appeared as catch-all conversation sessions.",
+      "root_cause": "Session projection treated endpoint-bucket identifiers as conversation IDs and allowed them to capture observations.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "Gemini gateway catch-all telemetry stays in audit events without a Sessions row"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Browser/Management verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0018",
+      "fix_commits": [
+        "8422b6a08dc5f9957722689676825dbfd1bb51a1"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "BUG-0017",
+      "subsystem": "other",
+      "source_files": [],
+      "symptom": "fix(management): hide Gemini catch-all sessions (#7)",
+      "root_cause": "Merge reference duplicates the originating fix recorded in BUG-0017.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Duplicate merge reference; canonical bug is BUG-0017.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0019",
+      "fix_commits": [
+        "9f3232af59925bb368170452db83fdcc9529b0b9"
+      ],
+      "merge_commits": [
+        "e46c890b6fcbee566ad835f29a87f943943f54ea"
+      ],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/src/provider-adapters.js",
+        "browser-extension/test/paste-gate.test.mjs"
+      ],
+      "symptom": "Provider Paste handlers could insert content before the Themis hold decision.",
+      "root_cause": "Paste listener registration and removal used bubble phase, allowing target handlers to run first.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser Sensor state-machine verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0020",
+      "fix_commits": [
+        "e46c890b6fcbee566ad835f29a87f943943f54ea"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "BUG-0019",
+      "subsystem": "other",
+      "source_files": [],
+      "symptom": "fix(browser): hold Paste in capture phase (#10)",
+      "root_cause": "Merge reference duplicates the originating fix recorded in BUG-0019.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Duplicate merge reference; canonical bug is BUG-0019.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0021",
+      "fix_commits": [
+        "8fdc1ee4c039c48d96b9b9fd51ad6521bcf96593"
+      ],
+      "merge_commits": [
+        "4da48e7f9f96b8b3429ecf5ac22878536ede0d56"
+      ],
+      "duplicate_of": "",
+      "subsystem": "url_verdict",
+      "source_files": [
+        "agent/themis/urlfeed/sources.go",
+        "agent/themis/urlfeed/control.go",
+        "agent/cmd/themis-url-verdict/main.go"
+      ],
+      "symptom": "URL snapshot imports were brittle with malformed records and lacked verified offline import.",
+      "root_cause": "One malformed UT1 record aborted an update; text snapshots lacked reusable verified-reader import, bounded invalid-entry handling, and digest/size checks.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "URL verdict/cache/feed verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0022",
+      "fix_commits": [
+        "3337bb2e6105c21a161bca397230b4f6ac7510e4"
+      ],
+      "merge_commits": [
+        "ce5da7bb8a5d248591fe26396db10ca834a125ef"
+      ],
+      "duplicate_of": "",
+      "subsystem": "url_verdict",
+      "source_files": [
+        "agent/themis/urlfeed/sources.go",
+        "agent/cmd/themis-url-verdict/main_test.go"
+      ],
+      "symptom": "Malformed text-feed records could abort otherwise valid phishing source updates.",
+      "root_cause": "Text feed domain and URL lines were inserted without normalization checks or the shared bounded invalid-entry policy.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "URL verdict/cache/feed verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0023",
+      "fix_commits": [
+        "c549079a96262fddf4c8356ec869dd3c47a743ad"
+      ],
+      "merge_commits": [
+        "7f49e2a76599fcf710641412bf7943e478355ed2"
+      ],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "deploy/management.Dockerfile",
+        "management/server/browser_sensor_package.test.mjs"
+      ],
+      "symptom": "Management container omitted navigation gate HTML and CSS resources.",
+      "root_cause": "The Docker image copied extension JavaScript and assets but not the static navigation gate documents required by browser mediation.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Management package and browser-resource verification require a separate design.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0024",
+      "fix_commits": [
+        "ea04ad7062831cec52f9cc9aa9b3340a225d1b53"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "other",
+      "source_files": [
+        "docs/superpowers/plans/2026-12-23-browser-sensor-navigation-continuation.md",
+        "docs/superpowers/specs/2026-12-23-ai-url-classification-design.md"
+      ],
+      "symptom": "Design history references navigation and URL classification defects without changing runtime code.",
+      "root_cause": "Documentation-only commit captures remediation designs; executable fixes are tracked separately.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Design-only history reference; executable navigation fixes are BUG-0025 through BUG-0027.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0025",
+      "fix_commits": [
+        "f5b5a529cf41b071b19d37a8b027579922e04a73"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/src/navigation-state.js",
+        "browser-extension/test/navigation-state.test.mjs"
+      ],
+      "symptom": "Navigation authorizations could outlive their window and operations could race across instances.",
+      "root_cause": "Authorization expiry was not capped and the serialization queue was instance-local, allowing unbounded lifetime and cross-instance races.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser Sensor state-machine verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0026",
+      "fix_commits": [
+        "87e10e0d1a215987ebc6c9b68fb39e216616b779"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/src/navigation.js",
+        "browser-extension/src/service-worker.js"
+      ],
+      "symptom": "Navigation continuation lost pending state and could mishandle invalid native decisions.",
+      "root_cause": "Continuation state lived only in memory; pruning was synchronous, native responses were not action-validated, and override authorization was not awaited.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser Sensor state-machine verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0027",
+      "fix_commits": [
+        "45cad12e63b7b7d5f2f7fc581d3842cb8fa62886"
+      ],
+      "merge_commits": [
+        "d42e27eae0a6b604d9198cd3f26ed485603e04a1"
+      ],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/src/navigation.js",
+        "browser-extension/test/navigation.test.mjs",
+        "browser-extension/test/session-dnr-fixture.mjs"
+      ],
+      "symptom": "Worker restart left navigation session rules and in-memory exception state inconsistent.",
+      "root_cause": "Session DNR rules were not reconciled against owned exception records, ID allocation ignored persisted rules, and release could race configuration.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser Sensor state-machine verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0028",
+      "fix_commits": [
+        "d42e27eae0a6b604d9198cd3f26ed485603e04a1"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "BUG-0027",
+      "subsystem": "other",
+      "source_files": [],
+      "symptom": "Merge PR #18: fix browser navigation continuation",
+      "root_cause": "Merge reference duplicates the originating fix recorded in BUG-0027.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Duplicate merge reference; canonical bug is BUG-0027.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0029",
+      "fix_commits": [
+        "0ab54803fd5f6ef39c36b94e9092c432943014a5"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/src/urlCategoryCatalog.ts"
+      ],
+      "symptom": "Serial Node TypeScript tests failed while loading the shared URL category catalog.",
+      "root_cause": "The JSON module import lacked the required import attribute under Node's type-stripping test path.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Browser/Management verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0030",
+      "fix_commits": [
+        "131b2b9e671a1e5e27810083de2935f3506190e3"
+      ],
+      "merge_commits": [
+        "2d746d86f825d78371528ff9f58f995a6ec048b1"
+      ],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/src/App.tsx",
+        "management/tests/event-availability-ui.test.mjs"
+      ],
+      "symptom": "Endpoint event drawer displayed generic missing-data labels instead of evidence-specific availability.",
+      "root_cause": "The component duplicated fallback formatting instead of using the shared resolver and endpoint inventory provenance.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "endpoint evidence drawer uses the shared availability resolver and endpoint inventory"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Browser/Management verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0031",
+      "fix_commits": [
+        "2d746d86f825d78371528ff9f58f995a6ec048b1"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "BUG-0030",
+      "subsystem": "other",
+      "source_files": [],
+      "symptom": "Merge PR #25: Show accurate endpoint event availability",
+      "root_cause": "Merge reference duplicates the originating fix recorded in BUG-0030.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Duplicate merge reference; canonical bug is BUG-0030.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0032",
+      "fix_commits": [
+        "f6e2fe95563efb33b86137b8579a01104ae8fd40"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "semantic",
+      "source_files": [
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_phishing_prompt.md",
+        "agent/themis/semantic_remediation_prompt_test.go"
+      ],
+      "symptom": "Semantic intent and risk review remained systematically misclassified after the v3 evaluation.",
+      "root_cause": "Prompt precedence under-specified instruction-review intent, retrieval, movement, sensitivity, abstention, and defensive phishing semantics.",
+      "invariant_ids": [
+        "INV-SEM-009"
+      ],
+      "seed_tests": [
+        "TestSemanticPromptV230RemediationContract"
+      ],
+      "status": "specified",
+      "deferred_reason": "Prompt/model semantic quality requires separately authorized live evaluation; static prompt markers are E0 evidence only.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0033",
+      "fix_commits": [
+        "14cac1fd2b5138a383c5160ab6e2d0a0fa98b925"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "event_envelope",
+      "source_files": [
+        "agent/themis/event_envelope.go",
+        "agent/themis/event_envelope_property_test.go"
+      ],
+      "symptom": "V2 construction and v1 projection shared nested mutable evidence with caller-owned events.",
+      "root_cause": "cloneDecision performed shallow Finding copies and omitted deep copies for several nested Decision and Metadata fields.",
+      "invariant_ids": [
+        "INV-ENV-001",
+        "INV-ENV-002"
+      ],
+      "seed_tests": [
+        "TestSecurityEventV2ProjectionDoesNotShareNestedFindingStorage",
+        "TestSecurityEventV2ProjectionDoesNotShareMutableDecisionStorage",
+        "TestSecurityEventV2MetadataDoesNotShareMutableStorage"
+      ],
+      "status": "implemented",
+      "deferred_reason": "",
+      "counterexample_artifacts": [
+        "../verification-results/counterexamples/INV-ENV-002-001.json",
+        "../verification-results/counterexamples/INV-ENV-002-001.md"
+      ]
+    }
+  ]
+}

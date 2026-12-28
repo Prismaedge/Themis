@@ -1,0 +1,2004 @@
+{
+  "mutations": [
+    {
+      "mutation_id": "820d426ac59c9db3",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 5445,
+      "end_byte": 5447,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a5c4a6634057dd92",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 5462,
+      "end_byte": 5467,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9199285175c768d8",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 5509,
+      "end_byte": 5511,
+      "before": "\u003c=",
+      "after": "\u003e",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "04afbb783cd28ed2",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 5743,
+      "end_byte": 5745,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d8eb463807228ca7",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 6002,
+      "end_byte": 6004,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9b293a02e9a53161",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 6283,
+      "end_byte": 6285,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "177529124fb3d4b0",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 6625,
+      "end_byte": 6627,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "34eab387e9793b4b",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 6685,
+      "end_byte": 6687,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "3c199d1567d5c804",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 6774,
+      "end_byte": 6776,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "670147376093902c",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 6931,
+      "end_byte": 6933,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4a8a3aae28390ce9",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 7447,
+      "end_byte": 7449,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "96404e63330a9e5a",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 7542,
+      "end_byte": 7544,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "77f2b635813ff2a8",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 7619,
+      "end_byte": 7621,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "8b16a035008bb488",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 7704,
+      "end_byte": 7706,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c08437f21ac487cd",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 8166,
+      "end_byte": 8168,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "025c2296d01306b8",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 8269,
+      "end_byte": 8271,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "39aa932669317bef",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 8373,
+      "end_byte": 8375,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9a778aef382c183a",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 8544,
+      "end_byte": 8546,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "3045abd0ed2d7b0b",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9254,
+      "end_byte": 9257,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "35eb6ef45103aeea",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9254,
+      "end_byte": 9257,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "3f49ed430be8c254",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9298,
+      "end_byte": 9301,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "bbdc66cd013ef666",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9298,
+      "end_byte": 9301,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4c69228ab5c0bbc5",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9354,
+      "end_byte": 9357,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ab2ab65328da9958",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9354,
+      "end_byte": 9357,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "740005c71c553475",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9392,
+      "end_byte": 9395,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c085f3acc3cac69c",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9392,
+      "end_byte": 9395,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "1b4e1f54f0f3c6c7",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9438,
+      "end_byte": 9441,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "7b76f061e57c3efb",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9438,
+      "end_byte": 9441,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "1deaed9d2a39bf37",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9484,
+      "end_byte": 9487,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "77353f7924f587c1",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9484,
+      "end_byte": 9487,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "54de51857912c2d9",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9530,
+      "end_byte": 9533,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e5abc156d5aa0e7e",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9530,
+      "end_byte": 9533,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c84c553c41647ec9",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 9587,
+      "end_byte": 9592,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "00ffb6e11c989bd9",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 9660,
+      "end_byte": 9662,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "69e0284850586b3b",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 9789,
+      "end_byte": 9791,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "761a92f645a74b67",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 9928,
+      "end_byte": 9929,
+      "before": "\u003c",
+      "after": "\u003e=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "928a013cc0f5e755",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9930,
+      "end_byte": 9931,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f60b8db9382cb050",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 9930,
+      "end_byte": 9931,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "223ae58f6db421f7",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10113,
+      "end_byte": 10117,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "eb1649945b97e1ed",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10137,
+      "end_byte": 10141,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "52ef473c3498a9e7",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10154,
+      "end_byte": 10158,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a09e252c83de15df",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10172,
+      "end_byte": 10176,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "02d6ee2f87069166",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10192,
+      "end_byte": 10196,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a5f729036cdb6f9f",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10210,
+      "end_byte": 10214,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "3dcbc6541f2437c8",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10303,
+      "end_byte": 10306,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b2ae52facce0cd58",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10303,
+      "end_byte": 10306,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "368d91466bdf8108",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10308,
+      "end_byte": 10312,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "27af630effa98321",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10363,
+      "end_byte": 10365,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "46182634b2f8813c",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10363,
+      "end_byte": 10365,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "24d08c707b404e85",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10367,
+      "end_byte": 10371,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "13f4c51d2f6ae605",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10430,
+      "end_byte": 10432,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "73cecdd3d34ead2b",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10430,
+      "end_byte": 10432,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "82fcfd573654a3c4",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10434,
+      "end_byte": 10438,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "132e3e553c7d63b0",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 10511,
+      "end_byte": 10513,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d700312a19ce3875",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10600,
+      "end_byte": 10603,
+      "before": "253",
+      "after": "252",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f04e1be97fb97ecc",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10600,
+      "end_byte": 10603,
+      "before": "253",
+      "after": "254",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e28a3dfb818c97a7",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10605,
+      "end_byte": 10610,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ad4b8d959ce92ed5",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10651,
+      "end_byte": 10654,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d6ebde98612be458",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10651,
+      "end_byte": 10654,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "27a1c75070bdb05e",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10656,
+      "end_byte": 10661,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2d5372de9d5db6da",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10705,
+      "end_byte": 10708,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4f57535fbe639d09",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10705,
+      "end_byte": 10708,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "84e5e7eab4f2f52a",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10710,
+      "end_byte": 10715,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2947b555438ba365",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10761,
+      "end_byte": 10763,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "bf8b6a842d1704a3",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10761,
+      "end_byte": 10763,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "37e779d981662589",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10765,
+      "end_byte": 10770,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9251325c2cda6332",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10808,
+      "end_byte": 10811,
+      "before": "256",
+      "after": "255",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "eb8e31443b6188c8",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10808,
+      "end_byte": 10811,
+      "before": "256",
+      "after": "257",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "516ca990b53933fc",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10813,
+      "end_byte": 10818,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2d4f600a9edf4bb4",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 10866,
+      "end_byte": 10868,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e319705a2dcd4b96",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 10866,
+      "end_byte": 10868,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b3ba9b7ebccaf678",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 10870,
+      "end_byte": 10875,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "eb9bd9c49a380eb8",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 10960,
+      "end_byte": 10962,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "18096c5f8cb6313b",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 11046,
+      "end_byte": 11048,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9b5a8881f4303867",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 11046,
+      "end_byte": 11048,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "46d6058c7b1d958b",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11050,
+      "end_byte": 11055,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "07de20fa58a3cf35",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 11096,
+      "end_byte": 11098,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "6669293cc12550dc",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 11096,
+      "end_byte": 11098,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "6ad281c73def5c92",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11100,
+      "end_byte": 11105,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "1f37195f02327775",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 11150,
+      "end_byte": 11152,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "430b9c3ab56909a7",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 11150,
+      "end_byte": 11152,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e5a5e52b644612b4",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11154,
+      "end_byte": 11159,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a29eee8bb31a71c9",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 11209,
+      "end_byte": 11211,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e1e81c925da0788b",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 11209,
+      "end_byte": 11211,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "8b1874c53de18486",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11213,
+      "end_byte": 11218,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "101326476763a9db",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 11265,
+      "end_byte": 11268,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "fc940236c7208bf2",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 11265,
+      "end_byte": 11268,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "45760694038061c2",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11270,
+      "end_byte": 11275,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4ff030e962d4eea6",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11384,
+      "end_byte": 11388,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "717d85dd16c9dbc1",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11403,
+      "end_byte": 11407,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4ead5cf9c0828a7d",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11420,
+      "end_byte": 11424,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d1a37305fec7dfde",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11441,
+      "end_byte": 11445,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "882e9955a9fbb029",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11459,
+      "end_byte": 11463,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "26e60c755c9f21ab",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11475,
+      "end_byte": 11479,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "1aae32d09acf7b39",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 11576,
+      "end_byte": 11578,
+      "before": "16",
+      "after": "17",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "49611e2bc068b472",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 11576,
+      "end_byte": 11578,
+      "before": "16",
+      "after": "15",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e3903fb75caea8ec",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 11580,
+      "end_byte": 11585,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ae4d8db1299b43cc",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 11712,
+      "end_byte": 11714,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "5d676359fd4de1e1",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 11754,
+      "end_byte": 11756,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9ab0dd232750b82e",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 11863,
+      "end_byte": 11865,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a47baf5acafd0294",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 11905,
+      "end_byte": 11907,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "cc81b4e1543a1aac",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 12012,
+      "end_byte": 12014,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f3938df2647ddd07",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 12167,
+      "end_byte": 12169,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e8aa1f7f2ce627b8",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12230,
+      "end_byte": 12234,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "5403a5ad179114cc",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12248,
+      "end_byte": 12252,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "99f98434ed06c917",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12266,
+      "end_byte": 12270,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "dbbd968f1a35950e",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12293,
+      "end_byte": 12297,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ad645a9256cda384",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 12399,
+      "end_byte": 12401,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "27e6e67e9aea494e",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 12452,
+      "end_byte": 12453,
+      "before": "\u003e",
+      "after": "\u003c=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "1b9101e83b898dd5",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 12454,
+      "end_byte": 12456,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "43916d920c4c76f5",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 12454,
+      "end_byte": 12456,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "70a82e2ffe935dc3",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 12680,
+      "end_byte": 12682,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f586fd6bcc4d40fb",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 12680,
+      "end_byte": 12682,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b5fefeb2feb0c772",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12684,
+      "end_byte": 12689,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ccded70008b114fe",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12787,
+      "end_byte": 12791,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "00f48868ecc45508",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12853,
+      "end_byte": 12857,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c2e8067d95a29956",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12870,
+      "end_byte": 12874,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "729c2cddd6c519e0",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12889,
+      "end_byte": 12893,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c742aec8f29e257e",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12906,
+      "end_byte": 12910,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9e86956f282e77c8",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12922,
+      "end_byte": 12926,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "15c43cccfdb4b440",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12939,
+      "end_byte": 12943,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "6e9ff34d5fe9f9cb",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12958,
+      "end_byte": 12962,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4fa18d596178e56a",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12977,
+      "end_byte": 12981,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "7506e48593e71a55",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 12992,
+      "end_byte": 12996,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e7f865ff7a4d61a9",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13012,
+      "end_byte": 13016,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ed6eb10c1b10f075",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 13127,
+      "end_byte": 13129,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "840c71561d75997b",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 13207,
+      "end_byte": 13209,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "46b661ab60eac7c8",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 13308,
+      "end_byte": 13309,
+      "before": "\u003e",
+      "after": "\u003c=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "adf6e0d160904b37",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 13310,
+      "end_byte": 13312,
+      "before": "16",
+      "after": "15",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "bd3f92d660b12050",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 13310,
+      "end_byte": 13312,
+      "before": "16",
+      "after": "17",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "11e3481ef0e7ce8e",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 13514,
+      "end_byte": 13517,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "dcc920e9bc3e455d",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 13514,
+      "end_byte": 13517,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "338f476e5ca4149e",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13519,
+      "end_byte": 13524,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2d4f868a57cf934d",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13615,
+      "end_byte": 13619,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "968869ea289acf66",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13660,
+      "end_byte": 13664,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "72266c04cf80f134",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13677,
+      "end_byte": 13681,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "005e11667eab2c77",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13698,
+      "end_byte": 13702,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "31c3292afaa55643",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13724,
+      "end_byte": 13728,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b558f34c4788f7d4",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13745,
+      "end_byte": 13749,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "42ab312b5b3d2116",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13764,
+      "end_byte": 13768,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d83cf2f570079170",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13913,
+      "end_byte": 13917,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f4361eecad1337cd",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13936,
+      "end_byte": 13940,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b173c141b8852e3f",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13960,
+      "end_byte": 13964,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "dce5e855136e2a67",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 13983,
+      "end_byte": 13987,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "dbb526412811a9dc",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14006,
+      "end_byte": 14010,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "13cb56894b422e7f",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14034,
+      "end_byte": 14038,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e5b6b297fdf47ba9",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14052,
+      "end_byte": 14056,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "39d426e067da653f",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14069,
+      "end_byte": 14073,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d5b51982aaaaf28b",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14090,
+      "end_byte": 14094,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "632f24dbaa481f2a",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14109,
+      "end_byte": 14113,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c1066fb20da9e3e6",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14124,
+      "end_byte": 14128,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e09f3927232bd304",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14142,
+      "end_byte": 14146,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d9464647366a39e5",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14170,
+      "end_byte": 14174,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "af6b76d438f2766d",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14204,
+      "end_byte": 14206,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2880b81c4ede7100",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 14207,
+      "end_byte": 14208,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2b6515e4bad3c59e",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 14207,
+      "end_byte": 14208,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "bea40901ef040a49",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14236,
+      "end_byte": 14237,
+      "before": "\u003e",
+      "after": "\u003c=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "477f8c1bd7fcffd2",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 14238,
+      "end_byte": 14241,
+      "before": "100",
+      "after": "99",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ad2b8514feabf5cf",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 14238,
+      "end_byte": 14241,
+      "before": "100",
+      "after": "101",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "77925bae75c4f02b",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 14473,
+      "end_byte": 14476,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ac52545dfda4072f",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 14473,
+      "end_byte": 14476,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "18afe610f239775c",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14478,
+      "end_byte": 14483,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "5520b654e5e135e5",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 14532,
+      "end_byte": 14535,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b776ad4b23210b6e",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 14532,
+      "end_byte": 14535,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "538cb605f57ad61a",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14537,
+      "end_byte": 14542,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "0093739ecef6392d",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14614,
+      "end_byte": 14616,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "0333554843fdb6d9",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 14670,
+      "end_byte": 14672,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "adad9277f4499687",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 14670,
+      "end_byte": 14672,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f40fc0e5c09d23de",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 14674,
+      "end_byte": 14678,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "68d7206857052962",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14757,
+      "end_byte": 14759,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "bc3f439e67ddab6e",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14831,
+      "end_byte": 14833,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "bf854ff2b9a39ba3",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14863,
+      "end_byte": 14865,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a1c2f6912150645e",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14888,
+      "end_byte": 14890,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "f873ca2453990207",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 14913,
+      "end_byte": 14915,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e7a2d1418249ba36",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15022,
+      "end_byte": 15024,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9607f843620198df",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 15083,
+      "end_byte": 15085,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "b5b03e6c76ca81ff",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 15083,
+      "end_byte": 15085,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ff640127cb6a8478",
+      "file": "themis/event_envelope.go",
+      "operator": "boolean_negation",
+      "start_byte": 15087,
+      "end_byte": 15092,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ec9d69b2233db5f0",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15413,
+      "end_byte": 15415,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "75e08ff4d3b4f03d",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15589,
+      "end_byte": 15591,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "52cdf481d7f08bfd",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15659,
+      "end_byte": 15661,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "c2044f874edb01c8",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15701,
+      "end_byte": 15703,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e26cbc1a86da98fd",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15743,
+      "end_byte": 15745,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "cc52518f7eba8c6d",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15819,
+      "end_byte": 15821,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d10b017ee8d68588",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15882,
+      "end_byte": 15884,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "a6936d9acd696cad",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15946,
+      "end_byte": 15948,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "7bb6f8178ac4e641",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 15993,
+      "end_byte": 15994,
+      "before": "\u003c",
+      "after": "\u003e=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "165b1c9febe74203",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 15995,
+      "end_byte": 15996,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "ff45c8eb342c3f52",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 15995,
+      "end_byte": 15996,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e2c6920e3210b6f9",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16038,
+      "end_byte": 16039,
+      "before": "\u003e",
+      "after": "\u003c=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "6484489cc80ebe7b",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 16040,
+      "end_byte": 16041,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "6eedf5c1ab0bccca",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 16040,
+      "end_byte": 16041,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d43b88d8766190e4",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16071,
+      "end_byte": 16073,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "2f85a5193055903a",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16119,
+      "end_byte": 16121,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "5eeab26838a98563",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16196,
+      "end_byte": 16198,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "e9439159364feb64",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16313,
+      "end_byte": 16315,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "d0ac9e2c29badda7",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16458,
+      "end_byte": 16460,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "3ac75174e423b593",
+      "file": "themis/event_envelope.go",
+      "operator": "comparison_negation",
+      "start_byte": 16553,
+      "end_byte": 16555,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "4733e1948689de14",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_decrement",
+      "start_byte": 17136,
+      "end_byte": 17137,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    },
+    {
+      "mutation_id": "9a17a3865d700678",
+      "file": "themis/event_envelope.go",
+      "operator": "boundary_increment",
+      "start_byte": 17136,
+      "end_byte": 17137,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "c08a0142dfe24fc0a6ead97925f097526d5dc8aa40c94a35c6ed9b933023b46f"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/verification/invariant-registry.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["invariants"],
+  "properties": {
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["invariant_id", "statement", "kind", "generator", "oracle", "assurance_target", "finite_domain", "property_tests", "proof_artifacts", "mutation_manifest", "criticality", "review_status", "source_evidence"],
+        "properties": {
+          "invariant_id": {"type": "string", "pattern": "^INV-[A-Z]+-[0-9]{3}$"},
+          "statement": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["round_trip", "validation", "privacy", "state_machine", "parity", "immutability", "resource_bound", "authorization"]},
+          "generator": {"type": "string", "minLength": 1},
+          "oracle": {"type": "string", "minLength": 1},
+          "assurance_target": {"enum": ["E0", "E1", "E2", "E3", "E4"]},
+          "finite_domain": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["description", "values"],
+            "properties": {
+              "description": {"type": "string", "minLength": 1},
+              "values": {"type": "array", "minItems": 1}
+            }
+          },
+          "property_tests": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "proof_artifacts": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "mutation_manifest": {"type": "string", "minLength": 1},
+          "criticality": {"enum": ["critical", "high", "medium", "low"]},
+          "review_status": {"enum": ["proposed", "approved", "rejected"]},
+          "source_evidence": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"assurance_target": {"const": "E2"}}},
+            "then": {"properties": {"finite_domain": {"type": "object"}}}
+          }
+        ]
+      }
+    }
+  }
+}

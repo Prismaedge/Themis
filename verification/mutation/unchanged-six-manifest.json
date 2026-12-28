@@ -1,0 +1,3194 @@
+{
+  "mutations": [
+    {
+      "mutation_id": "7a73943f5c040020",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 239,
+      "end_byte": 240,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "e025fb27c747ae5b",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 239,
+      "end_byte": 240,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "309423aabe977d0b",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 244,
+      "end_byte": 246,
+      "before": "20",
+      "after": "19",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "eb591e657dbdca34",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 244,
+      "end_byte": 246,
+      "before": "20",
+      "after": "21",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "639db6c62d3ae6a4",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 314,
+      "end_byte": 316,
+      "before": "10",
+      "after": "11",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "c05c191c0be172ea",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 314,
+      "end_byte": 316,
+      "before": "10",
+      "after": "9",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "68038901520d543b",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 490,
+      "end_byte": 492,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "064c4b30301fbd1e",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 652,
+      "end_byte": 654,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "40c2549d0eb735d2",
+      "file": "themis/adapters.go",
+      "operator": "validation_call_removal",
+      "start_byte": 712,
+      "end_byte": 762,
+      "before": "req.Header.Set(\"Content-Type\", \"application/json\")",
+      "after": "",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "16213a5a3acb2ede",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 773,
+      "end_byte": 775,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "c26de93b1662dc11",
+      "file": "themis/adapters.go",
+      "operator": "validation_call_removal",
+      "start_byte": 783,
+      "end_byte": 831,
+      "before": "req.Header.Set(\"Authorization\", \"Bearer \"+token)",
+      "after": "",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0d86076adf4d462a",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 872,
+      "end_byte": 874,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "d7bfc99e3318ff0b",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 974,
+      "end_byte": 975,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "647e09fe75d48824",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 976,
+      "end_byte": 979,
+      "before": "200",
+      "after": "199",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "8000aaa9e7484956",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 976,
+      "end_byte": 979,
+      "before": "200",
+      "after": "201",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "5a27ab70aeae0f47",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 999,
+      "end_byte": 1001,
+      "before": ">=",
+      "after": "<",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "1fc6f18a1e34f941",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 1002,
+      "end_byte": 1005,
+      "before": "300",
+      "after": "301",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "ee4fa032c4652bb7",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1002,
+      "end_byte": 1005,
+      "before": "300",
+      "after": "299",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "79993f2b6dad536e",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1063,
+      "end_byte": 1067,
+      "before": "4096",
+      "after": "4095",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "82d08dcb0ded9330",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 1063,
+      "end_byte": 1067,
+      "before": "4096",
+      "after": "4097",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "92b5c1d4597af703",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 1151,
+      "end_byte": 1153,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b85737cb12a67150",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 1368,
+      "end_byte": 1370,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "8fa5405707803e3f",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 1890,
+      "end_byte": 1892,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "f49d9d8c07f1fbf6",
+      "file": "themis/adapters.go",
+      "operator": "validation_call_removal",
+      "start_byte": 1901,
+      "end_byte": 1974,
+      "before": "panic(fmt.Sprintf(\"invalid embedded Presidio entity catalogue: %v\", err))",
+      "after": "",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "9ca3940f4980ee66",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2271,
+      "end_byte": 2272,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "c24220ee03bb5d8e",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2271,
+      "end_byte": 2272,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "251788d303f525a3",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2378,
+      "end_byte": 2380,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "7cab6f8fd786a595",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2400,
+      "end_byte": 2402,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b36fada44314b5b4",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2420,
+      "end_byte": 2422,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "1850b3dd4bf5ebbf",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2532,
+      "end_byte": 2533,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "bbbe9a5bc0984592",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2532,
+      "end_byte": 2533,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "2df16ee55b9d0d61",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2544,
+      "end_byte": 2546,
+      "before": ">=",
+      "after": "<",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "a6f1292dddfd3733",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2547,
+      "end_byte": 2548,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "d923312b35a06a30",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2547,
+      "end_byte": 2548,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "4c2d362cf612201f",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2558,
+      "end_byte": 2560,
+      "before": "<=",
+      "after": ">",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "2fac3259cf55eae2",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2561,
+      "end_byte": 2562,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "88ab651c7b490175",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2561,
+      "end_byte": 2562,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "2e2d3571d0942042",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2621,
+      "end_byte": 2623,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "39222dc630995036",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2624,
+      "end_byte": 2625,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "db1987ef849267df",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2624,
+      "end_byte": 2625,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "07eea2f9c555f609",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2639,
+      "end_byte": 2640,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "35664069098f5ca0",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2641,
+      "end_byte": 2643,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "646aa7d616b2c506",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2641,
+      "end_byte": 2643,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "2342bf6199cf8f95",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2652,
+      "end_byte": 2653,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b37f7674fb0fcd37",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2652,
+      "end_byte": 2653,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "a722f05f51addff7",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2655,
+      "end_byte": 2656,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "57910035ed146cc2",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2669,
+      "end_byte": 2670,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "683b27cf396ceeda",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 2669,
+      "end_byte": 2670,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "cc35f2eafbb86ca8",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2672,
+      "end_byte": 2673,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "62df138cb5e216b0",
+      "file": "themis/adapters.go",
+      "operator": "boolean_negation",
+      "start_byte": 2689,
+      "end_byte": 2694,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0e7784d38d2a6e7e",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2738,
+      "end_byte": 2739,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "6eb3190c23fdbe34",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2752,
+      "end_byte": 2753,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "5a619bc1eab7abcd",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2768,
+      "end_byte": 2769,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0a5af530b4b293ba",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2782,
+      "end_byte": 2783,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "519c5b47fe3486f3",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2797,
+      "end_byte": 2799,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "3c3f7cbec46adc96",
+      "file": "themis/adapters.go",
+      "operator": "boolean_negation",
+      "start_byte": 2816,
+      "end_byte": 2821,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0da9fba73903ce45",
+      "file": "themis/adapters.go",
+      "operator": "boolean_negation",
+      "start_byte": 2837,
+      "end_byte": 2841,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "346eff7204a813c0",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 2959,
+      "end_byte": 2961,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "6bdbbb894f4c236a",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 3033,
+      "end_byte": 3035,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "daa96c50b5c1a57b",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 3436,
+      "end_byte": 3437,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "a7c8af7ad62f5f6e",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 3438,
+      "end_byte": 3441,
+      "before": "256",
+      "after": "257",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "d54d7b4e5bc2468c",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3438,
+      "end_byte": 3441,
+      "before": "256",
+      "after": "255",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "06ff667c5b721cf6",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 3705,
+      "end_byte": 3707,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0667fa99e51cad9c",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 3876,
+      "end_byte": 3878,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "a398ca4d699acda1",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4183,
+      "end_byte": 4185,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "4ae67a694bd1b230",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4221,
+      "end_byte": 4223,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0bf7847edda31c56",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4244,
+      "end_byte": 4246,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "8ce213cfff4a9a09",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4309,
+      "end_byte": 4311,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b1aa9b54e3265b88",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4464,
+      "end_byte": 4466,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "8037d68db1f5a90d",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4527,
+      "end_byte": 4529,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "8a98ac1124fb4c78",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4736,
+      "end_byte": 4738,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "cb2f5311a7e147fb",
+      "file": "themis/adapters.go",
+      "operator": "validation_call_removal",
+      "start_byte": 4762,
+      "end_byte": 4790,
+      "before": "p.settings.Store(normalized)",
+      "after": "",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b502f91f26f638ba",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 4908,
+      "end_byte": 4910,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "3e26bab741edb797",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 5171,
+      "end_byte": 5173,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "092bff50c8afb3d6",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 5277,
+      "end_byte": 5279,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "23cf967438817396",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 5337,
+      "end_byte": 5339,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b6d0a7c03e88cc0b",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 5766,
+      "end_byte": 5768,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "48cb612726774c6d",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 5941,
+      "end_byte": 5942,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "06fac949b6bb2eae",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 5984,
+      "end_byte": 5986,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "b2b34001aea828b4",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 6026,
+      "end_byte": 6028,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "a4857c8962eb22f1",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 6086,
+      "end_byte": 6088,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "bfdd9e44926d02f0",
+      "file": "themis/adapters.go",
+      "operator": "boolean_negation",
+      "start_byte": 6439,
+      "end_byte": 6443,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "12df93179801491f",
+      "file": "themis/adapters.go",
+      "operator": "boolean_negation",
+      "start_byte": 6946,
+      "end_byte": 6950,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "209a56be4d51a1d6",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 7459,
+      "end_byte": 7461,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "14f28ebcc386125d",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 7483,
+      "end_byte": 7484,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "82a1244dc3f4b5f9",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 7485,
+      "end_byte": 7486,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "9278d249e542fed2",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 7485,
+      "end_byte": 7486,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "a5c51992721bc6e0",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 8263,
+      "end_byte": 8265,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "c0e946854e73250b",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 8365,
+      "end_byte": 8367,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "354eeca6a75bef54",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 8634,
+      "end_byte": 8636,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "88ce434bfdf845ed",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 8718,
+      "end_byte": 8720,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "9dd1e339a72b5821",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 8768,
+      "end_byte": 8770,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0c680dea14f644e0",
+      "file": "themis/adapters.go",
+      "operator": "boundary_increment",
+      "start_byte": 8771,
+      "end_byte": 8772,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "31b25f52493cef8f",
+      "file": "themis/adapters.go",
+      "operator": "boundary_decrement",
+      "start_byte": 8771,
+      "end_byte": 8772,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "93e7a7a0f56c6b02",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 9247,
+      "end_byte": 9249,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "0110e8f83e879502",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 9412,
+      "end_byte": 9414,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "da9ed994ff39a2a2",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 9489,
+      "end_byte": 9491,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "9129f9229d6003c0",
+      "file": "themis/adapters.go",
+      "operator": "comparison_negation",
+      "start_byte": 9544,
+      "end_byte": 9546,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "657d873c78326c5b8d7bf7e932880b63f3b33a0020cbeeb3f25abbe960df812e"
+    },
+    {
+      "mutation_id": "c63f026e10be4ff7",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 262,
+      "end_byte": 266,
+      "before": "6000",
+      "after": "5999",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f6355bfd108657d6",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 262,
+      "end_byte": 266,
+      "before": "6000",
+      "after": "6001",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5f2f0bae548bc350",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 298,
+      "end_byte": 299,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6f5940dd76457954",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 298,
+      "end_byte": 299,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "c66161ae1339600f",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 303,
+      "end_byte": 305,
+      "before": "20",
+      "after": "19",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ddb6a269126227c4",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 303,
+      "end_byte": 305,
+      "before": "20",
+      "after": "21",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "8c181687cb9c826d",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 378,
+      "end_byte": 382,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "819dae478aa7ad8e",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 415,
+      "end_byte": 419,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "3d891553b8f5f675",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 456,
+      "end_byte": 460,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "8e53fa1fdb519299",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 488,
+      "end_byte": 492,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "e2aab5e2cb6676d9",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 532,
+      "end_byte": 536,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5d734ac5d62cf02a",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 575,
+      "end_byte": 579,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "dfde88f814a1ea38",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 608,
+      "end_byte": 612,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "4301a5a7bfff4156",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 645,
+      "end_byte": 649,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "e366810b61b6187f",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 672,
+      "end_byte": 676,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "d2db5633e52dc936",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 730,
+      "end_byte": 734,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f558f58113d34fb7",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 749,
+      "end_byte": 753,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "93baa012594bd081",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 768,
+      "end_byte": 772,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "be438bd7e852850b",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 785,
+      "end_byte": 789,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "23d38eb9e4259d08",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 862,
+      "end_byte": 866,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "11769cb34fbcba17",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 882,
+      "end_byte": 886,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "d494e19f6de73e87",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 921,
+      "end_byte": 925,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "658e5cb5463b2ecf",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 955,
+      "end_byte": 959,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "40ae4dde675d1bef",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 988,
+      "end_byte": 992,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "0132d8abba4c8349",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1017,
+      "end_byte": 1021,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "24dd28184c96f5f3",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1055,
+      "end_byte": 1059,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "9361dc6c5927aa2c",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1070,
+      "end_byte": 1074,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "717c44ec8613b3ca",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1137,
+      "end_byte": 1141,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "02cd9c0e551837b3",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1150,
+      "end_byte": 1154,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6e1c350c6aa9b121",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1173,
+      "end_byte": 1177,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ddaa87cf6faae7fa",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1196,
+      "end_byte": 1200,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "332e4b8c9089e4ec",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1221,
+      "end_byte": 1225,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "7035bbf5ddf12c39",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1239,
+      "end_byte": 1243,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ae0bfded3c31f1a3",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1260,
+      "end_byte": 1264,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5765e8d9b8f56259",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1282,
+      "end_byte": 1286,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "388a6f77b53f19fc",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1314,
+      "end_byte": 1318,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "855dc957f844209f",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1339,
+      "end_byte": 1343,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "e60fae153f438e31",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1403,
+      "end_byte": 1407,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "9e39f988efeb134e",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1421,
+      "end_byte": 1425,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "7ce75dfbf826f36a",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1443,
+      "end_byte": 1447,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "465095718d3965e9",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1463,
+      "end_byte": 1467,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5f0864c60360ff18",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1524,
+      "end_byte": 1528,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ca848b94c376dd17",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1542,
+      "end_byte": 1546,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "620c492a475da50e",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1569,
+      "end_byte": 1573,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ffeeca31eb8d1475",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1598,
+      "end_byte": 1602,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f0514ded1cd86024",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 1615,
+      "end_byte": 1619,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "35b9206f02d682b5",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 2156,
+      "end_byte": 2158,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6883115a993a4a4f",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 2196,
+      "end_byte": 2198,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6a49ac38ef31d616",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 2232,
+      "end_byte": 2234,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "1c1e45576e7e866d",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 2360,
+      "end_byte": 2362,
+      "before": "<=",
+      "after": ">",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f7ce7f292538f8a0",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 2876,
+      "end_byte": 2878,
+      "before": "<=",
+      "after": ">",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "3072c52dea9cef9a",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 2879,
+      "end_byte": 2880,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "778bd3d3e6dbb6ba",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2879,
+      "end_byte": 2880,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "32645a74bdeebe10",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 2963,
+      "end_byte": 2968,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "bb92b3e762bc9fe1",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 3005,
+      "end_byte": 3006,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "1c1113dc991a2602",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 3079,
+      "end_byte": 3083,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "3688534d09b8f0b7",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3124,
+      "end_byte": 3125,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "c0fa7369508c9d01",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3124,
+      "end_byte": 3125,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "0c0a3bb69b122a0a",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3159,
+      "end_byte": 3161,
+      "before": "32",
+      "after": "31",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "2e2130606b64e985",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3159,
+      "end_byte": 3161,
+      "before": "32",
+      "after": "33",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "744acf42baa6cb34",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 3232,
+      "end_byte": 3234,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5f204f2e78388978",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3235,
+      "end_byte": 3237,
+      "before": "32",
+      "after": "31",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "728c6c12d0a04661",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3235,
+      "end_byte": 3237,
+      "before": "32",
+      "after": "33",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "d4b131903159e95b",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3321,
+      "end_byte": 3323,
+      "before": "64",
+      "after": "65",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f4e4cf40b020935a",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3321,
+      "end_byte": 3323,
+      "before": "64",
+      "after": "63",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5bea5d94d81b7b07",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3360,
+      "end_byte": 3362,
+      "before": "80",
+      "after": "79",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ec108f6bd4155ba6",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3360,
+      "end_byte": 3362,
+      "before": "80",
+      "after": "81",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "0c2c5a68d19658f9",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3406,
+      "end_byte": 3409,
+      "before": "160",
+      "after": "159",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "8ba1407683c3a0da",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3406,
+      "end_byte": 3409,
+      "before": "160",
+      "after": "161",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "369c563400b59142",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3454,
+      "end_byte": 3456,
+      "before": "24",
+      "after": "25",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "dcd0965bb9a62ee7",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3454,
+      "end_byte": 3456,
+      "before": "24",
+      "after": "23",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "237fb4a9f23a4bc3",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3500,
+      "end_byte": 3502,
+      "before": "24",
+      "after": "23",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "420cfb3f93e02d04",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3500,
+      "end_byte": 3502,
+      "before": "24",
+      "after": "25",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "eb97fa2fb4088cb2",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 3673,
+      "end_byte": 3674,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "53428f895222478d",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3675,
+      "end_byte": 3676,
+      "before": "8",
+      "after": "9",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "c78f6cadfd4123fb",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3675,
+      "end_byte": 3676,
+      "before": "8",
+      "after": "7",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6cdc5677fce00227",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 3981,
+      "end_byte": 3984,
+      "before": "255",
+      "after": "256",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ca13f09970d393d2",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3981,
+      "end_byte": 3984,
+      "before": "255",
+      "after": "254",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "3075343b0f87949f",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4033,
+      "end_byte": 4036,
+      "before": "128",
+      "after": "129",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5f61110c7914dcbc",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4033,
+      "end_byte": 4036,
+      "before": "128",
+      "after": "127",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "71fd5872b649b611",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4089,
+      "end_byte": 4092,
+      "before": "160",
+      "after": "159",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "a72ef24206c902dc",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4089,
+      "end_byte": 4092,
+      "before": "160",
+      "after": "161",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "cac59f22654f17fb",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4141,
+      "end_byte": 4144,
+      "before": "160",
+      "after": "161",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "fe947a9647de6fda",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4141,
+      "end_byte": 4144,
+      "before": "160",
+      "after": "159",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6fd066c3892d4074",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4231,
+      "end_byte": 4234,
+      "before": "100",
+      "after": "101",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "fb04a169fd4fb3c0",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4231,
+      "end_byte": 4234,
+      "before": "100",
+      "after": "99",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "894b32189acac791",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4283,
+      "end_byte": 4285,
+      "before": "80",
+      "after": "79",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f2de5b52476b5295",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4283,
+      "end_byte": 4285,
+      "before": "80",
+      "after": "81",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "a5a4c872983dce77",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4346,
+      "end_byte": 4349,
+      "before": "160",
+      "after": "159",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "e7cb132d0c0eadd3",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4346,
+      "end_byte": 4349,
+      "before": "160",
+      "after": "161",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "59184364b644cbbe",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 4442,
+      "end_byte": 4444,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "4adab39e6f39c82d",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 4481,
+      "end_byte": 4482,
+      "before": "3",
+      "after": "4",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "ebd1e607933e2ad9",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 4481,
+      "end_byte": 4482,
+      "before": "3",
+      "after": "2",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "06df0ed41dcef9e8",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 4804,
+      "end_byte": 4805,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "3328c70632944683",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 4892,
+      "end_byte": 4893,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "8c808523070898ec",
+      "file": "themis/semantic.go",
+      "operator": "validation_call_removal",
+      "start_byte": 5047,
+      "end_byte": 5083,
+      "before": "delete(evidence, \"redacted_content\")",
+      "after": "",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "25248fa071851585",
+      "file": "themis/semantic.go",
+      "operator": "validation_call_removal",
+      "start_byte": 5086,
+      "end_byte": 5123,
+      "before": "delete(evidence, \"content_truncated\")",
+      "after": "",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "14cb05ddd7bcacc0",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 5924,
+      "end_byte": 5926,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "b0acb0c91a0fa712",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 6041,
+      "end_byte": 6043,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "6578cc9e719efdeb",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 6202,
+      "end_byte": 6204,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "22913ae2f739bd98",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 6259,
+      "end_byte": 6261,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "41481d8874549474",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 6351,
+      "end_byte": 6353,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "096fb32beb71aefd",
+      "file": "themis/semantic.go",
+      "operator": "boolean_negation",
+      "start_byte": 6532,
+      "end_byte": 6537,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "32ca785d17c71c17",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7176,
+      "end_byte": 7178,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "683c3e63cd64403e",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7333,
+      "end_byte": 7335,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "b288a2d341427777",
+      "file": "themis/semantic.go",
+      "operator": "validation_call_removal",
+      "start_byte": 7381,
+      "end_byte": 7431,
+      "before": "req.Header.Set(\"Content-Type\", \"application/json\")",
+      "after": "",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "c8addc00ff11d038",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7450,
+      "end_byte": 7452,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "0af625ffa1bc8ce9",
+      "file": "themis/semantic.go",
+      "operator": "validation_call_removal",
+      "start_byte": 7460,
+      "end_byte": 7516,
+      "before": "req.Header.Set(\"Authorization\", \"Bearer \"+m.BearerToken)",
+      "after": "",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "46b0dd2b5707ffe4",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7551,
+      "end_byte": 7553,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "9b1cf8044443605b",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7687,
+      "end_byte": 7689,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "85412cd2bb8b03f9",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7825,
+      "end_byte": 7826,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "4a770deae3ec0d53",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 7827,
+      "end_byte": 7830,
+      "before": "200",
+      "after": "201",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "a4b1865633d14b3f",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 7827,
+      "end_byte": 7830,
+      "before": "200",
+      "after": "199",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "0d9f9082bb6fa680",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 7850,
+      "end_byte": 7852,
+      "before": ">=",
+      "after": "<",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5e88c52dae160b3b",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 7853,
+      "end_byte": 7856,
+      "before": "300",
+      "after": "301",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "68b58ec9f2e3b62d",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 7853,
+      "end_byte": 7856,
+      "before": "300",
+      "after": "299",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "76c2ae4bc081c74b",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 7914,
+      "end_byte": 7918,
+      "before": "4096",
+      "after": "4097",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "d8aeb09fb8495194",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 7914,
+      "end_byte": 7918,
+      "before": "4096",
+      "after": "4095",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "f9a6bbf3a8bca794",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 8276,
+      "end_byte": 8278,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "faf903c60e101eab",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 8395,
+      "end_byte": 8397,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "5d6251093538bd83",
+      "file": "themis/semantic.go",
+      "operator": "validation_call_removal",
+      "start_byte": 9020,
+      "end_byte": 9051,
+      "before": "decoder.DisallowUnknownFields()",
+      "after": "",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "09e051f6393d5732",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 9096,
+      "end_byte": 9098,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "dc0a64a8883e8a32",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 9266,
+      "end_byte": 9268,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "40a1d4dda9ac69ee",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 9369,
+      "end_byte": 9370,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "3d897e07f74eab6b",
+      "file": "themis/semantic.go",
+      "operator": "comparison_negation",
+      "start_byte": 9604,
+      "end_byte": 9606,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "59d9e5b3334dc2a5",
+      "file": "themis/semantic.go",
+      "operator": "boundary_increment",
+      "start_byte": 9766,
+      "end_byte": 9767,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "c40fe8df06f5f7b2",
+      "file": "themis/semantic.go",
+      "operator": "boundary_decrement",
+      "start_byte": 9766,
+      "end_byte": 9767,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a5729b86a7ca48826fce7885f280084fd387c9eaba46788236859975066630e0"
+    },
+    {
+      "mutation_id": "7caef3ad695c207c",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 965,
+      "end_byte": 967,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "784aa00fcf489cf7",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 1453,
+      "end_byte": 1454,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "ef5357a65d420757",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1455,
+      "end_byte": 1456,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "f3fe7dcddf753a8b",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_increment",
+      "start_byte": 1455,
+      "end_byte": 1456,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "f140fe2c35d20459",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 1482,
+      "end_byte": 1483,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "3041d518b9c0bc42",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1484,
+      "end_byte": 1485,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "fc0450fbdb6335eb",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_increment",
+      "start_byte": 1484,
+      "end_byte": 1485,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "553e43571efc5332",
+      "file": "themis/semantic_findings.go",
+      "operator": "boolean_negation",
+      "start_byte": 1881,
+      "end_byte": 1885,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "f6e93bdd058b7390",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 1917,
+      "end_byte": 1919,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "5d31701189fdbbaf",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 1928,
+      "end_byte": 1930,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "3b97a359008abd85",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 1968,
+      "end_byte": 1970,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "43e9d7b87ab04b65",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_increment",
+      "start_byte": 1971,
+      "end_byte": 1972,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "95cbdd21a6122dab",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1971,
+      "end_byte": 1972,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "d5a8f88c99f21339",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 2138,
+      "end_byte": 2140,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "bb980ab708644d9f",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_increment",
+      "start_byte": 2141,
+      "end_byte": 2142,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "d23791428acbcb5f",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2141,
+      "end_byte": 2142,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "6a8b48bf4d943643",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 2170,
+      "end_byte": 2172,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "d83d783ebc14cda3",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 2207,
+      "end_byte": 2209,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "9d7d1bfbfe97494a",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 2248,
+      "end_byte": 2250,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "bcfdaa2a21711022",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_increment",
+      "start_byte": 2947,
+      "end_byte": 2948,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "f4733d77787ee0c6",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2947,
+      "end_byte": 2948,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "ccb6d35d792ccff6",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 2976,
+      "end_byte": 2977,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "cad989ea1fd8751f",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 3481,
+      "end_byte": 3483,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "7f62e1e6f8381650",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 3510,
+      "end_byte": 3512,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "990005c45146f6f5",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 3579,
+      "end_byte": 3581,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "4bf5b96de011d5d3",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 3635,
+      "end_byte": 3637,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "18fc06655ccfd880",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 3826,
+      "end_byte": 3827,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "70df3c046e784e3b",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_increment",
+      "start_byte": 3828,
+      "end_byte": 3829,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "85b133cdec5c7d86",
+      "file": "themis/semantic_findings.go",
+      "operator": "boundary_decrement",
+      "start_byte": 3828,
+      "end_byte": 3829,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "d14d1d989b0f0518",
+      "file": "themis/semantic_findings.go",
+      "operator": "validation_call_removal",
+      "start_byte": 3907,
+      "end_byte": 3931,
+      "before": "sort.Strings(categories)",
+      "after": "",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "14f98de50c8d043d",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 4357,
+      "end_byte": 4359,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "713e4cc6c4ab24c9",
+      "file": "themis/semantic_findings.go",
+      "operator": "comparison_negation",
+      "start_byte": 4400,
+      "end_byte": 4402,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "a141eb8f954368eea04914290d32f309e923fefbb3eb417a260d192f5107979f"
+    },
+    {
+      "mutation_id": "23be5312c7439c18",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 264,
+      "end_byte": 266,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "d89e09e2b111fea0",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 304,
+      "end_byte": 306,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "c529e5f61fbcda52",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 325,
+      "end_byte": 327,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "51fe5b659e1b180f",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 563,
+      "end_byte": 565,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "44a2df5a7cc407c9",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 650,
+      "end_byte": 652,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "1509cb753ae7d60e",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 678,
+      "end_byte": 680,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "f6a3a2801e5348a7",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 699,
+      "end_byte": 701,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "67ea3b172c5cd08c",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 725,
+      "end_byte": 727,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "d1f8fae40fd64f9b",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 750,
+      "end_byte": 752,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "bd9b620162395180",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 772,
+      "end_byte": 774,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "caa103dace3cf373",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 793,
+      "end_byte": 795,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "f43b1a0a2260b25b",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 938,
+      "end_byte": 940,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "7b5bef50d66b359e",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 965,
+      "end_byte": 967,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "d8561198f35c757e",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 1073,
+      "end_byte": 1075,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "de6fa2fe17f4ac7c",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 1149,
+      "end_byte": 1151,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "951a74132e1f482e",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 1177,
+      "end_byte": 1179,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "d55f6d1cd9ca8faa",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 1199,
+      "end_byte": 1201,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "741533d0ed5fffe2",
+      "file": "themis/semantic_http.go",
+      "operator": "comparison_negation",
+      "start_byte": 1413,
+      "end_byte": 1415,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "0c668e212f68ab903118c119d81a2c1ef7b90d54481a5f767fd2ebcbee99b926"
+    },
+    {
+      "mutation_id": "a933e27bb52f3bf4",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 388,
+      "end_byte": 390,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "c1476d21f655d6cf",
+      "file": "themis/semantic_openai.go",
+      "operator": "boolean_negation",
+      "start_byte": 479,
+      "end_byte": 484,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "0fb4eaa08a932ce9",
+      "file": "themis/semantic_openai.go",
+      "operator": "boolean_negation",
+      "start_byte": 863,
+      "end_byte": 867,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "5ca42b8f96d65bbd",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1152,
+      "end_byte": 1154,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "4b17f3dd30943094",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1287,
+      "end_byte": 1289,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "c77eb1fc946b58a4",
+      "file": "themis/semantic_openai.go",
+      "operator": "validation_call_removal",
+      "start_byte": 1317,
+      "end_byte": 1367,
+      "before": "req.Header.Set(\"Content-Type\", \"application/json\")",
+      "after": "",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "3a36e54bd71d17e7",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1386,
+      "end_byte": 1388,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "492cccbb531f36f2",
+      "file": "themis/semantic_openai.go",
+      "operator": "validation_call_removal",
+      "start_byte": 1396,
+      "end_byte": 1452,
+      "before": "req.Header.Set(\"Authorization\", \"Bearer \"+m.BearerToken)",
+      "after": "",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "ec4e6c842a656627",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1487,
+      "end_byte": 1489,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "a4658d9651a96737",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1623,
+      "end_byte": 1625,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "2c1976d93da5f356",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1743,
+      "end_byte": 1744,
+      "before": "<",
+      "after": ">=",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "3988ed6c0652f6ec",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1745,
+      "end_byte": 1748,
+      "before": "200",
+      "after": "199",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "ba17b9bb7ae84cca",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_increment",
+      "start_byte": 1745,
+      "end_byte": 1748,
+      "before": "200",
+      "after": "201",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "9375419bd8b70b6a",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 1768,
+      "end_byte": 1770,
+      "before": ">=",
+      "after": "<",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "058fc4168332499b",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1771,
+      "end_byte": 1774,
+      "before": "300",
+      "after": "299",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "9c0a673cc7d30695",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_increment",
+      "start_byte": 1771,
+      "end_byte": 1774,
+      "before": "300",
+      "after": "301",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "1194929838dc4d3d",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1832,
+      "end_byte": 1836,
+      "before": "4096",
+      "after": "4095",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "58b58d6a2a9642c3",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_increment",
+      "start_byte": 1832,
+      "end_byte": 1836,
+      "before": "4096",
+      "after": "4097",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "5aad9007df161435",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_increment",
+      "start_byte": 2290,
+      "end_byte": 2291,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "5d0346883bcff5c6",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2290,
+      "end_byte": 2291,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "c1bcf61f73127a09",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 2302,
+      "end_byte": 2304,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "68cad01dab7cd329",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 2397,
+      "end_byte": 2398,
+      "before": ">",
+      "after": "<=",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "7329ffa24fefd0ae",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 2547,
+      "end_byte": 2549,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "9c7d0d8fbf9c2757",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 2655,
+      "end_byte": 2657,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "b6950c674b10c7f7",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_increment",
+      "start_byte": 2658,
+      "end_byte": 2659,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "b8c7f74910a771e8",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2658,
+      "end_byte": 2659,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "3bb3bbee6465d940",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_increment",
+      "start_byte": 2773,
+      "end_byte": 2774,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "f254452f6d3f3357",
+      "file": "themis/semantic_openai.go",
+      "operator": "boundary_decrement",
+      "start_byte": 2773,
+      "end_byte": 2774,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "37439626ff3de4b2",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 2800,
+      "end_byte": 2802,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "d82e9ace7138afeb",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 2931,
+      "end_byte": 2933,
+      "before": "==",
+      "after": "!=",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "e080717798cab881",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 3059,
+      "end_byte": 3061,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "97df2a091bb09e9a",
+      "file": "themis/semantic_openai.go",
+      "operator": "comparison_negation",
+      "start_byte": 3208,
+      "end_byte": 3210,
+      "before": "!=",
+      "after": "==",
+      "source_sha256": "4003c66b6410c7537dd54d4216fb38debc8d869a4aa13d979523287f41e39297"
+    },
+    {
+      "mutation_id": "6644458328f06526",
+      "file": "themis/semantic_schema.go",
+      "operator": "validation_call_removal",
+      "start_byte": 460,
+      "end_byte": 502,
+      "before": "delete(sensitiveCategories, \"uniqueItems\")",
+      "after": "",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "8e5207db3099c78c",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_increment",
+      "start_byte": 594,
+      "end_byte": 595,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "dedc4d6b88633e79",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_decrement",
+      "start_byte": 594,
+      "end_byte": 595,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "61b800bce123c15c",
+      "file": "themis/semantic_schema.go",
+      "operator": "validation_call_removal",
+      "start_byte": 704,
+      "end_byte": 724,
+      "before": "sort.Strings(labels)",
+      "after": "",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "82f674254f4d3e5e",
+      "file": "themis/semantic_schema.go",
+      "operator": "boolean_negation",
+      "start_byte": 793,
+      "end_byte": 798,
+      "before": "false",
+      "after": "true",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "61bb2efa57455f38",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_decrement",
+      "start_byte": 990,
+      "end_byte": 991,
+      "before": "0",
+      "after": "-1",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "d56031af2a7a01bf",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_increment",
+      "start_byte": 990,
+      "end_byte": 991,
+      "before": "0",
+      "after": "1",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "46a9812b14537716",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1004,
+      "end_byte": 1005,
+      "before": "1",
+      "after": "0",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "5f1020771d6a51ff",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_increment",
+      "start_byte": 1004,
+      "end_byte": 1005,
+      "before": "1",
+      "after": "2",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "540c85abcef568b2",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_decrement",
+      "start_byte": 1538,
+      "end_byte": 1540,
+      "before": "10",
+      "after": "9",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "9d4ab2f3180ccff2",
+      "file": "themis/semantic_schema.go",
+      "operator": "boundary_increment",
+      "start_byte": 1538,
+      "end_byte": 1540,
+      "before": "10",
+      "after": "11",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    },
+    {
+      "mutation_id": "0d0b5c2bab9b4496",
+      "file": "themis/semantic_schema.go",
+      "operator": "boolean_negation",
+      "start_byte": 1557,
+      "end_byte": 1561,
+      "before": "true",
+      "after": "false",
+      "source_sha256": "831c0f32c1914a65b9006c6b7ff487d11dea98c44c859a91648a212bc132274a"
+    }
+  ]
+}
