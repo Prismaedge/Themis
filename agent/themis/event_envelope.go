@@ -6,6 +6,7 @@ package themis
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -145,14 +146,66 @@ func envelopeProblem(field string) error {
 	return fmt.Errorf("invalid security event v2 envelope: %s", field)
 }
 
+func cloneTimePointer(input *time.Time) *time.Time {
+	if input == nil {
+		return nil
+	}
+	copy := *input
+	return &copy
+}
+
+func cloneFinding(input Finding) Finding {
+	output := input
+	output.DataCategories = slices.Clone(input.DataCategories)
+	output.AttackMappings = slices.Clone(input.AttackMappings)
+	if input.Attachment != nil {
+		copy := *input.Attachment
+		copy.SensitiveColumns = slices.Clone(input.Attachment.SensitiveColumns)
+		for index, column := range input.Attachment.SensitiveColumns {
+			copy.SensitiveColumns[index].Categories = slices.Clone(column.Categories)
+			if column.PatternMatches != nil {
+				patterns := make(map[string]int, len(column.PatternMatches))
+				for pattern, count := range column.PatternMatches {
+					patterns[pattern] = count
+				}
+				copy.SensitiveColumns[index].PatternMatches = patterns
+			}
+		}
+		output.Attachment = &copy
+	}
+	return output
+}
+
+func cloneActivity(input *Activity) *Activity {
+	if input == nil {
+		return nil
+	}
+	copy := *input
+	if input.Artifact != nil {
+		artifact := *input.Artifact
+		copy.Artifact = &artifact
+	}
+	if input.Behavior != nil {
+		behavior := *input.Behavior
+		behavior.ReasonCodes = slices.Clone(input.Behavior.ReasonCodes)
+		copy.Behavior = &behavior
+	}
+	if input.Inspection != nil {
+		inspection := *input.Inspection
+		copy.Inspection = &inspection
+	}
+	return &copy
+}
+
 func cloneDecision(input Decision) Decision {
 	output := input
-	if input.Findings != nil {
-		output.Findings = append(make([]Finding, 0, len(input.Findings)), input.Findings...)
+	output.Findings = slices.Clone(input.Findings)
+	for index, finding := range input.Findings {
+		output.Findings[index] = cloneFinding(finding)
 	}
-	if input.DestinationCategories != nil {
-		output.DestinationCategories = append(make([]string, 0, len(input.DestinationCategories)), input.DestinationCategories...)
-	}
+	output.DestinationCategories = slices.Clone(input.DestinationCategories)
+	output.DeliveryErrors = slices.Clone(input.DeliveryErrors)
+	output.redactions = slices.Clone(input.redactions)
 	if input.BrowserEvidence != nil {
 		copy := *input.BrowserEvidence
 		output.BrowserEvidence = &copy
@@ -169,12 +222,15 @@ func cloneDecision(input Decision) Decision {
 		copy := *input.PolicyOverride
 		output.PolicyOverride = &copy
 	}
+	output.Activity = cloneActivity(input.Activity)
 	return output
 }
 
 func cloneMetadata(input EventMetadataV2) EventMetadataV2 {
 	output := input
-	output.Analysis.AnalysisIDs = append([]string(nil), input.Analysis.AnalysisIDs...)
+	output.IngestedAt = cloneTimePointer(input.IngestedAt)
+	output.Analysis.AnalysisIDs = slices.Clone(input.Analysis.AnalysisIDs)
+	output.Analysis.LatestEvaluatedAt = cloneTimePointer(input.Analysis.LatestEvaluatedAt)
 	if input.EndpointContext != nil {
 		copy := *input.EndpointContext
 		output.EndpointContext = &copy
@@ -185,15 +241,19 @@ func cloneMetadata(input EventMetadataV2) EventMetadataV2 {
 	}
 	if input.Content.Redaction != nil {
 		copy := *input.Content.Redaction
-		copy.Categories = append([]string(nil), input.Content.Redaction.Categories...)
+		copy.Categories = slices.Clone(input.Content.Redaction.Categories)
 		output.Content.Redaction = &copy
 	}
 	if input.Retention != nil {
 		copy := *input.Retention
+		copy.MetadataExpiresAt = cloneTimePointer(input.Retention.MetadataExpiresAt)
+		copy.EvidenceExpiresAt = cloneTimePointer(input.Retention.EvidenceExpiresAt)
+		copy.ContentDeletedAt = cloneTimePointer(input.Retention.ContentDeletedAt)
 		output.Retention = &copy
 	}
 	output.FieldMeta = make(map[string]FieldAvailability, len(input.FieldMeta))
 	for key, value := range input.FieldMeta {
+		value.ObservedAt = cloneTimePointer(value.ObservedAt)
 		output.FieldMeta[key] = value
 	}
 	return output

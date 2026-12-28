@@ -9,14 +9,30 @@
       "assurance_target": "E2",
       "finite_domain": {
         "description": "Nine explicit accepted and rejected API-style forms; broader arbitrary strings remain E1 evidence.",
-        "values": ["", "ollama", "openai", " OLLAMA ", " OpenAI ", "oLlAmA", "\tOPENAI\n", "anthropic", "openai x"]
+        "values": [
+          "",
+          "ollama",
+          "openai",
+          " OLLAMA ",
+          " OpenAI ",
+          "oLlAmA",
+          "\tOPENAI\n",
+          "anthropic",
+          "openai x"
+        ]
       },
-      "property_tests": ["TestExhaustiveSemanticAPIStyleDomain", "TestPropertyNormalizeSemanticAPIStyle"],
+      "property_tests": [
+        "TestExhaustiveSemanticAPIStyleDomain",
+        "TestPropertyNormalizeSemanticAPIStyle"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "high",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic_http.go", "agent/themis/semantic_api_style_test.go"]
+      "source_evidence": [
+        "agent/themis/semantic_http.go",
+        "agent/themis/semantic_api_style_test.go"
+      ]
     },
     {
       "invariant_id": "INV-SEM-002",
@@ -26,12 +42,18 @@
       "oracle": "independentEndpointPolicyAndPathCheck",
       "assurance_target": "E1",
       "finite_domain": null,
-      "property_tests": ["TestPropertySemanticEndpointPolicy", "TestSemanticChatEndpointByAPIStyle"],
+      "property_tests": [
+        "TestPropertySemanticEndpointPolicy",
+        "TestSemanticChatEndpointByAPIStyle"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "critical",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic_http.go", "agent/themis/semantic_api_style_test.go"]
+      "source_evidence": [
+        "agent/themis/semantic_http.go",
+        "agent/themis/semantic_api_style_test.go"
+      ]
     },
     {
       "invariant_id": "INV-SEM-003",
@@ -41,12 +63,18 @@
       "oracle": "independentSinglePathSchemaDifference",
       "assurance_target": "E1",
       "finite_domain": null,
-      "property_tests": ["TestPropertyOpenAISchemaProjectionOnlyRemovesUniqueItems", "TestOpenAISemanticModelRejectsDuplicateSensitiveCategoriesLocally"],
+      "property_tests": [
+        "TestPropertyOpenAISchemaProjectionOnlyRemovesUniqueItems",
+        "TestOpenAISemanticModelRejectsDuplicateSensitiveCategoriesLocally"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "high",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic_schema.go", "agent/themis/semantic_openai_test.go"]
+      "source_evidence": [
+        "agent/themis/semantic_schema.go",
+        "agent/themis/semantic_openai_test.go"
+      ]
     },
     {
       "invariant_id": "INV-SEM-004",
@@ -56,12 +84,19 @@
       "oracle": "canaryAbsenceFromErrorsAndSerializedAnalysis",
       "assurance_target": "E1",
       "finite_domain": null,
-      "property_tests": ["TestPropertySemanticCanaryNonLeakage", "TestOpenAISemanticModelDoesNotLeakHTTPErrorBody"],
+      "property_tests": [
+        "TestPropertySemanticCanaryNonLeakage",
+        "TestOpenAISemanticModelDoesNotLeakHTTPErrorBody"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "critical",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic_openai.go", "agent/themis/semantic.go", "agent/themis/semantic_openai_test.go"]
+      "source_evidence": [
+        "agent/themis/semantic_openai.go",
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_openai_test.go"
+      ]
     },
     {
       "invariant_id": "INV-SEM-005",
@@ -71,12 +106,20 @@
       "oracle": "independentCompletionAndEnvelopeSafetyPredicates",
       "assurance_target": "E1",
       "finite_domain": null,
-      "property_tests": ["TestPropertySemanticCanaryNonLeakage", "TestOpenAISemanticModelRejectsMissingChoiceAndNonStop", "TestOpenAISemanticModelRejectsUnsafeEnvelopes", "TestOpenAISemanticModelRejectsOversizedOrMalformedResponse"],
+      "property_tests": [
+        "TestPropertySemanticCanaryNonLeakage",
+        "TestOpenAISemanticModelRejectsMissingChoiceAndNonStop",
+        "TestOpenAISemanticModelRejectsUnsafeEnvelopes",
+        "TestOpenAISemanticModelRejectsOversizedOrMalformedResponse"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "critical",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic_openai.go", "agent/themis/semantic.go"]
+      "source_evidence": [
+        "agent/themis/semantic_openai.go",
+        "agent/themis/semantic.go"
+      ]
     },
     {
       "invariant_id": "INV-SEM-006",
@@ -88,19 +131,62 @@
       "finite_domain": {
         "description": "All ten confidence/raw-abstention combinations; raw assessment preservation over arbitrary valid enums is separately E1.",
         "values": [
-          {"confidence": 0, "abstain": false}, {"confidence": 0, "abstain": true},
-          {"confidence": 0.349999, "abstain": false}, {"confidence": 0.349999, "abstain": true},
-          {"confidence": 0.35, "abstain": false}, {"confidence": 0.35, "abstain": true},
-          {"confidence": 0.350001, "abstain": false}, {"confidence": 0.350001, "abstain": true},
-          {"confidence": 1, "abstain": false}, {"confidence": 1, "abstain": true}
+          {
+            "confidence": 0,
+            "abstain": false
+          },
+          {
+            "confidence": 0,
+            "abstain": true
+          },
+          {
+            "confidence": 0.349999,
+            "abstain": false
+          },
+          {
+            "confidence": 0.349999,
+            "abstain": true
+          },
+          {
+            "confidence": 0.35,
+            "abstain": false
+          },
+          {
+            "confidence": 0.35,
+            "abstain": true
+          },
+          {
+            "confidence": 0.350001,
+            "abstain": false
+          },
+          {
+            "confidence": 0.350001,
+            "abstain": true
+          },
+          {
+            "confidence": 1,
+            "abstain": false
+          },
+          {
+            "confidence": 1,
+            "abstain": true
+          }
         ]
       },
-      "property_tests": ["TestExhaustiveSemanticAbstentionBoundaries", "TestPropertySemanticAssessmentRoundTripAndObservationOnly", "TestEvaluateDetailedPreservesRawAssessmentForFullContract"],
+      "property_tests": [
+        "TestExhaustiveSemanticAbstentionBoundaries",
+        "TestPropertySemanticAssessmentRoundTripAndObservationOnly",
+        "TestEvaluateDetailedPreservesRawAssessmentForFullContract"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "high",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic.go", "agent/themis/semantic_findings.go", "agent/themis/semantic_detailed_test.go"]
+      "source_evidence": [
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_findings.go",
+        "agent/themis/semantic_detailed_test.go"
+      ]
     },
     {
       "invariant_id": "INV-SEM-007",
@@ -110,12 +196,258 @@
       "oracle": "observationOnlyFindingPredicate",
       "assurance_target": "E1",
       "finite_domain": null,
-      "property_tests": ["TestPropertySemanticAssessmentRoundTripAndObservationOnly", "TestExhaustiveSemanticLabelRiskRationaleProduct"],
+      "property_tests": [
+        "TestPropertySemanticAssessmentRoundTripAndObservationOnly",
+        "TestExhaustiveSemanticLabelRiskRationaleProduct"
+      ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "critical",
       "review_status": "approved",
-      "source_evidence": ["agent/themis/semantic_findings.go", "agent/themis/semantic.go"]
+      "source_evidence": [
+        "agent/themis/semantic_findings.go",
+        "agent/themis/semantic.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-001",
+      "statement": "For every valid generated canonical event and metadata value, envelope construction preserves input snapshots and ProjectV1 returns exactly the canonical base event before any caller mutation.",
+      "kind": "round_trip",
+      "generator": "canonicalEvent and canonicalMetadata",
+      "oracle": "canonicalEventEqualityAndInputSnapshots",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertySecurityEventV2RoundTripPrivacyAndImmutability",
+        "TestSecurityEventV2MarshalAndV1Projection"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-002",
+      "statement": "For every generated decision and metadata value, mutating nested findings, attack mappings, attachments, activity, delivery errors, redactions, or timestamps after construction/projection cannot mutate the original event, metadata, envelope, or projection peers.",
+      "kind": "immutability",
+      "generator": "canonicalEvent/canonicalMetadata plus minimized nested mutation fixtures",
+      "oracle": "independentSlicePreservingSnapshotsAndNestedMutationChecks",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestSecurityEventV2ProjectionDoesNotShareNestedFindingStorage",
+        "TestSecurityEventV2ProjectionDoesNotShareMutableDecisionStorage",
+        "TestSecurityEventV2MetadataDoesNotShareMutableStorage",
+        "TestPropertySecurityEventV2RoundTripPrivacyAndImmutability"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-003",
+      "statement": "For the complete content-status/content-inspected product, acceptance occurs exactly when the declared content state is consistent with deterministic inspection coverage.",
+      "kind": "validation",
+      "generator": "exhaustiveContentCoverageDomain",
+      "oracle": "independentCoverageAcceptanceRule",
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "Cartesian product of two inspection booleans and six content statuses, totaling 12 checks.",
+        "values": [
+          {
+            "dimension": "content_inspected",
+            "values": [
+              false,
+              true
+            ]
+          },
+          {
+            "dimension": "content_status",
+            "values": [
+              "not_requested",
+              "inspected",
+              "partial",
+              "unsupported",
+              "disabled",
+              "failed"
+            ]
+          }
+        ]
+      },
+      "property_tests": [
+        "TestExhaustiveEnvelopeContentCoverageDomain"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-004",
+      "statement": "For the complete analysis-requested/status product, not_requested pairs exactly with requested=false and every other declared status pairs exactly with requested=true.",
+      "kind": "validation",
+      "generator": "exhaustiveAnalysisRequestDomain",
+      "oracle": "independentAnalysisAcceptanceRule",
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "Cartesian product of requested booleans and ten analysis statuses, totaling 20 checks.",
+        "values": [
+          {
+            "dimension": "requested",
+            "values": [
+              false,
+              true
+            ]
+          },
+          {
+            "dimension": "analysis_status",
+            "values": [
+              "not_requested",
+              "pending",
+              "completed",
+              "partial",
+              "failed",
+              "timeout",
+              "cancelled",
+              "abstained",
+              "stale",
+              "superseded"
+            ]
+          }
+        ]
+      },
+      "property_tests": [
+        "TestExhaustiveEnvelopeAnalysisRequestDomain"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-005",
+      "statement": "For the complete availability state/reason/inspection product, non-present states require reasons and observed_none is accepted only with inspection; this inspection rule holds for every supported finding/data alias.",
+      "kind": "validation",
+      "generator": "exhaustiveAvailabilityStateAndObservedNoneDomains",
+      "oracle": "independentAvailabilityAcceptanceRule",
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "Thirteen states by reason presence by inspection totaling 52 checks, plus four observed_none aliases by inspection totaling 8 checks.",
+        "values": [
+          {
+            "dimension": "availability_state",
+            "values": [
+              "present",
+              "observed_none",
+              "not_applicable",
+              "not_collected",
+              "not_inspected",
+              "disabled_by_policy",
+              "redacted",
+              "pending",
+              "unavailable",
+              "abstained",
+              "stale",
+              "conflict",
+              "legacy_unavailable"
+            ]
+          },
+          {
+            "dimension": "reason_present",
+            "values": [
+              false,
+              true
+            ]
+          },
+          {
+            "dimension": "content_inspected",
+            "values": [
+              false,
+              true
+            ]
+          },
+          {
+            "dimension": "observed_none_fields",
+            "values": [
+              "decision.findings",
+              "data.types",
+              "data-types",
+              "detector"
+            ]
+          }
+        ]
+      },
+      "property_tests": [
+        "TestExhaustiveEnvelopeAvailabilityStateDomain",
+        "TestExhaustiveEnvelopeObservedNoneFieldDomain"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-006",
+      "statement": "For every generated valid envelope, recursive JSON traversal finds no network/IP/authorization/cookie value field and optional redacted evidence occurs only at its existing top-level location without duplication into metadata.",
+      "kind": "privacy",
+      "generator": "canonicalEvent/canonicalMetadata with unique synthetic evidence",
+      "oracle": "recursiveForbiddenKeyAndEvidenceLocationCheck",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertySecurityEventV2RoundTripPrivacyAndImmutability",
+        "TestSecurityEventV2MarshalAndV1Projection"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
+    },
+    {
+      "invariant_id": "INV-ENV-007",
+      "statement": "For every generated malformed base event or metadata mutation, construction rejects the input and returns only a zero envelope without partial output.",
+      "kind": "validation",
+      "generator": "genericMalformedEnvelopeMutations",
+      "oracle": "independentRejectionAndZeroEnvelopeCheck",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertySecurityEventV2RejectsMalformedGeneratedInputs",
+        "TestSecurityEventV2RejectsInvalidContracts"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/event_envelope.go",
+        "schemas/observability/v2/security-event.schema.json"
+      ]
     }
   ]
 }

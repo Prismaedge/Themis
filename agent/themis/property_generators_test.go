@@ -68,8 +68,13 @@ func canonicalEvent(random *rand.Rand, index int) Event {
 		findings[findingIndex] = Finding{
 			Source: "pipelock", Kind: "dlp", RuleID: fmt.Sprintf("RULE-%d", findingIndex),
 			Severity: "high", Action: "observe", Description: "synthetic property finding",
-			DataCategories: []string{}, Confidence: random.Float64(),
+			DataCategories: []string{fmt.Sprintf("category-%d", findingIndex)}, Confidence: random.Float64(),
+			AttackMappings: []AttackMapping{{TechniqueID: "T1048"}},
 		}
+	}
+	destinationCategories := make([]string, random.Intn(3))
+	for index := range destinationCategories {
+		destinationCategories[index] = fmt.Sprintf("destination-%d", index)
 	}
 	event := Event{
 		EventID: fmt.Sprintf("evt-property-%08d", index), EndpointID: fmt.Sprintf("endpoint-%d", index%17),
@@ -79,7 +84,7 @@ func canonicalEvent(random *rand.Rand, index int) Event {
 			Verdict: verdict, Transport: propertyChoice(random, []Transport{TransportHTTP, TransportMCP, TransportWebSocket, TransportClipboard, TransportUSB, TransportFile, TransportPrint, TransportDesktop}),
 			Direction: propertyChoice(random, []Direction{DirectionInbound, DirectionOutbound}), CreatedAt: occurred,
 			Attribution: Attribution{Provider: "Gemini", Channel: "web_or_api", Evidence: "destination", Confidence: random.Float64()},
-			Findings:    findings, DestinationCategories: []string{}, Coverage: Coverage{Mediated: true, ContentInspected: random.Intn(2) == 1},
+			Findings:    findings, DestinationCategories: destinationCategories, Coverage: Coverage{Mediated: true, ContentInspected: random.Intn(2) == 1},
 		},
 	}
 	if verdict != VerdictBlock && random.Intn(2) == 1 {
