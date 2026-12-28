@@ -1,0 +1,154 @@
+name: verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_mutation:
+        description: Run one explicitly selected immutable mutation experiment
+        required: false
+        type: boolean
+        default: false
+      mutation_experiment:
+        description: Current-source mutation experiment to run
+        required: false
+        type: choice
+        default: unchanged-six
+        options:
+          - unchanged-six
+          - envelope-revision-r1
+      fuzz_seconds:
+        description: Bounded scanner fuzz duration in seconds; zero disables fuzzing
+        required: false
+        type: number
+        default: 0
+      fuzz_target:
+        description: Single scanner fuzz target
+        required: false
+        type: choice
+        default: FuzzScanURL
+        options:
+          - FuzzScanURL
+          - FuzzScanResponseContent
+          - FuzzMatchDomain
+          - FuzzShannonEntropy
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: management/package-lock.json
+      - name: Install locked schema-validation dependencies
+        run: npm ci --prefix management
+      - name: Validate ledger
+        run: python verification/validate_ledger.py --bugs verification/bug-ledger.json --registry verification/invariant-registry.json
+      - name: Run static pilot
+        run: python verification/run_pilot.py static
+      - name: Run verification packages
+        working-directory: agent
+        run: go test -count=1 ./internal/mutate ./cmd/themis-mutate ./themis ./cmd/themis-semantic-eval
+
+  mutation:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+      - name: Select and verify immutable experiment manifest
+        id: experiment
+        shell: bash
+        env:
+          EXPERIMENT: ${{ inputs.mutation_experiment }}
+        run: |
+          case "$EXPERIMENT" in
+            unchanged-six)
+              manifest=verification/mutation/unchanged-six-manifest.json
+              expected=98aa16f988418bc86d1ccc56a6387d0d3a7201bf45e33aaca6358d8913f7dc22
+              ;;
+            envelope-revision-r1)
+              manifest=verification/mutation/envelope-revision-r1-manifest.json
+              expected=3e851cf36b0bc125391f99c9085a74bd51428dfe4d7c5f1e67ed3810c8238c7b
+              ;;
+            *)
+              echo "unsupported mutation experiment" >&2
+              exit 2
+              ;;
+          esac
+          actual=$(sha256sum "$manifest" | cut -d ' ' -f1)
+          if [[ "$actual" != "$expected" ]]; then
+            echo "mutation manifest hash mismatch" >&2
+            exit 1
+          fi
+          echo "path=$manifest" >> "$GITHUB_OUTPUT"
+          echo "sha256=$actual" >> "$GITHUB_OUTPUT"
+      - name: Run selected bounded mutation experiment
+        env:
+          THEMIS_SOURCE_COMMIT: ${{ github.sha }}
+          MANIFEST: ${{ steps.experiment.outputs.path }}
+          EXPERIMENT: ${{ inputs.mutation_experiment }}
+        run: python verification/run_pilot.py mutation --manifest "$MANIFEST" --label "ci-$EXPERIMENT" --output-dir "$RUNNER_TEMP/verification-results" --workers 4 --timeout 120
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-mutation-${{ inputs.mutation_experiment }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/verification-results
+          if-no-files-found: error
+
+  fuzz:
+    if: github.event_name == 'workflow_dispatch' && inputs.fuzz_seconds > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+      - name: Validate bounded fuzz inputs
+        shell: bash
+        env:
+          FUZZ_SECONDS: ${{ inputs.fuzz_seconds }}
+          FUZZ_TARGET: ${{ inputs.fuzz_target }}
+        run: |
+          if ! [[ "$FUZZ_SECONDS" =~ ^[0-9]+$ ]] || (( FUZZ_SECONDS < 1 || FUZZ_SECONDS > 300 )); then
+            echo "fuzz_seconds must be an integer from 1 through 300" >&2
+            exit 2
+          fi
+          case "$FUZZ_TARGET" in
+            FuzzScanURL|FuzzScanResponseContent|FuzzMatchDomain|FuzzShannonEntropy) ;;
+            *)
+              echo "unsupported fuzz target" >&2
+              exit 2
+              ;;
+          esac
+      - name: Run bounded scanner fuzzing
+        working-directory: agent
+        shell: bash
+        env:
+          FUZZ_SECONDS: ${{ inputs.fuzz_seconds }}
+          FUZZ_TARGET: ${{ inputs.fuzz_target }}
+        run: go test ./internal/scanner -run='^$' -fuzz="^${FUZZ_TARGET}$" -fuzztime="${FUZZ_SECONDS}s"

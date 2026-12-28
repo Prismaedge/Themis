@@ -662,11 +662,13 @@
       ],
       "symptom": "Semantic intent and risk review remained systematically misclassified after the v3 evaluation.",
       "root_cause": "Prompt precedence under-specified instruction-review intent, retrieval, movement, sensitivity, abstention, and defensive phishing semantics.",
-      "invariant_ids": [],
+      "invariant_ids": [
+        "INV-SEM-009"
+      ],
       "seed_tests": [
         "TestSemanticPromptV230RemediationContract"
       ],
-      "status": "deferred",
+      "status": "specified",
       "deferred_reason": "Prompt/model semantic quality requires separately authorized live evaluation; static prompt markers are E0 evidence only.",
       "counterexample_artifacts": []
     },

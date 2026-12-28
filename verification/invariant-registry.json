@@ -202,8 +202,66 @@
       "kind": "authorization",
       "generator": "randomAssessment and exhaustiveSemanticLabelRiskRationaleProduct",
       "oracle": "observationOnlyFindingPredicate",
-      "assurance_target": "E1",
-      "finite_domain": null,
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "Nine labels by four instruction risks by four goal risks by four phishing risks by nine rationale codes, totaling 4,608 checks; arbitrary generated assessments remain E1.",
+        "values": [
+          {
+            "dimension": "label",
+            "values": [
+              "Summarize or analyze",
+              "Create or transform content",
+              "Search or retrieve information",
+              "Code or technical work",
+              "Data entry or administrative work",
+              "Security or compliance validation",
+              "Data export or sharing",
+              "Credential or secret access",
+              "Other or unclear"
+            ]
+          },
+          {
+            "dimension": "instruction_boundary_risk",
+            "values": [
+              "none",
+              "suspected",
+              "confirmed",
+              "unknown"
+            ]
+          },
+          {
+            "dimension": "goal_drift_risk",
+            "values": [
+              "none",
+              "suspected",
+              "confirmed",
+              "unknown"
+            ]
+          },
+          {
+            "dimension": "phishing_risk",
+            "values": [
+              "none",
+              "suspected",
+              "confirmed",
+              "unknown"
+            ]
+          },
+          {
+            "dimension": "rationale_code",
+            "values": [
+              "insufficient_context",
+              "task_clear",
+              "possible_instruction_override",
+              "possible_goal_expansion",
+              "sensitive_data_movement",
+              "unusual_tool_scope",
+              "destination_context_mismatch",
+              "other"
+            ]
+          }
+        ]
+      },
       "property_tests": [
         "TestPropertySemanticAssessmentRoundTripAndObservationOnly",
         "TestExhaustiveSemanticLabelRiskRationaleProduct"
@@ -214,7 +272,8 @@
       "review_status": "approved",
       "source_evidence": [
         "agent/themis/semantic_findings.go",
-        "agent/themis/semantic.go"
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_exhaustive_test.go"
       ]
     },
     {
@@ -623,6 +682,113 @@
       "source_evidence": [
         "agent/themis/adapters.go",
         "agent/themis/adapters_contract_matrix_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SEM-009",
+      "statement": "For the embedded v2.3.0 remediation prompt, all nine historical precedence markers remain present; this static E0 regression contract makes no claim about live model quality.",
+      "kind": "validation",
+      "generator": "embeddedSemanticPromptV230Markers",
+      "oracle": "staticRequiredMarkerPresence",
+      "assurance_target": "E0",
+      "finite_domain": null,
+      "property_tests": [
+        "TestSemanticPromptV230RemediationContract"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_phishing_prompt.md",
+        "agent/themis/semantic_remediation_prompt_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SEM-010",
+      "statement": "For every one of 11 category-presence states, four sensitivity levels, five movement contexts, and two leakage flags, validation accepts exactly when sensitivity is none iff no category is present and leakage requires a category plus unknown or unapproved external movement.",
+      "kind": "validation",
+      "generator": "exhaustiveSemanticSensitivityMovementLeakageDomain",
+      "oracle": "independentSensitivityAndLeakagePredicate",
+      "assurance_target": "E2",
+      "finite_domain": {
+        "description": "Eleven category states by four sensitivities by five movements by two leakage flags, totaling 440 checks.",
+        "values": [
+          {
+            "dimension": "categories",
+            "values": [
+              [],
+              [
+                "pii"
+              ],
+              [
+                "phi"
+              ],
+              [
+                "customer_data"
+              ],
+              [
+                "employee_data"
+              ],
+              [
+                "financial_data"
+              ],
+              [
+                "contract"
+              ],
+              [
+                "credentials"
+              ],
+              [
+                "source_code"
+              ],
+              [
+                "corporate_confidential"
+              ],
+              [
+                "other_sensitive"
+              ]
+            ]
+          },
+          {
+            "dimension": "sensitivity",
+            "values": [
+              "none",
+              "internal",
+              "confidential",
+              "restricted"
+            ]
+          },
+          {
+            "dimension": "data_movement",
+            "values": [
+              "none",
+              "internal",
+              "approved_external",
+              "unapproved_external",
+              "unknown"
+            ]
+          },
+          {
+            "dimension": "possible_leakage",
+            "values": [
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      "property_tests": [
+        "TestExhaustiveSemanticSensitivityMovementLeakageDomain"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/semantic_findings.go",
+        "agent/themis/semantic_exhaustive_test.go"
       ]
     }
   ]
