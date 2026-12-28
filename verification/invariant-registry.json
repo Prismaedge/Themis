@@ -65,7 +65,8 @@
       "finite_domain": null,
       "property_tests": [
         "TestPropertyOpenAISchemaProjectionOnlyRemovesUniqueItems",
-        "TestOpenAISemanticModelRejectsDuplicateSensitiveCategoriesLocally"
+        "TestOpenAISemanticModelRejectsDuplicateSensitiveCategoriesLocally",
+        "TestContractSemanticResponseSchemaAndUnknownFields"
       ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
@@ -73,7 +74,8 @@
       "review_status": "approved",
       "source_evidence": [
         "agent/themis/semantic_schema.go",
-        "agent/themis/semantic_openai_test.go"
+        "agent/themis/semantic_openai_test.go",
+        "agent/themis/semantic_contract_matrix_test.go"
       ]
     },
     {
@@ -110,7 +112,12 @@
         "TestPropertySemanticCanaryNonLeakage",
         "TestOpenAISemanticModelRejectsMissingChoiceAndNonStop",
         "TestOpenAISemanticModelRejectsUnsafeEnvelopes",
-        "TestOpenAISemanticModelRejectsOversizedOrMalformedResponse"
+        "TestOpenAISemanticModelRejectsOversizedOrMalformedResponse",
+        "TestContractSemanticOllamaRequestHeadersAndNilClient",
+        "TestContractSemanticOpenAIRequestHeaders",
+        "TestContractSemanticHTTPStatusBoundaries",
+        "TestContractSemanticErrorDrainBounds",
+        "TestContractOpenAIResponseReadBound"
       ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
@@ -118,7 +125,8 @@
       "review_status": "approved",
       "source_evidence": [
         "agent/themis/semantic_openai.go",
-        "agent/themis/semantic.go"
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_http_contract_matrix_test.go"
       ]
     },
     {
@@ -438,7 +446,11 @@
       "finite_domain": null,
       "property_tests": [
         "TestPropertySecurityEventV2RejectsMalformedGeneratedInputs",
-        "TestSecurityEventV2RejectsInvalidContracts"
+        "TestSecurityEventV2RejectsInvalidContracts",
+        "TestExhaustiveSecurityEventV2StringBoundaries",
+        "TestExhaustiveSecurityEventV2CollectionAndDuplicateBoundaries",
+        "TestExhaustiveSecurityEventV2EnumMembership",
+        "TestExhaustiveSecurityEventV2NumericAndVersionBoundaries"
       ],
       "proof_artifacts": [],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
@@ -446,7 +458,8 @@
       "review_status": "approved",
       "source_evidence": [
         "agent/themis/event_envelope.go",
-        "schemas/observability/v2/security-event.schema.json"
+        "schemas/observability/v2/security-event.schema.json",
+        "agent/themis/event_envelope_validation_matrix_test.go"
       ]
     },
     {
@@ -562,6 +575,54 @@
       "source_evidence": [
         "agent/themis/adapters.go",
         "agent/themis/event_envelope_sink_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SEM-008",
+      "statement": "For every synthetic flow and attribution, semantic evidence enforces the declared rune budgets for content, conversation turns, metadata, findings, and techniques, and turn-based evidence omits top-level content and truncation markers.",
+      "kind": "resource_bound",
+      "generator": "explicitSemanticEvidenceBoundaryMatrix",
+      "oracle": "independentRuneCountsFieldEqualityAndCollectionBounds",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestContractSemanticEvidenceStringLimits",
+        "TestContractSemanticEvidenceContentAndDefaultBounds",
+        "TestContractSemanticEvidenceConversationTurnBounds",
+        "TestContractSemanticEvidenceCollectionBounds"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/semantic.go",
+        "agent/themis/semantic_contract_matrix_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SINK-006",
+      "statement": "For every synthetic external analyzer configuration and HTTP response family, Presidio names, scores, modes, and entity counts are validated; Guardrail timeout and block fallback contracts hold; and adapter status, response-read, drain, and default-client bounds are enforced.",
+      "kind": "validation",
+      "generator": "explicitAdapterBoundaryMatrixAndSyntheticHTTPResponses",
+      "oracle": "independentValidationAndTransportPredicates",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestContractAdapterResourceAndStatusBounds",
+        "TestContractPresidioScoreAndEntityValidation",
+        "TestContractPresidioSettingsAndDefaults",
+        "TestContractPresidioAnalyzeDefaultsAndMatchScope",
+        "TestContractGuardrailTimeoutAndBlockFallback",
+        "TestContractGuardrailZeroTimeoutUsesDefaultDeadline"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/adapters.go",
+        "agent/themis/adapters_contract_matrix_test.go"
       ]
     }
   ]
