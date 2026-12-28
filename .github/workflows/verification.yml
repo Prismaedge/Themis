@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: agent/go.sum
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
           cache: npm
           cache-dependency-path: management/package-lock.json
       - name: Install locked schema-validation dependencies
