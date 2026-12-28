@@ -10,6 +10,8 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
   let navigationListener
   let redirectListener
   let redirectFilter
+  let requestListener
+  let requestFilter
   const session = createSessionStorage()
   const sessionRules = createSessionRules()
   const browser = {
@@ -24,7 +26,10 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
       },
     },
     webNavigation: { onBeforeNavigate: { addListener: (listener) => { navigationListener = listener } } },
-    webRequest: { onBeforeRedirect: { addListener: (listener, filter) => { redirectListener = listener; redirectFilter = filter } } },
+    webRequest: {
+      onBeforeRequest: { addListener: (listener, filter) => { requestListener = listener; requestFilter = filter } },
+      onBeforeRedirect: { addListener: (listener, filter) => { redirectListener = listener; redirectFilter = filter } },
+    },
   }
   const native = { post: async (message) => {
     messages.push(message)
@@ -33,7 +38,18 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
       : decision ? { status: 'observed', attempt_id: message.attempt_id, artifact_id: message.artifact_id, decision: typeof decision === 'function' ? decision(message) : decision }
         : { status: 'unavailable', reason_code: 'agent_unavailable' }
   } }
-  return { browser, native, updates, messages, session, sessionRules, listener: () => navigationListener, redirectFilter: () => redirectFilter, redirect: (details) => redirectListener(details) }
+  return {
+    browser, native, updates, messages, session, sessionRules,
+    listener: () => navigationListener,
+    redirectFilter: () => redirectFilter,
+    redirect: (details) => redirectListener(details),
+    requestFilter: () => requestFilter,
+    request: (details) => {
+      if (!requestListener) return false
+      requestListener(details)
+      return true
+    },
+  }
 }
 
 function exactAllowRule(id, tabID, url) {
@@ -154,6 +170,19 @@ test('password reuse native message carries verified metadata and no password fi
   assert.equal(Object.keys(message).some((key) => /password|text|content/i.test(key) && key !== 'password_reuse'), false)
 })
 
+
+test('pre-request context recovers the destination when the redirect notification is missing', async () => {
+  const context = harness({ action: 'allow' })
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  const url = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=synthetic&prompt=select_account'
+  assert.equal(context.request({ frameId: 0, tabId: 23, url }), true, 'main-frame pre-request listener is not registered')
+  assert.deepEqual(context.requestFilter(), { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
+  assert.deepEqual(await controller.current({}, { tab: { id: 23 } }), { status: 'observed', url })
+  await controller.evaluate({ url }, { tab: { id: 23 } })
+  assert.equal((await controller.permit({ url }, { tab: { id: 23 } })).status, 'observed')
+  assert.equal((await controller.current({}, { tab: { id: 23 } })).status, 'incomplete')
+})
 
 test('redirect context recovers original URL without placing it in the gate address', async () => {
   const context = harness({ action: 'allow' })
