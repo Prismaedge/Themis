@@ -122,7 +122,12 @@
       "invariant_ids": [
         "INV-SEM-004",
         "INV-SEM-005",
-        "INV-SEM-007"
+        "INV-SEM-007",
+        "INV-SINK-001",
+        "INV-SINK-002",
+        "INV-SINK-003",
+        "INV-SINK-004",
+        "INV-SINK-005"
       ],
       "seed_tests": [],
       "status": "specified",
@@ -664,6 +669,36 @@
       "status": "deferred",
       "deferred_reason": "Prompt/model semantic quality requires separately authorized live evaluation; static prompt markers are E0 evidence only.",
       "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0033",
+      "fix_commits": [
+        "14cac1fd2b5138a383c5160ab6e2d0a0fa98b925"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "event_envelope",
+      "source_files": [
+        "agent/themis/event_envelope.go",
+        "agent/themis/event_envelope_property_test.go"
+      ],
+      "symptom": "V2 construction and v1 projection shared nested mutable evidence with caller-owned events.",
+      "root_cause": "cloneDecision performed shallow Finding copies and omitted deep copies for several nested Decision and Metadata fields.",
+      "invariant_ids": [
+        "INV-ENV-001",
+        "INV-ENV-002"
+      ],
+      "seed_tests": [
+        "TestSecurityEventV2ProjectionDoesNotShareNestedFindingStorage",
+        "TestSecurityEventV2ProjectionDoesNotShareMutableDecisionStorage",
+        "TestSecurityEventV2MetadataDoesNotShareMutableStorage"
+      ],
+      "status": "implemented",
+      "deferred_reason": "",
+      "counterexample_artifacts": [
+        "../verification-results/counterexamples/INV-ENV-002-001.json",
+        "../verification-results/counterexamples/INV-ENV-002-001.md"
+      ]
     }
   ]
 }

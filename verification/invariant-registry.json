@@ -448,6 +448,116 @@
         "agent/themis/event_envelope.go",
         "schemas/observability/v2/security-event.schema.json"
       ]
+    },
+    {
+      "invariant_id": "INV-SINK-001",
+      "statement": "For every generated canonical event, a nil decorator sends exactly one byte-equivalent legacy JSON request without v2 groups and preserves the input event.",
+      "kind": "parity",
+      "generator": "canonicalEvent with httptest wire capture",
+      "oracle": "independentLegacyJSONEquality",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertyHTTPEvidenceSinkLegacyWireAndImmutability",
+        "TestHTTPEvidenceSinkDefaultOutputRemainsLegacy"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/adapters.go",
+        "agent/themis/event_envelope_sink_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SINK-002",
+      "statement": "For every generated decorated event, the decorator is called exactly once, its payload replaces only the wire body, and exactly one request is sent.",
+      "kind": "state_machine",
+      "generator": "canonicalEvent with generated decorator payloads and model traces",
+      "oracle": "independentDecorationAndRequestCounts",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertyHTTPEvidenceSinkDecoratorReplacement",
+        "TestHTTPEvidenceSinkOptInV2Envelope",
+        "TestSinkModelTraceSuccessFailureAndReset",
+        "TestSinkModelTraceRejectsInvalidControl"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/adapters.go",
+        "agent/themis/event_envelope_sink_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SINK-003",
+      "statement": "For every generated decorator error and secret canary, the sink returns only the safe error category, calls the decorator once, and sends zero HTTP requests.",
+      "kind": "privacy",
+      "generator": "generatedDecoratorFailuresAndSecretCanaries",
+      "oracle": "safeErrorAndZeroRequestPredicate",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertyHTTPEvidenceSinkDecoratorErrorsArePrivateAndAtomic",
+        "TestHTTPEvidenceSinkEnvelopeErrorSendsNothing",
+        "TestSinkModelTraceSuccessFailureAndReset"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/adapters.go",
+        "agent/themis/event_envelope_sink_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SINK-004",
+      "statement": "For every generated sink request and HTTP error family, POST JSON semantics and configured Bearer authorization are preserved and non-2xx response bodies never enter returned errors.",
+      "kind": "authorization",
+      "generator": "generatedSinkRequestsAndHTTPErrorBodies",
+      "oracle": "independentHeaderAndHTTPErrorChecks",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertyHTTPEvidenceSinkDecoratorReplacement",
+        "TestPropertyHTTPEvidenceSinkHTTPErrorDoesNotLeakBody",
+        "TestHTTPEvidenceSinkOptInV2Envelope"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "critical",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/adapters.go",
+        "agent/themis/event_envelope_sink_test.go"
+      ]
+    },
+    {
+      "invariant_id": "INV-SINK-005",
+      "statement": "For every generated event and sink outcome, legacy, successful decorated, and failed decorated recording leave the input event equal to its independent snapshot.",
+      "kind": "immutability",
+      "generator": "canonicalEvent with independentSlicePreservingSnapshots",
+      "oracle": "inputSnapshotEqualityAcrossSinkOutcomes",
+      "assurance_target": "E1",
+      "finite_domain": null,
+      "property_tests": [
+        "TestPropertyHTTPEvidenceSinkLegacyWireAndImmutability",
+        "TestPropertyHTTPEvidenceSinkDecoratorReplacement",
+        "TestPropertyHTTPEvidenceSinkDecoratorErrorsArePrivateAndAtomic"
+      ],
+      "proof_artifacts": [],
+      "mutation_manifest": "verification/mutation/pilot-manifest.json",
+      "criticality": "high",
+      "review_status": "approved",
+      "source_evidence": [
+        "agent/themis/adapters.go",
+        "agent/themis/event_envelope_sink_test.go"
+      ]
     }
   ]
 }
