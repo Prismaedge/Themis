@@ -673,6 +673,7 @@
         "TestContractPresidioSettingsAndDefaults",
         "TestContractPresidioAnalyzeDefaultsAndMatchScope",
         "TestContractGuardrailTimeoutAndBlockFallback",
+        "TestContractGuardrailPositiveTimeoutUsesConfiguredDeadline",
         "TestContractGuardrailZeroTimeoutUsesDefaultDeadline"
       ],
       "proof_artifacts": [],

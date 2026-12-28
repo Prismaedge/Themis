@@ -197,13 +197,33 @@ func TestContractGuardrailTimeoutAndBlockFallback(t *testing.T) {
 		t.Fatalf("block fallback findings = %+v", analysis.Findings)
 	}
 
-	positiveTimeout := GuardrailAnalyzer{URL: server.URL, Timeout: time.Nanosecond}
-	if _, err := positiveTimeout.Analyze(context.Background(), Flow{Text: "synthetic"}, Attribution{}); err == nil {
-		t.Fatal("positive one-nanosecond timeout did not bound the request")
-	}
 	defaultTimeout := GuardrailAnalyzer{URL: server.URL}
 	if _, err := defaultTimeout.Analyze(context.Background(), Flow{Text: "synthetic"}, Attribution{}); err != nil {
 		t.Fatalf("zero timeout did not use the working default client: %v", err)
+	}
+}
+
+func TestContractGuardrailPositiveTimeoutUsesConfiguredDeadline(t *testing.T) {
+	originalTransport := http.DefaultTransport
+	called := false
+	http.DefaultTransport = contractRoundTripFunc(func(request *http.Request) (*http.Response, error) {
+		called = true
+		deadline, exists := request.Context().Deadline()
+		if !exists {
+			t.Error("positive Guardrail timeout produced a request without a deadline")
+		} else if remaining := time.Until(deadline); remaining > time.Second {
+			t.Errorf("positive one-nanosecond timeout produced deadline %v away", remaining)
+		}
+		return contractHTTPResponse(http.StatusOK, io.NopCloser(strings.NewReader(`{"action":"allow","findings":[]}`))), nil
+	})
+	t.Cleanup(func() { http.DefaultTransport = originalTransport })
+	analyzer := GuardrailAnalyzer{URL: "http://synthetic.guardrail", Timeout: time.Nanosecond}
+	_, err := analyzer.Analyze(context.Background(), Flow{Text: "synthetic"}, Attribution{})
+	if !called && err == nil {
+		t.Fatal("positive-timeout request succeeded without an observable deadline")
+	}
+	if err != nil && !strings.Contains(err.Error(), "deadline exceeded") && !strings.Contains(err.Error(), "Client.Timeout exceeded") {
+		t.Fatalf("unexpected positive-timeout request error: %v", err)
 	}
 }
 
