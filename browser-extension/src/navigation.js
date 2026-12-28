@@ -240,6 +240,15 @@ export function createNavigationController(native, browser = chrome, version = b
     return { status: 'observed', reason_code: 'navigation_permitted' }
   }
 
+  function captureRequest(details) {
+    if (!enabled || details.frameId !== 0 || !Number.isInteger(details.tabId)) return
+    try {
+      const url = normalizeNavigationURL(details.url)
+      if (exceptions.has(navigationKey(details.tabId, url))) return
+      void state.putDestination(details.tabId, url, Date.now() + 30000).catch(() => undefined)
+    } catch { /* non-HTTP redirects are not accepted */ }
+  }
+
   function captureRedirect(details) {
     if (details.frameId !== 0 || !Number.isInteger(details.tabId) || !details.redirectUrl?.startsWith(browser.runtime.getURL('navigation-gate.html'))) return
     try {
@@ -278,6 +287,7 @@ export function createNavigationController(native, browser = chrome, version = b
   }
 
   browser.webNavigation.onBeforeNavigate.addListener(release)
+  browser.webRequest.onBeforeRequest?.addListener(captureRequest, { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
   browser.webRequest.onBeforeRedirect.addListener(captureRedirect, { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
   return { configure, evaluate, permit, release, authorizeOverride, settings, current }
 }
