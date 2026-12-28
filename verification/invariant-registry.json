@@ -476,7 +476,7 @@
       "kind": "state_machine",
       "generator": "canonicalEvent with generated decorator payloads and model traces",
       "oracle": "independentDecorationAndRequestCounts",
-      "assurance_target": "E1",
+      "assurance_target": "E3",
       "finite_domain": null,
       "property_tests": [
         "TestPropertyHTTPEvidenceSinkDecoratorReplacement",
@@ -484,13 +484,18 @@
         "TestSinkModelTraceSuccessFailureAndReset",
         "TestSinkModelTraceRejectsInvalidControl"
       ],
-      "proof_artifacts": [],
+      "proof_artifacts": [
+        "verification/models/HttpEvidenceSink.tla",
+        "verification/models/HttpEvidenceSink.cfg",
+        "../verification-results/task6/tlc-output.txt"
+      ],
       "mutation_manifest": "verification/mutation/pilot-manifest.json",
       "criticality": "high",
       "review_status": "approved",
       "source_evidence": [
         "agent/themis/adapters.go",
-        "agent/themis/event_envelope_sink_test.go"
+        "agent/themis/event_envelope_sink_test.go",
+        "agent/themis/sink_model_trace_test.go"
       ]
     },
     {
