@@ -68,6 +68,23 @@ test('detector identities and data categories are displayed without interpretati
   assert.equal(field(model, 'data-types').state, 'present')
 })
 
+test('current Access Control names label stable logical and scoped event rule IDs without rewriting evidence', () => {
+  for (const ruleID of ['temporary-outlook-navigation-audit', 'scope-outlook-access']) {
+    const event = baseEvent()
+    event.decision.findings.push({ source: 'themis', kind: 'web_access', rule_id: ruleID, severity: 'medium', action: 'observe', description: 'Synthetic navigation audit' })
+    const before = JSON.stringify(event)
+    const model = eventDetailModel(event, undefined, [{
+      id: 'temporary-outlook-navigation-audit', name: 'Outlook access audit',
+      signed_policy_ids: ['temporary-outlook-navigation-audit', 'scope-outlook-access'],
+    }])
+    const detector = field(model, 'detector')
+    assert.equal(detector.value, 'Outlook access audit')
+    assert.equal(detector.secondary, `Rule ID: ${ruleID}`)
+    assert.equal(detector.source, 'current policy name')
+    assert.equal(JSON.stringify(event), before)
+  }
+})
+
 test('inspected findings without categories are not reported as no sensitive data', () => {
   const event = baseEvent()
   event.decision.coverage.content_inspected = true
@@ -140,6 +157,38 @@ test('older endpoint inventory IP addresses remain visible but are marked stale'
   assert.equal(address.state, 'stale')
   assert.equal(address.source, 'endpoint inventory')
   assert.equal(address.observedAt, '2026-12-26T12:19:00Z')
+})
+
+test('event detail displays classified and unknown destination URL labels explicitly', () => {
+  const classified = baseEvent()
+  classified.decision.destination_categories = ['adult_content']
+  const classifiedLabel = field(eventDetailModel(classified), 'url-label')
+  assert.equal(classifiedLabel.value, 'adult_content')
+  assert.equal(classifiedLabel.state, 'present')
+
+  const unknown = baseEvent()
+  unknown.decision.destination_categories = ['unknown']
+  const unknownLabel = field(eventDetailModel(unknown), 'url-label')
+  assert.equal(unknownLabel.value, 'Unknown — classification evidence insufficient')
+  assert.equal(unknownLabel.state, 'unavailable')
+  assert.equal(unknownLabel.reason, 'url_category_unknown')
+
+  const absent = field(eventDetailModel(baseEvent()), 'url-label')
+  assert.equal(absent.value, 'Not collected for mediated web/API flow')
+  assert.equal(absent.state, 'not_collected')
+})
+
+test('asynchronous enrichment supplies drawer categories and pending text', () => {
+  const event = baseEvent()
+  event.url_label = { schema_version: 'themis.url_label_enrichment.v1', status: 'classified', categories: ['business'], provider: 'test-provider', provider_version: 'v1', source: 'management_async_enrichment', requested_at: '2026-12-29T00:00:00Z', completed_at: '2026-12-29T00:00:02Z', attempts: 1, error_class: '' }
+  const enriched = field(eventDetailModel(event), 'url-label')
+  assert.equal(enriched.value, 'business')
+  assert.equal(enriched.state, 'present')
+  assert.match(enriched.source || '', /test-provider/)
+  event.url_label = { ...event.url_label, status: 'pending', categories: [], completed_at: '' }
+  const pending = field(eventDetailModel(event), 'url-label')
+  assert.equal(pending.value, 'URL label lookup pending')
+  assert.equal(pending.state, 'pending')
 })
 
 test('semantic intent distinguishes present, abstained, and not requested states', () => {

@@ -37,7 +37,7 @@ export function BrowserEvents({ events, policies, query, onEvent }: {
   const reset = () => { setCapability('all'); setEventType('all'); setAction('all'); setUser(''); setResource(''); setRule(''); setDataType('all'); setTimeRange('24h'); setReferenceTime(Date.now()) }
   const exportCSV = () => {
     const lines = [['Time', 'User', 'Capability', 'Event Type', 'Action', 'Resource', 'URL Label', 'Description', 'Rule Name', 'Data Types'].map(csvCell).join(',')]
-    for (const { event, meta } of visible) lines.push([event.occurred_at, meta.user, meta.capability, meta.eventType, meta.action, meta.resource, meta.urlLabelIDs.length ? meta.urlLabels.join('; ') : 'Not exported', meta.description, meta.ruleName, meta.dataTypes.join('; ')].map(csvCell).join(','))
+    for (const { event, meta } of visible) lines.push([event.occurred_at, meta.user, meta.capability, meta.eventType, meta.action, meta.resource, meta.urlLabelIDs.length ? meta.urlLabels.join('; ') : meta.urlLabel, meta.description, meta.ruleName, meta.dataTypes.join('; ')].map(csvCell).join(','))
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = `themis-browser-events-${new Date().toISOString().replaceAll(':', '-')}.csv`; anchor.click()

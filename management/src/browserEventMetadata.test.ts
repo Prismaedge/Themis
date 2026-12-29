@@ -20,6 +20,16 @@ test('verified unknown is distinct from legacy missing data', () => {
   assert.equal(browserEventMetadata(event([]), []).urlLabel, 'Not exported')
 })
 
+test('asynchronous enrichment supplies table labels and pending text', () => {
+  const enriched = event()
+  enriched.decision.coverage.mediated = true
+  enriched.url_label = { schema_version: 'themis.url_label_enrichment.v1', status: 'classified', categories: ['business'], source: 'management_async_enrichment', requested_at: '2026-12-29T00:00:00Z', attempts: 1, error_class: '' }
+  assert.equal(browserEventMetadata(enriched, []).urlLabel, 'Business')
+  assert.deepEqual(browserEventMetadata(enriched, []).urlLabelIDs, ['business'])
+  enriched.url_label = { ...enriched.url_label, status: 'pending', categories: [] }
+  assert.equal(browserEventMetadata(enriched, []).urlLabel, 'URL label lookup pending')
+})
+
 test('matched policy categories are not used as a fallback', () => {
   const policies = [{ id: 'gambling-block', name: 'Policy label only', risk_categories: ['gambling'] }] as never[]
   assert.equal(browserEventMetadata(event(), policies).urlLabel, 'Not exported')
