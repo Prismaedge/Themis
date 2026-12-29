@@ -1,4 +1,5 @@
-import type { Endpoint, FieldAvailability, ThemisEvent } from './types'
+import type { ChannelPolicy, Endpoint, FieldAvailability, ThemisEvent } from './types'
+import { eventURLLabelMessage, selectEventURLLabel } from './urlLabel.ts'
 
 export type AvailabilityState = 'present' | 'observed_none' | 'not_applicable' | 'not_collected' | 'not_inspected' | 'disabled_by_policy' | 'redacted' | 'pending' | 'unavailable' | 'abstained' | 'stale' | 'conflict' | 'legacy_unavailable'
 
@@ -9,6 +10,7 @@ export interface EventDetailField {
   state: AvailabilityState
   reason?: string
   source?: string
+  secondary?: string
   observedAt?: string
 }
 
@@ -16,6 +18,12 @@ export interface EventDetailModel {
   fields: EventDetailField[]
   coverage: string
   emptyFindings: string
+}
+
+type RuleNamePolicy = Pick<ChannelPolicy, 'id' | 'name' | 'signed_policy_ids'>
+
+function currentRuleName(ruleID: string, policies: RuleNamePolicy[]): string {
+  return policies.find((policy) => policy.id === ruleID || policy.signed_policy_ids?.includes(ruleID))?.name || ''
 }
 
 function detail(id: string, label: string, value: string, state: AvailabilityState = 'present', extra: Partial<EventDetailField> = {}): EventDetailField {
@@ -60,7 +68,7 @@ function v2AnalysisDetail(event: ThemisEvent): EventDetailField | undefined {
   return detail('semantic-analysis', 'Semantic Analysis', 'Analysis completed without recorded intent', 'legacy_unavailable', { ...extra, reason: 'analysis_result_not_recorded' })
 }
 
-export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint): EventDetailModel {
+export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint, policies: RuleNamePolicy[] = []): EventDetailModel {
   const decision = event.decision
   const findings = decision.findings || []
   const inspected = decision.coverage.content_inspected
@@ -69,10 +77,17 @@ export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint): Event
   if (inventory.observedAt && Date.parse(inventory.observedAt) < Date.parse(event.occurred_at)) inventory.stale = true
   const inventoryExtra = { source: 'endpoint inventory', observedAt: inventory.observedAt, ...(inventory.stale ? { reason: 'heartbeat_older_than_event' } : {}) }
   const detectorValues = [...new Set(findings.map((finding) => finding.rule_id || finding.kind).filter(Boolean))]
+  const detectorNames = detectorValues.map((ruleID) => currentRuleName(ruleID, policies))
   const categories = [...new Set(findings.flatMap((finding) => finding.data_categories || []))]
 
   let detector: EventDetailField
-  if (detectorValues.length) detector = detail('detector', 'Rule / Detector', detectorValues.join(', '))
+  if (detectorValues.length) {
+    const hasCurrentName = detectorNames.some(Boolean)
+    detector = detail('detector', 'Rule / Detector', detectorValues.map((ruleID, index) => detectorNames[index] || ruleID).join(', '), 'present', hasCurrentName ? {
+      secondary: `Rule ID${detectorValues.length > 1 ? 's' : ''}: ${detectorValues.join(', ')}`,
+      source: 'current policy name',
+    } : {})
+  }
   else if (!inspected) detector = detail('detector', 'Rule / Detector', 'Not inspected', 'not_inspected', { reason: 'content_not_inspected' })
   else detector = detail('detector', 'Rule / Detector', 'No security findings detected', 'observed_none', { reason: 'no_security_findings_detected' })
 
@@ -115,6 +130,13 @@ export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint): Event
     ? detail('ip-address', 'IP Address', endpoint.ip_addresses.join(', '), inventory.stale ? 'stale' : 'present', inventoryExtra)
     : detail('ip-address', 'IP Address', 'Not recorded in event schema v1', 'legacy_unavailable', { reason: 'security_event_v1' })
 
+  const selectedURLLabel = selectEventURLLabel(event)
+  const urlLabelDetail = selectedURLLabel.ids.length && selectedURLLabel.state === 'present'
+    ? detail('url-label', 'URL Label', selectedURLLabel.ids.join(', '), 'present', { source: selectedURLLabel.source, observedAt: selectedURLLabel.observedAt })
+    : detail('url-label', 'URL Label', eventURLLabelMessage(selectedURLLabel, 'Not recorded in this event'), selectedURLLabel.state, {
+      reason: selectedURLLabel.reason, source: selectedURLLabel.source, observedAt: selectedURLLabel.observedAt,
+    })
+
   const fields = [
     detail('event-id', 'Event ID', event.event_id),
     detail('time', 'Time', new Date(event.occurred_at).toLocaleString()),
@@ -123,6 +145,7 @@ export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint): Event
     detail('provider', 'Application / Provider', decision.attribution.provider),
     detail('resource', 'Resource', decision.host || decision.attribution.service_name || decision.attribution.provider),
     detail('channel', 'Channel', decision.attribution.channel),
+    urlLabelDetail,
     detector,
     dataTypes,
     browserDetail,

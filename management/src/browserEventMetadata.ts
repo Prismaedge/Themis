@@ -1,4 +1,5 @@
 import type { ChannelPolicy, ThemisEvent } from './types'
+import { eventURLLabelMessage, selectEventURLLabel } from './urlLabel.ts'
 import catalog from '../server/url_category_catalog.json' with { type: 'json' }
 
 const categoryLabels = new Map(catalog.map((item) => [item.id, item.label]))
@@ -19,8 +20,9 @@ export function browserEventMetadata(event: ThemisEvent, policies: ChannelPolicy
   const description = event.decision.verdict === 'block' ? `Prevented by ${matchedPolicy?.name || ruleIDs[0] || 'policy'}.`
     : findings.length === 0 && capability === 'DLP' ? 'Allowed because no configured data type matched.'
       : `${event.decision.verdict === 'redact' ? 'Redacted' : 'Allowed'} with ${findings.length} finding(s); coverage ${browser?.coverage || (event.decision.coverage.content_inspected ? 'full' : 'metadata')}.`
-  const urlLabelIDs = event.decision.destination_categories || []
+  const selectedURLLabel = selectEventURLLabel(event)
+  const urlLabelIDs = selectedURLLabel.ids
   const urlLabels = urlLabelIDs.map((id) => categoryLabels.get(id) || id)
-  const urlLabel = urlLabels.length ? urlLabels.join(', ') : 'Not exported'
+  const urlLabel = urlLabels.length ? urlLabels.join(', ') : eventURLLabelMessage(selectedURLLabel, 'Not exported')
   return { capability, eventType, ruleName, dataTypes, resource, description, user: event.endpoint_user || event.endpoint_id, action: event.decision.verdict, urlLabel, urlLabels, urlLabelIDs }
 }

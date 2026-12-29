@@ -14,7 +14,7 @@ test('paired Browser Sensor release metadata is consistently versioned', async (
   const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'))
   const packageJSON = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'))
-  assert.equal(manifest.version, '0.2.6')
+  assert.equal(manifest.version, '0.2.7')
   assert.equal(packageJSON.version, manifest.version)
   assert.equal(lock.version, manifest.version)
   assert.equal(lock.packages[''].version, manifest.version)

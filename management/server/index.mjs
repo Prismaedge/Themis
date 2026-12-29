@@ -36,6 +36,7 @@ import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
 import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
+import { URLLabelEnrichmentBroker } from './url_label_enrichment.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -298,6 +299,24 @@ function persist(store) {
   projectionRevision += 1
   schedulePersist()
   return writeChain
+}
+
+const urlLabelBroker = new URLLabelEnrichmentBroker({
+  lookup: async (url) => lookupURLVerdict(await load(), { url }),
+  persist: async (event) => {
+    const current = await load()
+    const index = current.events.findIndex((candidate) => candidate.event_id === event.event_id)
+    if (index < 0) return
+    const updated = { ...current.events[index], url_label: event.url_label }
+    current.events[index] = updated
+    pendingEvents.push(updated)
+    await persist(current)
+  },
+})
+
+async function reconcileURLLabelEvents(store) {
+  if (process.env.THEMIS_URL_LABEL_ENRICHMENT_ENABLED === '0' || !getURLVerdictSettings(store).relay_enabled) return
+  try { await urlLabelBroker.reconcile(store.events) } catch { /* enrichment never changes ingestion or the original decision */ }
 }
 
 function eventFindingKey(finding) {
@@ -643,7 +662,7 @@ const requestHandler = async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return }
   const url = new URL(req.url, `http://${req.headers.host}`)
   try {
-    if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'themis-management' }); return }
+    if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'themis-management', url_label_enrichment: urlLabelBroker.status() }); return }
     if (req.method === 'GET' && url.pathname === '/browser-sensor/public-key') {
       const privateKeyPem = await ensurePrivateKey(dataDir)
       json(res, 200, { id: extensionId(privateKeyPem), public_key: createPublicKey(privateKeyPem).export({ type: 'spki', format: 'der' }).toString('base64'), crx_url: '/browser-sensor/themis-browser-sensor.crx' })
@@ -854,6 +873,7 @@ const requestHandler = async (req, res) => {
       if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
       const result = ingestEvent(store, event)
       await persist(store)
+      await reconcileURLLabelEvents(store)
       json(res, result.status, result.body); return
     }
     if (req.method === 'POST' && url.pathname === '/api/events/batch') {
@@ -867,6 +887,7 @@ const requestHandler = async (req, res) => {
       try {
         const results = batch.events.map((event) => ingestEvent(store, event))
         await persist(store)
+        await reconcileURLLabelEvents(store)
         json(res, 202, { accepted: true, count: results.length, duplicates: results.filter((result) => result.body.duplicate).length }); return
       } catch (error) {
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid event batch' }); return
@@ -1115,6 +1136,7 @@ try {
   await semanticBroker.start()
   reviewedPublisher = new ReviewedUrlPublisher()
   await reviewedPublisher.start(cachedStore, persist)
+  void reconcileURLLabelEvents(cachedStore)
 } catch (error) {
   console.error(JSON.stringify({ event: 'management_startup_failed', code: error?.code || error?.name || 'startup_error' }))
   process.exit(1)

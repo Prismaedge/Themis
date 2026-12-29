@@ -28,7 +28,21 @@ export interface AnalysisReference { requested: boolean; status: 'not_requested'
 export interface FieldAvailability { state: 'present' | 'observed_none' | 'not_applicable' | 'not_collected' | 'not_inspected' | 'disabled_by_policy' | 'redacted' | 'pending' | 'unavailable' | 'abstained' | 'stale' | 'conflict' | 'legacy_unavailable'; reason?: string; source?: string; observed_at?: string; analysis_id?: string }
 export interface EventCorrelation { trace_id?: string; span_id?: string; request_id?: string; session_id?: string; conversation_id?: string; turn_id?: string; attempt_id?: string; artifact_id?: string; analysis_id?: string; publication_revision?: number }
 export interface EventRetention { metadata_expires_at?: string; evidence_expires_at?: string; content_deleted_at?: string; policy_class?: string }
-export interface ThemisEvent { event_id: string; endpoint_id: string; endpoint_user?: string; occurred_at: string; decision: Decision; redacted_text?: string; schema_version?: string; ingested_at?: string; producer?: EventProducer; endpoint_context?: EndpointContext; browser_context?: BrowserContext; content_context?: ContentContext; analysis?: AnalysisReference; field_meta_version?: 1; field_meta?: Record<string, FieldAvailability>; correlation?: EventCorrelation; retention?: EventRetention }
+export interface UrlLabelEnrichment {
+  schema_version: 'themis.url_label_enrichment.v1'
+  status: 'pending' | 'classified' | 'unknown' | 'unavailable' | 'not_applicable'
+  categories: string[]
+  provider?: string
+  provider_version?: string
+  source: 'management_async_enrichment'
+  requested_at: string
+  observed_at?: string
+  completed_at?: string
+  expires_at?: string
+  attempts: number
+  error_class: string
+}
+export interface ThemisEvent { event_id: string; endpoint_id: string; endpoint_user?: string; occurred_at: string; decision: Decision; redacted_text?: string; schema_version?: string; ingested_at?: string; producer?: EventProducer; endpoint_context?: EndpointContext; browser_context?: BrowserContext; content_context?: ContentContext; analysis?: AnalysisReference; field_meta_version?: 1; field_meta?: Record<string, FieldAvailability>; correlation?: EventCorrelation; retention?: EventRetention; url_label?: UrlLabelEnrichment }
 export interface Incident { id: string; event_id: string; title: string; provider: string; endpoint_id: string; severity: string; status: string; occurred_at: string; session_id: string; kind: string; attack_techniques: string[]; resolved_at?: string }
 export interface IncidentPage { items: Incident[]; total: number; page: number; page_size: number; total_pages: number; status: string; query: string }
 export interface Policy { id: string; name: string; category: string; enabled: boolean; action: string; scope: string; description: string; updated_at: string }

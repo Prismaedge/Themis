@@ -66,6 +66,15 @@ function navigationKey(tabID, url) {
   return `${tabID}\n${url}`
 }
 
+function exceptionStateKey(id) {
+  return `themis.navigation.v1.exception.${id}`
+}
+
+function validExceptionRecord(record, exception, now) {
+  return record && record.tabID === exception.tabID && record.url === exception.url
+    && Number.isFinite(record.expires) && record.expires > now && record.expires <= now + 30000
+}
+
 export function detectBrowserIdentity(value = globalThis.navigator?.userAgent || '') {
   const userAgent = String(value || '')
   const definitions = [
@@ -115,16 +124,23 @@ export function createNavigationController(native, browser = chrome, version = b
 
   async function reconcileExceptions() {
     const rules = await browser.declarativeNetRequest.getSessionRules()
+    const stored = await browser.storage.session.get(null)
     const owned = rules.filter((rule) => Number.isInteger(rule?.id) && rule.id >= firstExceptionRuleID && rule.id <= maxExceptionRuleID)
       .sort((left, right) => left.id - right.id)
     const recovered = new Map()
     const removeRuleIds = []
+    const removeStateKeys = []
+    const now = Date.now()
     for (const rule of owned) {
       const exception = ownedException(rule)
-      if (!exception || recovered.has(exception.key)) removeRuleIds.push(rule.id)
-      else recovered.set(exception.key, exception.id)
+      const stateKey = exceptionStateKey(rule.id)
+      if (!exception || recovered.has(exception.key) || !validExceptionRecord(stored[stateKey], exception, now)) {
+        removeRuleIds.push(rule.id)
+        removeStateKeys.push(stateKey)
+      } else recovered.set(exception.key, exception.id)
     }
     if (removeRuleIds.length) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds })
+    if (removeStateKeys.length) await browser.storage.session.remove(removeStateKeys)
     exceptions.clear()
     for (const [key, id] of recovered) exceptions.set(key, id)
     const highest = recovered.size ? Math.max(...recovered.values()) : maxExceptionRuleID
@@ -253,6 +269,12 @@ export function createNavigationController(native, browser = chrome, version = b
       action: { type: 'allow' },
       condition: { regexFilter: regexExact(url), tabIds: [tabID], resourceTypes: ['main_frame'] },
     }] })
+    try {
+      await browser.storage.session.set({ [exceptionStateKey(id)]: { tabID, url, expires: Date.now() + 30000 } })
+    } catch {
+      await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] }).catch(() => undefined)
+      return { status: 'incomplete', reason_code: 'navigation_authorization_persistence_failed' }
+    }
     exceptions.set(key, id)
     return { status: 'observed', reason_code: 'navigation_permitted' }
   }
@@ -320,8 +342,11 @@ export function createNavigationController(native, browser = chrome, version = b
     const key = navigationKey(details.tabId, url)
     const id = exceptions.get(key)
     if (!id) return
+    try {
+      await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] })
+    } catch { return }
     exceptions.delete(key)
-    await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [id] }).catch(() => undefined)
+    await browser.storage.session.remove(exceptionStateKey(id))
   }
 
   async function settings() {

@@ -69,6 +69,10 @@ function exactAllowRule(id, tabID, url) {
   }
 }
 
+async function seedException(context, id, tabID, url, expires = Date.now() + 30000) {
+  await context.session.set({ [`themis.navigation.v1.exception.${id}`]: { tabID, url, expires } })
+}
+
 function sessionRuleExamples() {
   const url = 'https://allowed.example/restart?q=1'
   const canonical = exactAllowRule(1900000000, 36, url)
@@ -360,6 +364,20 @@ test('worker reconstruction releases an owned Allow installed before release', a
   assert.deepEqual(context.sessionRules.dump(), [])
 })
 
+test('worker reconstruction removes expired and unmanaged session Allow rules', async () => {
+  const context = harness({ action: 'allow' })
+  const expiredURL = 'https://allowed.example/expired'
+  const unmanagedURL = 'https://allowed.example/unmanaged'
+  context.sessionRules.seed([
+    exactAllowRule(1900000000, 37, expiredURL),
+    exactAllowRule(1900000001, 37, unmanagedURL),
+  ])
+  await seedException(context, 1900000000, 37, expiredURL, Date.now() - 1)
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  assert.deepEqual(context.sessionRules.dump(), [])
+})
+
 test('release waits for in-flight reconciliation after worker reconstruction', async () => {
   const context = harness({ action: 'allow' })
   const url = 'https://allowed.example/in-flight'
@@ -428,6 +446,8 @@ test('exception allocation wraps around and skips reconstructed rule IDs', async
     exactAllowRule(1900000000, 34, 'https://allowed.example/first'),
     exactAllowRule(1999999999, 34, 'https://allowed.example/last'),
   ])
+  await seedException(context, 1900000000, 34, 'https://allowed.example/first')
+  await seedException(context, 1999999999, 34, 'https://allowed.example/last')
   const controller = createNavigationController(context.native, context.browser)
   await controller.configure()
   const url = 'https://allowed.example/after-wrap'
@@ -440,6 +460,7 @@ test('enabled reconciliation removes malformed and duplicate owned rules only', 
   const context = harness({ action: 'allow' })
   const example = sessionRuleExamples()
   context.sessionRules.seed([...example.owned, ...example.unrelated])
+  await seedException(context, example.canonical.id, 36, example.url)
   const controller = createNavigationController(context.native, context.browser)
   await controller.configure()
   assert.deepEqual(context.sessionRules.dump(), [example.unrelated[0], example.canonical, ...example.unrelated.slice(1)])

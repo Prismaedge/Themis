@@ -15,6 +15,25 @@
     "ingested_at": {"type": "string", "format": "date-time"},
     "policy_hash": {"type": "string", "pattern": "^(sha256:)?[a-f0-9]{64}$"},
     "redacted_text": {"type": "string", "maxLength": 1048576},
+    "url_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "status", "categories", "provider", "provider_version", "source", "requested_at", "observed_at", "completed_at", "attempts", "error_class"],
+      "properties": {
+        "schema_version": {"const": "themis.url_label_enrichment.v1"},
+        "status": {"enum": ["pending", "classified", "unknown", "unavailable", "not_applicable"]},
+        "categories": {"type": "array", "maxItems": 16, "uniqueItems": true, "items": {"type": "string", "maxLength": 64}},
+        "provider": {"type": "string", "maxLength": 128},
+        "provider_version": {"type": "string", "maxLength": 64},
+        "source": {"const": "management_async_enrichment"},
+        "requested_at": {"type": "string", "format": "date-time"},
+        "observed_at": {"anyOf": [{"const": ""}, {"type": "string", "format": "date-time"}]},
+        "completed_at": {"anyOf": [{"const": ""}, {"type": "string", "format": "date-time"}]},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "attempts": {"type": "integer", "minimum": 0, "maximum": 3},
+        "error_class": {"type": "string", "maxLength": 64}
+      }
+    },
     "correlation": {
       "type": "object",
       "additionalProperties": false,
