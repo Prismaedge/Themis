@@ -37,6 +37,11 @@ import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
 import { URLLabelEnrichmentBroker } from './url_label_enrichment.mjs'
+import { recordUnknownCandidate } from './url_candidates.mjs'
+import { classifyURLEvidence } from './url_classification_gateway.mjs'
+import { URLClassificationBroker } from './url_classification.mjs'
+import { handleURLClassificationRequest } from './url_classification_routes.mjs'
+import { fetchURLEvidence, urlEvidenceHealth } from './url_evidence_client.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -64,6 +69,8 @@ let sessionHistoryCache = { revision: -1, value: null }
 let behaviorCache = { key: '', value: null }
 let semanticBroker
 let reviewedPublisher
+let urlClassificationBroker
+let urlEvidenceStatus = { enabled: false, status: 'disabled' }
 
 function ensureUpdateKeys() {
   mkdirSync(dataDir, { recursive: true })
@@ -662,7 +669,17 @@ const requestHandler = async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return }
   const url = new URL(req.url, `http://${req.headers.host}`)
   try {
-    if (req.method === 'GET' && url.pathname === '/api/health') { json(res, 200, { status: 'ok', service: 'themis-management', url_label_enrichment: urlLabelBroker.status() }); return }
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      json(res, 200, {
+        status: 'ok', service: 'themis-management', url_label_enrichment: urlLabelBroker.status(),
+        url_classification: {
+          collection: { enabled: process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' },
+          worker: { enabled: process.env.THEMIS_URL_CLASSIFICATION_FETCH_ENABLED === '1' },
+          evidence: urlEvidenceStatus,
+          jobs: urlClassificationBroker?.summary() || { pending: 0, fetching: 0, analyzing: 0, suggested: 0, abstained: 0, failed: 0, cancelled: 0, approved: 0, rejected: 0 },
+        },
+      }); return
+    }
     if (req.method === 'GET' && url.pathname === '/browser-sensor/public-key') {
       const privateKeyPem = await ensurePrivateKey(dataDir)
       json(res, 200, { id: extensionId(privateKeyPem), public_key: createPublicKey(privateKeyPem).export({ type: 'spki', format: 'der' }).toString('base64'), crx_url: '/browser-sensor/themis-browser-sensor.crx' })
@@ -908,6 +925,10 @@ const requestHandler = async (req, res) => {
     }
     if (await handleAIFeedbackRequest(req, res, url, { store, persist, body: (maximum) => body(req, maximum), json, ndjson })) return
     if (await handleReviewedURLRequest(req, res, url, { store, persist, publisher: reviewedPublisher, body: (maximum) => body(req, maximum), json })) return
+    if (await handleURLClassificationRequest(req, res, url, {
+      store, persist, publisher: reviewedPublisher, recheck: async (host) => lookupURLVerdict(store, { url: `https://${host}/` }),
+      body: (maximum) => body(req, maximum), json,
+    })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
     if (req.method === 'PATCH' && url.pathname === '/api/url-verdict/settings') {
       try {
@@ -922,9 +943,22 @@ const requestHandler = async (req, res) => {
       try {
         const raw = await rawBody(req)
         if (raw.length > 4096) { json(res, 413, { error: 'URL verdict lookup is too large' }); return }
-        if (!await sharedEndpointAuthorized(req, res, store, url)) return
+        const authentication = endpointAuthorization(req, store, url, '', { adminBasic: true })
+        if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
+        if (authentication.mode === 'sic') await persist(store)
         const input = JSON.parse(raw.toString('utf8'))
-        json(res, 200, await lookupURLVerdict(store, input)); return
+        const verdict = await lookupURLVerdict(store, input)
+        if (process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' && authentication.mode === 'sic'
+          && verdict.categories.length === 1 && verdict.categories[0] === 'unknown') {
+          try {
+            const recorded = recordUnknownCandidate(store, { url: input.url, endpointID: authentication.endpoint_id, providerVersion: verdict.provider_version })
+            if (recorded.changed) {
+              void persist(store).catch(() => undefined)
+              if (urlClassificationBroker) setImmediate(() => { void urlClassificationBroker.submit(recorded.candidate).catch(() => undefined) })
+            }
+          } catch { /* candidate collection never changes the verified verdict response */ }
+        }
+        json(res, 200, verdict); return
       } catch (error) {
         json(res, error.statusCode || 400, { error: error instanceof Error ? error.message : 'URL verdict lookup failed' }); return
       }
@@ -1136,6 +1170,18 @@ try {
   await semanticBroker.start()
   reviewedPublisher = new ReviewedUrlPublisher()
   await reviewedPublisher.start(cachedStore, persist)
+  if (process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' && process.env.THEMIS_URL_CLASSIFICATION_FETCH_ENABLED === '1') {
+    urlClassificationBroker = new URLClassificationBroker({
+      store: cachedStore, persist,
+      recheck: async (host) => lookupURLVerdict(cachedStore, { url: `https://${host}/` }),
+      fetchEvidence: async (host) => fetchURLEvidence(host),
+      classify: async (input) => classifyURLEvidence(input),
+      concurrency: Number(process.env.THEMIS_URL_CLASSIFICATION_WORKERS || 2),
+      maxPending: Number(process.env.THEMIS_URL_CLASSIFICATION_MAX_PENDING || 1000),
+    })
+    await urlClassificationBroker.start()
+    urlEvidenceStatus = await urlEvidenceHealth()
+  }
   void reconcileURLLabelEvents(cachedStore)
 } catch (error) {
   console.error(JSON.stringify({ event: 'management_startup_failed', code: error?.code || error?.name || 'startup_error' }))

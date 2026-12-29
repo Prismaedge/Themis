@@ -1,0 +1,100 @@
+import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import catalog from './url_category_catalog.json' with { type: 'json' }
+
+const taxonomyVersion = 'tax-v1'
+const skillSHA256 = 'b705daa9ea2500cd45720ab44636071fe15f7214959a74254e4f111de1d191d2'
+const categories = new Set(catalog.map((item) => item.id).filter((id) => !['unknown', 'uncategorized'].includes(id)))
+const fetchStatuses = new Set(['success', 'blocked_destination', 'timeout', 'too_large', 'unsupported_content', 'fetch_failed', 'certificate_failed', 'admin_disabled'])
+const resultKeys = new Set([
+  'schema_version', 'categories', 'primary_category', 'decision', 'confidence', 'confidence_basis', 'analysis_mode', 'fetch_status',
+  'final_url', 'content_language', 'content_truncated', 'evidence_content_sha256', 'extraction_version', 'evidence_summary',
+  'taxonomy_version', 'skill_id', 'skill_version', 'model_version', 'adapter_version',
+])
+const invalid = () => new Error('invalid classification response')
+
+function boundedEvidence(input) {
+  return {
+    host: input.host, final_url: input.final_url, fetch_status: input.fetch_status, title: String(input.title || '').slice(0, 512),
+    language: String(input.language || '').slice(0, 16), text: String(input.text || '').slice(0, 65536), truncated: input.truncated === true,
+    evidence_content_sha256: input.evidence_content_sha256, extraction_version: input.extraction_version,
+    taxonomy_version: taxonomyVersion, allowed_categories: catalog.map((item) => ({ id: item.id, description: item.description })),
+  }
+}
+
+export function validateClassificationResult(value, input, model) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !resultKeys.has(key))) throw invalid()
+  if (value.schema_version !== 1 || !Array.isArray(value.categories) || value.categories.length > 2 || new Set(value.categories).size !== value.categories.length) throw invalid()
+  if (value.categories.some((category) => typeof category !== 'string' || !categories.has(category))) throw invalid()
+  if (!['suggest', 'abstain'].includes(value.decision) || typeof value.confidence !== 'number' || value.confidence < 0 || value.confidence > 1) throw invalid()
+  if (value.confidence_basis !== 'model_reported_unvalidated' || !['webpage_content', 'metadata_only'].includes(value.analysis_mode) || !fetchStatuses.has(value.fetch_status)) throw invalid()
+  if (value.decision === 'suggest' && (!value.categories.length || !value.categories.includes(value.primary_category))) throw invalid()
+  if (value.decision === 'abstain' && (value.categories.length || value.primary_category !== '' || value.confidence > 0.25)) throw invalid()
+  if (value.analysis_mode === 'webpage_content' && (value.fetch_status !== 'success' || input.fetch_status !== 'success' || !input.text)) throw invalid()
+  if (value.analysis_mode === 'metadata_only' && value.fetch_status === 'success' && input.fetch_status !== 'success') throw invalid()
+  if (value.final_url !== input.final_url || value.content_language !== String(input.language || '').slice(0, 16)) throw invalid()
+  if (value.content_truncated !== (input.truncated === true) || value.evidence_content_sha256 !== input.evidence_content_sha256) throw invalid()
+  if (value.extraction_version !== input.extraction_version || !Array.isArray(value.evidence_summary) || value.evidence_summary.length > 8) throw invalid()
+  if (value.evidence_summary.some((item) => typeof item !== 'string' || item.length > 256)) throw invalid()
+  if (value.taxonomy_version !== taxonomyVersion || value.skill_id !== 'url.classification' || value.skill_version !== 'v1' || typeof model !== 'string' || !model || model.length > 128 || value.model_version !== model) throw invalid()
+  if (typeof value.adapter_version !== 'string' || value.adapter_version.length > 64) throw invalid()
+  return value
+}
+
+async function boundedModelResponse(response) {
+  try {
+    if (!response.body?.getReader) {
+      const text = await response.text()
+      if (text.length > 65536) throw new Error('classification model unavailable')
+      return text
+    }
+    const reader = response.body.getReader()
+    const chunks = []
+    let total = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        total += value.byteLength
+        if (total > 65536) {
+          await reader.cancel()
+          throw new Error('classification model unavailable')
+        }
+        chunks.push(value)
+      }
+    } finally { reader.releaseLock() }
+    const merged = new Uint8Array(total)
+    let offset = 0
+    for (const chunk of chunks) { merged.set(chunk, offset); offset += chunk.byteLength }
+    return new TextDecoder().decode(merged)
+  } catch { throw new Error('classification model unavailable') }
+}
+
+export async function classifyURLEvidence(input, env = process.env, { fetchImpl = fetch } = {}) {
+  const endpoint = new URL(env.THEMIS_URL_CLASSIFICATION_MODEL_URL)
+  const loopback = ['localhost', '127.0.0.1', '::1'].includes(endpoint.hostname)
+  if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && loopback)) throw new Error('classification model requires HTTPS outside loopback')
+  const token = env.THEMIS_URL_CLASSIFICATION_MODEL_TOKEN || ''
+  const model = env.THEMIS_URL_CLASSIFICATION_MODEL || ''
+  if (token.length < 16 || token.length > 256 || !model) throw new Error('classification model is not configured')
+  const skill = await readFile(env.THEMIS_URL_CLASSIFICATION_SKILL_FILE || '/skills/url.classification.v1/SKILL.md', 'utf8')
+  if (createHash('sha256').update(skill).digest('hex') !== skillSHA256) throw new Error('classification skill digest mismatch')
+  const evidence = boundedEvidence(input)
+  const response = await fetchImpl(new URL('/v1/chat/completions', endpoint), {
+    method: 'POST', signal: AbortSignal.timeout(30000),
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      model, temperature: 0, max_tokens: 512, response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: skill }, { role: 'user', content: JSON.stringify({ host: input.host, model_version: model, evidence }) }],
+    }),
+  })
+  const text = await boundedModelResponse(response)
+  if (!response.ok) throw new Error('classification model unavailable')
+  let envelope
+  try { envelope = JSON.parse(text) } catch { throw new Error('classification model returned invalid JSON') }
+  const content = envelope?.choices?.[0]?.message?.content
+  if (typeof content !== 'string' || content.length > 32768) throw invalid()
+  let result
+  try { result = JSON.parse(content) } catch { throw invalid() }
+  return validateClassificationResult(result, input, model)
+}

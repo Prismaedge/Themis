@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "categories": ["business"],
+  "primary_category": "business",
+  "decision": "suggest",
+  "confidence": 0.8,
+  "confidence_basis": "model_reported_unvalidated",
+  "analysis_mode": "webpage_content",
+  "fetch_status": "fetch_failed",
+  "final_url": "https://public.example/",
+  "content_language": "en",
+  "content_truncated": false,
+  "evidence_content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "extraction_version": "static-html-v1",
+  "evidence_summary": ["False content-analysis claim"],
+  "taxonomy_version": "tax-v1",
+  "skill_id": "url.classification",
+  "skill_version": "v1",
+  "model_version": "qwen-test",
+  "adapter_version": ""
+}

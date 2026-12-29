@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/schemas/observability/v1/url-classification-result.schema.json",
+  "title": "Themis AI URL Classification Result v1",
+  "description": "Closed, suggestion-only model result. It grants no policy, publication, training, retrieval, or navigation authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "categories", "primary_category", "decision", "confidence", "confidence_basis", "analysis_mode", "fetch_status", "final_url", "content_language", "content_truncated", "evidence_content_sha256", "extraction_version", "evidence_summary", "taxonomy_version", "skill_id", "skill_version", "model_version", "adapter_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "categories": {
+      "type": "array", "maxItems": 2, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/category" }
+    },
+    "primary_category": { "type": "string", "maxLength": 64 },
+    "decision": { "enum": ["suggest", "abstain"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "confidence_basis": { "const": "model_reported_unvalidated" },
+    "analysis_mode": { "enum": ["webpage_content", "metadata_only"] },
+    "fetch_status": { "enum": ["success", "blocked_destination", "timeout", "too_large", "unsupported_content", "fetch_failed", "certificate_failed", "admin_disabled"] },
+    "final_url": { "type": "string", "format": "uri", "maxLength": 2048 },
+    "content_language": { "type": "string", "maxLength": 16 },
+    "content_truncated": { "type": "boolean" },
+    "evidence_content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "extraction_version": { "const": "static-html-v1" },
+    "evidence_summary": {
+      "type": "array", "maxItems": 8,
+      "items": { "type": "string", "maxLength": 256 }
+    },
+    "taxonomy_version": { "const": "tax-v1" },
+    "skill_id": { "const": "url.classification" },
+    "skill_version": { "const": "v1" },
+    "model_version": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "adapter_version": { "type": "string", "maxLength": 64 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "const": "suggest" } }, "required": ["decision"] },
+      "then": {
+        "properties": {
+          "categories": { "type": "array", "minItems": 1 },
+          "primary_category": { "$ref": "#/$defs/category" }
+        }
+      },
+      "else": {
+        "properties": {
+          "categories": { "type": "array", "maxItems": 0 },
+          "primary_category": { "const": "" },
+          "confidence": { "type": "number", "maximum": 0.25 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "analysis_mode": { "const": "webpage_content" } }, "required": ["analysis_mode"] },
+      "then": { "properties": { "fetch_status": { "const": "success" } } }
+    }
+  ],
+  "$defs": {
+    "category": {
+      "enum": ["phishing", "malicious", "malware", "suspicious", "low_reputation", "risky", "command_and_control", "botnet", "cryptomining", "spam", "compromised", "scam", "adult_content", "gambling", "weapons", "violence", "hate_speech", "drugs", "alcohol_tobacco", "piracy", "illegal_activity", "extremism", "dating", "online_gaming", "ai_tools", "webmail", "social_networking", "instant_messaging", "file_sharing", "online_storage", "streaming_media", "remote_access", "search_engines", "advertising", "shopping", "web_hosting", "business", "finance", "health", "education", "news", "government", "travel", "job_search", "technology", "entertainment", "sports", "religion", "proxy_anonymizers", "dynamic_dns", "url_shorteners", "parked_domains", "newly_registered", "personal_sites", "content_delivery", "download_sites", "mobile_apps", "iot"]
+    }
+  }
+}
