@@ -37,9 +37,10 @@ import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
 import { URLLabelEnrichmentBroker } from './url_label_enrichment.mjs'
-import { listURLCandidates, recordUnknownCandidate } from './url_candidates.mjs'
+import { recordUnknownCandidate } from './url_candidates.mjs'
 import { classifyURLEvidence } from './url_classification_gateway.mjs'
-import { listURLClassificationJobs, URLClassificationBroker } from './url_classification.mjs'
+import { URLClassificationBroker } from './url_classification.mjs'
+import { handleURLClassificationRequest } from './url_classification_routes.mjs'
 import { fetchURLEvidence, urlEvidenceHealth } from './url_evidence_client.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -775,8 +776,6 @@ const requestHandler = async (req, res) => {
       json(res, 200, signedPolicyManifest(store, authentication.mode === 'sic' ? authentication.endpoint_id : '')); return
     }
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, await bootstrap(store)); return }
-    if (req.method === 'GET' && url.pathname === '/api/url-classification/candidates') { json(res, 200, listURLCandidates(store)); return }
-    if (req.method === 'GET' && url.pathname === '/api/url-classification/jobs') { json(res, 200, listURLClassificationJobs(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/extensions/status') { json(res, 200, await extensionGovernance(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/behavior') {
       const filters = Object.fromEntries(['provider', 'endpoint_id', 'intent', 'classification', 'destination', 'severity'].map((key) => [key, url.searchParams.get(key) || '']))
@@ -926,6 +925,10 @@ const requestHandler = async (req, res) => {
     }
     if (await handleAIFeedbackRequest(req, res, url, { store, persist, body: (maximum) => body(req, maximum), json, ndjson })) return
     if (await handleReviewedURLRequest(req, res, url, { store, persist, publisher: reviewedPublisher, body: (maximum) => body(req, maximum), json })) return
+    if (await handleURLClassificationRequest(req, res, url, {
+      store, persist, publisher: reviewedPublisher, recheck: async (host) => lookupURLVerdict(store, { url: `https://${host}/` }),
+      body: (maximum) => body(req, maximum), json,
+    })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
     if (req.method === 'PATCH' && url.pathname === '/api/url-verdict/settings') {
       try {

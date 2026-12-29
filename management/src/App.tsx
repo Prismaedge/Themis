@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, AppWindow, BellRing, Boxes, Cable, ChevronDown, ChevronRight, Database, Download, Eye, FileStack, Globe2, History, LayoutDashboard, LoaderCircle, LockKeyhole, Menu, Puzzle, RefreshCw, ScrollText, Search, Server, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal, UsersRound, X } from 'lucide-react'
+import { Activity, AppWindow, BellRing, Boxes, Cable, ChevronDown, ChevronRight, Database, Download, Eye, FileStack, Globe2, History, LayoutDashboard, LoaderCircle, LockKeyhole, Menu, Puzzle, RefreshCw, ScrollText, Search, Server, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, UsersRound, X } from 'lucide-react'
 import { api } from './api'
 import { eventDetailModel } from './eventAvailability'
 import { Brand } from './components/Brand'
@@ -14,6 +14,7 @@ import { WebSecurityConsole } from './WebSecurityConsole'
 import type { BrowserSection } from './WebSecurityConsole'
 import { BehaviorExplorer } from './Behavior'
 import { ThemeSwitcher } from './ThemeSwitcher'
+import { AIUrlReview } from './AIUrlReview'
 import { useThemisTheme } from './useThemisTheme'
 
 type NavItem = { id: View; label: string; icon: typeof LayoutDashboard }
@@ -28,6 +29,7 @@ const policyNavigation: NavItem[] = [
   { id: 'browser-access', label: 'Access Control', icon: Globe2 },
   { id: 'browser-browsing', label: 'Secure Browsing', icon: ShieldCheck },
   { id: 'browser-dlp', label: 'Data Loss Prevention', icon: LockKeyhole },
+  { id: 'ai-url-review', label: 'AI URL Review', icon: Sparkles },
 ]
 const objectNavigation: NavItem[] = [
   { id: 'browser-internal-assets', label: 'Internal Assets', icon: Boxes },
@@ -67,6 +69,7 @@ const viewCopy: Record<View, { title: string; subtitle: string }> = {
   'browser-internal-assets': { title: 'Internal Assets', subtitle: 'Reusable domains, URLs, and IP entries for signed browser policies' },
   'browser-file-profiles': { title: 'File Profiles', subtitle: 'Reusable endpoint-supported file-extension handling' },
   'browser-data-types': { title: 'Data Types Manager', subtitle: 'Built-in detectors and custom groups of existing detector categories' },
+  'ai-url-review': { title: 'AI URL Review', subtitle: 'Track verified-unknown candidates, static evidence, model suggestions, and governed publication' },
   endpoints: { title: 'Endpoints', subtitle: 'Windows 11 coverage and agent health' },
   sessions: { title: 'Sessions', subtitle: 'Decoded AI request/response timelines, security findings, and attribution' },
   'shadow-ai': { title: 'Shadow AI discovery', subtitle: 'Unapproved AI providers and MCP services across your fleet' },
@@ -254,6 +257,7 @@ export default function App() {
           {activeView === 'settings-identity' && <IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/>}
           {activeView === 'extensions' && <ExtensionGovernanceView governance={data.extension_governance} identity={data.identity_access} onCreate={createChannelPolicy} onUpdate={updateChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy}/>}
           {browserSection && <WebSecurityConsole section={browserSection} policies={data.channel_policies} objects={data.browser_objects} identity={data.identity_access} events={data.events} query={query} onUpdate={updateChannelPolicy} onCreate={createChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy} onSaveObject={saveBrowserObject} onDeleteObject={deleteBrowserObject} onEvent={setSelectedEvent}/>}
+          {activeView === 'ai-url-review' && <AIUrlReview/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}

@@ -1,5 +1,5 @@
 export type Verdict = 'allow' | 'block' | 'redact'
-export type View = 'overview' | 'incidents' | 'settings-general' | 'settings-applications' | 'settings-identity' | 'extensions' | 'browser-access' | 'browser-browsing' | 'browser-dlp' | 'browser-events' | 'browser-internal-assets' | 'browser-file-profiles' | 'browser-data-types' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
+export type View = 'overview' | 'incidents' | 'settings-general' | 'settings-applications' | 'settings-identity' | 'extensions' | 'browser-access' | 'browser-browsing' | 'browser-dlp' | 'browser-events' | 'browser-internal-assets' | 'browser-file-profiles' | 'browser-data-types' | 'ai-url-review' | 'endpoints' | 'sessions' | 'behavior' | 'integrations' | 'shadow-ai'
 
 export interface AttackMapping { framework: 'mitre_attack'; technique_id: string; technique_name?: string; mapping_origin: string; mapping_confidence?: number; attack_version?: string }
 export interface IntentAssessment { label: string; origin: 'declared' | 'inferred'; confidence: number; basis?: string; model_version?: string; abstained?: boolean; evaluated_at?: string }
@@ -97,7 +97,7 @@ export interface UrlVerdictFeedConfig { enabled: boolean; url: string; checksum_
 export interface UrlVerdictProviderConfig { update_enabled: boolean; ut1: UrlVerdictFeedConfig; phishing_domains: UrlVerdictFeedConfig; phishing_links: UrlVerdictFeedConfig }
 export interface UrlVerdictSourceStatus { name: string; version: string; license: string; entry_count: number; updated_at: string }
 export type ReviewedUrlStatus = 'pending' | 'approved' | 'rejected' | 'revoked'
-export interface ReviewedUrlEntry { id: string; host: string; url_scope: 'host'; categories: string[]; comment: string; source: 'manual' | 'csv_import'; status: ReviewedUrlStatus; created_at: string; updated_at: string; revision: number }
+export interface ReviewedUrlEntry { id: string; host: string; url_scope: 'host'; categories: string[]; comment: string; source: 'manual' | 'csv_import' | 'approved_ai'; suggestion_id?: string; status: ReviewedUrlStatus; created_at: string; updated_at: string; revision: number }
 export interface ReviewedUrlPublication { published_revision: number; status: 'never' | 'published' | 'failed'; error_class: string; updated_at: string }
 export interface ReviewedUrlList { revision: number; updated_at: string; entries: ReviewedUrlEntry[]; publication: ReviewedUrlPublication }
 export interface ReviewedUrlAudit { id: string; entry_id: string; host: string; action: string; actor: string; from_status: string; to_status: string; revision: number; occurred_at: string }
@@ -105,6 +105,27 @@ export type AITrainingFeedbackStatus = 'pending' | 'approved' | 'rejected' | 're
 export interface AITrainingFeedbackEntry { id: string; schema_version: number; taxonomy_version: string; source_entry_id: string; source_revision: number; host: string; previous_categories: string[]; corrected_categories: string[]; feedback_kind: 'correction' | 'confirmation'; rationale: string; status: AITrainingFeedbackStatus; actor: string; created_at: string; updated_at: string; created_revision: number; decision_revision: number; decision_actor: string; decided_at: string }
 export interface AITrainingFeedbackList { schema_version: number; revision: number; dataset_revision: number; entries: AITrainingFeedbackEntry[] }
 export interface AITrainingFeedbackAudit { id: string; feedback_id: string; host: string; action: string; actor: string; from_status: string; to_status: string; revision: number; dataset_revision: number; occurred_at: string }
+export interface UrlCandidate {
+  candidate_id: string; host: string; registrable_domain: string
+  state: 'pending' | 'fetching' | 'analyzing' | 'suggested' | 'abstained' | 'failed' | 'cancelled' | 'approved' | 'rejected' | 'resolved' | 'expired'
+  first_seen_at: string; last_seen_at: string; last_verified_unknown_at: string; occurrence_count: number; endpoint_count: number
+  provider_version: string; attempts: number; analysis_revision: number; last_error_class: string
+}
+export type UrlClassificationJobState = 'pending' | 'fetching' | 'analyzing' | 'suggested' | 'abstained' | 'failed' | 'cancelled' | 'approved' | 'rejected'
+export interface UrlClassificationJob {
+  job_id: string; candidate_id: string; host: string; state: UrlClassificationJobState; fetch_state: string; model_state: string
+  attempts: number; analysis_revision: number; error_class: string; cancellation_reason?: string; suggestion_id: string; created_at: string; updated_at: string
+}
+export interface UrlClassificationSuggestion {
+  suggestion_id: string; job_id: string; candidate_id: string; host: string; categories: string[]; primary_category: string
+  decision: 'suggest' | 'abstain'; confidence: number; confidence_basis: string; analysis_mode: 'webpage_content' | 'metadata_only'; fetch_status: string
+  final_url: string; content_language: string; content_truncated: boolean; evidence_content_sha256: string; extraction_version: string
+  taxonomy_version: string; skill_id: string; skill_version: string; model_version: string; adapter_version: string
+  status: 'suggested' | 'abstained' | 'approved' | 'rejected'; reviewer: string; rationale: string; reviewed_entry_id: string; reviewed_at: string; created_at: string
+  publication_status?: 'not_published' | 'pending' | 'published' | 'failed'
+}
+export interface UrlCandidateList { revision: number; entries: UrlCandidate[] }
+export interface UrlClassificationJobList { revision: number; entries: UrlClassificationJob[]; suggestions: UrlClassificationSuggestion[] }
 export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string; ip_addresses?: string[] }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {

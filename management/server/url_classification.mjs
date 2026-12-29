@@ -210,7 +210,7 @@ export class URLClassificationBroker {
         content_truncated: classification.content_truncated, evidence_content_sha256: classification.evidence_content_sha256,
         extraction_version: classification.extraction_version, taxonomy_version: classification.taxonomy_version,
         skill_id: classification.skill_id, skill_version: classification.skill_version, model_version: classification.model_version,
-        adapter_version: classification.adapter_version, status, reviewer: '', rationale: '', reviewed_entry_id: '',
+        adapter_version: classification.adapter_version, status, publication_status: 'not_published', reviewer: '', rationale: '', reviewed_entry_id: '',
         reviewed_at: '', created_at: this.now(),
       }
       state.suggestions.push(suggestion)

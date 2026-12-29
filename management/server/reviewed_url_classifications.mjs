@@ -30,17 +30,22 @@ function insert(store, input, source, actor) {
   const previous = entry?.status || 'new'
   if (entry) {
     Object.assign(entry, { categories, comment, source, status: 'pending', updated_at: now() })
+    if (source === 'approved_ai') entry.suggestion_id = input.suggestion_id
+    else delete entry.suggestion_id
   } else {
     if (state.entries.filter((item) => item.status === 'approved').length >= 10000) throw new Error('reviewed classification capacity reached')
     entry = { id: `rv-${randomUUID()}`, host: destination.host, url_scope: 'host', categories, comment, source, status: 'pending', created_at: now(), updated_at: now(), revision: 0 }
+    if (source === 'approved_ai') entry.suggestion_id = input.suggestion_id
     state.entries.push(entry)
   }
   audit(state, entry, previous === 'new' ? 'submitted' : 'resubmitted', actor, previous, 'pending')
   return clone(entry)
 }
 
-export function submitReviewed(store, input, actor = 'management-admin') {
-  return insert(store, input, 'manual', actor)
+export function submitReviewed(store, input, actor = 'management-admin', source = 'manual') {
+  if (!['manual', 'approved_ai'].includes(source)) throw new Error('invalid reviewed classification source')
+  if (source === 'approved_ai' && !/^urs-[0-9a-f-]{36}$/.test(String(input.suggestion_id || ''))) throw new Error('AI suggestion provenance is required')
+  return insert(store, input, source, actor)
 }
 
 export function importReviewed(store, content, actor = 'management-admin', allowInternal = false) {
