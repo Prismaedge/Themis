@@ -72,7 +72,7 @@ export function createNavigationState(browser = chrome, now = () => Date.now()) 
         const entries = Object.entries(values).filter(([key]) => key.startsWith(prefix))
         const expired = entries.filter(([, record]) => !fresh(record, now())).map(([key]) => key)
         if (expired.length) await browser.storage.session.remove(expired)
-        for (const kind of ['destination', 'attempt', 'authorization']) {
+        for (const kind of ['destination', 'attempt', 'authorization', 'exception']) {
           const active = entries.filter(([key, record]) => key.startsWith(`${prefix}${kind}.`) && fresh(record, now()))
             .sort((left, right) => left[1].expires - right[1].expires)
           const excess = active.slice(0, Math.max(0, active.length - maximumRecords)).map(([key]) => key)
