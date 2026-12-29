@@ -8,7 +8,9 @@ const drawer = app.slice(app.indexOf('function EventDetail'))
 
 test('endpoint evidence drawer uses the shared availability resolver and endpoint inventory', () => {
   assert.match(app, /endpoint=\{data\?\.endpoints\.find/)
-  assert.match(drawer, /eventDetailModel\(event, endpoint\)/)
+  assert.match(app, /policies=\{data\?\.channel_policies\}/)
+  assert.match(drawer, /eventDetailModel\(event, endpoint, policies\)/)
+  assert.match(drawer, /field.secondary/)
   assert.match(drawer, /data-field-id=\{field.id\}/)
   assert.match(drawer, /data-state=\{field.state\}/)
   assert.match(drawer, /model.emptyFindings/)

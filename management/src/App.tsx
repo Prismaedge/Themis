@@ -263,19 +263,20 @@ export default function App() {
       </main>
     </div>
 
-    {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent} endpoint={data?.endpoints.find((endpoint) => endpoint.id === selectedEvent.endpoint_id)}/></Drawer>}
+    {selectedEvent && <Drawer title="Endpoint event evidence" onClose={() => setSelectedEvent(undefined)}><EventDetail event={selectedEvent} endpoint={data?.endpoints.find((endpoint) => endpoint.id === selectedEvent.endpoint_id)} policies={data?.channel_policies}/></Drawer>}
     {selectedIncident && <Drawer title={selectedIncident.title} onClose={() => setSelectedIncident(undefined)}><div className="space-y-5"><div className="grid grid-cols-2 gap-4">{[['Incident', selectedIncident.id], ['Status', selectedIncident.status], ['Provider', selectedIncident.provider], ['Endpoint', selectedIncident.endpoint_id], ['Severity', selectedIncident.severity], ['Session', selectedIncident.session_id]].map(([label, value]) => <div key={label}><div className="text-xs uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm text-slate-200">{value}</div></div>)}</div><p className="rounded-lg border border-slate-800 bg-[#0d1b25] p-4 text-sm leading-6 text-slate-400">The decision was produced inside the mediated Themis inspection boundary. Matched secret and prompt content is withheld from this evidence view.</p>{selectedIncident.status === 'open' && <button onClick={() => void resolveIncident(selectedIncident.id)} className="min-h-11 w-full rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023]">Resolve incident</button>}</div></Drawer>}
   </div>
 }
 
-function EventDetail({ event, endpoint }: { event: ThemisEvent; endpoint?: Endpoint }) {
+function EventDetail({ event, endpoint, policies }: { event: ThemisEvent; endpoint?: Endpoint; policies?: Bootstrap['channel_policies'] }) {
   const d = event.decision
-  const model = eventDetailModel(event, endpoint)
+  const model = eventDetailModel(event, endpoint, policies)
   return <div className="space-y-6">
     <div className="flex items-center justify-between"><VerdictBadge verdict={d.verdict}/><span className="text-xs text-slate-500">{new Date(event.occurred_at).toLocaleString()}</span></div>
     <div className="grid grid-cols-2 gap-5">{model.fields.map((field) => <div key={field.id} data-field-id={field.id} data-state={field.state} data-reason={field.reason}>
       <div className="text-xs uppercase tracking-wider text-slate-500">{field.label}</div>
       <div className="mt-2 break-words text-sm text-slate-200">{field.value}</div>
+      {field.secondary && <div className="mt-1 break-words text-[11px] leading-4 text-slate-500">{field.secondary}</div>}
       {field.source && <div className="mt-1 text-[11px] leading-4 text-slate-500">{field.source}{field.observedAt && ` · ${new Date(field.observedAt).toLocaleString()}`}</div>}
     </div>)}</div>
     <div><h3 className="text-sm font-medium text-slate-200">Coverage</h3><p className="mt-2 rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-4 text-sm leading-6 text-slate-400">{model.coverage}</p></div>
