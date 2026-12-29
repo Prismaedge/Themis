@@ -94,6 +94,28 @@ const validations = [
     instance: readJson('observability/examples/semantic-analysis-result.example.json'),
   },
   {
+    name: 'AI URL classification suggestion example',
+    schema: readJson('schemas/observability/v1/url-classification-result.schema.json'),
+    instance: readJson('observability/examples/url-classification-result.example.json'),
+  },
+  {
+    name: 'AI URL classification abstention example',
+    schema: readJson('schemas/observability/v1/url-classification-result.schema.json'),
+    instance: readJson('observability/examples/url-classification-abstain.example.json'),
+  },
+  {
+    name: 'AI URL classification rejects non-actionable unknown suggestions',
+    schema: readJson('schemas/observability/v1/url-classification-result.schema.json'),
+    instance: readJson('observability/examples/invalid/url-classification-unknown.example.json'),
+    valid: false,
+  },
+  {
+    name: 'AI URL classification rejects false webpage evidence claims',
+    schema: readJson('schemas/observability/v1/url-classification-result.schema.json'),
+    instance: readJson('observability/examples/invalid/url-classification-false-evidence.example.json'),
+    valid: false,
+  },
+  {
     name: 'Sensor-preferred gateway policy example',
     schema: readJson('schemas/observability/v1/sensor-preferred-gateway-policy.schema.json'),
     instance: readJson('observability/examples/sensor-preferred-gateway-policy.example.json'),

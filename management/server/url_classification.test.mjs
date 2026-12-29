@@ -1,0 +1,160 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { URLClassificationBroker } from './url_classification.mjs'
+
+const unknown = { categories: ['unknown'] }
+const candidate = (host = 'public.example') => ({
+  candidate_id: `candidate-${host}`, host, state: 'pending', attempts: 0, analysis_revision: 0, last_error_class: '',
+})
+const evidence = () => ({
+  final_url: 'https://public.example/', fetch_status: 'success', title: 'Synthetic business fixture', language: 'en',
+  text: 'Business software and accounting services.', truncated: false, evidence_content_sha256: 'a'.repeat(64), extraction_version: 'static-html-v1',
+})
+const result = () => ({
+  schema_version: 1, categories: ['business'], primary_category: 'business', decision: 'suggest', confidence: 0.8,
+  confidence_basis: 'model_reported_unvalidated', analysis_mode: 'webpage_content', fetch_status: 'success',
+  final_url: 'https://public.example/', content_language: 'en', content_truncated: false,
+  evidence_content_sha256: 'a'.repeat(64), extraction_version: 'static-html-v1', evidence_summary: ['Synthetic business fixture'],
+  taxonomy_version: 'tax-v1', skill_id: 'url.classification', skill_version: 'v1', model_version: 'qwen-test', adapter_version: '',
+})
+
+function fixture(options = {}) {
+  const store = { url_classification_candidates: { revision: 0, entries: [candidate()], associations: {} } }
+  const broker = new URLClassificationBroker({
+    store, persist: async () => {}, recheck: async () => unknown,
+    fetchEvidence: async () => evidence(), classify: async () => result(),
+    sleep: async () => {}, schedule: (callback) => setImmediate(callback), ...options,
+  })
+  return { store, broker }
+}
+
+function deferred() {
+  let release
+  const promise = new Promise((resolve) => { release = resolve })
+  return { promise, release }
+}
+
+test('candidate submission finishes before deferred evidence and inference and retains no raw content', async () => {
+  const webpage = deferred()
+  const model = deferred()
+  const { store, broker } = fixture({ fetchEvidence: () => webpage.promise, classify: () => model.promise })
+  await broker.start()
+  const submitted = await broker.submit(store.url_classification_candidates.entries[0])
+  assert.equal(submitted.state, 'pending')
+  assert.equal(broker.list().entries[0].state, 'pending')
+  webpage.release(evidence())
+  model.release(result())
+  await broker.close()
+  const job = broker.list().entries[0]
+  assert.equal(job.state, 'suggested')
+  assert.equal(job.fetch_state, 'success')
+  assert.equal(job.model_state, 'suggested')
+  assert.equal(broker.list().suggestions.length, 1)
+  assert.equal(JSON.stringify(store).includes('Business software and accounting services.'), false)
+  assert.equal(JSON.stringify(store).includes('text'), false)
+})
+
+test('a verdict resolved before either recheck is cancelled without fetching or inference', async () => {
+  let fetches = 0
+  let models = 0
+  const { broker } = fixture({ recheck: async () => ({ categories: ['business'] }), fetchEvidence: async () => { fetches++; return evidence() }, classify: async () => { models++; return result() } })
+  await broker.start()
+  const { candidate_id, host } = broker.store.url_classification_candidates.entries[0]
+  await broker.submit({ candidate_id, host })
+  await broker.close()
+  assert.equal(broker.list().entries[0].state, 'cancelled')
+  assert.equal(broker.list().entries[0].cancellation_reason, 'verdict_changed')
+  assert.equal(broker.store.url_classification_candidates.entries[0].state, 'resolved')
+  assert.equal(fetches, 0)
+  assert.equal(models, 0)
+})
+
+test('transient failures stop after two retries while invalid results are not retried', async () => {
+  let transientCalls = 0
+  const transient = fixture({
+    fetchEvidence: async () => { transientCalls++; throw Object.assign(new Error('temporary outage'), { code: 'fetch_failed' }) },
+  })
+  await transient.broker.start()
+  await transient.broker.submit(transient.store.url_classification_candidates.entries[0])
+  await transient.broker.close()
+  assert.equal(transientCalls, 3)
+  assert.equal(transient.broker.list().entries[0].attempts, 3)
+  assert.equal(transient.broker.list().entries[0].state, 'failed')
+  assert.equal(transient.broker.list().entries[0].error_class, 'fetch_failed')
+
+  let invalidCalls = 0
+  const invalid = fixture({ classify: async () => { invalidCalls++; throw Object.assign(new Error('invalid classification response'), { code: 'invalid_response' }) } })
+  await invalid.broker.start()
+  await invalid.broker.submit(invalid.store.url_classification_candidates.entries[0])
+  await invalid.broker.close()
+  assert.equal(invalidCalls, 1)
+  assert.equal(invalid.broker.list().entries[0].state, 'failed')
+  assert.equal(invalid.broker.list().entries[0].error_class, 'invalid_response')
+})
+
+test('restart recovery requeues interrupted work without duplicating terminal suggestions', async () => {
+  const running = fixture()
+  running.store.url_classification_jobs = {
+    revision: 1,
+    entries: [{ job_id: 'job-running', candidate_id: 'candidate-public.example', host: 'public.example', state: 'analyzing', attempts: 1, analysis_revision: 1 }],
+    suggestions: [],
+  }
+  await running.broker.start()
+  assert.equal(running.broker.list().entries[0].state, 'pending')
+  await running.broker.close()
+  assert.equal(running.broker.list().suggestions.length, 1)
+
+  const recovered = new URLClassificationBroker({
+    store: running.store, persist: async () => {}, recheck: async () => unknown,
+    fetchEvidence: async () => { throw new Error('terminal suggestion must not be fetched again') },
+    classify: async () => result(), sleep: async () => {}, schedule: (callback) => setImmediate(callback),
+  })
+  await recovered.start()
+  await recovered.close()
+  assert.equal(recovered.list().entries.length, 1)
+  assert.equal(recovered.list().suggestions.length, 1)
+  assert.equal(recovered.list().entries[0].state, 'suggested')
+})
+
+test('broker independently rejects false evidence and non-actionable category suggestions', async () => {
+  for (const classification of [
+    { ...result(), categories: ['unknown'], primary_category: 'unknown' },
+    { ...result(), evidence_content_sha256: 'b'.repeat(64) },
+    { ...result(), analysis_mode: 'webpage_content', fetch_status: 'fetch_failed' },
+  ]) {
+    const { broker, store } = fixture({ classify: async () => classification })
+    await broker.start()
+    await broker.submit(store.url_classification_candidates.entries[0])
+    await broker.close()
+    assert.equal(broker.list().entries[0].state, 'failed')
+    assert.equal(broker.list().entries[0].error_class, 'invalid_response')
+    assert.equal(broker.list().suggestions.length, 0)
+  }
+})
+
+test('queue capacity is bounded and two candidates run with at most two workers', async () => {
+  const gates = [deferred(), deferred()]
+  let active = 0
+  let maximum = 0
+  let calls = 0
+  const store = { url_classification_candidates: { revision: 0, entries: [candidate('one.example'), candidate('two.example'), candidate('three.example')], associations: {} } }
+  const broker = new URLClassificationBroker({
+    store, persist: async () => {}, recheck: async () => unknown, maxPending: 2,
+    fetchEvidence: async () => {
+      active++; maximum = Math.max(maximum, active)
+      const value = await gates[calls++].promise
+      active--; return value
+    },
+    classify: async () => result(), sleep: async () => {}, schedule: (callback) => setImmediate(callback),
+  })
+  await broker.start()
+  for (const entry of store.url_classification_candidates.entries.slice(0, 2)) await broker.submit(entry)
+  await assert.rejects(() => broker.submit(store.url_classification_candidates.entries[2]), /pending job capacity reached/)
+  for (let turn = 0; turn < 20 && calls < 2; turn++) await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(calls, 2)
+  gates[0].release(evidence())
+  gates[1].release(evidence())
+  await broker.close()
+  assert.equal(maximum, 2)
+  assert.equal(broker.list().entries.length, 2)
+})

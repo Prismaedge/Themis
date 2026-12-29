@@ -25,6 +25,7 @@ RUN addgroup -S themis && adduser -S -G themis themis \
     && mkdir -p /data /public-keys /downloads /semantic-keys && chown themis:themis /data /public-keys /downloads /semantic-keys
 COPY --from=build --chown=themis:themis /app/management/dist ./dist
 COPY --chown=themis:themis management/server ./server
+COPY --chown=themis:themis skills /skills
 COPY --chown=themis:themis schemas/observability/v1 /schemas/observability/v1
 COPY --chown=themis:themis schemas/observability/v2 /schemas/observability/v2
 COPY --chown=themis:themis agent/themis/presidio-entities.json ./server/presidio-entities.json
