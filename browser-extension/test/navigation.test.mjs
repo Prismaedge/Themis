@@ -4,10 +4,11 @@ import { createNavigationController, normalizeNavigationURL } from '../src/navig
 import { createSessionStorage } from './storage-session-fixture.mjs'
 import { createSessionRules } from './session-dnr-fixture.mjs'
 
-function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
+function harness(decision, failureMode = 'fail_open', secureBrowsing = null, navigationEnabled = true) {
   const updates = { dynamic: [], session: [] }
   const messages = []
   let navigationListener
+  let committedListener
   let redirectListener
   let redirectFilter
   let requestListener
@@ -25,7 +26,10 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
         await sessionRules.updateSessionRules(update)
       },
     },
-    webNavigation: { onBeforeNavigate: { addListener: (listener) => { navigationListener = listener } } },
+    webNavigation: {
+      onBeforeNavigate: { addListener: (listener) => { navigationListener = listener } },
+      onCommitted: { addListener: (listener) => { committedListener = listener } },
+    },
     webRequest: {
       onBeforeRequest: { addListener: (listener, filter) => { requestListener = listener; requestFilter = filter } },
       onBeforeRedirect: { addListener: (listener, filter) => { redirectListener = listener; redirectFilter = filter } },
@@ -34,13 +38,18 @@ function harness(decision, failureMode = 'fail_open', secureBrowsing = null) {
   const native = { post: async (message) => {
     messages.push(message)
     return message.type === 'config'
-      ? { status: 'observed', navigation_gate: { enabled: true, failure_mode: failureMode }, ...(secureBrowsing ? { secure_browsing: secureBrowsing } : {}) }
+      ? { status: 'observed', navigation_gate: { enabled: navigationEnabled, failure_mode: failureMode }, ...(secureBrowsing ? { secure_browsing: secureBrowsing } : {}) }
       : decision ? { status: 'observed', attempt_id: message.attempt_id, artifact_id: message.artifact_id, decision: typeof decision === 'function' ? decision(message) : decision }
         : { status: 'unavailable', reason_code: 'agent_unavailable' }
   } }
   return {
     browser, native, updates, messages, session, sessionRules,
     listener: () => navigationListener,
+    commit: (details) => {
+      if (!committedListener) return false
+      committedListener(details)
+      return true
+    },
     redirectFilter: () => redirectFilter,
     redirect: (details) => redirectListener(details),
     requestFilter: () => requestFilter,
@@ -89,6 +98,28 @@ test('navigation accepts only bounded HTTP(S) destinations without credentials',
   for (const value of ['javascript:alert(1)', 'file:///C:/secret.txt', 'https://user:password@example.com/', '']) assert.throws(() => normalizeNavigationURL(value))
 })
 
+test('browser identity is normalized without retaining the full user agent', async () => {
+  const { detectBrowserIdentity } = await import('../src/navigation.js')
+  const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
+  const edge = `${chrome} Edg/143.0.0.0`
+  assert.deepEqual(detectBrowserIdentity(chrome), { family: 'Chrome', version: '143.0.0.0' })
+  assert.deepEqual(detectBrowserIdentity(edge), { family: 'Edge', version: '143.0.0.0' })
+  assert.deepEqual(detectBrowserIdentity('Mozilla/5.0 Firefox/145.0'), { family: 'Firefox', version: '145.0' })
+  assert.deepEqual(detectBrowserIdentity('unrecognized sensitive user agent'), {})
+  assert.equal(JSON.stringify(detectBrowserIdentity(chrome)).includes('Mozilla'), false)
+})
+
+test('navigation evidence includes normalized browser identity for the paired agent', async () => {
+  const context = harness({ action: 'observe' })
+  const controller = createNavigationController(context.native, context.browser, '0.2.3', { family: 'Chrome', version: '143.0.0.0' })
+  await controller.configure()
+  await controller.evaluate({ url: 'https://outlook.cloud.microsoft/' }, { tab: { id: 27 } })
+  const message = context.messages.at(-1)
+  assert.equal(message.browser_family, 'Chrome')
+  assert.equal(message.browser_version, '143.0.0.0')
+  assert.equal(Object.keys(message).some((key) => /user.?agent/i.test(key)), false)
+})
+
 test('active navigation policy installs a main-frame pre-delivery gate', async () => {
   const context = harness({ action: 'allow' })
   const controller = createNavigationController(context.native, context.browser)
@@ -100,6 +131,68 @@ test('active navigation policy installs a main-frame pre-delivery gate', async (
   assert.equal(rule.action.type, 'redirect')
   assert.equal(rule.action.redirect.extensionPath, '/navigation-gate.html')
   assert.equal(rule.action.redirect.regexSubstitution, undefined)
+})
+
+test('navigation gate does not convert POST authentication flows into GET requests', async () => {
+  const context = harness({ action: 'allow' })
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  const rule = context.updates.dynamic.at(-1).addRules[0]
+  assert.deepEqual(rule.condition.requestMethods, ['get'])
+  const url = 'https://login.microsoftonline.com/common/login'
+  assert.equal(context.request({ frameId: 0, tabId: 24, url, method: 'POST' }), true)
+  assert.equal((await controller.current({}, { tab: { id: 24 } })).status, 'incomplete')
+})
+
+test('passive Audit observes Outlook without enabling the navigation gate', async () => {
+  const context = harness({ action: 'observe' }, 'fail_open', null, false)
+  const controller = createNavigationController(context.native, context.browser, '0.2.4', { family: 'Chrome', version: '159.0.0.0' })
+  const configured = await controller.configure()
+  assert.equal(configured.enabled, false)
+  assert.equal(context.commit({ frameId: 0, tabId: 42, url: 'https://outlook.cloud.microsoft/' }), true)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const audits = context.messages.filter((message) => message.capability === 'web_access_audit')
+  assert.equal(audits.length, 1)
+  assert.equal(audits[0].url, 'https://outlook.cloud.microsoft/')
+  assert.equal(audits[0].action, 'connect')
+  assert.equal(audits[0].browser_family, 'Chrome')
+  assert.equal(audits[0].browser_version, '159.0.0.0')
+})
+
+test('passive Audit coalesces repeated observations of the same tab navigation', async () => {
+  const context = harness({ action: 'observe' }, 'fail_open', null, false)
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  const details = { frameId: 0, tabId: 43, url: 'https://outlook.cloud.microsoft/', method: 'GET' }
+  context.commit(details)
+  context.commit(details)
+  context.commit(details)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(context.messages.filter((message) => message.capability === 'web_access_audit').length, 1)
+})
+
+test('committed Outlook navigation emits passive Audit without a webRequest observation', async () => {
+  const context = harness({ action: 'observe' }, 'fail_open', null, false)
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  assert.equal(context.commit({ frameId: 0, tabId: 45, url: 'https://outlook.cloud.microsoft/' }), true)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(context.messages.filter((message) => message.capability === 'web_access_audit').length, 1)
+})
+
+test('passive Audit still observes an authorized gate navigation', async () => {
+  const context = harness({ action: 'observe' })
+  const controller = createNavigationController(context.native, context.browser)
+  await controller.configure()
+  const url = 'https://outlook.cloud.microsoft/'
+  const sender = { tab: { id: 44 } }
+  await controller.evaluate({ url }, sender)
+  assert.equal((await controller.permit({ url }, sender)).status, 'observed')
+  const details = { frameId: 0, tabId: 44, url, method: 'GET' }
+  context.commit(details)
+  context.commit(details)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(context.messages.filter((message) => message.capability === 'web_access_audit').length, 1)
 })
 
 test('block never authorizes a destination or installs an exception', async () => {
@@ -176,7 +269,7 @@ test('pre-request context recovers the destination when the redirect notificatio
   const controller = createNavigationController(context.native, context.browser)
   await controller.configure()
   const url = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=synthetic&prompt=select_account'
-  assert.equal(context.request({ frameId: 0, tabId: 23, url }), true, 'main-frame pre-request listener is not registered')
+  assert.equal(context.request({ frameId: 0, tabId: 23, url, method: 'GET' }), true, 'main-frame pre-request listener is not registered')
   assert.deepEqual(context.requestFilter(), { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
   assert.deepEqual(await controller.current({}, { tab: { id: 23 } }), { status: 'observed', url })
   await controller.evaluate({ url }, { tab: { id: 23 } })

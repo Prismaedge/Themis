@@ -26,7 +26,7 @@
 #define ThemisAgentSignCheck "signcheck"
 #endif
 #ifndef ThemisAppVersion
-#define ThemisAppVersion "0.1.28"
+#define ThemisAppVersion "0.1.30"
 #endif
 
 [Setup]

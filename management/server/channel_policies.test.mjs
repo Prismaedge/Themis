@@ -60,6 +60,23 @@ test('Event Type edits update the channel and activity together without changing
   assert.equal(channelPolicies(store).find((policy) => policy.id === 'browser-prompts').channel, 'browser_upload')
 })
 
+test('Access Control destination edits accept null secure-only settings from the full editor payload', () => {
+  const store = {}
+  const created = createChannelPolicy(store, {
+    name: 'Outlook navigation audit', channel: 'web_access', event_type: 'access', action: 'audit', enabled: true,
+    activity_actions: ['connect'], destinations: ['outlook.office.com'],
+  })
+  const updated = updateChannelPolicy(store, created.id, {
+    destinations: ['outlook.office.com', 'outlook.office365.com'],
+    safe_search: null,
+    search_reputation: null,
+    incognito_mode: 'none',
+  })
+  assert.deepEqual(updated.destinations, ['outlook.office.com', 'outlook.office365.com'])
+  assert.equal(updated.safe_search, null)
+  assert.equal(updated.search_reputation, null)
+})
+
 test('minimum match counts persist in signed DLP rules and reject unsafe values', () => {
   const store = {}
   const created = createChannelPolicy(store, {

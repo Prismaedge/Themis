@@ -343,7 +343,7 @@ export function updateChannelPolicy(store, id, patch) {
   }
   for (const key of ['safe_search', 'search_reputation']) {
     if (patch[key] !== undefined) {
-      if (typeof patch[key] !== 'boolean') throw new Error(`${key} must be boolean`)
+      if (patch[key] !== null && typeof patch[key] !== 'boolean') throw new Error(`${key} must be boolean`)
       updated[key] = patch[key]
     }
   }

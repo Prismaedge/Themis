@@ -9,6 +9,7 @@ import { createNavigationController } from './navigation.js'
 import { createDownloadController } from './downloads.js'
 
 const native = createNativeClient()
+const navigationAuditNative = createNativeClient()
 const attempts = new Map()
 const pendingWarnings = new Map()
 const promptGates = new Map()
@@ -16,7 +17,7 @@ const recentPrompts = new Map()
 const promptGateTTL = 30000
 const maxPendingWarnings = 256
 const extensionVersion = chrome.runtime.getManifest().version
-const navigation = createNavigationController(native, chrome, extensionVersion)
+const navigation = createNavigationController(native, chrome, extensionVersion, undefined, navigationAuditNative)
 const downloads = createDownloadController(navigation, chrome)
 let queue = Promise.resolve()
 let cachedBrowserPolicy = { action: 'observe', failure_mode: 'fail_open' }

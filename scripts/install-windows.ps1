@@ -35,6 +35,7 @@ $scriptRoot = $PSScriptRoot
 if (-not $scriptRoot) { $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition }
 . (Join-Path $scriptRoot 'agent-arguments.ps1')
 . (Join-Path $scriptRoot '..\browser-extension\scripts\Get-ThemisExtensionId.ps1')
+Assert-ThemisManagementURL -Url $ManagementUrl
 if (-not $BinaryPath) {
     if (-not $scriptRoot) { throw 'Unable to resolve the Themis installer script directory.' }
     $BinaryPath = Join-Path $scriptRoot '..\agent\themis-agent.exe'

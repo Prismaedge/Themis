@@ -38,6 +38,33 @@ func (h *browserObservationHandler) navigationResponse(ctx context.Context, mess
 	host := parsed.Hostname()
 	snapshot := h.engine.BrowserScanSnapshot()
 	now := time.Now().UTC()
+	if message.Capability == "web_access_audit" {
+		passiveFlow := themis.Flow{ID: message.AttemptID, Transport: themis.TransportHTTP, Direction: themis.DirectionOutbound, URL: message.URL, Host: host}
+		match, matched, verdict, capability, verdictErr := evaluateBrowserNavigation(ctx, h.engine, passiveFlow)
+		message.Capability = capability
+		if verdict != nil {
+			response.URLVerdict = &browserproto.URLVerdictMetadata{Status: "verified", Provider: verdict.Provider, ProviderVersion: verdict.ProviderVersion, Categories: append([]string(nil), verdict.Categories...), Confidence: verdict.Confidence, ExpiresAt: verdict.ExpiresAt, ObservedAt: verdict.ObservedAt, Stale: verdict.Stale, FailureMode: snapshot.BrowserPolicy.FailureMode}
+		}
+		if verdictErr != nil {
+			response.ReasonCode = "reputation_unavailable"
+			response.URLVerdict = &browserproto.URLVerdictMetadata{Status: "unknown", FailureMode: snapshot.BrowserPolicy.FailureMode}
+		}
+		if !matched || match.Action != "observe" {
+			response.Decision = &browserproto.BrowserDecision{Action: "allow", PolicyHash: snapshot.PolicyHash, ReasonCode: "passive_observation_not_applicable", ExpiresAt: now.Add(30 * time.Second), ContentFingerprint: navigationFingerprint(host)}
+			return response
+		}
+		reason := "signed_policy"
+		if match.ReasonCode != "" {
+			reason = match.ReasonCode
+		}
+		response.Decision = &browserproto.BrowserDecision{Action: "observe", PolicyHash: snapshot.PolicyHash, PolicyAction: match.Action, ReasonCode: reason, ExpiresAt: now.Add(30 * time.Second), ContentFingerprint: navigationFingerprint(host), PolicyID: match.PolicyID}
+		var categories []string
+		if verdict != nil && verdictErr == nil {
+			categories = append([]string(nil), verdict.Categories...)
+		}
+		h.exportNavigationEvent(ctx, message, host, match.PolicyVersion, "observe", message.Capability, match.PolicyID, "Signed passive browser navigation audit matched", now, match.LoggingEnabled, categories)
+		return response
+	}
 	if message.Capability == "navigation" || message.Capability == "web_access" || message.Capability == "phishing_protection" {
 		if !h.engine.NavigationGateEnabled() {
 			response.Decision = &browserproto.BrowserDecision{Action: "allow", PolicyHash: snapshot.PolicyHash, ReasonCode: "navigation_enforcement_disabled", ExpiresAt: now.Add(30 * time.Second), ContentFingerprint: navigationFingerprint(host)}
@@ -131,7 +158,11 @@ func (h *browserObservationHandler) navigationResponse(ctx context.Context, mess
 	if findingAction == "off" {
 		findingAction = "allow"
 	}
-	h.exportNavigationEvent(ctx, message, host, match.PolicyVersion, findingAction, message.Capability, match.PolicyID, "Signed browser navigation policy matched", now, match.LoggingEnabled, destinationCategories)
+	// Passive web_access_audit owns observe-only evidence. The active gate
+	// records Block, Ask, and explicit Allow decisions without duplicating Audit.
+	if match.Action != "observe" {
+		h.exportNavigationEvent(ctx, message, host, match.PolicyVersion, findingAction, message.Capability, match.PolicyID, "Signed browser navigation policy matched", now, match.LoggingEnabled, destinationCategories)
+	}
 	return response
 }
 
@@ -190,7 +221,7 @@ func (h *browserObservationHandler) exportNavigationEvent(ctx context.Context, m
 		ID: "browser-navigation:" + message.AttemptID, Verdict: verdict, Transport: themis.TransportHTTP, Direction: direction, Host: host,
 		DestinationCategories: append([]string(nil), destinationCategories...),
 		Attribution:           themis.Attribution{Provider: "Browser Security", Channel: message.Capability, Evidence: "native_navigation_policy", Confidence: 1, IdentitySource: "verified-local-extension"},
-		Sensor:                &themis.SensorEvidence{Name: "themis-browser-sensor", Version: message.ExtensionVersion, RecordType: "browser_navigation", EventType: message.Capability + "." + eventAction},
+		Sensor:                &themis.SensorEvidence{Name: "themis-browser-sensor", Version: message.ExtensionVersion, RecordType: "browser_navigation", EventType: message.Capability + "." + eventAction, BrowserFamily: message.BrowserFamily, BrowserVersion: message.BrowserVersion},
 		Findings:              []themis.Finding{{Source: "themis", Kind: kind, RuleID: ruleID, Severity: "medium", Action: action, Description: description, Confidence: 1, ConfidenceBasis: "signed_channel_policy", PolicyVersion: policyVersion}},
 		Coverage:              themis.Coverage{Mediated: false, ContentInspected: false, Note: coverageNote}, CreatedAt: now,
 	}

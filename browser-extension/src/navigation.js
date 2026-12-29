@@ -66,7 +66,22 @@ function navigationKey(tabID, url) {
   return `${tabID}\n${url}`
 }
 
-export function createNavigationController(native, browser = chrome, version = browser.runtime.getManifest().version) {
+export function detectBrowserIdentity(value = globalThis.navigator?.userAgent || '') {
+  const userAgent = String(value || '')
+  const definitions = [
+    { family: 'Edge', pattern: /\bEdg\/(\d+(?:\.\d+){0,3})/ },
+    { family: 'Chrome', pattern: /\b(?:Chrome|CriOS)\/(\d+(?:\.\d+){0,3})/ },
+    { family: 'Firefox', pattern: /\bFirefox\/(\d+(?:\.\d+){0,3})/ },
+    { family: 'Safari', pattern: /\bVersion\/(\d+(?:\.\d+){0,3})/ },
+  ]
+  for (const definition of definitions) {
+    const match = userAgent.match(definition.pattern)
+    if (match && (definition.family !== 'Safari' || /\bSafari\//.test(userAgent))) return { family: definition.family, version: match[1] }
+  }
+  return {}
+}
+
+export function createNavigationController(native, browser = chrome, version = browser.runtime.getManifest().version, browserIdentity = detectBrowserIdentity(), auditNative = native) {
   if (!browser.webNavigation?.onBeforeNavigate || !browser.declarativeNetRequest?.updateDynamicRules
     || !browser.declarativeNetRequest?.updateSessionRules || !browser.declarativeNetRequest?.getSessionRules) {
     return {
@@ -84,6 +99,7 @@ export function createNavigationController(native, browser = chrome, version = b
   let nextExceptionID = firstExceptionRuleID
   const state = createNavigationState(browser)
   const exceptions = new Map()
+  const recentAudits = new Map()
   let configuring = Promise.resolve()
 
   async function syncGateRule() {
@@ -91,7 +107,7 @@ export function createNavigationController(native, browser = chrome, version = b
       id: gateRuleID,
       priority: 1,
       action: { type: 'redirect', redirect: { extensionPath: '/navigation-gate.html' } },
-      condition: { regexFilter: '^https?://.*', resourceTypes: ['main_frame'] },
+      condition: { regexFilter: '^https?://.*', requestMethods: ['get'], resourceTypes: ['main_frame'] },
     }] : []
     const searchRules = secureBrowsing.safe_search ? safeSearchRules() : []
     await browser.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [gateRuleID, ...safeSearchRuleIDs], addRules: [...gateRules, ...searchRules] })
@@ -193,6 +209,7 @@ export function createNavigationController(native, browser = chrome, version = b
         extension_id: browser.runtime.id, media_type: capability === 'file_download' ? String(message.media_type || 'application/octet-stream').slice(0, 128) : '',
         declared_size: capability === 'file_download' && Number.isSafeInteger(message.declared_size) ? Math.max(0, message.declared_size) : 0,
         file_extension: capability === 'file_download' ? String(message.file_extension || '').toLowerCase() : '',
+        ...(browserIdentity.family ? { browser_family: browserIdentity.family, browser_version: browserIdentity.version } : {}),
         url, capability, reuse_verified: capability === 'password_reuse' && message.reuse_verified === true,
       }, 5000)
     } catch { response = null }
@@ -240,12 +257,38 @@ export function createNavigationController(native, browser = chrome, version = b
     return { status: 'observed', reason_code: 'navigation_permitted' }
   }
 
-  function captureRequest(details) {
-    if (!enabled || details.frameId !== 0 || !Number.isInteger(details.tabId)) return
+  async function observeDestination(tabID, url) {
+    const now = Date.now()
+    for (const [key, expires] of recentAudits) if (expires <= now) recentAudits.delete(key)
+    const key = navigationKey(tabID, url)
+    if (recentAudits.has(key)) return
+    while (recentAudits.size >= 256) recentAudits.delete(recentAudits.keys().next().value)
+    recentAudits.set(key, now + 5000)
+    try {
+      await auditNative.post({
+        schema_version: 1, type: 'web_policy', attempt_id: crypto.randomUUID(), artifact_id: crypto.randomUUID(),
+        provider: 'browser', action: 'connect', artifact_kind: 'navigation', extension_version: version,
+        extension_id: browser.runtime.id, media_type: '', declared_size: 0,
+        ...(browserIdentity.family ? { browser_family: browserIdentity.family, browser_version: browserIdentity.version } : {}),
+        url, capability: 'web_access_audit', reuse_verified: false,
+      }, 5000)
+    } catch { /* passive Audit never delays or blocks navigation */ }
+  }
+
+  function captureCommitted(details) {
+    if (details.frameId !== 0 || !Number.isInteger(details.tabId)) return
     try {
       const url = normalizeNavigationURL(details.url)
-      if (exceptions.has(navigationKey(details.tabId, url))) return
-      void state.putDestination(details.tabId, url, Date.now() + 30000).catch(() => undefined)
+      void observeDestination(details.tabId, url)
+    } catch { /* only bounded HTTP(S) destinations are observed */ }
+  }
+
+  function captureRequest(details) {
+    if (details.method !== 'GET' || details.frameId !== 0 || !Number.isInteger(details.tabId)) return
+    try {
+      const url = normalizeNavigationURL(details.url)
+      const authorized = exceptions.has(navigationKey(details.tabId, url))
+      if (enabled && !authorized) void state.putDestination(details.tabId, url, Date.now() + 30000).catch(() => undefined)
     } catch { /* non-HTTP redirects are not accepted */ }
   }
 
@@ -287,6 +330,7 @@ export function createNavigationController(native, browser = chrome, version = b
   }
 
   browser.webNavigation.onBeforeNavigate.addListener(release)
+  browser.webNavigation.onCommitted?.addListener(captureCommitted)
   browser.webRequest.onBeforeRequest?.addListener(captureRequest, { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
   browser.webRequest.onBeforeRedirect.addListener(captureRedirect, { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] })
   return { configure, evaluate, permit, release, authorizeOverride, settings, current }

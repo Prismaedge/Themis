@@ -18,7 +18,7 @@ export interface Decision {
   host?: string; destination_categories?: string[]; tool_method?: string; intent?: IntentAssessment; content_fingerprint?: string; browser_evidence?: BrowserEvidence
   attribution: { provider: string; channel: string; evidence: string; confidence: number; shadow_ai: boolean; service_name?: string; identity_source?: string }
   findings: Finding[]; coverage: { mediated: boolean; content_inspected: boolean }
-  sensor?: { name: string; version?: string; record_type: string; event_type?: string; entropy_band?: 'high' | 'medium' | 'low' | 'insufficient'; content_bytes?: number }
+  sensor?: { name: string; version?: string; record_type: string; event_type?: string; browser_family?: string; browser_version?: string; entropy_band?: 'high' | 'medium' | 'low' | 'insufficient'; content_bytes?: number }
 }
 export interface EventProducer { type: 'agent' | 'browser_sensor' | 'gateway' | 'firewall' | 'management' | 'reviewer'; id: string; version: string; contract_version: string }
 export interface EndpointContext { hostname?: string; os?: { name?: string; version?: string }; agent_version?: string; user?: string; identity_source?: string }
@@ -91,7 +91,7 @@ export type AITrainingFeedbackStatus = 'pending' | 'approved' | 'rejected' | 're
 export interface AITrainingFeedbackEntry { id: string; schema_version: number; taxonomy_version: string; source_entry_id: string; source_revision: number; host: string; previous_categories: string[]; corrected_categories: string[]; feedback_kind: 'correction' | 'confirmation'; rationale: string; status: AITrainingFeedbackStatus; actor: string; created_at: string; updated_at: string; created_revision: number; decision_revision: number; decision_actor: string; decided_at: string }
 export interface AITrainingFeedbackList { schema_version: number; revision: number; dataset_revision: number; entries: AITrainingFeedbackEntry[] }
 export interface AITrainingFeedbackAudit { id: string; feedback_id: string; host: string; action: string; actor: string; from_status: string; to_status: string; revision: number; dataset_revision: number; occurred_at: string }
-export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string }
+export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string; ip_addresses?: string[] }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {
   id: string; provider: string; service_name: string; endpoint_id: string; endpoint_user: string; channels: string[]; transports: string[]; evidence: string[]; sessions: number; confidence: number; events: number; first_seen: string; last_seen: string; identification: 'verified' | 'identified' | 'mcp_detected'

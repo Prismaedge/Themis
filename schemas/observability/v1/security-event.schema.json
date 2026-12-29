@@ -71,6 +71,8 @@
             "version": { "type": "string", "maxLength": 64 },
             "record_type": { "type": "string", "maxLength": 64 },
             "event_type": { "type": "string", "maxLength": 64 },
+            "browser_family": { "type": "string", "enum": ["Chrome", "Edge", "Firefox", "Safari"] },
+            "browser_version": { "type": "string", "pattern": "^\\d+(?:\\.\\d+){0,3}$", "maxLength": 64 },
             "entropy_band": { "type": "string", "maxLength": 32 },
             "content_bytes": { "type": "integer", "minimum": 0 }
           }
