@@ -1,0 +1,28 @@
+name: themis
+services:
+  url-evidence:
+    profiles: [ai-url]
+    build:
+      context: ..
+      dockerfile: deploy/url-evidence.Dockerfile
+    environment:
+      THEMIS_URL_EVIDENCE_TOKEN: ${THEMIS_URL_EVIDENCE_TOKEN:?Set an independent URL evidence token}
+      THEMIS_URL_EVIDENCE_TLS_CERT_FILE: /tls/url-verdict.crt
+      THEMIS_URL_EVIDENCE_TLS_KEY_FILE: /tls/url-verdict.key
+    volumes:
+      - ./tls:/tls:ro
+    expose:
+      - "8791"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/themis-url-evidence-healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
