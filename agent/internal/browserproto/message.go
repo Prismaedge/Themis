@@ -35,6 +35,8 @@ const (
 var (
 	fileExtensionPattern    = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
 	extensionIDPattern      = regexp.MustCompile(`^[a-p]{32}$`)
+	browserFamilyPattern    = regexp.MustCompile(`^(?:Chrome|Edge|Firefox|Safari)$`)
+	browserVersionPattern   = regexp.MustCompile(`^\d+(?:\.\d+){0,3}$`)
 	semanticLanguagePattern = regexp.MustCompile(`^[a-z]{2}(?:-[A-Z]{2})?$`)
 )
 
@@ -48,6 +50,8 @@ type Message struct {
 	ArtifactKind         string        `json:"artifact_kind"`
 	ExtensionVersion     string        `json:"extension_version"`
 	ExtensionID          string        `json:"extension_id,omitempty"`
+	BrowserFamily        string        `json:"browser_family,omitempty"`
+	BrowserVersion       string        `json:"browser_version,omitempty"`
 	MediaType            string        `json:"media_type"`
 	DeclaredSize         int           `json:"declared_size"`
 	Sequence             int           `json:"sequence"`
@@ -209,6 +213,9 @@ func ValidateMessage(m Message) error {
 	if m.ExtensionID != "" && !extensionIDPattern.MatchString(m.ExtensionID) {
 		return fmt.Errorf("invalid extension identity")
 	}
+	if (m.BrowserFamily == "") != (m.BrowserVersion == "") || m.BrowserFamily != "" && (!browserFamilyPattern.MatchString(m.BrowserFamily) || !browserVersionPattern.MatchString(m.BrowserVersion)) {
+		return fmt.Errorf("invalid browser identity")
+	}
 	limit := MaxAttachmentBytes
 	if m.ArtifactKind == "prompt" {
 		limit = MaxPromptBytes
@@ -256,7 +263,7 @@ func ValidateMessage(m Message) error {
 	}
 	switch m.Type {
 	case "web_policy":
-		validCapability := m.Capability == "web_access" || m.Capability == "phishing_protection" || m.Capability == "password_reuse" || m.Capability == "search_reputation" || m.Capability == "file_download" || m.Capability == "navigation"
+		validCapability := m.Capability == "web_access" || m.Capability == "web_access_audit" || m.Capability == "phishing_protection" || m.Capability == "password_reuse" || m.Capability == "search_reputation" || m.Capability == "file_download" || m.Capability == "navigation"
 		if m.ArtifactKind != "navigation" || !validCapability || len(m.URL) == 0 || len(m.URL) > 2048 || m.ContentBase64 != "" || m.ContentSHA256 != "" || m.InspectionTextBase64 != "" || m.InspectionTextSHA256 != "" || m.Justification != "" {
 			return fmt.Errorf("invalid web policy envelope")
 		}

@@ -91,6 +91,16 @@ test('browser evidence supplies extension version but not an invented browser fa
   assert.equal(field(model, 'client-version').state, 'present')
 })
 
+test('sensor browser family and version are displayed with extension provenance', () => {
+  const event = baseEvent()
+  event.decision.sensor = { name: 'themis-browser-sensor', version: '0.2.3', record_type: 'browser_navigation', browser_family: 'Chrome', browser_version: '143.0.0.0' }
+  const model = eventDetailModel(event)
+  assert.equal(field(model, 'browser').value, 'Chrome 143.0.0.0')
+  assert.equal(field(model, 'browser').state, 'present')
+  assert.equal(field(model, 'browser').source, 'browser sensor')
+  assert.equal(field(model, 'client-version').value, 'themis-browser-sensor 0.2.3')
+})
+
 test('sensor version takes precedence over endpoint inventory fallback', () => {
   const event = baseEvent()
   event.decision.sensor = { name: 'browser_sensor', version: '0.2.1', record_type: 'observation' }
@@ -112,6 +122,24 @@ test('endpoint ID is never reused as source or destination IP', () => {
   const model = eventDetailModel(baseEvent(), endpoint())
   assert.equal(field(model, 'ip-address').value, 'Not recorded in event schema v1')
   assert.doesNotMatch(field(model, 'ip-address').value, /10\.128\.1\.100/)
+})
+
+test('current endpoint inventory supplies IP addresses with explicit provenance', () => {
+  const inventory = { ...endpoint(), ip_addresses: ['10.128.1.100'], last_seen: '2026-12-26T12:21:00Z', last_heartbeat: '2026-12-26T12:21:00Z' }
+  const address = field(eventDetailModel(baseEvent(), inventory), 'ip-address')
+  assert.equal(address.value, '10.128.1.100')
+  assert.equal(address.state, 'present')
+  assert.equal(address.source, 'endpoint inventory')
+  assert.equal(address.observedAt, '2026-12-26T12:21:00Z')
+})
+
+test('older endpoint inventory IP addresses remain visible but are marked stale', () => {
+  const inventory = { ...endpoint(), ip_addresses: ['10.128.1.100'] }
+  const address = field(eventDetailModel(baseEvent(), inventory), 'ip-address')
+  assert.equal(address.value, '10.128.1.100')
+  assert.equal(address.state, 'stale')
+  assert.equal(address.source, 'endpoint inventory')
+  assert.equal(address.observedAt, '2026-12-26T12:19:00Z')
 })
 
 test('semantic intent distinguishes present, abstained, and not requested states', () => {

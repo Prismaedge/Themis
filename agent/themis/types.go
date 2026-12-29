@@ -185,12 +185,14 @@ type Coverage struct {
 // SensorEvidence describes endpoint-local sensor processing without retaining
 // the source content used for classification.
 type SensorEvidence struct {
-	Name         string `json:"name"`
-	Version      string `json:"version,omitempty"`
-	RecordType   string `json:"record_type"`
-	EventType    string `json:"event_type,omitempty"`
-	EntropyBand  string `json:"entropy_band,omitempty"`
-	ContentBytes int    `json:"content_bytes,omitempty"`
+	Name           string `json:"name"`
+	Version        string `json:"version,omitempty"`
+	RecordType     string `json:"record_type"`
+	EventType      string `json:"event_type,omitempty"`
+	BrowserFamily  string `json:"browser_family,omitempty"`
+	BrowserVersion string `json:"browser_version,omitempty"`
+	EntropyBand    string `json:"entropy_band,omitempty"`
+	ContentBytes   int    `json:"content_bytes,omitempty"`
 }
 
 // PolicyOverride records an authorized user continuation past a signed warn

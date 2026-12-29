@@ -55,6 +55,7 @@ test('expanded application catalog maps web, social, and cloud hosts with explic
   const expected = new Map([
     ['https://mail.google.com/', 'gmail'],
     ['https://outlook.office.com/', 'outlook'],
+    ['https://outlook.cloud.microsoft/', 'outlook'],
     ['https://www.facebook.com/', 'facebook'],
     ['https://onedrive.live.com/', 'onedrive'],
     ['https://drive.google.com/', 'google_drive'],

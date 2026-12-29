@@ -69,6 +69,59 @@ func TestNavigationEvidenceExportsProviderCategoriesWithoutExtraLookup(t *testin
 	}
 }
 
+func TestPassiveNavigationAuditExportsNormalizedBrowserIdentityWithoutGate(t *testing.T) {
+	sink := &recordingBrowserSink{}
+	logging := true
+	handler := navigationHandler(t, sink, []themis.ChannelPolicy{
+		{ID: "outlook-audit", Channel: "web_access", Enabled: true, Action: "observe", Destinations: []string{"outlook.cloud.microsoft"}, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging},
+	})
+	message := navigationMessage("https://outlook.cloud.microsoft/")
+	message.Capability = "web_access_audit"
+	message.BrowserFamily, message.BrowserVersion = "Chrome", "143.0.0.0"
+	response := handler.navigationResponse(context.Background(), message)
+	if response.Decision == nil || response.Decision.Action != "observe" || len(sink.events) != 1 {
+		t.Fatalf("response=%+v events=%d", response, len(sink.events))
+	}
+	sensor := sink.events[0].Decision.Sensor
+	if sensor == nil || sensor.BrowserFamily != "Chrome" || sensor.BrowserVersion != "143.0.0.0" {
+		t.Fatalf("browser metadata missing: %+v", sensor)
+	}
+	encoded := mustJSON(sink.events[0])
+	for _, forbidden := range []string{"user_agent", "ip_address", "Mozilla/5.0"} {
+		if strings.Contains(encoded, forbidden) {
+			t.Fatalf("private browser or network data exported: %s", encoded)
+		}
+	}
+}
+
+func TestPassiveNavigationAuditNeverEnforcesBlockOrWarn(t *testing.T) {
+	for _, action := range []string{"block", "warn"} {
+		t.Run(action, func(t *testing.T) {
+			sink := &recordingBrowserSink{}
+			handler := navigationHandler(t, sink, []themis.ChannelPolicy{{ID: "enforcement", Channel: "web_access", Enabled: true, Action: action, Destinations: []string{"controlled.example"}, WarningText: "Controlled confirmation", MinimumAgentVersion: "0.1.26"}})
+			message := navigationMessage("https://controlled.example/")
+			message.Capability = "web_access_audit"
+			response := handler.navigationResponse(context.Background(), message)
+			if response.Decision == nil || response.Decision.Action != "allow" || len(sink.events) != 0 {
+				t.Fatalf("passive Audit enforced or duplicated %s: response=%+v events=%d", action, response, len(sink.events))
+			}
+		})
+	}
+}
+
+func TestActiveNavigationGateLeavesObserveAuditToPassivePath(t *testing.T) {
+	sink := &recordingBrowserSink{}
+	logging := true
+	handler := navigationHandler(t, sink, []themis.ChannelPolicy{
+		{ID: "navigation-gate", Channel: "web_access", Enabled: true, Action: "block", Destinations: []string{"blocked.example"}, MinimumAgentVersion: "0.1.26"},
+		{ID: "outlook-audit", Channel: "web_access", Enabled: true, Action: "observe", Destinations: []string{"outlook.cloud.microsoft"}, MinimumAgentVersion: "0.1.26", LoggingEnabled: &logging},
+	})
+	response := handler.navigationResponse(context.Background(), navigationMessage("https://outlook.cloud.microsoft/"))
+	if response.Decision == nil || response.Decision.Action != "observe" || len(sink.events) != 0 {
+		t.Fatalf("active gate duplicated passive Audit: response=%+v events=%d", response, len(sink.events))
+	}
+}
+
 func TestNavigationEvidenceProviderCategoriesPreserveWarnAndObserve(t *testing.T) {
 	for _, action := range []string{"warn", "observe"} {
 		t.Run(action, func(t *testing.T) {
@@ -84,12 +137,18 @@ func TestNavigationEvidenceProviderCategoriesPreserveWarnAndObserve(t *testing.T
 				t.Fatal(err)
 			}
 			response := handler.navigationResponse(context.Background(), navigationMessage("https://specific.example/"))
-			if response.Decision == nil || response.Decision.Action != action || len(sink.events) != 1 {
+			expectedEvents := 0
+			if action == "warn" {
+				expectedEvents = 1
+			}
+			if response.Decision == nil || response.Decision.Action != action || len(sink.events) != expectedEvents {
 				t.Fatalf("response=%+v events=%d", response, len(sink.events))
 			}
-			event := sink.events[0]
-			if event.Decision.Findings[0].Action != action || len(event.Decision.DestinationCategories) != 1 || event.Decision.DestinationCategories[0] != "gambling" {
-				t.Fatalf("event changed=%+v", event)
+			if expectedEvents == 1 {
+				event := sink.events[0]
+				if event.Decision.Findings[0].Action != action || len(event.Decision.DestinationCategories) != 1 || event.Decision.DestinationCategories[0] != "gambling" {
+					t.Fatalf("event changed=%+v", event)
+				}
 			}
 		})
 	}

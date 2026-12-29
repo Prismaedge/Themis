@@ -42,6 +42,25 @@ func TestValidateMessage(t *testing.T) {
 	}
 }
 
+func TestBrowserMetadataAcceptsOnlyNormalizedIdentity(t *testing.T) {
+	message := validMessage()
+	message.BrowserFamily, message.BrowserVersion = "Chrome", "143.0.0.0"
+	if err := ValidateMessage(message); err != nil {
+		t.Fatalf("normalized browser identity rejected: %v", err)
+	}
+	for _, testCase := range []struct{ family, version string }{
+		{"Chrome Mozilla/5.0", "143.0.0.0"},
+		{"Chrome", "143.0.0.0;private-user-agent"},
+		{"", "143.0.0.0"},
+		{"Chrome", ""},
+	} {
+		message.BrowserFamily, message.BrowserVersion = testCase.family, testCase.version
+		if err := ValidateMessage(message); err == nil {
+			t.Fatalf("unsafe or incomplete browser identity accepted: %+v", testCase)
+		}
+	}
+}
+
 func TestBrowserDecisionResponseValidationAndPrivacy(t *testing.T) {
 	response := Response{
 		SchemaVersion: 2, AttemptID: "7e28b6c4-2d64-46ef-a4a9-6ea1e84a15d1", ArtifactID: "bdaf5570-c3cc-4a6d-a810-91d631b1b679",

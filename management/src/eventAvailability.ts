@@ -100,14 +100,20 @@ export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint): Event
 
   const browserDetail = event.browser_context?.family
     ? detail('browser', 'Browser', `${event.browser_context.family}${event.browser_context.version ? ` ${event.browser_context.version}` : ''}`, 'present', { source: 'browser context', observedAt: event.occurred_at })
-    : browser
-      ? detail('browser', 'Browser', 'Browser observation attached; name not recorded', 'legacy_unavailable', { reason: 'browser_family_not_recorded', source: 'browser sensor', observedAt: browser.captured_at })
-      : detail('browser', 'Browser', 'Not applicable', 'not_applicable', { reason: 'browser_observation_absent' })
+    : decision.sensor?.browser_family
+      ? detail('browser', 'Browser', `${decision.sensor.browser_family}${decision.sensor.browser_version ? ` ${decision.sensor.browser_version}` : ''}`, 'present', { source: 'browser sensor', observedAt: event.occurred_at })
+      : browser
+        ? detail('browser', 'Browser', 'Browser observation attached; name not recorded', 'legacy_unavailable', { reason: 'browser_family_not_recorded', source: 'browser sensor', observedAt: browser.captured_at })
+        : detail('browser', 'Browser', 'Not applicable', 'not_applicable', { reason: 'browser_observation_absent' })
   const osDetail = event.endpoint_context?.os?.name
     ? detail('os-version', 'OS Version', `${event.endpoint_context.os.name}${event.endpoint_context.os.version ? ` ${event.endpoint_context.os.version}` : ''}`, 'present', { source: 'event producer', observedAt: event.occurred_at })
     : endpoint?.os
       ? detail('os-version', 'OS Version', endpoint.os, inventory.stale ? 'stale' : 'present', inventoryExtra)
       : detail('os-version', 'OS Version', 'Endpoint OS not available', 'unavailable', { reason: 'endpoint_inventory_unavailable' })
+
+  const ipAddressDetail = endpoint?.ip_addresses?.length
+    ? detail('ip-address', 'IP Address', endpoint.ip_addresses.join(', '), inventory.stale ? 'stale' : 'present', inventoryExtra)
+    : detail('ip-address', 'IP Address', 'Not recorded in event schema v1', 'legacy_unavailable', { reason: 'security_event_v1' })
 
   const fields = [
     detail('event-id', 'Event ID', event.event_id),
@@ -122,7 +128,7 @@ export function eventDetailModel(event: ThemisEvent, endpoint?: Endpoint): Event
     browserDetail,
     osDetail,
     clientVersion,
-    detail('ip-address', 'IP Address', 'Not recorded in event schema v1', 'legacy_unavailable', { reason: 'security_event_v1' }),
+    ipAddressDetail,
     detail('transport', 'Transport', decision.transport),
     detail('direction', 'Direction', decision.direction),
     detail('session', 'Session', decision.session_id),

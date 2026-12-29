@@ -11,11 +11,22 @@ addFormats(ajv)
 ajv.addSchema(readJson('schemas/observability/v1/activity.schema.json'))
 ajv.addSchema(readJson('schemas/observability/v1/security-event.schema.json'))
 
+const browserSensorEvent = readJson('observability/examples/security-event.example.json')
+browserSensorEvent.decision.sensor = {
+  name: 'themis-browser-sensor', version: '0.2.3', record_type: 'browser_navigation', event_type: 'web_access.connect',
+  browser_family: 'Chrome', browser_version: '143.0.0.0',
+}
+
 const validations = [
   {
     name: 'security event example',
     schema: readJson('schemas/observability/v1/security-event.schema.json'),
     instance: readJson('observability/examples/security-event.example.json'),
+  },
+  {
+    name: 'security event browser sensor metadata',
+    schema: readJson('schemas/observability/v1/security-event.schema.json'),
+    instance: browserSensorEvent,
   },
   {
     name: 'security event v2 example',
