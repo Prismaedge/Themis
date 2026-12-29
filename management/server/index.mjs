@@ -37,6 +37,7 @@ import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
 import { URLLabelEnrichmentBroker } from './url_label_enrichment.mjs'
+import { listURLCandidates, recordUnknownCandidate } from './url_candidates.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = process.env.THEMIS_DATA_DIR || path.join(root, 'data')
@@ -759,6 +760,7 @@ const requestHandler = async (req, res) => {
       json(res, 200, signedPolicyManifest(store, authentication.mode === 'sic' ? authentication.endpoint_id : '')); return
     }
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') { json(res, 200, await bootstrap(store)); return }
+    if (req.method === 'GET' && url.pathname === '/api/url-classification/candidates') { json(res, 200, listURLCandidates(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/extensions/status') { json(res, 200, await extensionGovernance(store)); return }
     if (req.method === 'GET' && url.pathname === '/api/behavior') {
       const filters = Object.fromEntries(['provider', 'endpoint_id', 'intent', 'classification', 'destination', 'severity'].map((key) => [key, url.searchParams.get(key) || '']))
@@ -922,9 +924,19 @@ const requestHandler = async (req, res) => {
       try {
         const raw = await rawBody(req)
         if (raw.length > 4096) { json(res, 413, { error: 'URL verdict lookup is too large' }); return }
-        if (!await sharedEndpointAuthorized(req, res, store, url)) return
+        const authentication = endpointAuthorization(req, store, url, '', { adminBasic: true })
+        if (!authentication.ok) { json(res, 401, { error: 'endpoint authentication failed' }); return }
+        if (authentication.mode === 'sic') await persist(store)
         const input = JSON.parse(raw.toString('utf8'))
-        json(res, 200, await lookupURLVerdict(store, input)); return
+        const verdict = await lookupURLVerdict(store, input)
+        if (process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' && authentication.mode === 'sic'
+          && verdict.categories.length === 1 && verdict.categories[0] === 'unknown') {
+          try {
+            const recorded = recordUnknownCandidate(store, { url: input.url, endpointID: authentication.endpoint_id, providerVersion: verdict.provider_version })
+            if (recorded.changed) void persist(store).catch(() => undefined)
+          } catch { /* candidate collection never changes the verified verdict response */ }
+        }
+        json(res, 200, verdict); return
       } catch (error) {
         json(res, error.statusCode || 400, { error: error instanceof Error ? error.message : 'URL verdict lookup failed' }); return
       }
