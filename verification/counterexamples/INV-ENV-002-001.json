@@ -1,0 +1,28 @@
+{
+  "counterexample_id": "INV-ENV-002-001",
+  "invariant_id": "INV-ENV-002",
+  "assurance_level": "E1 counterexample",
+  "synthetic": true,
+  "minimized": true,
+  "input": {
+    "finding": {
+      "source": "pipelock",
+      "kind": "dlp",
+      "rule_id": "ORIGINAL",
+      "data_categories": ["pii"]
+    }
+  },
+  "operation": "projected.Decision.Findings[0].DataCategories[0] = \"credentials\"",
+  "expected": {
+    "original_data_categories": ["pii"],
+    "envelope_data_categories": ["pii"],
+    "projected_data_categories": ["credentials"]
+  },
+  "observed": {
+    "original_data_categories": ["credentials"],
+    "envelope_data_categories": ["credentials"],
+    "projected_data_categories": ["credentials"]
+  },
+  "reproduction": "go test -count=1 ./themis -run TestSecurityEventV2ProjectionDoesNotShareNestedFindingStorage -v",
+  "production_action": "none"
+}

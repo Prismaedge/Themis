@@ -703,11 +703,11 @@
         "TestSecurityEventV2ProjectionDoesNotShareMutableDecisionStorage",
         "TestSecurityEventV2MetadataDoesNotShareMutableStorage"
       ],
-      "status": "implemented",
+      "status": "verified",
       "deferred_reason": "",
       "counterexample_artifacts": [
-        "../verification-results/counterexamples/INV-ENV-002-001.json",
-        "../verification-results/counterexamples/INV-ENV-002-001.md"
+        "verification/counterexamples/INV-ENV-002-001.json",
+        "verification/counterexamples/INV-ENV-002-001.md"
       ]
     },
     {
