@@ -104,6 +104,7 @@ test('disabled collection is inert and the enabled synthetic pipeline remains re
     ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_DATABASE_URL: '', THEMIS_MANAGEMENT_PORT: String(port), THEMIS_MANAGEMENT_HOST: '127.0.0.1',
     THEMIS_MANAGEMENT_TOKEN: adminToken, THEMIS_REQUIRE_SIC: '1', THEMIS_URL_VERDICT_TOKEN: 'provider-test-token',
     THEMIS_URL_CLASSIFICATION_ENABLED: '0', THEMIS_URL_CLASSIFICATION_FETCH_ENABLED: '0',
+    THEMIS_URL_CLASSIFICATION_ENDPOINT_IDS: 'WIN11-AI-SYNTHETIC',
     THEMIS_URL_EVIDENCE_URL: evidence.url, THEMIS_URL_EVIDENCE_TOKEN: 'evidence-test-token',
     THEMIS_URL_CLASSIFICATION_MODEL_URL: model.url, THEMIS_URL_CLASSIFICATION_MODEL_TOKEN: 'model-test-token-123', THEMIS_URL_CLASSIFICATION_MODEL: 'qwen-test',
     THEMIS_URL_CLASSIFICATION_SKILL_FILE: path.join(directory, '../../skills/url.classification.v1/SKILL.md'),

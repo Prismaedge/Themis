@@ -37,7 +37,11 @@ import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
 import { URLLabelEnrichmentBroker } from './url_label_enrichment.mjs'
-import { recordUnknownCandidate } from './url_candidates.mjs'
+import {
+  recordUnknownCandidate,
+  urlClassificationEndpointAllowed,
+  urlClassificationEndpointAllowlistSize,
+} from './url_candidates.mjs'
 import { classifyURLEvidence } from './url_classification_gateway.mjs'
 import { URLClassificationBroker } from './url_classification.mjs'
 import { handleURLClassificationRequest } from './url_classification_routes.mjs'
@@ -673,7 +677,10 @@ const requestHandler = async (req, res) => {
       json(res, 200, {
         status: 'ok', service: 'themis-management', url_label_enrichment: urlLabelBroker.status(),
         url_classification: {
-          collection: { enabled: process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' },
+          collection: {
+            enabled: process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1',
+            allowlisted_endpoints: urlClassificationEndpointAllowlistSize(),
+          },
           worker: { enabled: process.env.THEMIS_URL_CLASSIFICATION_FETCH_ENABLED === '1' },
           evidence: urlEvidenceStatus,
           jobs: urlClassificationBroker?.summary() || { pending: 0, fetching: 0, analyzing: 0, suggested: 0, abstained: 0, failed: 0, cancelled: 0, approved: 0, rejected: 0 },
@@ -949,6 +956,7 @@ const requestHandler = async (req, res) => {
         const input = JSON.parse(raw.toString('utf8'))
         const verdict = await lookupURLVerdict(store, input)
         if (process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' && authentication.mode === 'sic'
+          && urlClassificationEndpointAllowed(authentication.endpoint_id)
           && verdict.categories.length === 1 && verdict.categories[0] === 'unknown') {
           try {
             const recorded = recordUnknownCandidate(store, { url: input.url, endpointID: authentication.endpoint_id, providerVersion: verdict.provider_version })

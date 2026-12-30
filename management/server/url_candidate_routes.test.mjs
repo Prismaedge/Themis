@@ -39,6 +39,7 @@ test('only SIC-originated verified unknown lookups create host-only candidates',
       ...process.env, THEMIS_DATA_DIR: dataDir, THEMIS_DATABASE_URL: '', THEMIS_MANAGEMENT_PORT: String(port),
       THEMIS_MANAGEMENT_HOST: '127.0.0.1', THEMIS_MANAGEMENT_TOKEN: token, THEMIS_REQUIRE_SIC: '0',
       THEMIS_URL_VERDICT_TOKEN: '0123456789abcdef', THEMIS_URL_CLASSIFICATION_ENABLED: '1',
+      THEMIS_URL_CLASSIFICATION_ENDPOINT_IDS: 'WIN11-CANDIDATE',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -105,6 +106,6 @@ test('only SIC-originated verified unknown lookups create host-only candidates',
   const jobs = await (await fetch(`${base}/api/url-classification/jobs`, { headers: admin })).json()
   assert.equal(jobs.entries.length, 0)
   const health = await (await fetch(`${base}/api/health`)).json()
-  assert.deepEqual(health.url_classification.collection, { enabled: true })
+  assert.deepEqual(health.url_classification.collection, { enabled: true, allowlisted_endpoints: 1 })
   assert.deepEqual(health.url_classification.worker, { enabled: false })
 })
