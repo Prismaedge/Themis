@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Prismaedge/Themis/verification/reference-inventory.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["references"],
+  "properties": {
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reference_id", "kind", "commits", "pr_number", "subject", "classification", "canonical_bug_id", "reason"],
+        "properties": {
+          "reference_id": {"type": "string", "pattern": "^(commit|pull_request|regression_test):"},
+          "kind": {"enum": ["commit", "pull_request", "regression_test"]},
+          "commits": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+          },
+          "pr_number": {"type": ["integer", "null"], "minimum": 1},
+          "subject": {"type": "string", "minLength": 1, "maxLength": 500},
+          "classification": {"enum": ["unreviewed", "originating_fix", "duplicate", "non_defect"]},
+          "canonical_bug_id": {"type": "string", "pattern": "^$|^BUG-[0-9]{4}$"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}
