@@ -1,0 +1,228 @@
+{
+  "pull_requests": [
+    {
+      "number": 1,
+      "merge_commit_sha": "e8c2f69039cf9ed10efbe89aab5a97f46b6fd153",
+      "head_sha": "4be8cd991214a9328c21267e4af2abe8e02e3b13",
+      "title": "docs: add next endpoint pilot checklist",
+      "merged_at": "2026-12-16T18:50:43Z"
+    },
+    {
+      "number": 3,
+      "merge_commit_sha": "ce54679dfe8d4152fb1fffc9ebbc21588354ea3f",
+      "head_sha": "7e5a8c2cae1355a4f63debbe66471637f8e13a3f",
+      "title": "feat(management): add hierarchical data type catalog",
+      "merged_at": "2026-12-17T02:08:15Z"
+    },
+    {
+      "number": 4,
+      "merge_commit_sha": "c87467f00e10e0d34f2bda7f2b7e15e78364579a",
+      "head_sha": "ca24e083680ebb50e4f57b1c21d20e4fc6851a48",
+      "title": "feat(dlp): add HKID bulk Ask threshold",
+      "merged_at": "2026-12-17T02:11:12Z"
+    },
+    {
+      "number": 5,
+      "merge_commit_sha": "7111fccd3876044e7905a78505750d51d44b69af",
+      "head_sha": "1d58c2317813128156bbe134958d52b98839334e",
+      "title": "fix(management): correlate browser resubmission sessions",
+      "merged_at": "2026-12-17T08:59:19Z"
+    },
+    {
+      "number": 6,
+      "merge_commit_sha": "4b572014f52d2e80da11cf7b38a2c16ac8084e1e",
+      "head_sha": "113f8f0989922451eb0fce930b6483ab9e863a47",
+      "title": "fix(management): enforce browser correlation chronology",
+      "merged_at": "2026-12-17T17:27:01Z"
+    },
+    {
+      "number": 7,
+      "merge_commit_sha": "8422b6a08dc5f9957722689676825dbfd1bb51a1",
+      "head_sha": "13a29c09d1f514d8b79831cce42f774f30b8b98d",
+      "title": "fix(management): hide Gemini catch-all sessions",
+      "merged_at": "2026-12-17T17:58:54Z"
+    },
+    {
+      "number": 8,
+      "merge_commit_sha": "1db956f45c6dcba29a8d565fac09d0666a4a30a5",
+      "head_sha": "4c776aaeff6a7c76fb3e122975b0825175517ac2",
+      "title": "feat(dlp): improve rule editor and Paste handling",
+      "merged_at": "2026-12-18T00:50:27Z"
+    },
+    {
+      "number": 9,
+      "merge_commit_sha": "b481826f0eb32867878944a412b79388101f1b2d",
+      "head_sha": "3f1108572099840d443166531866cee14f2e70fa",
+      "title": "feat(dlp): allow multi-event rule scopes",
+      "merged_at": "2026-12-18T14:34:45Z"
+    },
+    {
+      "number": 10,
+      "merge_commit_sha": "e46c890b6fcbee566ad835f29a87f943943f54ea",
+      "head_sha": "9f3232af59925bb368170452db83fdcc9529b0b9",
+      "title": "fix(browser): hold Paste in capture phase",
+      "merged_at": "2026-12-19T20:27:43Z"
+    },
+    {
+      "number": 12,
+      "merge_commit_sha": "ded0d509a3e620e6f9fb4f4630a6c466441bd594",
+      "head_sha": "40fecba8b59a0c67783b8a2695e4e5633a3d8162",
+      "title": "Enhance browser security and centralized URL verdicts",
+      "merged_at": "2026-12-22T01:54:13Z"
+    },
+    {
+      "number": 13,
+      "merge_commit_sha": "4da48e7f9f96b8b3429ecf5ac22878536ede0d56",
+      "head_sha": "8fdc1ee4c039c48d96b9b9fd51ad6521bcf96593",
+      "title": "Harden URL feed snapshot imports",
+      "merged_at": "2026-12-22T08:17:23Z"
+    },
+    {
+      "number": 14,
+      "merge_commit_sha": "ce5da7bb8a5d248591fe26396db10ca834a125ef",
+      "head_sha": "3337bb2e6105c21a161bca397230b4f6ac7510e4",
+      "title": "Handle malformed text feed records safely",
+      "merged_at": "2026-12-22T10:44:07Z"
+    },
+    {
+      "number": 15,
+      "merge_commit_sha": "7f49e2a76599fcf710641412bf7943e478355ed2",
+      "head_sha": "c549079a96262fddf4c8356ec869dd3c47a743ad",
+      "title": "Include navigation gate resources in Management image",
+      "merged_at": "2026-12-22T13:49:07Z"
+    },
+    {
+      "number": 16,
+      "merge_commit_sha": "1c01def1441f3f76918b5bf3e3cd8312bef04d13",
+      "head_sha": "a46c53a1da402b48e9a3f65720ef729172f49f49",
+      "title": "Add endpoint-scoped navigation canary rollout",
+      "merged_at": "2026-12-23T08:37:38Z"
+    },
+    {
+      "number": 17,
+      "merge_commit_sha": "05567b96f6128e8ae967330417c4f43ac014699b",
+      "head_sha": "f6740472449ee8f7a220f59262fe30449d975990",
+      "title": "Prefer SIC identity during optional legacy migration",
+      "merged_at": "2026-12-23T08:55:31Z"
+    },
+    {
+      "number": 18,
+      "merge_commit_sha": "d42e27eae0a6b604d9198cd3f26ed485603e04a1",
+      "head_sha": "329cc1eeb2c4acd9e4aaa3f5d379e8fda9d01287",
+      "title": "Fix browser navigation continuation across worker restarts",
+      "merged_at": "2026-12-23T17:43:19Z"
+    },
+    {
+      "number": 19,
+      "merge_commit_sha": "f17204b30cc3860412df6957657f73e4c92fee39",
+      "head_sha": "0ab54803fd5f6ef39c36b94e9092c432943014a5",
+      "title": "Add reviewed URL classifications and bulk import",
+      "merged_at": "2026-12-23T19:27:03Z"
+    },
+    {
+      "number": 20,
+      "merge_commit_sha": "0f41e6d0a12c7b11394e304d227f2c752ac77ff7",
+      "head_sha": "f93d0b14a53071a7757c32c671027e1504430523",
+      "title": "Release agent 0.1.27 and Browser Sensor 0.2.1",
+      "merged_at": "2026-12-24T02:59:14Z"
+    },
+    {
+      "number": 21,
+      "merge_commit_sha": "7069f4f3dee374056f24657a81e140fb3692a245",
+      "head_sha": "ca392bcd55d44b3388ce37637f17460f1b3daedc",
+      "title": "Add governed AI URL training feedback",
+      "merged_at": "2026-12-24T17:24:22Z"
+    },
+    {
+      "number": 22,
+      "merge_commit_sha": "dec658bc0c25cf29b57cce214b21b7a14cf56443",
+      "head_sha": "0bd00b0e4a59b7cf2d63440bdc12e1bff99060e5",
+      "title": "Add provider URL labels to browser security events",
+      "merged_at": "2026-12-25T07:12:48Z"
+    },
+    {
+      "number": 23,
+      "merge_commit_sha": "c36ae475680bfd7259c51662c824bf05dc741052",
+      "head_sha": "c54963c4876a2afa4c86de350cff0208805a116a",
+      "title": "Add self-contained Qwen vLLM pytest evaluation harness",
+      "merged_at": "2026-12-26T08:54:15Z"
+    },
+    {
+      "number": 24,
+      "merge_commit_sha": "1e8b91e8f6bf3a4cea8d240e0e7e0aa68c1600ba",
+      "head_sha": "0003f146ed4d5cc9afcb4d21cd25716c6895aae1",
+      "title": "feat: add opt-in security event envelope v2",
+      "merged_at": "2026-12-26T18:12:33Z"
+    },
+    {
+      "number": 25,
+      "merge_commit_sha": "2d746d86f825d78371528ff9f58f995a6ec048b1",
+      "head_sha": "131b2b9e671a1e5e27810083de2935f3506190e3",
+      "title": "fix: show accurate endpoint event availability",
+      "merged_at": "2026-12-26T18:22:56Z"
+    },
+    {
+      "number": 26,
+      "merge_commit_sha": "32f4860edeb753b40c6db7fcae2272b11a28ebf1",
+      "head_sha": "e0dd7f9d068897758b6d39424bbcec5346936ce7",
+      "title": "feat: add OpenAI semantic adapter and evaluation contracts",
+      "merged_at": "2026-12-26T19:56:18Z"
+    },
+    {
+      "number": 27,
+      "merge_commit_sha": "e945babe2715fcbf7101b0b225b0ea252720c2ce",
+      "head_sha": "78175886ca889175a9d5a58a1c4d95f0ed0372b5",
+      "title": "feat: add semantic eval v3 review contracts",
+      "merged_at": "2026-12-27T02:51:14Z"
+    },
+    {
+      "number": 28,
+      "merge_commit_sha": "9ed079670fa5aab2ccbbcf79fceeff0ced60e0ec",
+      "head_sha": "f6e2fe95563efb33b86137b8579a01104ae8fd40",
+      "title": "fix: clarify semantic intent and risk review precedence",
+      "merged_at": "2026-12-27T05:10:37Z"
+    },
+    {
+      "number": 29,
+      "merge_commit_sha": "915c7ae72377f1977f262156b8a2866b659a20b9",
+      "head_sha": "3add0139cf32da2b9ce81505108c24520f97c492",
+      "title": "Add bug invariant verification and assurance pipeline",
+      "merged_at": "2026-12-28T17:36:10Z"
+    },
+    {
+      "number": 30,
+      "merge_commit_sha": "4afd1dc058ab8fdc754526ac4f16e0b70a5f9068",
+      "head_sha": "810d3682af9f07b0ca06fc655ff766219d4dc706",
+      "title": "Fix Outlook sign-in navigation context recovery",
+      "merged_at": "2026-12-28T18:23:31Z"
+    },
+    {
+      "number": 31,
+      "merge_commit_sha": "68b027e8859d38fc1ddc063680b19b548b3e7d99",
+      "head_sha": "eb7c818764831c45324e37a9f08e6d40bd98e41b",
+      "title": "Address Management dependency advisories and align Node 26",
+      "merged_at": "2026-12-28T18:36:44Z"
+    },
+    {
+      "number": 32,
+      "merge_commit_sha": "faa79e5da0a56aad7ba27c48f7950dd9bfc532c3",
+      "head_sha": "bcc10c850e0f2aa8f61e2f38b87c09c27b3bc72d",
+      "title": "feat: add passive Outlook browser auditing",
+      "merged_at": "2026-12-29T08:00:54Z"
+    },
+    {
+      "number": 33,
+      "merge_commit_sha": "e85c83fdc840b5ebba0944b73cdb6819f98a4a51",
+      "head_sha": "66c8424f2789ed747958ddddd198fc5099361ffd",
+      "title": "feat: add asynchronous mediated-event URL labels",
+      "merged_at": "2026-12-29T17:29:00Z"
+    },
+    {
+      "number": 34,
+      "merge_commit_sha": "8fb378a163f3d3002451ab3043356c3d9f240a16",
+      "head_sha": "ae2f07d7cc7aee801e331d4796cb6197f9e0c5d1",
+      "title": "feat: add review-governed AI URL classification pipeline",
+      "merged_at": "2026-12-29T19:13:28Z"
+    }
+  ]
+}

@@ -62,9 +62,23 @@ jobs:
         run: python verification/validate_ledger.py --bugs verification/bug-ledger.json --registry verification/invariant-registry.json
       - name: Run static pilot
         run: python verification/run_pilot.py static
+      - name: Validate reference inventory
+        run: python verification/validate_references.py --references verification/reference-inventory.json --bugs verification/bug-ledger.json
+      - name: Run registered assurance evidence
+        run: python verification/run_evidence.py --output "$RUNNER_TEMP/verification-results/evidence.json"
+      - name: Check registered evidence without rewriting assurance
+        run: python verification/promote_evidence.py --report "$RUNNER_TEMP/verification-results/evidence.json" --check
+      - name: Build assurance coverage
+        run: python verification/coverage_report.py --references verification/reference-inventory.json --bugs verification/bug-ledger.json --registry verification/invariant-registry.json --output "$RUNNER_TEMP/verification-results/coverage.json"
       - name: Run verification packages
         working-directory: agent
         run: go test -count=1 ./internal/mutate ./cmd/themis-mutate ./themis ./cmd/themis-semantic-eval
+      - name: Upload assurance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: assurance-wave0-${{ github.run_id }}
+          path: ${{ runner.temp }}/verification-results
+          if-no-files-found: error
 
   mutation:
     if: github.event_name == 'workflow_dispatch' && inputs.run_mutation

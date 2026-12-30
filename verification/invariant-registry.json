@@ -7,6 +7,16 @@
       "generator": "propertyRand with generated style strings and explicit canonical domain",
       "oracle": "independentStyleExpectationAndNormalizationIdempotence",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "Nine explicit accepted and rejected API-style forms; broader arbitrary strings remain E1 evidence.",
         "values": [
@@ -41,6 +51,16 @@
       "generator": "explicitEndpointClassesAndPropertyURLValidation",
       "oracle": "independentEndpointPolicyAndPathCheck",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertySemanticEndpointPolicy",
@@ -62,6 +82,16 @@
       "generator": "semanticResponseSchema with independent JSON deep-copy normalization",
       "oracle": "independentSinglePathSchemaDifference",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertyOpenAISchemaProjectionOnlyRemovesUniqueItems",
@@ -85,6 +115,16 @@
       "generator": "propertySecretCanariesAcrossResponseEnvelopes",
       "oracle": "canaryAbsenceFromErrorsAndSerializedAnalysis",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertySemanticCanaryNonLeakage",
@@ -107,6 +147,16 @@
       "generator": "propertyResponseEnvelopesAndExistingUnsafeEnvelopeFixtures",
       "oracle": "independentCompletionAndEnvelopeSafetyPredicates",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertySemanticCanaryNonLeakage",
@@ -136,6 +186,16 @@
       "generator": "randomAssessment plus explicit confidence-abstention boundary product",
       "oracle": "rawAssessmentEqualityAndIndependentAbstentionRule",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "All ten confidence/raw-abstention combinations; raw assessment preservation over arbitrary valid enums is separately E1.",
         "values": [
@@ -203,6 +263,16 @@
       "generator": "randomAssessment and exhaustiveSemanticLabelRiskRationaleProduct",
       "oracle": "observationOnlyFindingPredicate",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "Nine labels by four instruction risks by four goal risks by four phishing risks by nine rationale codes, totaling 4,608 checks; arbitrary generated assessments remain E1.",
         "values": [
@@ -283,6 +353,16 @@
       "generator": "canonicalEvent and canonicalMetadata",
       "oracle": "canonicalEventEqualityAndInputSnapshots",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertySecurityEventV2RoundTripPrivacyAndImmutability",
@@ -304,6 +384,16 @@
       "generator": "canonicalEvent/canonicalMetadata plus minimized nested mutation fixtures",
       "oracle": "independentSlicePreservingSnapshotsAndNestedMutationChecks",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestSecurityEventV2ProjectionDoesNotShareNestedFindingStorage",
@@ -327,6 +417,16 @@
       "generator": "exhaustiveContentCoverageDomain",
       "oracle": "independentCoverageAcceptanceRule",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "Cartesian product of two inspection booleans and six content statuses, totaling 12 checks.",
         "values": [
@@ -369,6 +469,16 @@
       "generator": "exhaustiveAnalysisRequestDomain",
       "oracle": "independentAnalysisAcceptanceRule",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "Cartesian product of requested booleans and ten analysis statuses, totaling 20 checks.",
         "values": [
@@ -415,6 +525,16 @@
       "generator": "exhaustiveAvailabilityStateAndObservedNoneDomains",
       "oracle": "independentAvailabilityAcceptanceRule",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "Thirteen states by reason presence by inspection totaling 52 checks, plus four observed_none aliases by inspection totaling 8 checks.",
         "values": [
@@ -481,6 +601,16 @@
       "generator": "canonicalEvent/canonicalMetadata with unique synthetic evidence",
       "oracle": "recursiveForbiddenKeyAndEvidenceLocationCheck",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertySecurityEventV2RoundTripPrivacyAndImmutability",
@@ -502,6 +632,16 @@
       "generator": "genericMalformedEnvelopeMutations",
       "oracle": "independentRejectionAndZeroEnvelopeCheck",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertySecurityEventV2RejectsMalformedGeneratedInputs",
@@ -528,6 +668,16 @@
       "generator": "canonicalEvent with httptest wire capture",
       "oracle": "independentLegacyJSONEquality",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertyHTTPEvidenceSinkLegacyWireAndImmutability",
@@ -549,6 +699,16 @@
       "generator": "canonicalEvent with generated decorator payloads and model traces",
       "oracle": "independentDecorationAndRequestCounts",
       "assurance_target": "E3",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertyHTTPEvidenceSinkDecoratorReplacement",
@@ -577,6 +737,16 @@
       "generator": "generatedDecoratorFailuresAndSecretCanaries",
       "oracle": "safeErrorAndZeroRequestPredicate",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertyHTTPEvidenceSinkDecoratorErrorsArePrivateAndAtomic",
@@ -599,6 +769,16 @@
       "generator": "generatedSinkRequestsAndHTTPErrorBodies",
       "oracle": "independentHeaderAndHTTPErrorChecks",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertyHTTPEvidenceSinkDecoratorReplacement",
@@ -621,6 +801,16 @@
       "generator": "canonicalEvent with independentSlicePreservingSnapshots",
       "oracle": "inputSnapshotEqualityAcrossSinkOutcomes",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestPropertyHTTPEvidenceSinkLegacyWireAndImmutability",
@@ -643,6 +833,16 @@
       "generator": "explicitSemanticEvidenceBoundaryMatrix",
       "oracle": "independentRuneCountsFieldEqualityAndCollectionBounds",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestContractSemanticEvidenceStringLimits",
@@ -666,6 +866,16 @@
       "generator": "explicitAdapterBoundaryMatrixAndSyntheticHTTPResponses",
       "oracle": "independentValidationAndTransportPredicates",
       "assurance_target": "E1",
+      "assurance_achieved": "E1",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": null,
       "property_tests": [
         "TestContractAdapterResourceAndStatusBounds",
@@ -692,6 +902,8 @@
       "generator": "embeddedSemanticPromptV230Markers",
       "oracle": "staticRequiredMarkerPresence",
       "assurance_target": "E0",
+      "assurance_achieved": "E0",
+      "execution_evidence": [],
       "finite_domain": null,
       "property_tests": [
         "TestSemanticPromptV230RemediationContract"
@@ -713,6 +925,16 @@
       "generator": "exhaustiveSemanticSensitivityMovementLeakageDomain",
       "oracle": "independentSensitivityAndLeakagePredicate",
       "assurance_target": "E2",
+      "assurance_achieved": "E2",
+      "execution_evidence": [
+        {
+          "command": "go test -count=1 -json ./themis",
+          "artifact": "",
+          "sha256": "",
+          "budget": "checked-in deterministic generated and exhaustive tests",
+          "environment": "go-test-json-v1"
+        }
+      ],
       "finite_domain": {
         "description": "Eleven category states by four sensitivities by five movements by two leakage flags, totaling 440 checks.",
         "values": [

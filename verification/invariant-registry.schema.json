@@ -10,7 +10,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["invariant_id", "statement", "kind", "generator", "oracle", "assurance_target", "finite_domain", "property_tests", "proof_artifacts", "mutation_manifest", "criticality", "review_status", "source_evidence"],
+        "required": ["invariant_id", "statement", "kind", "generator", "oracle", "assurance_target", "assurance_achieved", "execution_evidence", "finite_domain", "property_tests", "proof_artifacts", "mutation_manifest", "criticality", "review_status", "source_evidence"],
         "properties": {
           "invariant_id": {"type": "string", "pattern": "^INV-[A-Z]+-[0-9]{3}$"},
           "statement": {"type": "string", "minLength": 1},
@@ -18,6 +18,22 @@
           "generator": {"type": "string", "minLength": 1},
           "oracle": {"type": "string", "minLength": 1},
           "assurance_target": {"enum": ["E0", "E1", "E2", "E3", "E4"]},
+          "assurance_achieved": {"enum": ["E0", "E1", "E2", "E3", "E4"]},
+          "execution_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["command", "artifact", "sha256", "budget", "environment"],
+              "properties": {
+                "command": {"type": "string", "minLength": 1},
+                "artifact": {"type": "string"},
+                "sha256": {"type": "string", "pattern": "^$|^[a-f0-9]{64}$"},
+                "budget": {"type": "string", "minLength": 1},
+                "environment": {"type": "string", "minLength": 1}
+              }
+            }
+          },
           "finite_domain": {
             "type": ["object", "null"],
             "additionalProperties": false,
@@ -37,6 +53,10 @@
         "allOf": [
           {
             "if": {"properties": {"assurance_target": {"const": "E2"}}},
+            "then": {"properties": {"finite_domain": {"type": "object"}}}
+          },
+          {
+            "if": {"properties": {"assurance_achieved": {"const": "E2"}}},
             "then": {"properties": {"finite_domain": {"type": "object"}}}
           }
         ]

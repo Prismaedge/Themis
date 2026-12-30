@@ -50,6 +50,10 @@ class PilotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pilot.verify_manifest_sources(self.agent, {"mutations": [mutation]})
 
+    def test_windows_command_preserves_backslashes(self):
+        value = r"C:\Tools\Node\node.exe"
+        self.assertEqual(pilot.command_value(value, posix=False), [value])
+
     def test_write_json_new_refuses_overwrite(self):
         output = self.root / "report.json"
         pilot.write_json_new(output, {"ok": True})

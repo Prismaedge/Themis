@@ -1,0 +1,39 @@
+{
+  "source_commit": "5f6a4feb268709924068c60f4399d6fbf08f6cff",
+  "schema_version": "assurance-coverage-v1",
+  "bugs_total": 41,
+  "bug_status": {
+    "deferred": 38,
+    "specified": 2,
+    "verified": 1
+  },
+  "subsystems": {
+    "browser": 7,
+    "event_envelope": 1,
+    "installer": 6,
+    "management": 10,
+    "other": 12,
+    "semantic": 1,
+    "sic": 2,
+    "url_verdict": 2
+  },
+  "assurance_target": {
+    "E0": 1,
+    "E1": 14,
+    "E2": 7,
+    "E3": 1
+  },
+  "assurance_achieved": {
+    "E0": 1,
+    "E1": 15,
+    "E2": 7
+  },
+  "reference_classifications": {
+    "duplicate": 26,
+    "non_defect": 117,
+    "originating_fix": 60
+  },
+  "unclassified_references": 0,
+  "blank_deferrals": 0,
+  "critical_high_counterexamples": 0
+}
