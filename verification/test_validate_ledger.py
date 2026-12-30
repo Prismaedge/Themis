@@ -32,6 +32,14 @@ def valid_documents():
         "generator": "generatedInputs",
         "oracle": "independentSafetyOracle",
         "assurance_target": "E1",
+        "assurance_achieved": "E1",
+        "execution_evidence": [{
+            "command": "go test -count=1 -json ./themis",
+            "artifact": "",
+            "sha256": "",
+            "budget": "checked-in deterministic generated properties",
+            "environment": "go-test-json-v1",
+        }],
         "finite_domain": None,
         "property_tests": ["TestGeneratedSafety"],
         "proof_artifacts": [],
@@ -79,6 +87,40 @@ class LedgerValidationTests(unittest.TestCase):
         bugs, registry = valid_documents()
         registry["invariants"][0]["assurance_target"] = "E2"
         self.assertNotEqual(self.run_validator(bugs, registry).returncode, 0)
+
+    def test_achieved_assurance_cannot_exceed_target(self):
+        bugs, registry = valid_documents()
+        registry["invariants"][0]["assurance_target"] = "E1"
+        registry["invariants"][0]["assurance_achieved"] = "E2"
+        result = self.run_validator(bugs, registry)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("exceeds assurance target", result.stderr)
+
+    def test_nonzero_achieved_assurance_requires_execution_evidence(self):
+        bugs, registry = valid_documents()
+        registry["invariants"][0]["execution_evidence"] = []
+        result = self.run_validator(bugs, registry)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("nonzero achieved assurance requires evidence", result.stderr)
+
+    def test_e0_invariant_cannot_verify_bug(self):
+        bugs, registry = valid_documents()
+        registry["invariants"][0]["assurance_target"] = "E0"
+        registry["invariants"][0]["assurance_achieved"] = "E0"
+        registry["invariants"][0]["execution_evidence"] = []
+        result = self.run_validator(bugs, registry)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("verified bugs require executed generalized invariants", result.stderr)
+
+    def test_e3_requires_internal_hash_valid_artifact(self):
+        bugs, registry = valid_documents()
+        item = registry["invariants"][0]
+        item["assurance_target"] = item["assurance_achieved"] = "E3"
+        item["proof_artifacts"] = ["../outside/tlc.txt"]
+        item["execution_evidence"][0].update({"artifact": "../outside/tlc.txt", "sha256": "a" * 64})
+        result = self.run_validator(bugs, registry)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("E3 requires contained proof artifacts", result.stderr)
 
 
 if __name__ == "__main__":
