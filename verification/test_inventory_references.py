@@ -1,5 +1,8 @@
 import json
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from verification.fetch_pr_history import fetch_merged_prs
@@ -55,6 +58,14 @@ class InventoryTests(unittest.TestCase):
     def test_unknown_canonical_bug_fails(self):
         with self.assertRaises(ValueError):
             validate_references([reference(canonical_bug_id="BUG-9999")], bugs())
+
+    def test_repository_inventory_is_fully_classified(self):
+        root = Path(__file__).resolve().parent.parent
+        result = subprocess.run(
+            [sys.executable, "verification/validate_references.py", "--references", "verification/reference-inventory.json", "--bugs", "verification/bug-ledger.json"],
+            cwd=root, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class FakeResponse:

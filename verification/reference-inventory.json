@@ -8,9 +8,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add opt-in security event envelope v2",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:05567b96f6128e8ae967330417c4f43ac014699b",
@@ -20,9 +20,9 @@
       ],
       "pr_number": null,
       "subject": "Merge pull request #17 from Prismaedge/feat/navigation-endpoint-canary",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0039",
+      "reason": "Merge/duplicate reference for BUG-0039; originating fix is already recorded."
     },
     {
       "reference_id": "commit:0ab54803fd5f6ef39c36b94e9092c432943014a5",
@@ -32,8 +32,8 @@
       ],
       "pr_number": null,
       "subject": "fix: support serial Management catalog tests",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0029",
       "reason": ""
     },
     {
@@ -44,9 +44,9 @@
       ],
       "pr_number": null,
       "subject": "release: agent 0.1.28 provider URL labels",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed release packaging/integration change; originating defect fixes are mapped separately."
     },
     {
       "reference_id": "commit:0f41e6d0a12c7b11394e304d227f2c752ac77ff7",
@@ -56,9 +56,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #20: release agent 0.1.27 and Browser Sensor 0.2.1",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed release packaging/integration change; originating defect fixes are mapped separately."
     },
     {
       "reference_id": "commit:113f8f0989922451eb0fce930b6483ab9e863a47",
@@ -68,8 +68,8 @@
       ],
       "pr_number": null,
       "subject": "fix(management): enforce browser correlation chronology",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0015",
       "reason": ""
     },
     {
@@ -80,8 +80,8 @@
       ],
       "pr_number": null,
       "subject": "fix: show accurate endpoint event availability",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0030",
       "reason": ""
     },
     {
@@ -92,8 +92,8 @@
       ],
       "pr_number": null,
       "subject": "fix(management): hide Gemini catch-all sessions",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0017",
       "reason": ""
     },
     {
@@ -104,8 +104,8 @@
       ],
       "pr_number": null,
       "subject": "fix: isolate event envelope nested evidence",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0033",
       "reason": ""
     },
     {
@@ -116,9 +116,9 @@
       ],
       "pr_number": null,
       "subject": "Merge pull request #16 from Prismaedge/feat/navigation-endpoint-canary",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:1d58c2317813128156bbe134958d52b98839334e",
@@ -128,8 +128,8 @@
       ],
       "pr_number": null,
       "subject": "fix(management): correlate browser resubmission sessions",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0013",
       "reason": ""
     },
     {
@@ -140,9 +140,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): improve rule editor and Paste handling (#8)",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:1e8b91e8f6bf3a4cea8d240e0e7e0aa68c1600ba",
@@ -152,9 +152,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #24: Add opt-in security event envelope v2",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:2c9a69d12f971f165b47fa2421f02a8be8379ec0",
@@ -164,9 +164,9 @@
       ],
       "pr_number": null,
       "subject": "docs: design bug-to-invariant verification",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Design-only bug-to-invariant history; no runtime defect fix is present."
     },
     {
       "reference_id": "commit:2ca3dbf0af5a6e3bda55a0eb3210b51da8dc5760",
@@ -176,8 +176,8 @@
       ],
       "pr_number": null,
       "subject": "fix: bound browser session navigation allowances",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0035",
       "reason": ""
     },
     {
@@ -188,9 +188,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #25: Show accurate endpoint event availability",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0030",
+      "reason": "Merge/duplicate reference for BUG-0030; originating fix is already recorded."
     },
     {
       "reference_id": "commit:329cc1eeb2c4acd9e4aaa3f5d379e8fda9d01287",
@@ -200,9 +200,9 @@
       ],
       "pr_number": null,
       "subject": "docs: record navigation worker restart evidence",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "commit:32f4860edeb753b40c6db7fcae2272b11a28ebf1",
@@ -212,9 +212,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #26: Add OpenAI semantic adapter and evaluation contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:3337bb2e6105c21a161bca397230b4f6ac7510e4",
@@ -224,8 +224,8 @@
       ],
       "pr_number": null,
       "subject": "Handle malformed text feed records safely",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0022",
       "reason": ""
     },
     {
@@ -236,9 +236,9 @@
       ],
       "pr_number": null,
       "subject": "test: stabilize Guardrail timeout contract",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "commit:3f1108572099840d443166531866cee14f2e70fa",
@@ -248,9 +248,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): allow multi-event rule scopes",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:40fecba8b59a0c67783b8a2695e4e5633a3d8162",
@@ -260,9 +260,9 @@
       ],
       "pr_number": null,
       "subject": "Enhance browser security and centralized URL verdicts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:45cad12e63b7b7d5f2f7fc581d3842cb8fa62886",
@@ -272,8 +272,8 @@
       ],
       "pr_number": null,
       "subject": "fix: restore navigation session rules after worker restart",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0027",
       "reason": ""
     },
     {
@@ -284,9 +284,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #30: Fix Outlook sign-in navigation context recovery",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0034",
+      "reason": "Merge/duplicate reference for BUG-0034; originating fix is already recorded."
     },
     {
       "reference_id": "commit:4b572014f52d2e80da11cf7b38a2c16ac8084e1e",
@@ -296,9 +296,9 @@
       ],
       "pr_number": null,
       "subject": "fix(management): enforce browser correlation chronology (#6)",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0015",
+      "reason": "Merge/duplicate reference for BUG-0015; originating fix is already recorded."
     },
     {
       "reference_id": "commit:4be8cd991214a9328c21267e4af2abe8e02e3b13",
@@ -308,9 +308,9 @@
       ],
       "pr_number": null,
       "subject": "docs: add next endpoint pilot checklist",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "commit:4c776aaeff6a7c76fb3e122975b0825175517ac2",
@@ -320,9 +320,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): improve rule editor and Paste handling",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:4da48e7f9f96b8b3429ecf5ac22878536ede0d56",
@@ -332,9 +332,9 @@
       ],
       "pr_number": null,
       "subject": "Merge pull request #13 from Prismaedge/fix/url-verdict-feed-resilience",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0021",
+      "reason": "Merge/duplicate reference for BUG-0021; originating fix is already recorded."
     },
     {
       "reference_id": "commit:504bcd7d583da2174a0f70129a8d68580c6ce186",
@@ -344,8 +344,8 @@
       ],
       "pr_number": null,
       "subject": "Fix installer payload path resolution",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0002",
       "reason": ""
     },
     {
@@ -356,9 +356,9 @@
       ],
       "pr_number": null,
       "subject": "test: inventory bug fixes and invariant contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Verification inventory tooling, not a product defect fix."
     },
     {
       "reference_id": "commit:66c8424f2789ed747958ddddd198fc5099361ffd",
@@ -368,9 +368,9 @@
       ],
       "pr_number": null,
       "subject": "docs: specify asynchronous AI URL classification",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "commit:68b027e8859d38fc1ddc063680b19b548b3e7d99",
@@ -380,9 +380,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #31: Address Management dependency advisories and align Node 26",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0040",
+      "reason": "Merge/duplicate reference for BUG-0040; originating fix is already recorded."
     },
     {
       "reference_id": "commit:7069f4f3dee374056f24657a81e140fb3692a245",
@@ -392,9 +392,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #21: Add governed AI URL training feedback",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:7111fccd3876044e7905a78505750d51d44b69af",
@@ -404,9 +404,9 @@
       ],
       "pr_number": null,
       "subject": "fix(management): correlate browser resubmission sessions (#5)",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0013",
+      "reason": "Merge/duplicate reference for BUG-0013; originating fix is already recorded."
     },
     {
       "reference_id": "commit:78175886ca889175a9d5a58a1c4d95f0ed0372b5",
@@ -416,9 +416,9 @@
       ],
       "pr_number": null,
       "subject": "docs: record semantic eval v3 approval",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "commit:78b9628bd9bda3f4fd0f964a9358d82474b2d547",
@@ -428,8 +428,8 @@
       ],
       "pr_number": null,
       "subject": "fix: show current Access Control rule names",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0036",
       "reason": ""
     },
     {
@@ -440,9 +440,9 @@
       ],
       "pr_number": null,
       "subject": "test: add bug invariant assurance pipeline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Verification assurance tooling, not a product defect fix."
     },
     {
       "reference_id": "commit:7e5a8c2cae1355a4f63debbe66471637f8e13a3f",
@@ -452,9 +452,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add hierarchical data type catalog",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:7f49e2a76599fcf710641412bf7943e478355ed2",
@@ -464,9 +464,9 @@
       ],
       "pr_number": null,
       "subject": "Merge pull request #15 from Prismaedge/fix/management-browser-gate-package",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0023",
+      "reason": "Merge/duplicate reference for BUG-0023; originating fix is already recorded."
     },
     {
       "reference_id": "commit:810d3682af9f07b0ca06fc655ff766219d4dc706",
@@ -476,8 +476,8 @@
       ],
       "pr_number": null,
       "subject": "fix: preserve navigation context before redirect",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0034",
       "reason": ""
     },
     {
@@ -488,9 +488,9 @@
       ],
       "pr_number": null,
       "subject": "fix(management): hide Gemini catch-all sessions (#7)",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0017",
+      "reason": "Merge/duplicate reference for BUG-0017; originating fix is already recorded."
     },
     {
       "reference_id": "commit:87e10e0d1a215987ebc6c9b68fb39e216616b779",
@@ -500,8 +500,8 @@
       ],
       "pr_number": null,
       "subject": "fix: recover browser navigation continuation state",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0026",
       "reason": ""
     },
     {
@@ -512,8 +512,8 @@
       ],
       "pr_number": null,
       "subject": "Fix slow HTML scanning during browser mediation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0005",
       "reason": ""
     },
     {
@@ -524,9 +524,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add review-governed AI URL classification pipeline (#34)",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:8fdc1ee4c039c48d96b9b9fd51ad6521bcf96593",
@@ -536,8 +536,8 @@
       ],
       "pr_number": null,
       "subject": "Harden URL feed snapshot imports",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0021",
       "reason": ""
     },
     {
@@ -548,9 +548,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #29: Add bug invariant verification and assurance pipeline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Merge of verification assurance tooling, not a product defect fix."
     },
     {
       "reference_id": "commit:9517123fd805ac28dc845ca934967cde09b2f26d",
@@ -560,8 +560,8 @@
       ],
       "pr_number": null,
       "subject": "Fix managed browser sensor installation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0009",
       "reason": ""
     },
     {
@@ -572,9 +572,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #28: Clarify semantic intent and risk review precedence",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0032",
+      "reason": "Merge/duplicate reference for BUG-0032; originating fix is already recorded."
     },
     {
       "reference_id": "commit:9f3232af59925bb368170452db83fdcc9529b0b9",
@@ -584,8 +584,8 @@
       ],
       "pr_number": null,
       "subject": "fix(browser): hold Paste in capture phase",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0019",
       "reason": ""
     },
     {
@@ -596,9 +596,9 @@
       ],
       "pr_number": null,
       "subject": "Add endpoint-scoped navigation canary rollout",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ae2f07d7cc7aee801e331d4796cb6197f9e0c5d1",
@@ -608,9 +608,9 @@
       ],
       "pr_number": null,
       "subject": "test: verify review-governed AI URL pipeline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "commit:b481826f0eb32867878944a412b79388101f1b2d",
@@ -620,9 +620,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): allow multi-event rule scopes (#9)",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:b53c5f819b5848384774f260e9bb4b7ba651d52f",
@@ -632,8 +632,8 @@
       ],
       "pr_number": null,
       "subject": "Fix endpoint installer configuration sequencing",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0001",
       "reason": ""
     },
     {
@@ -644,9 +644,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add passive browser navigation auditing",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:c36ae475680bfd7259c51662c824bf05dc741052",
@@ -656,9 +656,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #23: Add self-contained Qwen vLLM pytest evaluation harness",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "commit:c549079a96262fddf4c8356ec869dd3c47a743ad",
@@ -668,8 +668,8 @@
       ],
       "pr_number": null,
       "subject": "Include navigation gate resources in Management image",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0023",
       "reason": ""
     },
     {
@@ -680,9 +680,9 @@
       ],
       "pr_number": null,
       "subject": "test: add Qwen vLLM evaluation harness",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "commit:c6b9e45d13d566f70540876cfb29bc87e3617ed1",
@@ -692,8 +692,8 @@
       ],
       "pr_number": null,
       "subject": "Fix firewall freshness state on read-only filesystem",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0004",
       "reason": ""
     },
     {
@@ -704,9 +704,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): add HKID bulk Ask threshold (#4)",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ca24e083680ebb50e4f57b1c21d20e4fc6851a48",
@@ -716,9 +716,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): add HKID bulk Ask threshold",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ca392bcd55d44b3388ce37637f17460f1b3daedc",
@@ -728,9 +728,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add AI feedback console and dataset export",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ce54679dfe8d4152fb1fffc9ebbc21588354ea3f",
@@ -740,9 +740,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add hierarchical data type catalog (#3)",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ce5da7bb8a5d248591fe26396db10ca834a125ef",
@@ -752,9 +752,9 @@
       ],
       "pr_number": null,
       "subject": "Merge pull request #14 from Prismaedge/fix/url-feed-text-validation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0022",
+      "reason": "Merge/duplicate reference for BUG-0022; originating fix is already recorded."
     },
     {
       "reference_id": "commit:d0b0fb011c2795ac67881b3d516c226642a16327",
@@ -764,8 +764,8 @@
       ],
       "pr_number": null,
       "subject": "Fix Windows installer and native host replacement",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0010",
       "reason": ""
     },
     {
@@ -776,8 +776,8 @@
       ],
       "pr_number": null,
       "subject": "fix(agent): hash semantic policy before SIC submission",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0012",
       "reason": ""
     },
     {
@@ -788,9 +788,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #18: fix browser navigation continuation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0027",
+      "reason": "Merge/duplicate reference for BUG-0027; originating fix is already recorded."
     },
     {
       "reference_id": "commit:dcda5484e9f967734d5d530fdee71868816d0fae",
@@ -800,8 +800,8 @@
       ],
       "pr_number": null,
       "subject": "Fix browser sensor fixture packaging and cleanup",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0011",
       "reason": ""
     },
     {
@@ -812,9 +812,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #22: Add provider URL labels to browser security events",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ded0d509a3e620e6f9fb4f4630a6c466441bd594",
@@ -824,9 +824,9 @@
       ],
       "pr_number": null,
       "subject": "Merge pull request #12 from Prismaedge/feat/local-browser-security",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:dfd8913346dd132e7508acf330fe185ccfc6f9c1",
@@ -836,8 +836,8 @@
       ],
       "pr_number": null,
       "subject": "Fix nested Themis updater download route",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0008",
       "reason": ""
     },
     {
@@ -848,9 +848,9 @@
       ],
       "pr_number": null,
       "subject": "docs: record semantic eval v2 approval",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "commit:e46c890b6fcbee566ad835f29a87f943943f54ea",
@@ -860,9 +860,9 @@
       ],
       "pr_number": null,
       "subject": "fix(browser): hold Paste in capture phase (#10)",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0019",
+      "reason": "Merge/duplicate reference for BUG-0019; originating fix is already recorded."
     },
     {
       "reference_id": "commit:e85c83fdc840b5ebba0944b73cdb6819f98a4a51",
@@ -872,9 +872,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #33: Add asynchronous mediated-event URL labels",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:e8c2f69039cf9ed10efbe89aab5a97f46b6fd153",
@@ -884,9 +884,9 @@
       ],
       "pr_number": null,
       "subject": "docs: add next endpoint pilot checklist (#1)",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "commit:e945babe2715fcbf7101b0b225b0ea252720c2ce",
@@ -896,9 +896,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #27: Add semantic eval v3 review contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:ea04ad7062831cec52f9cc9aa9b3340a225d1b53",
@@ -908,8 +908,8 @@
       ],
       "pr_number": null,
       "subject": "docs: design AI URL classification and navigation fix",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0024",
       "reason": ""
     },
     {
@@ -920,8 +920,8 @@
       ],
       "pr_number": null,
       "subject": "chore: address Management dependency advisories",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0040",
       "reason": ""
     },
     {
@@ -932,8 +932,8 @@
       ],
       "pr_number": null,
       "subject": "Fix Themis 0.1.21 endpoint package publishing",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0007",
       "reason": ""
     },
     {
@@ -944,9 +944,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #19: add reviewed URL classifications",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "commit:f4452da04ec43b55d9c5392b94cda1bef2a2968b",
@@ -956,8 +956,8 @@
       ],
       "pr_number": null,
       "subject": "Fix rule packaging and register endpoint heartbeats",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0003",
       "reason": ""
     },
     {
@@ -968,8 +968,8 @@
       ],
       "pr_number": null,
       "subject": "fix: enforce navigation authorization invariants",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0025",
       "reason": ""
     },
     {
@@ -980,8 +980,8 @@
       ],
       "pr_number": null,
       "subject": "Prefer SIC identity during optional legacy migration",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0039",
       "reason": ""
     },
     {
@@ -992,8 +992,8 @@
       ],
       "pr_number": null,
       "subject": "fix: clarify semantic intent and risk review precedence",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0032",
       "reason": ""
     },
     {
@@ -1004,9 +1004,9 @@
       ],
       "pr_number": null,
       "subject": "release: agent 0.1.27 and browser sensor 0.2.1",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed release packaging/integration change; originating defect fixes are mapped separately."
     },
     {
       "reference_id": "commit:faa79e5da0a56aad7ba27c48f7950dd9bfc532c3",
@@ -1016,9 +1016,9 @@
       ],
       "pr_number": null,
       "subject": "Merge PR #32: Add passive Outlook browser auditing",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:1",
@@ -1028,9 +1028,9 @@
       ],
       "pr_number": 1,
       "subject": "docs: add next endpoint pilot checklist",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed documentation-only change; no runtime defect fix."
     },
     {
       "reference_id": "pull_request:10",
@@ -1040,9 +1040,9 @@
       ],
       "pr_number": 10,
       "subject": "fix(browser): hold Paste in capture phase",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0019",
+      "reason": "Merge/duplicate reference for BUG-0019; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:12",
@@ -1052,9 +1052,9 @@
       ],
       "pr_number": 12,
       "subject": "Enhance browser security and centralized URL verdicts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:13",
@@ -1064,9 +1064,9 @@
       ],
       "pr_number": 13,
       "subject": "Harden URL feed snapshot imports",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0021",
+      "reason": "Merge/duplicate reference for BUG-0021; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:14",
@@ -1076,9 +1076,9 @@
       ],
       "pr_number": 14,
       "subject": "Handle malformed text feed records safely",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0022",
+      "reason": "Merge/duplicate reference for BUG-0022; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:15",
@@ -1088,9 +1088,9 @@
       ],
       "pr_number": 15,
       "subject": "Include navigation gate resources in Management image",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0023",
+      "reason": "Merge/duplicate reference for BUG-0023; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:16",
@@ -1100,9 +1100,9 @@
       ],
       "pr_number": 16,
       "subject": "Add endpoint-scoped navigation canary rollout",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:17",
@@ -1112,9 +1112,9 @@
       ],
       "pr_number": 17,
       "subject": "Prefer SIC identity during optional legacy migration",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0039",
+      "reason": "Merge/duplicate reference for BUG-0039; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:18",
@@ -1124,9 +1124,9 @@
       ],
       "pr_number": 18,
       "subject": "Fix browser navigation continuation across worker restarts",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0027",
+      "reason": "Merge/duplicate reference for BUG-0027; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:19",
@@ -1136,9 +1136,9 @@
       ],
       "pr_number": 19,
       "subject": "Add reviewed URL classifications and bulk import",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:20",
@@ -1148,9 +1148,9 @@
       ],
       "pr_number": 20,
       "subject": "Release agent 0.1.27 and Browser Sensor 0.2.1",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed release packaging/integration change; originating defect fixes are mapped separately."
     },
     {
       "reference_id": "pull_request:21",
@@ -1160,9 +1160,9 @@
       ],
       "pr_number": 21,
       "subject": "Add governed AI URL training feedback",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:22",
@@ -1172,9 +1172,9 @@
       ],
       "pr_number": 22,
       "subject": "Add provider URL labels to browser security events",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:23",
@@ -1184,9 +1184,9 @@
       ],
       "pr_number": 23,
       "subject": "Add self-contained Qwen vLLM pytest evaluation harness",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "pull_request:24",
@@ -1196,9 +1196,9 @@
       ],
       "pr_number": 24,
       "subject": "feat: add opt-in security event envelope v2",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:25",
@@ -1208,9 +1208,9 @@
       ],
       "pr_number": 25,
       "subject": "fix: show accurate endpoint event availability",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0030",
+      "reason": "Merge/duplicate reference for BUG-0030; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:26",
@@ -1220,9 +1220,9 @@
       ],
       "pr_number": 26,
       "subject": "feat: add OpenAI semantic adapter and evaluation contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:27",
@@ -1232,9 +1232,9 @@
       ],
       "pr_number": 27,
       "subject": "feat: add semantic eval v3 review contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:28",
@@ -1244,9 +1244,9 @@
       ],
       "pr_number": 28,
       "subject": "fix: clarify semantic intent and risk review precedence",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0032",
+      "reason": "Merge/duplicate reference for BUG-0032; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:29",
@@ -1256,9 +1256,9 @@
       ],
       "pr_number": 29,
       "subject": "Add bug invariant verification and assurance pipeline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Merge of verification assurance tooling, not a product defect fix."
     },
     {
       "reference_id": "pull_request:3",
@@ -1268,9 +1268,9 @@
       ],
       "pr_number": 3,
       "subject": "feat(management): add hierarchical data type catalog",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:30",
@@ -1280,9 +1280,9 @@
       ],
       "pr_number": 30,
       "subject": "Fix Outlook sign-in navigation context recovery",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0034",
+      "reason": "Merge/duplicate reference for BUG-0034; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:31",
@@ -1292,9 +1292,9 @@
       ],
       "pr_number": 31,
       "subject": "Address Management dependency advisories and align Node 26",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0040",
+      "reason": "Merge/duplicate reference for BUG-0040; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:32",
@@ -1304,9 +1304,9 @@
       ],
       "pr_number": 32,
       "subject": "feat: add passive Outlook browser auditing",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:33",
@@ -1316,9 +1316,9 @@
       ],
       "pr_number": 33,
       "subject": "feat: add asynchronous mediated-event URL labels",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:34",
@@ -1328,9 +1328,9 @@
       ],
       "pr_number": 34,
       "subject": "feat: add review-governed AI URL classification pipeline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:4",
@@ -1340,9 +1340,9 @@
       ],
       "pr_number": 4,
       "subject": "feat(dlp): add HKID bulk Ask threshold",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:5",
@@ -1352,9 +1352,9 @@
       ],
       "pr_number": 5,
       "subject": "fix(management): correlate browser resubmission sessions",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0013",
+      "reason": "Merge/duplicate reference for BUG-0013; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:6",
@@ -1364,9 +1364,9 @@
       ],
       "pr_number": 6,
       "subject": "fix(management): enforce browser correlation chronology",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0015",
+      "reason": "Merge/duplicate reference for BUG-0015; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:7",
@@ -1376,9 +1376,9 @@
       ],
       "pr_number": 7,
       "subject": "fix(management): hide Gemini catch-all sessions",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "duplicate",
+      "canonical_bug_id": "BUG-0017",
+      "reason": "Merge/duplicate reference for BUG-0017; originating fix is already recorded."
     },
     {
       "reference_id": "pull_request:8",
@@ -1388,9 +1388,9 @@
       ],
       "pr_number": 8,
       "subject": "feat(dlp): improve rule editor and Paste handling",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "pull_request:9",
@@ -1400,9 +1400,9 @@
       ],
       "pr_number": 9,
       "subject": "feat(dlp): allow multi-event rule scopes",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:0003f146ed4d5cc9afcb4d21cd25716c6895aae1",
@@ -1412,9 +1412,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add opt-in security event envelope v2",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:013fb429751c2bc2973a2d1911684401471284ea",
@@ -1424,9 +1424,9 @@
       ],
       "pr_number": null,
       "subject": "test: reproduce browser navigation continuation failures",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0026",
+      "reason": "Separate regression-test commit reproducing and constraining BUG-0026."
     },
     {
       "reference_id": "regression_test:055be92f314af35e4e033d8163c6f99ca07fc4a7",
@@ -1436,9 +1436,9 @@
       ],
       "pr_number": null,
       "subject": "test: generalize evidence sink invariants",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "regression_test:113f8f0989922451eb0fce930b6483ab9e863a47",
@@ -1448,9 +1448,9 @@
       ],
       "pr_number": null,
       "subject": "fix(management): enforce browser correlation chronology",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0015",
+      "reason": "Regression coverage is included in the originating fix BUG-0015."
     },
     {
       "reference_id": "regression_test:131b2b9e671a1e5e27810083de2935f3506190e3",
@@ -1460,9 +1460,9 @@
       ],
       "pr_number": null,
       "subject": "fix: show accurate endpoint event availability",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0030",
+      "reason": "Regression coverage is included in the originating fix BUG-0030."
     },
     {
       "reference_id": "regression_test:13a29c09d1f514d8b79831cce42f774f30b8b98d",
@@ -1472,9 +1472,9 @@
       ],
       "pr_number": null,
       "subject": "fix(management): hide Gemini catch-all sessions",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0017",
+      "reason": "Regression coverage is included in the originating fix BUG-0017."
     },
     {
       "reference_id": "regression_test:144a1eec87d22f29d7479fd62a35fd919c1eb3b4",
@@ -1484,9 +1484,9 @@
       ],
       "pr_number": null,
       "subject": "Extend SIC to agent update downloads",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:14cac1fd2b5138a383c5160ab6e2d0a0fa98b925",
@@ -1496,9 +1496,9 @@
       ],
       "pr_number": null,
       "subject": "fix: isolate event envelope nested evidence",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0033",
+      "reason": "Regression coverage is included in the originating fix BUG-0033."
     },
     {
       "reference_id": "regression_test:1c01db2a73e2887c685cd0f3fa649c73e1f799e3",
@@ -1508,9 +1508,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add AI URL review and governed publication",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:1c257d0509b4f0a4cb29044e27962af4a043b99e",
@@ -1520,9 +1520,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add identity and extension governance",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:1d58c2317813128156bbe134958d52b98839334e",
@@ -1532,9 +1532,9 @@
       ],
       "pr_number": null,
       "subject": "fix(management): correlate browser resubmission sessions",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0013",
+      "reason": "Regression coverage is included in the originating fix BUG-0013."
     },
     {
       "reference_id": "regression_test:2320a2e6d8056e31f2c06ae148797dc5bcb0b681",
@@ -1544,9 +1544,9 @@
       ],
       "pr_number": null,
       "subject": "test: close invariant mutation survivors",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "regression_test:24eed24b03acf2b8a196b2ad025a019ea67273e6",
@@ -1556,9 +1556,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add semantic analysis canary controls",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:2ca3dbf0af5a6e3bda55a0eb3210b51da8dc5760",
@@ -1568,9 +1568,9 @@
       ],
       "pr_number": null,
       "subject": "fix: bound browser session navigation allowances",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0035",
+      "reason": "Regression coverage is included in the originating fix BUG-0035."
     },
     {
       "reference_id": "regression_test:322ff09bc731ec3084708e09aa278f1c5af16c0f",
@@ -1580,9 +1580,9 @@
       ],
       "pr_number": null,
       "subject": "Add endpoint setup and runtime diagnostics",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:3337bb2e6105c21a161bca397230b4f6ac7510e4",
@@ -1592,9 +1592,9 @@
       ],
       "pr_number": null,
       "subject": "Handle malformed text feed records safely",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0022",
+      "reason": "Regression coverage is included in the originating fix BUG-0022."
     },
     {
       "reference_id": "regression_test:3387aa64d7b9f555c620f40ceef48c5490e43dfb",
@@ -1604,9 +1604,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add governed AI feedback registry",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:33be4db2480e2f957d786b6adc1ab524e574b88a",
@@ -1616,9 +1616,9 @@
       ],
       "pr_number": null,
       "subject": "Add behavior analytics and offline evidence buffering",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:343708c27c605d403e6c024bb84da33c2e225829",
@@ -1628,9 +1628,9 @@
       ],
       "pr_number": null,
       "subject": "feat: record verified unknown URL candidates",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:390f0a3220001e8fba868e13937946d0887f9587",
@@ -1640,9 +1640,9 @@
       ],
       "pr_number": null,
       "subject": "test: freeze AST mutation baseline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "regression_test:3add0139cf32da2b9ce81505108c24520f97c492",
@@ -1652,9 +1652,9 @@
       ],
       "pr_number": null,
       "subject": "test: stabilize Guardrail timeout contract",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "regression_test:3f1108572099840d443166531866cee14f2e70fa",
@@ -1664,9 +1664,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): allow multi-event rule scopes",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:40fecba8b59a0c67783b8a2695e4e5633a3d8162",
@@ -1676,9 +1676,9 @@
       ],
       "pr_number": null,
       "subject": "Enhance browser security and centralized URL verdicts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:45cad12e63b7b7d5f2f7fc581d3842cb8fa62886",
@@ -1688,9 +1688,9 @@
       ],
       "pr_number": null,
       "subject": "fix: restore navigation session rules after worker restart",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0027",
+      "reason": "Regression coverage is included in the originating fix BUG-0027."
     },
     {
       "reference_id": "regression_test:4843b11e010ee18fed9b0dfefb7b9943b6eff848",
@@ -1700,9 +1700,9 @@
       ],
       "pr_number": null,
       "subject": "feat: manage reviewed URL classifications in console",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:49817d17215a27a155e8b3d0c17e2a520de4ebea",
@@ -1712,9 +1712,9 @@
       ],
       "pr_number": null,
       "subject": "Integrate Pipelock TLS browser mediation with Atlas",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:4c776aaeff6a7c76fb3e122975b0825175517ac2",
@@ -1724,9 +1724,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): improve rule editor and Paste handling",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:561fdb179ae04788e9c4d4902ef3b9ca61a598cd",
@@ -1736,9 +1736,9 @@
       ],
       "pr_number": null,
       "subject": "feat: export provider URL categories in events",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:5fabb48d6a62c396dc3766dd63eae5c59ebcb8be",
@@ -1748,9 +1748,9 @@
       ],
       "pr_number": null,
       "subject": "feat: show provider URL labels in browser events",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:6187ea146ed2eafbf9678def7cee11f430843fe1",
@@ -1760,9 +1760,9 @@
       ],
       "pr_number": null,
       "subject": "feat: persist browser navigation state across worker restarts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:632cf73bbed8a651f31a8e6238e230e0594c7e12",
@@ -1772,9 +1772,9 @@
       ],
       "pr_number": null,
       "subject": "Reduce duplicate browser analysis and AI provider overhead",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0037",
+      "reason": "Regression coverage is included in the originating fix BUG-0037."
     },
     {
       "reference_id": "regression_test:65807ccd85773d2c3d8b80ad4acea10d94bd5284",
@@ -1784,9 +1784,9 @@
       ],
       "pr_number": null,
       "subject": "Support PowerShell 5.1 browser package extraction",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0038",
+      "reason": "Regression coverage is included in the originating fix BUG-0038."
     },
     {
       "reference_id": "regression_test:67eef938d3270c9a00dc8ac9a2760e0194c42de2",
@@ -1796,9 +1796,9 @@
       ],
       "pr_number": null,
       "subject": "feat: publish revisioned reviewed URL verdicts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:6fb1f94a0d009edcd59d8a156b2bc164178acd9f",
@@ -1808,9 +1808,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add bounded URL label enrichment broker",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:73fd788c95bf2643a466d37f8979cda484585c98",
@@ -1820,9 +1820,9 @@
       ],
       "pr_number": null,
       "subject": "Add product logo to managed browser extension",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:78984710a843ca8fdc3045ff4b43d89bef045c89",
@@ -1832,9 +1832,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add asynchronous AI URL classification jobs",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:78b9628bd9bda3f4fd0f964a9358d82474b2d547",
@@ -1844,9 +1844,9 @@
       ],
       "pr_number": null,
       "subject": "fix: show current Access Control rule names",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0036",
+      "reason": "Regression coverage is included in the originating fix BUG-0036."
     },
     {
       "reference_id": "regression_test:7ac34edb6c0217757375eac3334447bb35f289af",
@@ -1856,9 +1856,9 @@
       ],
       "pr_number": null,
       "subject": "test: generalize semantic security invariants",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "regression_test:7d487b3f49b20ba84aa7be6780d9065cd920f102",
@@ -1868,9 +1868,9 @@
       ],
       "pr_number": null,
       "subject": "feat: expose governed AI feedback API",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:7e5a8c2cae1355a4f63debbe66471637f8e13a3f",
@@ -1880,9 +1880,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add hierarchical data type catalog",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:7f6ea03adb5d66c7600e224697da8d9b13554236",
@@ -1892,9 +1892,9 @@
       ],
       "pr_number": null,
       "subject": "Add Windows tray controls and inspection pause",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:810d3682af9f07b0ca06fc655ff766219d4dc706",
@@ -1904,9 +1904,9 @@
       ],
       "pr_number": null,
       "subject": "fix: preserve navigation context before redirect",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0034",
+      "reason": "Regression coverage is included in the originating fix BUG-0034."
     },
     {
       "reference_id": "regression_test:87a1ff24fdf658ffa8cae02a4f8d4db4139fad25",
@@ -1916,9 +1916,9 @@
       ],
       "pr_number": null,
       "subject": "Add signed agent updates and policy rollout",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:87e10e0d1a215987ebc6c9b68fb39e216616b779",
@@ -1928,9 +1928,9 @@
       ],
       "pr_number": null,
       "subject": "fix: recover browser navigation continuation state",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0026",
+      "reason": "Regression coverage is included in the originating fix BUG-0026."
     },
     {
       "reference_id": "regression_test:8b2128a8ef64b09eefe9929d524991e84466f1d2",
@@ -1940,9 +1940,9 @@
       ],
       "pr_number": null,
       "subject": "Fix slow HTML scanning during browser mediation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0005",
+      "reason": "Regression coverage is included in the originating fix BUG-0005."
     },
     {
       "reference_id": "regression_test:8fdc1ee4c039c48d96b9b9fd51ad6521bcf96593",
@@ -1952,9 +1952,9 @@
       ],
       "pr_number": null,
       "subject": "Harden URL feed snapshot imports",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0021",
+      "reason": "Regression coverage is included in the originating fix BUG-0021."
     },
     {
       "reference_id": "regression_test:945db64c4df18b901bf7b70ac9a01498deee5d2a",
@@ -1964,9 +1964,9 @@
       ],
       "pr_number": null,
       "subject": "feat(browser): bundle manual unpacked sensor",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:9517123fd805ac28dc845ca934967cde09b2f26d",
@@ -1976,9 +1976,9 @@
       ],
       "pr_number": null,
       "subject": "Fix managed browser sensor installation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0009",
+      "reason": "Regression coverage is included in the originating fix BUG-0009."
     },
     {
       "reference_id": "regression_test:953575223d08633e6a6214824e6348363b84a7e8",
@@ -1988,9 +1988,9 @@
       ],
       "pr_number": null,
       "subject": "Initial Atlas Windows endpoint security foundation",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:9564bf5b53c15c2b4953c9612a5d0f3ed5ba2571",
@@ -2000,9 +2000,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add SIC semantic analysis broker",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:9966873cf930c9f9b7798a129ced714988d1df98",
@@ -2012,9 +2012,9 @@
       ],
       "pr_number": null,
       "subject": "feat: enrich mediated event URL labels asynchronously",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:9a1687406daa85457238640de3e6c9a53d255195",
@@ -2024,9 +2024,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add reviewed URL classification lifecycle",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:9a17e170c76de74228de8fc75fe6a02807622bcb",
@@ -2036,9 +2036,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add asynchronous URL label event contract",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:9f3232af59925bb368170452db83fdcc9529b0b9",
@@ -2048,9 +2048,9 @@
       ],
       "pr_number": null,
       "subject": "fix(browser): hold Paste in capture phase",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0019",
+      "reason": "Regression coverage is included in the originating fix BUG-0019."
     },
     {
       "reference_id": "regression_test:a00351ab5fb7e7d1e5605ac41f266fce3bf28371",
@@ -2060,9 +2060,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): add browser policy workspaces",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:a46c53a1da402b48e9a3f65720ef729172f49f49",
@@ -2072,9 +2072,9 @@
       ],
       "pr_number": null,
       "subject": "Add endpoint-scoped navigation canary rollout",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:a50d4bb592ce65a7af2392f5e675a4a13d34bde2",
@@ -2084,9 +2084,9 @@
       ],
       "pr_number": null,
       "subject": "Harden managed browser install test runner",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0011",
+      "reason": "Regression coverage is included in the originating fix BUG-0011."
     },
     {
       "reference_id": "regression_test:a7904d1f3d4243e8928181d276ea9b76a60d3e86",
@@ -2096,9 +2096,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add deny-by-default AI URL canary scope",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:ae2f07d7cc7aee801e331d4796cb6197f9e0c5d1",
@@ -2108,9 +2108,9 @@
       ],
       "pr_number": null,
       "subject": "test: verify review-governed AI URL pipeline",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed verification, test-stability, or evaluation-harness change; no product defect fix."
     },
     {
       "reference_id": "regression_test:b2d7b7cd9ba8c1e514bb8e52a7e4de2a4a6e0c15",
@@ -2120,9 +2120,9 @@
       ],
       "pr_number": null,
       "subject": "feat(agent): add semantic conversation capture and spool",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:b44b847e8417e9489fc99abfb891e0ab71756980",
@@ -2132,9 +2132,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add reviewed URL classification validation",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:baead02530bf934b9c03ca0656c623cca43aadc6",
@@ -2144,9 +2144,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add OpenAI semantic adapter and evaluation contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:bcc10c850e0f2aa8f61e2f38b87c09c27b3bc72d",
@@ -2156,9 +2156,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add passive browser navigation auditing",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:c549079a96262fddf4c8356ec869dd3c47a743ad",
@@ -2168,9 +2168,9 @@
       ],
       "pr_number": null,
       "subject": "Include navigation gate resources in Management image",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0023",
+      "reason": "Regression coverage is included in the originating fix BUG-0023."
     },
     {
       "reference_id": "regression_test:ca24e083680ebb50e4f57b1c21d20e4fc6851a48",
@@ -2180,9 +2180,9 @@
       ],
       "pr_number": null,
       "subject": "feat(dlp): add HKID bulk Ask threshold",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:ca392bcd55d44b3388ce37637f17460f1b3daedc",
@@ -2192,9 +2192,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add AI feedback console and dataset export",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:d0b0fb011c2795ac67881b3d516c226642a16327",
@@ -2204,9 +2204,9 @@
       ],
       "pr_number": null,
       "subject": "Fix Windows installer and native host replacement",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0010",
+      "reason": "Regression coverage is included in the originating fix BUG-0010."
     },
     {
       "reference_id": "regression_test:d3ede82c745cbade90f78e2c630fcd315566790f",
@@ -2216,9 +2216,9 @@
       ],
       "pr_number": null,
       "subject": "fix(agent): hash semantic policy before SIC submission",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0012",
+      "reason": "Regression coverage is included in the originating fix BUG-0012."
     },
     {
       "reference_id": "regression_test:da2da6f3a44ff0e019d616a919b8c11ba049fb52",
@@ -2228,9 +2228,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add sandboxed URL evidence service",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:dd46baa61b05b6176069b6b46682b503fbce1f82",
@@ -2240,9 +2240,9 @@
       ],
       "pr_number": null,
       "subject": "feat(management): reorganize settings and data types",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:de782c454f6b7df0d01eb3a4654d5636e00ccdb1",
@@ -2252,9 +2252,9 @@
       ],
       "pr_number": null,
       "subject": "Rebrand Atlas as Themis and add observability contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:dfd8913346dd132e7508acf330fe185ccfc6f9c1",
@@ -2264,9 +2264,9 @@
       ],
       "pr_number": null,
       "subject": "Fix nested Themis updater download route",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0008",
+      "reason": "Regression coverage is included in the originating fix BUG-0008."
     },
     {
       "reference_id": "regression_test:e05bbe6ef6568fe3c9b94addd694f3e6edae3179",
@@ -2276,9 +2276,9 @@
       ],
       "pr_number": null,
       "subject": "Harden AI traffic inspection and Behavior investigation (#2)",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0006",
+      "reason": "Regression coverage is included in the originating fix BUG-0006."
     },
     {
       "reference_id": "regression_test:e6ec9ad13ff5db270187b4d235f8475d1291a2f6",
@@ -2288,9 +2288,9 @@
       ],
       "pr_number": null,
       "subject": "feat: add semantic eval v3 review contracts",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:e9caaf17f8a00be67b62416a80cd155bcf63c2ce",
@@ -2300,9 +2300,9 @@
       ],
       "pr_number": null,
       "subject": "Add SIC browser security and management edge",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:eaecb9d8b66e904b22dbba7c64e899de681f0e50",
@@ -2312,9 +2312,9 @@
       ],
       "pr_number": null,
       "subject": "feat: invalidate endpoint verdict caches by reviewed revision",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:f4452da04ec43b55d9c5392b94cda1bef2a2968b",
@@ -2324,9 +2324,9 @@
       ],
       "pr_number": null,
       "subject": "Fix rule packaging and register endpoint heartbeats",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0003",
+      "reason": "Regression coverage is included in the originating fix BUG-0003."
     },
     {
       "reference_id": "regression_test:f4761be75b5ff02cb79c8d6bd79b2ff0e33f0710",
@@ -2336,9 +2336,9 @@
       ],
       "pr_number": null,
       "subject": "Trust internal CA during endpoint installation",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0041",
+      "reason": "Regression coverage is included in the originating fix BUG-0041."
     },
     {
       "reference_id": "regression_test:f5917b3ae83d1694940898c4ea2dc3a8a55ad77e",
@@ -2348,9 +2348,9 @@
       ],
       "pr_number": null,
       "subject": "Add observe-first rollout and redacted conversations",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:f5b5a529cf41b071b19d37a8b027579922e04a73",
@@ -2360,9 +2360,9 @@
       ],
       "pr_number": null,
       "subject": "fix: enforce navigation authorization invariants",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0025",
+      "reason": "Regression coverage is included in the originating fix BUG-0025."
     },
     {
       "reference_id": "regression_test:f64006981f15b95b79064c62ee113b7fd78680ee",
@@ -2372,9 +2372,9 @@
       ],
       "pr_number": null,
       "subject": "Rebuild Themis from updated Atlas endpoint architecture",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:f6740472449ee8f7a220f59262fe30449d975990",
@@ -2384,9 +2384,9 @@
       ],
       "pr_number": null,
       "subject": "Prefer SIC identity during optional legacy migration",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0039",
+      "reason": "Regression coverage is included in the originating fix BUG-0039."
     },
     {
       "reference_id": "regression_test:f6e2fe95563efb33b86137b8579a01104ae8fd40",
@@ -2396,9 +2396,9 @@
       ],
       "pr_number": null,
       "subject": "fix: clarify semantic intent and risk review precedence",
-      "classification": "unreviewed",
-      "canonical_bug_id": "",
-      "reason": ""
+      "classification": "originating_fix",
+      "canonical_bug_id": "BUG-0032",
+      "reason": "Regression coverage is included in the originating fix BUG-0032."
     },
     {
       "reference_id": "regression_test:f93d0b14a53071a7757c32c671027e1504430523",
@@ -2408,9 +2408,9 @@
       ],
       "pr_number": null,
       "subject": "release: agent 0.1.27 and browser sensor 0.2.1",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed release packaging/integration change; originating defect fixes are mapped separately."
     },
     {
       "reference_id": "regression_test:f971d9736761b184b9d20f0daf20f5d3c124a6a6",
@@ -2420,9 +2420,9 @@
       ],
       "pr_number": null,
       "subject": "feat: publish reviewed URL classifications from Management",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     },
     {
       "reference_id": "regression_test:facdbb6f5dd187cf332f774de39afb92be6b06f2",
@@ -2432,9 +2432,9 @@
       ],
       "pr_number": null,
       "subject": "Support formatted IBAN and HKID detection",
-      "classification": "unreviewed",
+      "classification": "non_defect",
       "canonical_bug_id": "",
-      "reason": ""
+      "reason": "Reviewed feature implementation or merged feature integration; not a historical defect fix."
     }
   ]
 }

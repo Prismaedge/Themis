@@ -219,14 +219,17 @@
     {
       "bug_id": "BUG-0011",
       "fix_commits": [
-        "dcda5484e9f967734d5d530fdee71868816d0fae"
+        "dcda5484e9f967734d5d530fdee71868816d0fae",
+        "a50d4bb592ce65a7af2392f5e675a4a13d34bde2"
       ],
       "merge_commits": [],
       "duplicate_of": "",
       "subsystem": "browser",
       "source_files": [
         "browser-extension/scripts/Test-ThemisBrowserSensor.ps1",
-        "browser-extension/scripts/prepare-fixture.mjs"
+        "browser-extension/scripts/prepare-fixture.mjs",
+        "browser-extension/scripts/Test-ThemisManagedInstall.ps1",
+        "installer/tests/managed-browser-policy.test.ps1"
       ],
       "symptom": "Browser fixture omitted runtime assets and cleanup left descendant processes.",
       "root_cause": "Fixture packaging copied dist without assets and cleanup stopped only root processes rather than process trees.",
@@ -542,7 +545,10 @@
       "symptom": "Navigation continuation lost pending state and could mishandle invalid native decisions.",
       "root_cause": "Continuation state lived only in memory; pruning was synchronous, native responses were not action-validated, and override authorization was not awaited.",
       "invariant_ids": [],
-      "seed_tests": [],
+      "seed_tests": [
+        "redirect context and one-time Allow authorization survive controller restart",
+        "incomplete native responses follow signed failure mode and fail open with an authorized continuation"
+      ],
       "status": "deferred",
       "deferred_reason": "Browser Sensor state-machine verification is a separate subsystem program.",
       "counterexample_artifacts": []
@@ -652,7 +658,9 @@
       "fix_commits": [
         "f6e2fe95563efb33b86137b8579a01104ae8fd40"
       ],
-      "merge_commits": [],
+      "merge_commits": [
+        "9ed079670fa5aab2ccbbcf79fceeff0ced60e0ec"
+      ],
       "duplicate_of": "",
       "subsystem": "semantic",
       "source_files": [
@@ -701,6 +709,189 @@
         "../verification-results/counterexamples/INV-ENV-002-001.json",
         "../verification-results/counterexamples/INV-ENV-002-001.md"
       ]
+    },
+    {
+      "bug_id": "BUG-0034",
+      "fix_commits": [
+        "810d3682af9f07b0ca06fc655ff766219d4dc706"
+      ],
+      "merge_commits": [
+        "4afd1dc058ab8fdc754526ac4f16e0b70a5f9068"
+      ],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/src/navigation.js",
+        "browser-extension/test/navigation.test.mjs"
+      ],
+      "symptom": "Redirect navigation could lose the original destination before policy evaluation.",
+      "root_cause": "Only redirect notification context was captured; a missing redirect notification left no pre-request destination record.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "pre-request context recovers the destination when the redirect notification is missing"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Wave 1 browser model-based navigation-context verification is required.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0035",
+      "fix_commits": [
+        "2ca3dbf0af5a6e3bda55a0eb3210b51da8dc5760"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "browser",
+      "source_files": [
+        "browser-extension/src/navigation-state.js",
+        "browser-extension/src/navigation.js",
+        "browser-extension/test/navigation.test.mjs"
+      ],
+      "symptom": "Session Allow rules could survive without bounded matching exception state.",
+      "root_cause": "Worker reconstruction trusted owned DNR rules without validating persisted tab/URL/expiry state, and exception persistence was not bounded or atomic.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "worker reconstruction removes expired and unmanaged session Allow rules"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Wave 1 browser navigation authorization and recovery verification is required.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0036",
+      "fix_commits": [
+        "78b9628bd9bda3f4fd0f964a9358d82474b2d547"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/src/App.tsx",
+        "management/tests/event-availability-ui.test.mjs"
+      ],
+      "symptom": "Event evidence could show a stale temporary rule name after an Access Control rename.",
+      "root_cause": "The drawer omitted current channel policies and suppressed the resolver's secondary current-rule provenance.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "endpoint evidence drawer uses the shared availability resolver and endpoint inventory"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Wave 1 Management availability and current-rule projection verification is required.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0037",
+      "fix_commits": [
+        "632cf73bbed8a651f31a8e6238e230e0594c7e12"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "other",
+      "source_files": [
+        "agent/atlas/mediation.go",
+        "agent/atlas/mediation_test.go"
+      ],
+      "symptom": "Duplicate capture surfaces and unclassified destinations caused redundant analysis and AI-provider overhead.",
+      "root_cause": "Mediation lacked bounded request/direction/content deduplication and invoked analyzers for unclassified traffic.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "TestMediationObserverDeduplicatesCaptureSurfaces",
+        "TestMediationObserverSkipsAnalyzerForUnclassifiedTraffic"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Pipelock/mediation deduplication and analyzer-budget verification require a separate subsystem plan.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0038",
+      "fix_commits": [
+        "65807ccd85773d2c3d8b80ad4acea10d94bd5284"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "installer",
+      "source_files": [
+        "browser-extension/scripts/Install-ThemisManagedBrowser.ps1",
+        "installer/tests/crx-extraction.test.ps1"
+      ],
+      "symptom": "Managed Browser Sensor CRX extraction could fail under Windows PowerShell 5.1.",
+      "root_cause": "Extraction depended on constructor/API behavior that was not compatible with PowerShell 5.1 rather than using a portable stream and ZipArchive sequence.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "PowerShell 5.1 CRX extraction"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Installer/Windows lifecycle verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0039",
+      "fix_commits": [
+        "f6740472449ee8f7a220f59262fe30449d975990"
+      ],
+      "merge_commits": [
+        "05567b96f6128e8ae967330417c4f43ac014699b"
+      ],
+      "duplicate_of": "",
+      "subsystem": "sic",
+      "source_files": [
+        "management/server/index.mjs",
+        "management/server/navigation_canary.test.mjs"
+      ],
+      "symptom": "Legacy bearer authorization could take precedence over an explicitly supplied SIC identity.",
+      "root_cause": "Endpoint authorization selected legacy/admin mode before checking for SIC headers during optional legacy migration.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "SIC identity takes precedence over legacy bearer during canary signing"
+      ],
+      "status": "deferred",
+      "deferred_reason": "SIC/signing verification is a separate subsystem program.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0040",
+      "fix_commits": [
+        "eb7c818764831c45324e37a9f08e6d40bd98e41b"
+      ],
+      "merge_commits": [
+        "68b027e8859d38fc1ddc063680b19b548b3e7d99"
+      ],
+      "duplicate_of": "",
+      "subsystem": "management",
+      "source_files": [
+        "management/package.json",
+        "management/package-lock.json",
+        ".github/workflows/ci.yml"
+      ],
+      "symptom": "Management dependencies carried published advisories and CI used an outdated Node runtime.",
+      "root_cause": "Dependency ranges and lock state retained vulnerable packages while CI still selected Node 22 instead of the required Node 26 runtime.",
+      "invariant_ids": [],
+      "seed_tests": [],
+      "status": "deferred",
+      "deferred_reason": "Wave 1 Management dependency and lockfile integrity verification is required.",
+      "counterexample_artifacts": []
+    },
+    {
+      "bug_id": "BUG-0041",
+      "fix_commits": [
+        "f4761be75b5ff02cb79c8d6bd79b2ff0e33f0710"
+      ],
+      "merge_commits": [],
+      "duplicate_of": "",
+      "subsystem": "installer",
+      "source_files": [
+        "scripts/install-windows.ps1",
+        "installer/tests/sic-installation.test.ps1"
+      ],
+      "symptom": "Endpoint installation could not use an internal Management CA before the first HTTPS request.",
+      "root_cause": "PowerShell used Windows trust without provisioning the supplied public CA before gateway download and SIC enrollment.",
+      "invariant_ids": [],
+      "seed_tests": [
+        "Internal CA installation trust and ordering checks passed"
+      ],
+      "status": "deferred",
+      "deferred_reason": "Installer/Windows lifecycle verification is a separate subsystem program.",
+      "counterexample_artifacts": []
     }
   ]
 }
