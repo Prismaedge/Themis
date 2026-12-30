@@ -103,3 +103,18 @@ test('candidate and job APIs expose review state without endpoint associations',
   assert.equal(suggestions.payload.suggestions[0].suggestion_id, suggestionID)
   for (const response of [candidates, jobs, suggestions]) assert.equal(JSON.stringify(response).includes('PRIVATE-ENDPOINT'), false)
 })
+
+
+test('runtime status is read-only and never mutates candidate or job state', async () => {
+  const status = {
+    collection: { enabled: false, allowlisted_endpoints: 0 }, worker: { enabled: false },
+    evidence: { enabled: false, status: 'disabled' }, model: { configured: false, model_version: '', endpoint_protocol: '' },
+    jobs: { pending: 0, active: 0, queued: 0, workers: 2, max_pending: 1000, last_error_class: '' },
+  }
+  const { context, store } = fixture({ runtimeStatus: () => status })
+  const before = JSON.stringify(store)
+  const response = await call(context, 'GET', '/api/url-classification/status')
+  assert.equal(response.status, 200)
+  assert.deepEqual(response.payload, status)
+  assert.equal(JSON.stringify(store), before)
+})

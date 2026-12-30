@@ -1,4 +1,4 @@
-import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus, ReviewedUrlAudit, ReviewedUrlEntry, ReviewedUrlList, AITrainingFeedbackAudit, AITrainingFeedbackEntry, AITrainingFeedbackList, UrlCandidateList, UrlClassificationJobList, UrlClassificationSuggestion } from './types'
+import type { BehaviorResponse, Bootstrap, BrowserObjectInput, BrowserObjectKind, BrowserObjects, BrowserSensorSettings, BrowserSensorSettingsUpdate, ChannelPolicy, ConnectionProfile, ExtensionGovernance, GuardrailModelConfig, GuardrailSettings, IdentityAccess, IdentityObjectInput, IdentityObjectKind, IncidentPage, Policy, PresidioSettings, Session, UrlVerdictSettings, UrlVerdictProviderConfig, UrlVerdictSourceStatus, ReviewedUrlAudit, ReviewedUrlEntry, ReviewedUrlList, AITrainingFeedbackAudit, AITrainingFeedbackEntry, AITrainingFeedbackList, UrlCandidateList, UrlClassificationJobList, UrlClassificationSuggestion, UrlClassificationRuntimeStatus } from './types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options?.headers } })
@@ -70,6 +70,7 @@ export const api = {
   reviewedUrlAudit: () => request<{ audit: ReviewedUrlAudit[] }>('/api/reviewed-url-classifications/audit'),
   urlCandidates: () => request<UrlCandidateList>('/api/url-classification/candidates'),
   urlClassificationJobs: () => request<UrlClassificationJobList>('/api/url-classification/jobs'),
+  urlClassificationStatus: () => request<UrlClassificationRuntimeStatus>('/api/url-classification/status'),
   reviewUrlSuggestion: (id: string, input: { action: 'approve' | 'reject'; corrected_categories?: string[]; rationale?: string }) => request<UrlClassificationSuggestion>(`/api/url-classification/suggestions/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(input) }),
   aiTrainingFeedback: () => request<AITrainingFeedbackList>('/api/ai-training-feedback'),
   createAITrainingFeedback: (input: { source_entry_id: string; corrected_categories: string[]; rationale: string }) => request<AITrainingFeedbackEntry>('/api/ai-training-feedback', { method: 'POST', body: JSON.stringify(input) }),

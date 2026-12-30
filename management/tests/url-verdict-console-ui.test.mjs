@@ -7,7 +7,7 @@ const source = (name) => readFile(new URL(`../${name}`, import.meta.url), 'utf8'
 test('Settings expose SIC relay, persistent cache, and managed UT1/phishing sources', async () => {
   const panel = await source('src/UrlVerdictSettings.tsx')
   for (const marker of ['Central URL category and reputation', 'Enable centralized lookups through Management SIC', 'Endpoint cache retention (days)', 'Allow stale cached verdicts on provider failure', 'UT1 and Phishing.Database sources', 'Apply central feed configuration', 'Imported source status']) assert.ok(panel.includes(marker), `missing ${marker}`)
-  const settings = await source('src/Settings.tsx')
+  const settings = await source('src/AIUrlReview.tsx')
   assert.match(settings, /<UrlVerdictSettings/)
   const app = await source('src/App.tsx')
   assert.match(app, /urlVerdictSettings=\{data\.url_verdict_settings\}/)

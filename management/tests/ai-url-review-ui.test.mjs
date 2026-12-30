@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const component = readFileSync(new URL('../src/AIUrlReview.tsx', import.meta.url), 'utf8')
+const component = readFileSync(new URL('../src/AIUrlProcessing.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const api = readFileSync(new URL('../src/api.ts', import.meta.url), 'utf8')
 const types = readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8')
@@ -20,7 +20,7 @@ test('AI URL review exposes candidate, evidence, model, error, and publication s
 test('Policy navigation mounts AI URL Review with typed authenticated API calls', () => {
   assert.ok(app.includes("label: 'AI URL Review'"))
   assert.ok(app.includes("activeView === 'ai-url-review'"))
-  assert.ok(app.includes('<AIUrlReview/>'))
+  assert.ok(app.includes('<AIUrlReview urlVerdictSettings='))
   assert.ok(types.includes("'ai-url-review'"))
   for (const route of ['/api/url-classification/candidates', '/api/url-classification/jobs']) assert.ok(api.includes(route), route)
   assert.ok(api.includes('/api/url-classification/suggestions/'))

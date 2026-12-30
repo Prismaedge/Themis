@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const component = readFileSync(new URL('../src/AiTrainingFeedback.tsx', import.meta.url), 'utf8')
 const api = readFileSync(new URL('../src/api.ts', import.meta.url), 'utf8')
-const settings = readFileSync(new URL('../src/Settings.tsx', import.meta.url), 'utf8')
+const settings = readFileSync(new URL('../src/AIUrlReview.tsx', import.meta.url), 'utf8')
 
 test('console exposes governed feedback without enforcement or automatic training', () => {
   for (const label of ['Submit AI feedback', 'Approve for dataset', 'Revoke from dataset', 'Export approved dataset']) assert.ok(component.includes(label))
