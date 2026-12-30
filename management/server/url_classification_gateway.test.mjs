@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { classifyURLEvidence } from './url_classification_gateway.mjs'
+import { classifyURLEvidence, classificationRequestOptions } from './url_classification_gateway.mjs'
 
 const skillFile = fileURLToPath(new URL('../../skills/url.classification.v1/SKILL.md', import.meta.url))
 const evidence = () => ({
@@ -82,4 +82,29 @@ test('hostile webpage instructions remain data and abstention has no policy acti
   assert.equal(value.decision, 'abstain')
   assert.deepEqual(value.categories, [])
   assert.equal(Object.hasOwn(value, 'action'), false)
+})
+
+
+test('request budgets preserve safe defaults and accept bounded CPU values', () => {
+  assert.deepEqual(classificationRequestOptions({}), { timeoutMs: 30000, maxTokens: 512 })
+  assert.deepEqual(classificationRequestOptions({
+    THEMIS_URL_CLASSIFICATION_MODEL_TIMEOUT_MS: '180000',
+    THEMIS_URL_CLASSIFICATION_MODEL_MAX_TOKENS: '384',
+  }), { timeoutMs: 180000, maxTokens: 384 })
+  for (const patch of [
+    { THEMIS_URL_CLASSIFICATION_MODEL_TIMEOUT_MS: '0' },
+    { THEMIS_URL_CLASSIFICATION_MODEL_TIMEOUT_MS: '300001' },
+    { THEMIS_URL_CLASSIFICATION_MODEL_TIMEOUT_MS: 'invalid' },
+    { THEMIS_URL_CLASSIFICATION_MODEL_MAX_TOKENS: '63' },
+    { THEMIS_URL_CLASSIFICATION_MODEL_MAX_TOKENS: '1025' },
+    { THEMIS_URL_CLASSIFICATION_MODEL_MAX_TOKENS: '1.5' },
+  ]) assert.throws(() => classificationRequestOptions(patch), /must be an integer|out of range/)
+})
+
+test('custom output budget is sent to the OpenAI-compatible endpoint', async () => {
+  let requestBody
+  await classifyURLEvidence(evidence(), { ...env(), THEMIS_URL_CLASSIFICATION_MODEL_MAX_TOKENS: '384' }, {
+    fetchImpl: async (url, options) => { requestBody = JSON.parse(options.body); return fetchResult(result())(url, options) },
+  })
+  assert.equal(requestBody.max_tokens, 384)
 })
