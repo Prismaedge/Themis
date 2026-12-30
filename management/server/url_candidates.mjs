@@ -2,6 +2,22 @@ import { randomUUID } from 'node:crypto'
 import { parse as parseDomain } from 'tldts'
 import { normalizePublicLabelHost } from './url_label_enrichment_state.mjs'
 
+function endpointAllowlist(env) {
+  const values = String(env.THEMIS_URL_CLASSIFICATION_ENDPOINT_IDS || '')
+    .split(',').map((item) => item.trim()).filter(Boolean)
+  const unique = [...new Set(values)]
+  if (!unique.length || unique.length > 32 || unique.some((id) => !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(id))) return []
+  return unique
+}
+
+export function urlClassificationEndpointAllowed(endpointID, env = process.env) {
+  return endpointAllowlist(env).includes(endpointID)
+}
+
+export function urlClassificationEndpointAllowlistSize(env = process.env) {
+  return endpointAllowlist(env).length
+}
+
 function withinRateLimits(state, endpointID, at) {
   const minute = at.slice(0, 16)
   const hour = at.slice(0, 13)
