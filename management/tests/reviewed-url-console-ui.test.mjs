@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const component = readFileSync(new URL('../src/ReviewedUrlClassifications.tsx', import.meta.url), 'utf8')
-const settings = readFileSync(new URL('../src/Settings.tsx', import.meta.url), 'utf8')
+const settings = readFileSync(new URL('../src/AIUrlReview.tsx', import.meta.url), 'utf8')
 const api = readFileSync(new URL('../src/api.ts', import.meta.url), 'utf8')
 
 test('reviewed URL console exposes every required review and recovery workflow', () => {

@@ -29,7 +29,6 @@ const policyNavigation: NavItem[] = [
   { id: 'browser-access', label: 'Access Control', icon: Globe2 },
   { id: 'browser-browsing', label: 'Secure Browsing', icon: ShieldCheck },
   { id: 'browser-dlp', label: 'Data Loss Prevention', icon: LockKeyhole },
-  { id: 'ai-url-review', label: 'AI URL Review', icon: Sparkles },
 ]
 const objectNavigation: NavItem[] = [
   { id: 'browser-internal-assets', label: 'Internal Assets', icon: Boxes },
@@ -42,6 +41,7 @@ const settingsNavigation: NavItem[] = [
   { id: 'settings-identity', label: 'Identity & Access', icon: UsersRound },
 ]
 const extensionNavigation: NavItem = { id: 'extensions', label: 'Extensions', icon: Puzzle }
+const aiUrlReviewNavigation: NavItem = { id: 'ai-url-review', label: 'AI URL Review', icon: Sparkles }
 const fleetNavigation: NavItem[] = [
   { id: 'endpoints', label: 'Endpoints', icon: Server },
   { id: 'sessions', label: 'Sessions', icon: History },
@@ -230,7 +230,7 @@ export default function App() {
   return <div className="min-h-[100dvh] bg-[#071018] text-slate-200">
     <aside className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-800/80 bg-[#09141d] transition-transform md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="brand-band flex h-16 items-center justify-between border-b border-slate-800/70 px-5"><Brand/><button className="grid size-11 place-items-center text-slate-400 md:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20}/></button></div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">{primaryNavigation.map(renderNavItem)}<div className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-600">AI Security</div>{renderNavItem(eventNavigation)}{renderNavGroup('Policy', ShieldCheck, policyNavigation)}{renderNavGroup('Objects', Boxes, objectNavigation)}{renderNavItem(extensionNavigation)}{renderNavGroup('Settings', Settings2, settingsNavigation)}{fleetNavigation.map(renderNavItem)}</nav>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">{primaryNavigation.map(renderNavItem)}<div className="px-3 pb-2 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-600">AI Security</div>{renderNavItem(eventNavigation)}{renderNavGroup('Policy', ShieldCheck, policyNavigation)}{renderNavGroup('Objects', Boxes, objectNavigation)}{renderNavItem(extensionNavigation)}{renderNavItem(aiUrlReviewNavigation)}{renderNavGroup('Settings', Settings2, settingsNavigation)}{fleetNavigation.map(renderNavItem)}</nav>
       <ThemeSwitcher preference={preference} onChange={changePreference} />
       <div className="m-4 rounded-lg border border-slate-800 bg-[#0c1923] p-4"><div className="flex items-center gap-2 text-xs font-medium text-slate-300"><Activity size={15} className="text-teal-300"/>Local control plane</div><p className="mt-2 text-[11px] leading-5 text-slate-500">Management data persists on this machine. No public deployment configured.</p></div>
     </aside>
@@ -252,12 +252,12 @@ export default function App() {
         {loading && !data ? <div className="grid min-h-80 place-items-center"><div className="flex items-center gap-3 text-sm text-slate-400"><LoaderCircle className="animate-spin text-teal-300"/>Loading Themis control plane…</div></div> : data ? <>
           {activeView === 'overview' && <Overview data={data} query={query} onNavigate={navigate} onEvent={setSelectedEvent}/>}
           {activeView === 'incidents' && <Incidents initial={data.incident_page} refreshToken={data.updated_at} query={query} onResolve={(id) => void resolveIncident(id)} onSelect={setSelectedIncident}/>}
-          {activeView === 'settings-general' && <GeneralSettings policies={data.policies} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} urlVerdictSettings={data.url_verdict_settings} endpoints={data.endpoints} onUpdateUrlVerdict={updateUrlVerdict} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
+          {activeView === 'settings-general' && <GeneralSettings policies={data.policies} presidioSettings={data.presidio_settings} guardrailSettings={data.guardrail_settings} browserSensorSettings={data.browser_sensor_settings} endpoints={data.endpoints} onUpdate={(id, patch) => void updatePolicy(id, patch)} onUpdatePresidio={updatePresidio} onUpdateGuardrail={updateGuardrail} onUpdateBrowserSensor={updateBrowserSensor}/>}
           {activeView === 'settings-applications' && <><IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/><ConnectionProfiles profiles={data.connection_profiles} onUpdate={(id, patch) => void updateProfile(id, patch)}/></>}
           {activeView === 'settings-identity' && <IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/>}
           {activeView === 'extensions' && <ExtensionGovernanceView governance={data.extension_governance} identity={data.identity_access} onCreate={createChannelPolicy} onUpdate={updateChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy}/>}
           {browserSection && <WebSecurityConsole section={browserSection} policies={data.channel_policies} objects={data.browser_objects} identity={data.identity_access} events={data.events} query={query} onUpdate={updateChannelPolicy} onCreate={createChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy} onSaveObject={saveBrowserObject} onDeleteObject={deleteBrowserObject} onEvent={setSelectedEvent}/>}
-          {activeView === 'ai-url-review' && <AIUrlReview/>}
+          {activeView === 'ai-url-review' && <AIUrlReview urlVerdictSettings={data.url_verdict_settings} onUpdateUrlVerdict={updateUrlVerdict}/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}
