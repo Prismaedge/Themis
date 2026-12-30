@@ -170,8 +170,10 @@ def execute_mutation(agent_dir: Path, mutator: list[str], go_command: list[str],
             source_path.write_bytes(original)
 
 
-def command_value(value: str) -> list[str]:
-    command = shlex.split(value)
+def command_value(value: str, *, posix: bool | None = None) -> list[str]:
+    if posix is None:
+        posix = os.name != "nt"
+    command = shlex.split(value, posix=posix)
     if not command:
         raise ValueError("command must not be empty")
     return command
@@ -255,7 +257,8 @@ def mutation_batch(args) -> int:
 
 def static_checks(args) -> int:
     commands = [
-        ([sys.executable, "-m", "unittest", "-v", "verification/test_validate_ledger.py", "verification/test_run_pilot.py"], REPO),
+        ([sys.executable, "-m", "unittest", "-v", "verification/test_validate_ledger.py", "verification/test_inventory_references.py", "verification/test_run_evidence.py", "verification/test_coverage_report.py", "verification/test_run_pilot.py"], REPO),
+        ([sys.executable, "verification/validate_references.py", "--references", "verification/reference-inventory.json", "--bugs", "verification/bug-ledger.json"], REPO),
         ([sys.executable, "verification/validate_ledger.py", "--bugs", "verification/bug-ledger.json", "--registry", "verification/invariant-registry.json"], REPO),
         (["go", "test", "-count=1", "./internal/mutate", "./cmd/themis-mutate", "./themis", "./cmd/themis-semantic-eval"], AGENT),
     ]
@@ -268,7 +271,8 @@ def static_checks(args) -> int:
     if not (REPO / "management/node_modules/ajv").exists():
         print("management npm dependencies are required for AJV schema verification", file=sys.stderr)
         return 1
-    result = run_bounded(["node", str(schema_test)], REPO, args.timeout)
+    node_command = command_value(os.environ.get("NODE_COMMAND", "node"))
+    result = run_bounded(node_command + [str(schema_test)], REPO, args.timeout)
     if result.returncode != 0 or result.timed_out:
         print(result.output_tail, file=sys.stderr)
         return 1

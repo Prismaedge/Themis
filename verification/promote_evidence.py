@@ -72,6 +72,21 @@ def promote_document(document: dict, report: dict) -> None:
         invariant["execution_evidence"] = [] if achieved == "E0" else [dict(execution), *proof_evidence]
 
 
+def check_document(document: dict, report: dict) -> None:
+    for invariant in document["invariants"]:
+        expected = achieved_level(invariant, report)
+        actual = invariant.get("assurance_achieved")
+        if actual != expected:
+            raise ValueError(f"{invariant.get('invariant_id', 'invariant')}: achieved assurance {actual} does not match executed evidence {expected}")
+        if expected != "E0" and not any(
+            isinstance(item, dict) and not item.get("artifact")
+            and item.get("command") == report["command"] and item.get("budget") == report["budget"]
+            and item.get("environment") == report["environment"]
+            for item in invariant.get("execution_evidence", [])
+        ):
+            raise ValueError(f"{invariant.get('invariant_id', 'invariant')}: execution evidence does not match the current report")
+
+
 def load_report(path: Path) -> dict:
     report = json.loads(path.read_text(encoding="utf-8"))
     fields = {"schema_version", "source_commit", "source_fingerprint", "environment", "command", "budget", "passed_tests"}
@@ -93,6 +108,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--registry", type=Path, default=ROOT / "invariant-registry.json")
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     report_path = args.report if args.report.is_absolute() else REPO / args.report
     report = load_report(report_path)
@@ -100,7 +116,12 @@ def main() -> int:
     document = json.loads(registry_path.read_text(encoding="utf-8"))
     if not isinstance(document, dict) or set(document) != {"invariants"} or not isinstance(document["invariants"], list):
         raise ValueError("invalid invariant registry")
+    if args.check:
+        check_document(document, report)
+        print(json.dumps({"checked_invariants": len(document["invariants"])}))
+        return 0
     promote_document(document, report)
+    check_document(document, report)
     registry_path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     counts = Counter(item["assurance_achieved"] for item in document["invariants"])
     print(json.dumps({"assurance_achieved": dict(sorted(counts.items()))}))

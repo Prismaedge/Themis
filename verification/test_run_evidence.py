@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from verification.promote_evidence import achieved_level, promote_document
+from verification.promote_evidence import achieved_level, check_document, promote_document
 from verification.run_evidence import command_value, parse_go_test_events, source_fingerprint
 
 
@@ -45,6 +45,20 @@ class AssuranceLevelTests(unittest.TestCase):
             "command": report["command"], "artifact": "", "sha256": "",
             "budget": report["budget"], "environment": report["environment"],
         }])
+    def test_check_document_rejects_stale_achieved_assurance(self):
+        document = {"invariants": [{
+            "invariant_id": "INV-SEM-001", "assurance_target": "E1", "property_tests": ["TestOne"],
+            "finite_domain": None, "proof_artifacts": [], "execution_evidence": [],
+        }]}
+        report = {
+            "passed_tests": ["TestOne"], "command": "go test -count=1 -json ./themis",
+            "budget": "checked-in tests", "environment": "go-test-json-v1",
+        }
+        promote_document(document, report)
+        check_document(document, report)
+        document["invariants"][0]["assurance_achieved"] = "E0"
+        with self.assertRaises(ValueError):
+            check_document(document, report)
 
 
 class EvidenceParsingTests(unittest.TestCase):
