@@ -17,6 +17,9 @@ test('standalone workspace owns four accessible panels exactly once', () => {
   assert.ok(workspace.includes('role="tablist"'))
   assert.ok(workspace.includes('role="tabpanel"'))
   assert.ok(workspace.includes('hidden={active !=='))
+  assert.ok(workspace.includes('AI URL runtime status'))
+  assert.ok(workspace.includes('urlClassificationStatus'))
+  assert.ok(!workspace.includes('THEMIS_URL_CLASSIFICATION_MODEL_TOKEN'))
   assert.ok(processing.includes('export function AIUrlProcessing()'))
 })
 

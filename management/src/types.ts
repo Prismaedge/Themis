@@ -126,6 +126,17 @@ export interface UrlClassificationSuggestion {
 }
 export interface UrlCandidateList { revision: number; entries: UrlCandidate[] }
 export interface UrlClassificationJobList { revision: number; entries: UrlClassificationJob[]; suggestions: UrlClassificationSuggestion[] }
+export interface UrlClassificationRuntimeJobs {
+  pending: number; fetching: number; analyzing: number; suggested: number; abstained: number; failed: number; cancelled: number; approved: number; rejected: number
+  active: number; queued: number; workers: number; max_pending: number; last_error_class: string
+}
+export interface UrlClassificationRuntimeStatus {
+  collection: { enabled: boolean; allowlisted_endpoints: number }
+  worker: { enabled: boolean }
+  evidence: { enabled: boolean; status: 'disabled' | 'ready' | 'unavailable' }
+  model: { configured: boolean; model_version: string; endpoint_protocol: string }
+  jobs: UrlClassificationRuntimeJobs
+}
 export interface Endpoint { id: string; hostname: string; user: string; os: string; version: string; status: string; coverage: string; last_seen: string; policy: string; trust?: string; policy_status?: string; compliance?: string; last_heartbeat?: string; sic_key_fingerprint?: string; ip_addresses?: string[] }
 export interface BehaviorRisk { endpoint_id: string; endpoint_user: string; provider: string; score: number; risk: 'low' | 'medium' | 'high'; reasons: string[]; events: number; blocked: number; redactions: number; sessions: number; last_seen: string }
 export interface ShadowAIRecord {

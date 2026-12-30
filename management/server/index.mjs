@@ -45,6 +45,7 @@ import {
 import { classifyURLEvidence } from './url_classification_gateway.mjs'
 import { URLClassificationBroker } from './url_classification.mjs'
 import { handleURLClassificationRequest } from './url_classification_routes.mjs'
+import { buildURLClassificationStatus } from './url_classification_status.mjs'
 import { fetchURLEvidence, urlEvidenceHealth } from './url_evidence_client.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -934,6 +935,7 @@ const requestHandler = async (req, res) => {
     if (await handleReviewedURLRequest(req, res, url, { store, persist, publisher: reviewedPublisher, body: (maximum) => body(req, maximum), json })) return
     if (await handleURLClassificationRequest(req, res, url, {
       store, persist, publisher: reviewedPublisher, recheck: async (host) => lookupURLVerdict(store, { url: `https://${host}/` }),
+      runtimeStatus: () => buildURLClassificationStatus({ broker: urlClassificationBroker, evidence: urlEvidenceStatus }),
       body: (maximum) => body(req, maximum), json,
     })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }

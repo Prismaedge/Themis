@@ -10,8 +10,11 @@ const clone = (value) => structuredClone(value)
 export async function handleURLClassificationRequest(req, res, url, context) {
   const pathname = url.pathname
   if (!pathname.startsWith('/api/url-classification/')) return false
-  const { store, persist, publisher, recheck, body, json } = context
+  const { store, persist, publisher, recheck, runtimeStatus, body, json } = context
   try {
+    if (req.method === 'GET' && pathname === '/api/url-classification/status') {
+      json(res, 200, runtimeStatus()); return true
+    }
     if (req.method === 'GET' && pathname === '/api/url-classification/candidates') {
       json(res, 200, listURLCandidates(store)); return true
     }
