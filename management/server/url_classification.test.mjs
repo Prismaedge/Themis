@@ -92,6 +92,18 @@ test('transient failures stop after two retries while invalid results are not re
   assert.equal(invalid.broker.list().entries[0].error_class, 'invalid_response')
 })
 
+test('upstream HTTP 403 is terminal and does not consume model retries', async () => {
+  let calls = 0
+  const forbidden = fixture({ fetchEvidence: async () => { calls++; throw Object.assign(new Error('fetch_forbidden'), { code: 'fetch_forbidden' }) } })
+  await forbidden.broker.start()
+  await forbidden.broker.submit(forbidden.store.url_classification_candidates.entries[0])
+  await forbidden.broker.close()
+  assert.equal(calls, 1)
+  assert.equal(forbidden.broker.list().entries[0].attempts, 1)
+  assert.equal(forbidden.broker.list().entries[0].state, 'failed')
+  assert.equal(forbidden.broker.list().entries[0].error_class, 'fetch_forbidden')
+})
+
 test('timeout-shaped client aborts are classified as timeouts', async () => {
   const timedOut = fixture({ classify: async () => { throw Object.assign(new Error('The operation timed out'), { name: 'TimeoutError', code: 23 }) } })
   await timedOut.broker.start()

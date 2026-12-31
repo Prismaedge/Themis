@@ -14,7 +14,7 @@ function StatePill({ value }: { value: string }) {
   const label = value || 'not_run'
   const style = ['approved', 'suggested', 'published', 'success', 'resolved'].includes(label)
     ? 'border-teal-300/25 bg-teal-300/10 text-teal-200'
-    : ['failed', 'rejected', 'timeout', 'fetch_failed', 'model_unavailable', 'invalid_response'].includes(label)
+    : ['failed', 'rejected', 'timeout', 'fetch_failed', 'fetch_forbidden', 'model_unavailable', 'invalid_response'].includes(label)
       ? 'border-red-400/25 bg-red-400/10 text-red-200'
       : ['pending', 'fetching', 'analyzing', 'abstained'].includes(label)
         ? 'border-amber-300/25 bg-amber-300/10 text-amber-200'

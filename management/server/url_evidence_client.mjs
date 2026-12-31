@@ -1,7 +1,7 @@
 import { normalizeEvidenceHTMLLimit } from './url_evidence_limits.mjs'
 
 const evidenceKeys = new Set(['final_url', 'fetch_status', 'title', 'language', 'text', 'truncated', 'evidence_content_sha256', 'extraction_version'])
-const serviceErrors = new Set(['blocked_destination', 'timeout', 'too_large', 'unsupported_content', 'fetch_failed', 'certificate_failed', 'admin_disabled'])
+const serviceErrors = new Set(['blocked_destination', 'timeout', 'too_large', 'unsupported_content', 'fetch_failed', 'fetch_forbidden', 'certificate_failed', 'admin_disabled'])
 
 function configuration(env) {
   const endpoint = new URL(env.THEMIS_URL_EVIDENCE_URL)

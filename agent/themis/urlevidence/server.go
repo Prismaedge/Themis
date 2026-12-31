@@ -64,6 +64,8 @@ func NewHandler(token string) (http.Handler, error) {
 			switch {
 			case strings.Contains(err.Error(), "blocked_destination"):
 				status = http.StatusBadRequest
+			case strings.Contains(err.Error(), "fetch_forbidden"):
+				status = http.StatusForbidden
 			case strings.Contains(err.Error(), "timeout"):
 				status = http.StatusGatewayTimeout
 			case strings.Contains(err.Error(), "too_large"), strings.Contains(err.Error(), "unsupported_content"):
