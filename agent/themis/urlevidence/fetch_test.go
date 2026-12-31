@@ -92,3 +92,22 @@ func TestFetchWithSCMPShapedHTMLLimit(t *testing.T) {
 		t.Fatalf("extracted text was not bounded: bytes=%d truncated=%v", len(evidence.Text), evidence.Truncated)
 	}
 }
+
+func TestFetchTextBudgetFitsModelContext(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = io.WriteString(w, `<html><body>`+strings.Repeat("a", 32768)+`</body></html>`)
+	}))
+	defer server.Close()
+	evidence, err := fetchWithClient(context.Background(), server.URL, server.Client(), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(evidence.Text) != 16384 || !evidence.Truncated {
+		t.Fatalf("model evidence budget = %d bytes, truncated=%v", len(evidence.Text), evidence.Truncated)
+	}
+	sum := sha256.Sum256([]byte(evidence.Text))
+	if evidence.SHA256 != hex.EncodeToString(sum[:]) {
+		t.Fatal("truncated evidence digest mismatch")
+	}
+}

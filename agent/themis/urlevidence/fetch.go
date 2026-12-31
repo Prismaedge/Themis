@@ -25,7 +25,7 @@ import (
 
 const (
 	maxHTMLBytes = 1 << 20
-	maxTextBytes = 64 << 10
+	maxTextBytes = 16 << 10
 	minHTMLLimit = 256 << 10
 	maxHTMLLimit = 2 << 20
 )
