@@ -103,7 +103,7 @@ func TestFetchTextBudgetFitsModelContext(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(evidence.Text) != 16384 || !evidence.Truncated {
+	if len(evidence.Text) != 2048 || !evidence.Truncated {
 		t.Fatalf("model evidence budget = %d bytes, truncated=%v", len(evidence.Text), evidence.Truncated)
 	}
 	sum := sha256.Sum256([]byte(evidence.Text))
