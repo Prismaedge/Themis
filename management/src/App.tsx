@@ -84,6 +84,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
+  const [refreshRevision, setRefreshRevision] = useState(0)
   const [selectedEvent, setSelectedEvent] = useState<ThemisEvent>()
   const [selectedIncident, setSelectedIncident] = useState<Incident>()
   const [sessionRequest, setSessionRequest] = useState<{ reference: SessionReference; nonce: number }>()
@@ -95,6 +96,7 @@ export default function App() {
     if (!quiet) setLoading(true)
     try {
       setData(await api.bootstrap())
+      setRefreshRevision((value) => value + 1)
       setError('')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to connect to Themis Management')
@@ -145,7 +147,7 @@ export default function App() {
       setNotice('Browser inspection failure mode applied and persisted')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Browser inspection setting update failed') }
   }
-  const updateUrlVerdict = async (patch: Partial<Pick<UrlVerdictSettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale'>>) => {
+  const updateUrlVerdict = async (patch: Partial<Pick<UrlVerdictSettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale' | 'evidence_max_html_bytes'>>) => {
     try {
       await api.updateUrlVerdictSettings(patch)
       await refresh(true)
@@ -257,7 +259,7 @@ export default function App() {
           {activeView === 'settings-identity' && <IdentityAccessView identity={data.identity_access} policies={data.channel_policies} onSave={saveIdentityObject} onDelete={deleteIdentityObject} onSaveConfig={saveManagedApplicationConfig}/>}
           {activeView === 'extensions' && <ExtensionGovernanceView governance={data.extension_governance} identity={data.identity_access} onCreate={createChannelPolicy} onUpdate={updateChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy}/>}
           {browserSection && <WebSecurityConsole section={browserSection} policies={data.channel_policies} objects={data.browser_objects} identity={data.identity_access} events={data.events} query={query} onUpdate={updateChannelPolicy} onCreate={createChannelPolicy} onClone={cloneChannelPolicy} onMove={moveChannelPolicy} onDelete={deleteChannelPolicy} onSaveObject={saveBrowserObject} onDeleteObject={deleteBrowserObject} onEvent={setSelectedEvent}/>}
-          {activeView === 'ai-url-review' && <AIUrlReview urlVerdictSettings={data.url_verdict_settings} onUpdateUrlVerdict={updateUrlVerdict}/>}
+          {activeView === 'ai-url-review' && <AIUrlReview refreshRevision={refreshRevision} urlVerdictSettings={data.url_verdict_settings} onUpdateUrlVerdict={updateUrlVerdict}/>}
           {activeView === 'endpoints' && <Endpoints endpoints={data.endpoints} query={query}/>}
           {activeView === 'sessions' && <Sessions key={sessionRequest?.nonce || 'sessions'} sessions={data.sessions} query={query} request={sessionRequest}/>}
           {activeView === 'shadow-ai' && <ShadowAI records={data.shadow_ai_inventory} query={query}/>}

@@ -58,7 +58,7 @@ export const api = {
     return request<IncidentPage>(`/api/incidents?${parameters.toString()}`)
   },
   resolveIncident: (id: string) => request(`/api/incidents/${id}/resolve`, { method: 'POST', body: '{}' }),
-  updateUrlVerdictSettings: (patch: Partial<Pick<UrlVerdictSettings, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale'>>) => request<UrlVerdictSettings>('/api/url-verdict/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
+  updateUrlVerdictSettings: (patch: Partial<Pick<UrlVerdictSettings, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale' | 'evidence_max_html_bytes'>>) => request<UrlVerdictSettings>('/api/url-verdict/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
   urlVerdictProviderStatus: () => request<{ sources: UrlVerdictSourceStatus[] }>('/api/url-verdict/provider/status'),
   urlVerdictProviderConfig: () => request<UrlVerdictProviderConfig>('/api/url-verdict/provider/config'),
   updateUrlVerdictProviderConfig: (config: UrlVerdictProviderConfig) => request<UrlVerdictProviderConfig>('/api/url-verdict/provider/config', { method: 'PUT', body: JSON.stringify(config) }),

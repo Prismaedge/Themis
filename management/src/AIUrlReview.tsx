@@ -23,21 +23,23 @@ const emptyStatus: UrlClassificationRuntimeStatus = {
   jobs: { pending: 0, fetching: 0, analyzing: 0, suggested: 0, abstained: 0, failed: 0, cancelled: 0, approved: 0, rejected: 0, active: 0, queued: 0, workers: 2, max_pending: 1000, last_error_class: '' },
 }
 
-export function AIUrlReview({ urlVerdictSettings, onUpdateUrlVerdict }: {
+export function AIUrlReview({ urlVerdictSettings, onUpdateUrlVerdict, refreshRevision }: {
+  refreshRevision: number
   urlVerdictSettings: UrlVerdictSettingsDto
-  onUpdateUrlVerdict: (patch: Partial<Pick<UrlVerdictSettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale'>>) => Promise<void>
+  onUpdateUrlVerdict: (patch: Partial<Pick<UrlVerdictSettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale' | 'evidence_max_html_bytes'>>) => Promise<void>
 }) {
   const [active, setActive] = useState<Section>('processing')
   const [runtime, setRuntime] = useState<UrlClassificationRuntimeStatus>(emptyStatus)
   const [statusLoading, setStatusLoading] = useState(false)
   const [statusError, setStatusError] = useState('')
+  const [statusRefreshedAt, setStatusRefreshedAt] = useState('')
   const loadStatus = useCallback(async () => {
     setStatusLoading(true)
-    try { setRuntime(await api.urlClassificationStatus()); setStatusError('') }
+    try { setRuntime(await api.urlClassificationStatus()); setStatusRefreshedAt(new Date().toISOString()); setStatusError('') }
     catch (cause) { setStatusError(cause instanceof Error ? cause.message : 'Unable to load AI URL runtime status') }
     finally { setStatusLoading(false) }
   }, [])
-  useEffect(() => { void loadStatus() }, [loadStatus])
+  useEffect(() => { void loadStatus() }, [loadStatus, refreshRevision])
 
   const select = (index: number) => {
     const id = sections[index][0]
@@ -66,7 +68,7 @@ export function AIUrlReview({ urlVerdictSettings, onUpdateUrlVerdict }: {
     </div>
     <section id="ai-url-panel-processing" role="tabpanel" aria-labelledby="ai-url-tab-processing" hidden={active !== 'processing'}>
       <div aria-label="AI URL runtime status" className="mb-5 rounded-xl border border-slate-800 bg-[#0b1721] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Runtime and scope</h2><p className="mt-1 text-xs text-slate-500">Read-only status. No endpoint URL, credential, or private key is returned.</p></div><button type="button" onClick={() => void loadStatus()} className="flex min-h-9 items-center gap-2 rounded-lg border border-slate-700 px-3 text-xs text-slate-300"><RefreshCw size={14} className={statusLoading ? 'animate-spin' : ''}/>Refresh runtime status</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Runtime and scope</h2><p className="mt-1 text-xs text-slate-500">Read-only status. No endpoint URL, credential, or private key is returned.</p></div><div className="flex items-center gap-3"><span className="text-[11px] text-slate-500">Updated {statusRefreshedAt ? new Date(statusRefreshedAt).toLocaleTimeString() : '—'}</span><button type="button" disabled={statusLoading} onClick={() => void loadStatus()} className="flex min-h-9 items-center gap-2 rounded-lg border border-slate-700 px-3 text-xs text-slate-300 disabled:opacity-40"><RefreshCw size={14} className={statusLoading ? 'animate-spin' : ''}/>Refresh runtime status</button></div></div>
         {statusError && <div role="alert" className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{statusError}</div>}
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
           ['Collection', `${runtime.collection.enabled ? 'Enabled' : 'Disabled'} · ${runtime.collection.allowlisted_endpoints} scoped`],
@@ -75,7 +77,7 @@ export function AIUrlReview({ urlVerdictSettings, onUpdateUrlVerdict }: {
           ['Model', runtime.model.configured ? `${runtime.model.model_version} · ${runtime.model.endpoint_protocol}` : 'Not configured'],
         ].map(([label, value]) => <article key={label} className="rounded-lg border border-slate-800 p-3"><div className="text-[11px] uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 break-words text-sm capitalize text-slate-200">{value}</div></article>)}</div>
       </div>
-      <AIUrlProcessing/>
+      <AIUrlProcessing refreshRevision={refreshRevision}/>
     </section>
     <section id="ai-url-panel-reviewed" role="tabpanel" aria-labelledby="ai-url-tab-reviewed" hidden={active !== 'reviewed'}><ReviewedUrlClassifications/></section>
     <section id="ai-url-panel-provider" role="tabpanel" aria-labelledby="ai-url-tab-provider" hidden={active !== 'provider'}><UrlVerdictSettings settings={urlVerdictSettings} onUpdate={onUpdateUrlVerdict}/></section>

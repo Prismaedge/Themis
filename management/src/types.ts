@@ -92,7 +92,7 @@ export interface GuardrailModelConfig { temperature: number; seed: number; num_p
 export interface GuardrailSettings extends GuardrailModelConfig { updated_at: string }
 export interface BrowserSensorSettings { inspection_failure_mode: 'fail_open' | 'fail_closed'; navigation_enforcement_enabled: boolean; navigation_enforcement_endpoint_ids: string[]; download_enforcement_enabled: boolean; updated_at: string }
 export type BrowserSensorSettingsUpdate = Pick<BrowserSensorSettings, 'inspection_failure_mode'> & Partial<Pick<BrowserSensorSettings, 'navigation_enforcement_enabled' | 'navigation_enforcement_endpoint_ids' | 'download_enforcement_enabled'>>
-export interface UrlVerdictSettings { relay_enabled: boolean; provider_url: string; cache_days: number; allow_stale: boolean; updated_at: string }
+export interface UrlVerdictSettings { relay_enabled: boolean; provider_url: string; cache_days: number; allow_stale: boolean; evidence_max_html_bytes: number; updated_at: string }
 export interface UrlVerdictFeedConfig { enabled: boolean; url: string; checksum_url?: string; expected_sha256?: string; interval_hours: number }
 export interface UrlVerdictProviderConfig { update_enabled: boolean; ut1: UrlVerdictFeedConfig; phishing_domains: UrlVerdictFeedConfig; phishing_links: UrlVerdictFeedConfig }
 export interface UrlVerdictSourceStatus { name: string; version: string; license: string; entry_count: number; updated_at: string }

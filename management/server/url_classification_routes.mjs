@@ -10,7 +10,7 @@ const clone = (value) => structuredClone(value)
 export async function handleURLClassificationRequest(req, res, url, context) {
   const pathname = url.pathname
   if (!pathname.startsWith('/api/url-classification/')) return false
-  const { store, persist, publisher, recheck, runtimeStatus, body, json } = context
+  const { store, persist, publisher, recheck, runtimeStatus, retryJob, body, json } = context
   try {
     if (req.method === 'GET' && pathname === '/api/url-classification/status') {
       json(res, 200, runtimeStatus()); return true
@@ -23,6 +23,15 @@ export async function handleURLClassificationRequest(req, res, url, context) {
     }
     if (req.method === 'GET' && pathname === '/api/url-classification/suggestions') {
       json(res, 200, { suggestions: clone(ensureURLClassificationState(store).suggestions.slice(-500).reverse()) }); return true
+    }
+    const retryMatch = pathname.match(/^\/api\/url-classification\/jobs\/(urj-[0-9a-f-]{36})\/retry$/)
+    if (req.method === 'POST' && retryMatch) {
+      const input = await body()
+      const rationale = normalizeReviewedComment(input.rationale)
+      if (!rationale) throw new Error('retry rationale is required')
+      if (typeof retryJob !== 'function') throw Object.assign(new Error('URL classification worker is disabled'), { statusCode: 503 })
+      const job = await retryJob(retryMatch[1], { rationale, actor })
+      json(res, 202, clone(job)); return true
     }
     const match = pathname.match(/^\/api\/url-classification\/suggestions\/(urs-[0-9a-f-]{36})$/)
     if (req.method === 'PATCH' && match) {

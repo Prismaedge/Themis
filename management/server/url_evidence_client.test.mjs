@@ -19,7 +19,13 @@ test('evidence client sends host-only authenticated requests and validates the c
   })
   assert.equal(request.url, 'http://127.0.0.1:8791/v1/evidence')
   assert.equal(request.options.headers.Authorization, 'Bearer 0123456789abcdef')
-  assert.deepEqual(JSON.parse(request.options.body), { url: 'https://public.example/' })
+  assert.deepEqual(JSON.parse(request.options.body), { url: 'https://public.example/', max_html_bytes: 1048576 })
+  let raisedBody
+  await fetchURLEvidence('public.example', env(), async (_url, options) => {
+    raisedBody = JSON.parse(options.body)
+    return new Response(JSON.stringify(evidence()), { status: 200 })
+  }, 2097152)
+  assert.equal(raisedBody.max_html_bytes, 2097152)
   assert.equal(result.text, 'Synthetic visible text.')
   const invalid = { ...evidence(), unsafe: 'raw HTML must not cross this boundary' }
   await assert.rejects(() => fetchURLEvidence('public.example', env(), async () => new Response(JSON.stringify(invalid), { status: 200 })), /invalid evidence response/)

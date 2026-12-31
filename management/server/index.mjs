@@ -936,6 +936,10 @@ const requestHandler = async (req, res) => {
     if (await handleURLClassificationRequest(req, res, url, {
       store, persist, publisher: reviewedPublisher, recheck: async (host) => lookupURLVerdict(store, { url: `https://${host}/` }),
       runtimeStatus: () => buildURLClassificationStatus({ broker: urlClassificationBroker, evidence: urlEvidenceStatus }),
+      retryJob: async (jobID, input) => {
+        if (!urlClassificationBroker) throw Object.assign(new Error('URL classification worker is disabled'), { statusCode: 503 })
+        return urlClassificationBroker.retry(jobID, input)
+      },
       body: (maximum) => body(req, maximum), json,
     })) return
     if (req.method === 'GET' && url.pathname === '/api/url-verdict/settings') { json(res, 200, getURLVerdictSettings(store)); return }
@@ -1184,7 +1188,7 @@ try {
     urlClassificationBroker = new URLClassificationBroker({
       store: cachedStore, persist,
       recheck: async (host) => lookupURLVerdict(cachedStore, { url: `https://${host}/` }),
-      fetchEvidence: async (host) => fetchURLEvidence(host),
+      fetchEvidence: async (host) => fetchURLEvidence(host, process.env, fetch, getURLVerdictSettings(cachedStore).evidence_max_html_bytes),
       classify: async (input) => classifyURLEvidence(input),
       concurrency: Number(process.env.THEMIS_URL_CLASSIFICATION_WORKERS || 2),
       maxPending: Number(process.env.THEMIS_URL_CLASSIFICATION_MAX_PENDING || 1000),

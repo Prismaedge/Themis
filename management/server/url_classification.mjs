@@ -22,6 +22,7 @@ export function listURLClassificationJobs(store) {
 }
 
 function errorClass(error, fallback) {
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return 'timeout'
   const value = String(error?.code || error?.message || '')
   if (knownErrors.has(value)) return value
   if (/invalid classification|invalid JSON/i.test(value)) return 'invalid_response'
@@ -109,6 +110,42 @@ export class URLClassificationBroker {
     catch (error) {
       state.entries.pop()
       this.queue.pop()
+      throw error
+    }
+    this.pump()
+    return clone(job)
+  }
+
+  async retry(jobID, { rationale, actor } = {}) {
+    if (!this.started || !this.accepting) throw new Error('URL classification broker is not accepting work')
+    const reason = String(rationale || '').trim()
+    const requestedBy = String(actor || '').trim()
+    if (!reason || reason.length > 500) throw new Error('retry rationale is required')
+    if (!requestedBy || requestedBy.length > 64) throw new Error('retry actor is required')
+    const state = ensureURLClassificationState(this.store)
+    const previous = state.entries.find((entry) => entry.job_id === jobID)
+    if (!previous || previous.state !== 'failed') throw new Error('only failed URL classification jobs can be retried')
+    const current = this.candidate(previous.candidate_id)
+    if (!current || current.host !== previous.host || ['resolved', 'expired'].includes(current.state)) throw new Error('URL classification retry candidate is unavailable')
+    if (state.entries.some((entry) => entry.candidate_id === current.candidate_id && activeStates.has(entry.state))) throw new Error('URL classification candidate already has active work')
+    if (state.entries.filter((entry) => entry.candidate_id === current.candidate_id).length >= 8) throw new Error('URL classification retry history capacity reached')
+    const at = this.now()
+    const job = {
+      schema_version: 'themis.url_classification_job.v1', job_id: `urj-${randomUUID()}`, candidate_id: current.candidate_id,
+      host: current.host, state: 'pending', fetch_state: 'pending', model_state: 'pending', attempts: 0,
+      analysis_revision: Math.max(current.analysis_revision || 0, previous.analysis_revision || 0) + 1, error_class: '', cancellation_reason: '', suggestion_id: '',
+      retry_of_job_id: previous.job_id, retry_rationale: reason, retry_requested_by: requestedBy, retry_requested_at: at,
+      created_at: at, updated_at: at,
+    }
+    const candidateBefore = structuredClone(current)
+    state.entries.push(job)
+    this.queue.push(job.job_id)
+    Object.assign(current, { state: 'pending', attempts: 0, analysis_revision: job.analysis_revision, last_error_class: '' })
+    try { await this.changed(state) }
+    catch (error) {
+      state.entries.pop()
+      this.queue.pop()
+      Object.assign(current, candidateBefore)
       throw error
     }
     this.pump()
