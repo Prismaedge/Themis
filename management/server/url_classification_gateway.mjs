@@ -5,13 +5,21 @@ import catalog from './url_category_catalog.json' with { type: 'json' }
 const taxonomyVersion = 'tax-v1'
 const skillSHA256 = 'b705daa9ea2500cd45720ab44636071fe15f7214959a74254e4f111de1d191d2'
 const categories = new Set(catalog.map((item) => item.id).filter((id) => !['unknown', 'uncategorized'].includes(id)))
-const fetchStatuses = new Set(['success', 'blocked_destination', 'timeout', 'too_large', 'unsupported_content', 'fetch_failed', 'certificate_failed', 'admin_disabled'])
+const fetchStatuses = new Set(['success', 'blocked_destination', 'timeout', 'too_large', 'unsupported_content', 'fetch_failed', 'fetch_forbidden', 'certificate_failed', 'admin_disabled'])
 const resultKeys = new Set([
   'schema_version', 'categories', 'primary_category', 'decision', 'confidence', 'confidence_basis', 'analysis_mode', 'fetch_status',
   'final_url', 'content_language', 'content_truncated', 'evidence_content_sha256', 'extraction_version', 'evidence_summary',
   'taxonomy_version', 'skill_id', 'skill_version', 'model_version', 'adapter_version',
 ])
 const invalid = () => new Error('invalid classification response')
+
+function normalizeClassificationResult(value, input) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+  const result = { ...value }
+  if (result.evidence_summary === undefined) result.evidence_summary = []
+  if (!String(input.language || '').slice(0, 16) && typeof result.content_language === 'string') result.content_language = ''
+  return result
+}
 
 function boundedEvidence(input) {
   return {
@@ -113,5 +121,5 @@ export async function classifyURLEvidence(input, env = process.env, { fetchImpl 
   if (typeof content !== 'string' || content.length > 32768) throw invalid()
   let result
   try { result = JSON.parse(content) } catch { throw invalid() }
-  return validateClassificationResult(result, input, model)
+  return validateClassificationResult(normalizeClassificationResult(result, input), input, model)
 }

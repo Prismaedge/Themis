@@ -43,6 +43,10 @@ test('evidence client maps bounded service errors without returning response bod
     () => fetchURLEvidence('public.example', env(), async () => new Response(JSON.stringify({ error: 'blocked_destination', secret: 'must not escape' }), { status: 400 })),
     (error) => error.code === 'blocked_destination' && !error.message.includes('must not escape'),
   )
+  await assert.rejects(
+    () => fetchURLEvidence('public.example', env(), async () => new Response(JSON.stringify({ error: 'fetch_forbidden', secret: 'must not escape' }), { status: 403 })),
+    (error) => error.code === 'fetch_forbidden' && !error.message.includes('must not escape'),
+  )
 })
 
 test('health reports disabled, unavailable, and ready without credentials', async () => {

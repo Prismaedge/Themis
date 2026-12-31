@@ -55,6 +55,18 @@ func TestFetchRejectsOversizeDecodedContent(t *testing.T) {
 	}
 }
 
+func TestFetchReportsUpstreamForbidden(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = io.WriteString(w, "access denied")
+	}))
+	defer server.Close()
+	if _, err := fetchWithClient(context.Background(), server.URL, server.Client(), true); err == nil || err.Error() != "fetch_forbidden" {
+		t.Fatalf("upstream HTTP 403 error = %v", err)
+	}
+}
+
 func TestNormalizeHTMLLimit(t *testing.T) {
 	for _, value := range []int{0, maxHTMLBytes, 262144, 2097152} {
 		limit, err := normalizeHTMLLimit(value)

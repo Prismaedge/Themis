@@ -85,6 +85,25 @@ test('hostile webpage instructions remain data and abstention has no policy acti
 })
 
 
+test('omitted empty evidence summaries are normalized without accepting malformed summaries', async () => {
+  const omitted = result()
+  delete omitted.evidence_summary
+  const value = await classifyURLEvidence(evidence(), env(), { fetchImpl: fetchResult(omitted) })
+  assert.equal(value.decision, 'suggest')
+  assert.deepEqual(value.evidence_summary, [])
+  await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: fetchResult({ ...result(), evidence_summary: 'not-an-array' }) }), /invalid classification/)
+})
+
+test('model language inference cannot replace undeclared evidence language', async () => {
+  const input = { ...evidence(), language: '' }
+  const value = await classifyURLEvidence(input, env(), { fetchImpl: fetchResult({ ...result(), content_language: 'en' }) })
+  assert.equal(value.content_language, '')
+  const missing = result()
+  delete missing.content_language
+  await assert.rejects(() => classifyURLEvidence(input, env(), { fetchImpl: fetchResult(missing) }), /invalid classification/)
+  await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: fetchResult({ ...result(), content_language: 'zh-hk' }) }), /invalid classification/)
+})
+
 test('request budgets preserve safe defaults and accept bounded CPU values', () => {
   assert.deepEqual(classificationRequestOptions({}), { timeoutMs: 30000, maxTokens: 512 })
   assert.deepEqual(classificationRequestOptions({

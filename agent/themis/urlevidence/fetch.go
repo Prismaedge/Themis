@@ -199,6 +199,9 @@ func fetchWithClientLimit(ctx context.Context, rawURL string, base *http.Client,
 		return Evidence{}, fmt.Errorf("fetch_failed")
 	}
 	defer response.Body.Close()
+	if response.StatusCode == http.StatusForbidden {
+		return Evidence{}, fmt.Errorf("fetch_forbidden")
+	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return Evidence{}, fmt.Errorf("fetch_failed")
 	}

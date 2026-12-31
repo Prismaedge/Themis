@@ -4,7 +4,7 @@ import { validateClassificationResult } from './url_classification_gateway.mjs'
 
 const activeStates = new Set(['pending', 'fetching', 'analyzing'])
 const retryableErrors = new Set(['timeout', 'unavailable', 'fetch_failed', 'model_unavailable'])
-const knownErrors = new Set(['timeout', 'unavailable', 'fetch_failed', 'certificate_failed', 'model_unavailable', 'invalid_response', 'blocked_destination', 'too_large', 'unsupported_content', 'admin_disabled'])
+const knownErrors = new Set(['timeout', 'unavailable', 'fetch_failed', 'fetch_forbidden', 'certificate_failed', 'model_unavailable', 'invalid_response', 'blocked_destination', 'too_large', 'unsupported_content', 'admin_disabled'])
 const isUnknown = (verdict) => Array.isArray(verdict?.categories) && verdict.categories.length === 1 && verdict.categories[0] === 'unknown'
 const clone = (value) => structuredClone(value)
 
