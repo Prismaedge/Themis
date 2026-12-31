@@ -17,7 +17,12 @@ function normalizeClassificationResult(value, input) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value
   const result = { ...value }
   if (result.evidence_summary === undefined) result.evidence_summary = []
-  if (!String(input.language || '').slice(0, 16) && typeof result.content_language === 'string') result.content_language = ''
+  if (typeof result.content_language === 'string') {
+    const evidenceLanguage = String(input.language || '').slice(0, 16)
+    const modelLanguage = result.content_language.slice(0, 16)
+    if (!evidenceLanguage) result.content_language = ''
+    else if (modelLanguage && evidenceLanguage.toLowerCase().split('-')[0] === modelLanguage.toLowerCase().split('-')[0]) result.content_language = evidenceLanguage
+  }
   return result
 }
 

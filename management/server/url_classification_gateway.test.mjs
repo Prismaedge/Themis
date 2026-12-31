@@ -98,6 +98,8 @@ test('model language inference cannot replace undeclared evidence language', asy
   const input = { ...evidence(), language: '' }
   const value = await classifyURLEvidence(input, env(), { fetchImpl: fetchResult({ ...result(), content_language: 'en' }) })
   assert.equal(value.content_language, '')
+  const regional = await classifyURLEvidence({ ...evidence(), language: 'en-us' }, env(), { fetchImpl: fetchResult({ ...result(), content_language: 'en' }) })
+  assert.equal(regional.content_language, 'en-us')
   const missing = result()
   delete missing.content_language
   await assert.rejects(() => classifyURLEvidence(input, env(), { fetchImpl: fetchResult(missing) }), /invalid classification/)
