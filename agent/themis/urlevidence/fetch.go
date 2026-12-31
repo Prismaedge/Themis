@@ -25,7 +25,9 @@ import (
 
 const (
 	maxHTMLBytes = 1 << 20
-	maxTextBytes = 16 << 10
+	// Keep language-dependent token expansion and the classification prompt within
+	// the production model's 4096-token context, including output-token headroom.
+	maxTextBytes = 2 << 10
 	minHTMLLimit = 256 << 10
 	maxHTMLLimit = 2 << 20
 )
