@@ -33,6 +33,7 @@ export async function handleURLClassificationRequest(req, res, url, context) {
       const input = await body()
       if (!['approve', 'reject'].includes(input.action)) throw new Error('invalid AI suggestion review action')
       const rationale = normalizeReviewedComment(input.rationale)
+      if (!rationale) throw new Error('review rationale is required')
       const job = state.entries.find((entry) => entry.job_id === suggestion.job_id)
       const candidate = store.url_classification_candidates?.entries?.find((entry) => entry.candidate_id === suggestion.candidate_id)
       if (input.action === 'reject') {
