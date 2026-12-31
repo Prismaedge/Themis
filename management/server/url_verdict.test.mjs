@@ -14,16 +14,21 @@ function config() {
   }
 }
 
-test('URL verdict settings default to 30 days, disabled relay, and safe validation', () => {
+test('URL verdict settings default to safe relay, cache, and evidence limits', () => {
   const store = {}
   const initial = getURLVerdictSettings(store)
   assert.equal(initial.relay_enabled, false)
   assert.equal(initial.cache_days, 30)
-  const updated = updateURLVerdictSettings(store, { relay_enabled: true, cache_days: 7, allow_stale: false })
+  assert.equal(initial.evidence_max_html_bytes, 1048576)
+  const updated = updateURLVerdictSettings(store, { relay_enabled: true, cache_days: 7, allow_stale: false, evidence_max_html_bytes: 2097152 })
   assert.equal(updated.cache_days, 7)
   assert.equal(updated.allow_stale, false)
+  assert.equal(updated.evidence_max_html_bytes, 2097152)
   assert.throws(() => updateURLVerdictSettings(store, { cache_days: 31 }), /1 to 30/)
   assert.throws(() => updateURLVerdictSettings(store, { provider_url: 'http://example.com' }), /HTTPS/)
+  const before = JSON.stringify(store)
+  assert.throws(() => updateURLVerdictSettings(store, { evidence_max_html_bytes: 2097153 }), /evidence_max_html_bytes/)
+  assert.equal(JSON.stringify(store), before)
 })
 
 test('SIC relay calls the trusted provider and does not persist destination URLs', async () => {

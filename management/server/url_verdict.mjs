@@ -1,8 +1,11 @@
+import { normalizeEvidenceHTMLLimit } from './url_evidence_limits.mjs'
+
 const defaultSettings = {
   relay_enabled: false,
   provider_url: 'https://url-verdict:8790',
   cache_days: 30,
   allow_stale: true,
+  evidence_max_html_bytes: 1048576,
 }
 
 function failure(message, statusCode = 503) {
@@ -32,6 +35,7 @@ export function getURLVerdictSettings(store) {
     provider_url: current.provider_url || defaultSettings.provider_url,
     cache_days: current.cache_days || defaultSettings.cache_days,
     allow_stale: current.allow_stale !== false,
+    evidence_max_html_bytes: normalizeEvidenceHTMLLimit(current.evidence_max_html_bytes),
     updated_at: current.updated_at || '',
   }
 }
@@ -47,6 +51,7 @@ export function updateURLVerdictSettings(store, patch) {
     ...current,
     ...patch,
     provider_url: patch.provider_url !== undefined ? validateProviderURL(patch.provider_url) : current.provider_url,
+    evidence_max_html_bytes: patch.evidence_max_html_bytes !== undefined ? normalizeEvidenceHTMLLimit(patch.evidence_max_html_bytes) : current.evidence_max_html_bytes,
     updated_at: new Date().toISOString(),
   }
   return getURLVerdictSettings(store)

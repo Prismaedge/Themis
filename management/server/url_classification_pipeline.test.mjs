@@ -71,7 +71,7 @@ test('disabled collection is inert and the enabled synthetic pipeline remains re
     if (request.url === '/health') { send(response, 200, { status: 'ok', service: 'themis-url-evidence' }); return }
     if (request.url !== '/v1/evidence' || request.headers.authorization !== 'Bearer evidence-test-token') { send(response, 401, { error: 'unauthorized' }); return }
     const input = await readJSON(request)
-    assert.deepEqual(input, { url: `https://${host}/` })
+    assert.deepEqual(input, { url: `https://${host}/`, max_html_bytes: 2097152 })
     evidenceCalls += 1
     await evidenceGate
     send(response, 200, {
@@ -96,7 +96,7 @@ test('disabled collection is inert and the enabled synthetic pipeline remains re
   await writeFile(path.join(dataDir, 'store.json'), JSON.stringify({
     version: 1, events: [], policies: [], endpoints: [],
     sic_endpoints: [{ endpoint_id: endpointID, public_key_pem: pair.publicKey.export({ type: 'spki', format: 'pem' }), key_fingerprint: 'test', status: 'active' }],
-    url_verdict_settings: { relay_enabled: true, provider_url: provider.url, cache_days: 30, allow_stale: false },
+    url_verdict_settings: { relay_enabled: true, provider_url: provider.url, cache_days: 30, allow_stale: false, evidence_max_html_bytes: 2097152 },
   }))
   const port = 24000 + Math.floor(Math.random() * 500)
   const base = `http://127.0.0.1:${port}`

@@ -92,6 +92,38 @@ test('transient failures stop after two retries while invalid results are not re
   assert.equal(invalid.broker.list().entries[0].error_class, 'invalid_response')
 })
 
+test('timeout-shaped client aborts are classified as timeouts', async () => {
+  const timedOut = fixture({ classify: async () => { throw Object.assign(new Error('The operation timed out'), { name: 'TimeoutError', code: 23 }) } })
+  await timedOut.broker.start()
+  await timedOut.broker.submit(timedOut.store.url_classification_candidates.entries[0])
+  await timedOut.broker.close()
+  assert.equal(timedOut.broker.list().entries[0].attempts, 3)
+  assert.equal(timedOut.broker.list().entries[0].error_class, 'timeout')
+})
+
+test('failed jobs retry through a linked job without rewriting terminal history', async () => {
+  const failed = fixture({ fetchEvidence: async () => { throw Object.assign(new Error('too_large'), { code: 'too_large' }) } })
+  await failed.broker.start()
+  await failed.broker.submit(failed.store.url_classification_candidates.entries[0])
+  await failed.broker.close()
+  const original = failed.broker.list().entries[0]
+  const originalJSON = JSON.stringify(original)
+
+  const recovered = new URLClassificationBroker({
+    store: failed.store, persist: async () => {}, recheck: async () => unknown,
+    fetchEvidence: async () => evidence(), classify: async () => result(), sleep: async () => {}, schedule: (callback) => setImmediate(callback),
+  })
+  await recovered.start()
+  const retried = await recovered.retry(original.job_id, { rationale: 'Retry after bounded remediation.', actor: 'test-admin' })
+  assert.equal(retried.retry_of_job_id, original.job_id)
+  assert.equal(retried.retry_rationale, 'Retry after bounded remediation.')
+  assert.equal(retried.retry_requested_by, 'test-admin')
+  await recovered.close()
+  assert.equal(recovered.list().entries.length, 2)
+  assert.equal(JSON.stringify(recovered.list().entries.find((entry) => entry.job_id === original.job_id)), originalJSON)
+  assert.equal(recovered.list().entries.find((entry) => entry.job_id === retried.job_id).state, 'suggested')
+})
+
 test('restart recovery requeues interrupted work without duplicating terminal suggestions', async () => {
   const running = fixture()
   running.store.url_classification_jobs = {

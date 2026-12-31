@@ -26,6 +26,8 @@ import (
 const (
 	maxHTMLBytes = 1 << 20
 	maxTextBytes = 64 << 10
+	minHTMLLimit = 256 << 10
+	maxHTMLLimit = 2 << 20
 )
 
 type Evidence struct {
@@ -108,7 +110,25 @@ func publicAddresses(ctx context.Context, host string) ([]net.IP, error) {
 	return result, nil
 }
 
+func normalizeHTMLLimit(value int) (int, error) {
+	if value == 0 {
+		return maxHTMLBytes, nil
+	}
+	if value < minHTMLLimit || value > maxHTMLLimit {
+		return 0, fmt.Errorf("invalid HTML limit")
+	}
+	return value, nil
+}
+
 func Fetch(ctx context.Context, rawURL string) (Evidence, error) {
+	return FetchWithLimit(ctx, rawURL, maxHTMLBytes)
+}
+
+func FetchWithLimit(ctx context.Context, rawURL string, maximum int) (Evidence, error) {
+	limit, err := normalizeHTMLLimit(maximum)
+	if err != nil {
+		return Evidence{}, err
+	}
 	dialer := &net.Dialer{Timeout: 5 * time.Second, KeepAlive: -1}
 	transport := &http.Transport{
 		Proxy: nil, DisableCompression: true, TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12},
@@ -132,10 +152,18 @@ func Fetch(ctx context.Context, rawURL string) (Evidence, error) {
 		},
 	}
 	client := &http.Client{Transport: transport, Timeout: 10 * time.Second}
-	return fetchWithClient(ctx, rawURL, client, false)
+	return fetchWithClientLimit(ctx, rawURL, client, false, limit)
 }
 
 func fetchWithClient(ctx context.Context, rawURL string, base *http.Client, allowLoopback bool) (Evidence, error) {
+	return fetchWithClientLimit(ctx, rawURL, base, allowLoopback, maxHTMLBytes)
+}
+
+func fetchWithClientLimit(ctx context.Context, rawURL string, base *http.Client, allowLoopback bool, maximum int) (Evidence, error) {
+	limit, err := normalizeHTMLLimit(maximum)
+	if err != nil {
+		return Evidence{}, err
+	}
 	if _, err := validateDestination(rawURL, allowLoopback); err != nil {
 		return Evidence{}, err
 	}
@@ -179,11 +207,11 @@ func fetchWithClient(ctx context.Context, rawURL string, base *http.Client, allo
 	if err != nil || mediaType != "text/html" && mediaType != "text/plain" {
 		return Evidence{}, fmt.Errorf("unsupported_content")
 	}
-	content, err := io.ReadAll(io.LimitReader(response.Body, maxHTMLBytes+1))
+	content, err := io.ReadAll(io.LimitReader(response.Body, int64(limit)+1))
 	if err != nil {
 		return Evidence{}, fmt.Errorf("fetch_failed")
 	}
-	if len(content) > maxHTMLBytes {
+	if len(content) > limit {
 		return Evidence{}, fmt.Errorf("too_large")
 	}
 	if !utf8.Valid(content) {

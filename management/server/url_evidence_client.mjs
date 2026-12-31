@@ -1,3 +1,5 @@
+import { normalizeEvidenceHTMLLimit } from './url_evidence_limits.mjs'
+
 const evidenceKeys = new Set(['final_url', 'fetch_status', 'title', 'language', 'text', 'truncated', 'evidence_content_sha256', 'extraction_version'])
 const serviceErrors = new Set(['blocked_destination', 'timeout', 'too_large', 'unsupported_content', 'fetch_failed', 'certificate_failed', 'admin_disabled'])
 
@@ -49,14 +51,15 @@ function validateEvidence(value) {
   return value
 }
 
-export async function fetchURLEvidence(host, env = process.env, fetchImpl = fetch) {
+export async function fetchURLEvidence(host, env = process.env, fetchImpl = fetch, maxHTMLBytes) {
   const { endpoint, token } = configuration(env)
+  const maximum = normalizeEvidenceHTMLLimit(maxHTMLBytes)
   let response
   try {
     response = await fetchImpl(new URL('/v1/evidence', endpoint), {
       method: 'POST', signal: AbortSignal.timeout(15000),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ url: `https://${host}/` }),
+      body: JSON.stringify({ url: `https://${host}/`, max_html_bytes: maximum }),
     })
   } catch (error) {
     throw Object.assign(new Error('URL evidence request failed'), { code: error?.name === 'TimeoutError' ? 'timeout' : 'fetch_failed' })

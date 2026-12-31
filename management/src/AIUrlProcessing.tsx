@@ -26,7 +26,7 @@ function date(value: string) {
   return value ? new Date(value).toLocaleString() : '—'
 }
 
-export function AIUrlProcessing() {
+export function AIUrlProcessing({ refreshRevision }: { refreshRevision: number }) {
   const [candidates, setCandidates] = useState<UrlCandidateList>(emptyCandidates)
   const [jobs, setJobs] = useState<UrlClassificationJobList>(emptyJobs)
   const [selected, setSelected] = useState<UrlClassificationSuggestion>()
@@ -37,16 +37,17 @@ export function AIUrlProcessing() {
   const [pending, setPending] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [refreshedAt, setRefreshedAt] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
       const [candidateList, jobList] = await Promise.all([api.urlCandidates(), api.urlClassificationJobs()])
-      setCandidates(candidateList); setJobs(jobList); setError('')
+      setCandidates(candidateList); setJobs(jobList); setRefreshedAt(new Date().toISOString()); setError('')
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load AI URL processing') }
     finally { setLoading(false) }
   }, [])
-  useEffect(() => { void load() }, [load])
+  useEffect(() => { void load() }, [load, refreshRevision])
 
   const openReview = (suggestion: UrlClassificationSuggestion) => {
     setSelected(suggestion); setCategories(suggestion.categories); setRationale(suggestion.rationale); setError(''); setNotice('')
@@ -87,7 +88,7 @@ export function AIUrlProcessing() {
 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <label className="relative min-w-60 flex-1 sm:max-w-md"><span className="sr-only">Filter AI URL hosts</span><Search size={16} className="pointer-events-none absolute left-3 top-3.5 text-slate-500"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter candidate hosts…" className="min-h-11 w-full rounded-lg border border-slate-700 bg-[#0b1721] pl-9 pr-3 text-sm text-slate-200"/></label>
-      <button type="button" onClick={() => void load()} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-4 text-xs text-slate-300"><RefreshCw size={15} className={loading ? 'animate-spin' : ''}/>Refresh processing state</button>
+      <div className="flex items-center gap-3"><span className="text-[11px] text-slate-500">Updated {refreshedAt ? new Date(refreshedAt).toLocaleTimeString() : '—'}</span><button type="button" disabled={loading} onClick={() => void load()} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-4 text-xs text-slate-300 disabled:opacity-40"><RefreshCw size={15} className={loading ? 'animate-spin' : ''}/>Refresh processing state</button></div>
     </div>
     {error && <div role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</div>}
     {notice && <div role="status" className="rounded-lg border border-teal-300/20 bg-teal-300/[0.04] p-3 text-sm text-teal-200">{notice}</div>}

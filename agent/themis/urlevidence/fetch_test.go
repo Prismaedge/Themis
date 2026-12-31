@@ -54,3 +54,41 @@ func TestFetchRejectsOversizeDecodedContent(t *testing.T) {
 		t.Fatalf("oversize response was not bounded: %v", err)
 	}
 }
+
+func TestNormalizeHTMLLimit(t *testing.T) {
+	for _, value := range []int{0, maxHTMLBytes, 262144, 2097152} {
+		limit, err := normalizeHTMLLimit(value)
+		if err != nil {
+			t.Fatalf("valid HTML limit %d rejected: %v", value, err)
+		}
+		if value == 0 && limit != maxHTMLBytes {
+			t.Fatalf("default HTML limit = %d", limit)
+		}
+		if value != 0 && limit != value {
+			t.Fatalf("HTML limit = %d, want %d", limit, value)
+		}
+	}
+	for _, value := range []int{-1, 262143, 2097153} {
+		if _, err := normalizeHTMLLimit(value); err == nil {
+			t.Fatalf("invalid HTML limit %d accepted", value)
+		}
+	}
+}
+
+func TestFetchWithSCMPShapedHTMLLimit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = io.WriteString(w, `<html><body>`+strings.Repeat("a", maxHTMLBytes+4096)+`</body></html>`)
+	}))
+	defer server.Close()
+	if _, err := fetchWithClientLimit(context.Background(), server.URL, server.Client(), true, maxHTMLBytes); err == nil || !strings.Contains(err.Error(), "too_large") {
+		t.Fatalf("default limit did not reject SCMP-shaped response: %v", err)
+	}
+	evidence, err := fetchWithClientLimit(context.Background(), server.URL, server.Client(), true, 2097152)
+	if err != nil {
+		t.Fatalf("2 MiB limit rejected SCMP-shaped response: %v", err)
+	}
+	if len(evidence.Text) > maxTextBytes || !evidence.Truncated {
+		t.Fatalf("extracted text was not bounded: bytes=%d truncated=%v", len(evidence.Text), evidence.Truncated)
+	}
+}

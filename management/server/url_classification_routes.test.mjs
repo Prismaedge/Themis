@@ -108,6 +108,23 @@ test('abstention and changed current verdicts cannot publish', async () => {
   assert.equal(reviewedList(changed.store).entries.length, 0)
 })
 
+test('failed job retry requires an audited non-empty rationale', async () => {
+  const jobID = 'urj-22222222-2222-4222-8222-222222222222'
+  let received
+  const { context, store } = fixture({ retryJob: async (id, input) => {
+    received = { id, input }
+    return { job_id: 'urj-33333333-3333-4333-8333-333333333333', state: 'pending', retry_of_job_id: id }
+  } })
+  const before = JSON.stringify(store)
+  const blank = await call(context, 'POST', `/api/url-classification/jobs/${jobID}/retry`, { rationale: '   ' })
+  assert.equal(blank.status, 400)
+  assert.equal(received, undefined)
+  assert.equal(JSON.stringify(store), before)
+  const response = await call(context, 'POST', `/api/url-classification/jobs/${jobID}/retry`, { rationale: 'Retry after remediation.' })
+  assert.equal(response.status, 202)
+  assert.deepEqual(received, { id: jobID, input: { rationale: 'Retry after remediation.', actor: 'management-admin' } })
+})
+
 test('candidate and job APIs expose review state without endpoint associations', async () => {
   const { context } = fixture()
   const candidates = await call(context, 'GET', '/api/url-classification/candidates')

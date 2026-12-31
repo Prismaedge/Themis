@@ -16,11 +16,12 @@ function FeedEditor({ name, title, value, checksum, onChange }: { name: string; 
   </fieldset>
 }
 
-export function UrlVerdictSettings({ settings, onUpdate }: { settings: SettingsDto; onUpdate: (patch: Partial<Pick<SettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale'>>) => Promise<void> }) {
+export function UrlVerdictSettings({ settings, onUpdate }: { settings: SettingsDto; onUpdate: (patch: Partial<Pick<SettingsDto, 'relay_enabled' | 'provider_url' | 'cache_days' | 'allow_stale' | 'evidence_max_html_bytes'>>) => Promise<void> }) {
   const [relay, setRelay] = useState(settings.relay_enabled)
   const [providerURL, setProviderURL] = useState(settings.provider_url)
   const [cacheDays, setCacheDays] = useState(settings.cache_days)
   const [allowStale, setAllowStale] = useState(settings.allow_stale)
+  const [evidenceMaxHTMLBytes, setEvidenceMaxHTMLBytes] = useState(settings.evidence_max_html_bytes)
   const [config, setConfig] = useState<UrlVerdictProviderConfig | null>(null)
   const [sources, setSources] = useState<UrlVerdictSourceStatus[]>([])
   const [pending, setPending] = useState('')
@@ -38,10 +39,11 @@ export function UrlVerdictSettings({ settings, onUpdate }: { settings: SettingsD
     finally { setPending('') }
   }
   useEffect(() => { void loadProvider() }, [])
+  useEffect(() => { setEvidenceMaxHTMLBytes(settings.evidence_max_html_bytes) }, [settings.evidence_max_html_bytes])
 
   const saveSettings = async () => {
     setPending('settings'); setError(''); setNotice('')
-    try { await onUpdate({ relay_enabled: relay, provider_url: providerURL, cache_days: cacheDays, allow_stale: allowStale }); setNotice('Relay and endpoint cache settings saved and signed for rollout.') }
+    try { await onUpdate({ relay_enabled: relay, provider_url: providerURL, cache_days: cacheDays, allow_stale: allowStale, evidence_max_html_bytes: evidenceMaxHTMLBytes }); setNotice('Relay, endpoint cache, and AI evidence settings saved and signed for rollout.') }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Settings update failed') }
     finally { setPending('') }
   }
@@ -61,12 +63,13 @@ export function UrlVerdictSettings({ settings, onUpdate }: { settings: SettingsD
     <div className="grid gap-4 md:grid-cols-2">
       <label className="block text-xs font-medium text-slate-400">Central provider URL<input type="url" value={providerURL} onChange={(event) => setProviderURL(event.target.value)} className={inputClass}/></label>
       <label className="block text-xs font-medium text-slate-400">Endpoint cache retention (days)<input type="number" min={1} max={30} step={1} value={cacheDays} onChange={(event) => setCacheDays(Number(event.target.value))} className={inputClass}/><span className="mt-1 block text-[11px] text-slate-500">1–30 days. Fresh provider expiry still controls normal reuse.</span></label>
+      <label className="block text-xs font-medium text-slate-400">AI evidence HTML limit<select aria-label="AI evidence HTML limit" value={evidenceMaxHTMLBytes} onChange={(event) => setEvidenceMaxHTMLBytes(Number(event.target.value))} className={inputClass}><option value={1048576}>1 MiB (default)</option><option value={2097152}>2 MiB</option></select><span className="mt-1 block text-[11px] text-slate-500">Applies to subsequent evidence requests and audited retries. Extracted text remains capped at 64 KiB.</span></label>
     </div>
     <div className="space-y-3">
       <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-200"><input type="checkbox" checked={relay} onChange={(event) => setRelay(event.target.checked)} className="mt-1 size-4 accent-teal-300"/><span><span className="block font-medium">Enable centralized lookups through Management SIC</span><span className="mt-1 block text-xs text-slate-500">Requires the provider URL and a dedicated provider token configured in Management’s environment.</span></span></label>
       <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-200"><input type="checkbox" checked={allowStale} onChange={(event) => setAllowStale(event.target.checked)} className="mt-1 size-4 accent-teal-300"/><span><span className="block font-medium">Allow stale cached verdicts on provider failure</span><span className="mt-1 block text-xs text-slate-500">Expired verdicts are used only as a failure fallback within the configured retention period and are marked stale.</span></span></label>
     </div>
-    <button type="button" disabled={pending !== ''} onClick={() => void saveSettings()} className="flex min-h-10 items-center gap-2 rounded-lg bg-teal-300 px-4 text-xs font-semibold text-[#082023] disabled:opacity-40"><Save size={14}/>{pending === 'settings' ? 'Saving…' : 'Save relay and cache settings'}</button>
+    <button type="button" disabled={pending !== ''} onClick={() => void saveSettings()} className="flex min-h-10 items-center gap-2 rounded-lg bg-teal-300 px-4 text-xs font-semibold text-[#082023] disabled:opacity-40"><Save size={14}/>{pending === 'settings' ? 'Saving…' : 'Save relay, cache and evidence settings'}</button>
 
     <div className="space-y-4 border-t border-slate-800 pt-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="flex items-center gap-2 text-sm font-semibold text-slate-100"><ShieldCheck size={16} className="text-teal-300"/>UT1 and Phishing.Database sources</h4><p className="mt-1 text-xs text-slate-500">These settings are read from and written to the central service. No unseen configuration is replaced with console defaults.</p></div><button type="button" disabled={pending !== ''} onClick={() => void loadProvider()} className="flex min-h-9 items-center gap-2 rounded-lg border border-slate-700 px-3 text-xs text-slate-300 disabled:opacity-40"><RefreshCw size={14}/>{pending === 'load' ? 'Loading…' : 'Reload provider state'}</button></div>

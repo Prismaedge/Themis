@@ -20,7 +20,8 @@ test('AI URL review exposes candidate, evidence, model, error, and publication s
 test('Policy navigation mounts AI URL Review with typed authenticated API calls', () => {
   assert.ok(app.includes("label: 'AI URL Review'"))
   assert.ok(app.includes("activeView === 'ai-url-review'"))
-  assert.ok(app.includes('<AIUrlReview urlVerdictSettings='))
+  assert.ok(app.includes('<AIUrlReview refreshRevision={refreshRevision} urlVerdictSettings='))
+  assert.ok(app.includes('setRefreshRevision((value) => value + 1)'))
   assert.ok(types.includes("'ai-url-review'"))
   for (const route of ['/api/url-classification/candidates', '/api/url-classification/jobs']) assert.ok(api.includes(route), route)
   assert.ok(api.includes('/api/url-classification/suggestions/'))

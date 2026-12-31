@@ -13,7 +13,8 @@ import (
 )
 
 type evidenceRequest struct {
-	URL string `json:"url"`
+	URL          string `json:"url"`
+	MaxHTMLBytes int    `json:"max_html_bytes,omitempty"`
 }
 
 func writeEvidenceJSON(w http.ResponseWriter, status int, value any) {
@@ -52,7 +53,12 @@ func NewHandler(token string) (http.Handler, error) {
 			writeEvidenceJSON(w, http.StatusBadRequest, map[string]string{"error": "multiple JSON values are not accepted"})
 			return
 		}
-		evidence, err := Fetch(request.Context(), input.URL)
+		limit, err := normalizeHTMLLimit(input.MaxHTMLBytes)
+		if err != nil {
+			writeEvidenceJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid evidence request"})
+			return
+		}
+		evidence, err := FetchWithLimit(request.Context(), input.URL, limit)
 		if err != nil {
 			status := http.StatusBadGateway
 			switch {
