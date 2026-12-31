@@ -37,12 +37,27 @@ async function call(context, method, pathname, input) {
   return result
 }
 
+test('blank review rationale is rejected before any review state changes', async () => {
+  for (const action of ['reject', 'approve']) {
+    for (const rationale of [undefined, '', '   ']) {
+      const { context, store, published } = fixture()
+      const before = JSON.stringify(store)
+      const response = await call(context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action, ...(rationale === undefined ? {} : { rationale }) })
+      assert.equal(response.status, 400)
+      assert.equal(response.payload.error, 'review rationale is required')
+      assert.equal(JSON.stringify(store), before)
+      assert.equal(published.length, 0)
+    }
+  }
+})
+
 test('rejection is audited but never publishes an operational verdict', async () => {
   const { context, store, published } = fixture()
-  const response = await call(context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'reject' })
+  const response = await call(context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'reject', rationale: 'Human rejected the synthetic fixture.' })
   assert.equal(response.status, 200)
   assert.equal(response.payload.status, 'rejected')
   assert.equal(response.payload.publication_status, 'not_published')
+  assert.equal(response.payload.rationale, 'Human rejected the synthetic fixture.')
   assert.equal(store.url_classification_jobs.entries[0].state, 'rejected')
   assert.equal(published.length, 0)
   assert.equal(reviewedList(store).revision, 0)
@@ -71,7 +86,7 @@ test('approval alone publishes one AI-origin reviewed revision with reviewer cor
 
 test('provider publication failure remains visible without rolling back human approval', async () => {
   const { context, store } = fixture({ publisher: { publish: async () => { throw Object.assign(new Error('provider unavailable'), { statusCode: 503 }) } } })
-  const response = await call(context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'approve' })
+  const response = await call(context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'approve', rationale: 'Human verified before provider failure.' })
   assert.equal(response.status, 503)
   assert.equal(store.url_classification_jobs.suggestions[0].status, 'approved')
   assert.equal(store.url_classification_jobs.suggestions[0].publication_status, 'failed')
@@ -82,12 +97,12 @@ test('abstention and changed current verdicts cannot publish', async () => {
   const abstained = fixture()
   abstained.store.url_classification_jobs.suggestions[0].status = 'abstained'
   abstained.store.url_classification_jobs.suggestions[0].decision = 'abstain'
-  const abstention = await call(abstained.context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'approve' })
+  const abstention = await call(abstained.context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'approve', rationale: 'Human attempted to review an abstention.' })
   assert.equal(abstention.status, 400)
   assert.equal(abstained.published.length, 0)
 
   const changed = fixture({ recheck: async () => ({ categories: ['business'] }) })
-  const response = await call(changed.context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'approve' })
+  const response = await call(changed.context, 'PATCH', `/api/url-classification/suggestions/${suggestionID}`, { action: 'approve', rationale: 'Human verified the destination changed.' })
   assert.equal(response.status, 409)
   assert.equal(changed.published.length, 0)
   assert.equal(reviewedList(changed.store).entries.length, 0)

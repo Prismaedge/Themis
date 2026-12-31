@@ -4,6 +4,7 @@ import { api } from './api'
 import type { UrlCandidateList, UrlClassificationJobList, UrlClassificationSuggestion } from './types'
 import { Drawer, Empty } from './components/UI'
 import { UrlCategorySelect } from './UrlCategorySelect'
+import { hasReviewRationale } from './aiUrlReviewValidation'
 
 const emptyCandidates: UrlCandidateList = { revision: 0, entries: [] }
 const emptyJobs: UrlClassificationJobList = { revision: 0, entries: [], suggestions: [] }
@@ -110,8 +111,9 @@ export function AIUrlProcessing() {
       <p className="rounded-lg border border-amber-300/20 bg-amber-300/[0.04] p-3 text-xs leading-5 text-amber-100">Model output is untrusted and confidence is not a publication threshold. Verify the host and evidence independently. Approval is the only action that publishes.</p>
       {selected.status === 'suggested' ? <>
         <UrlCategorySelect selected={categories} onChange={setCategories} excludedIds={['unknown', 'uncategorized']}/>
-        <label className="block text-xs font-medium text-slate-400">Reviewer rationale<input value={rationale} maxLength={500} onChange={(event) => setRationale(event.target.value)} placeholder="Human verification basis or rejection reason" className="mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-[#0b1721] px-3 text-sm text-slate-200"/></label>
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-800 pt-5"><button type="button" disabled={Boolean(pending)} onClick={() => void runReview({ action: 'reject', rationale })} className="flex min-h-11 items-center gap-2 rounded-lg border border-red-400/30 px-4 text-sm text-red-200"><X size={16}/>Reject without publication</button><button type="button" disabled={Boolean(pending) || !categories.length} onClick={() => void runReview({ action: 'approve', corrected_categories: categories, rationale })} className="flex min-h-11 items-center gap-2 rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023] disabled:opacity-40"><Check size={16}/>Approve & publish</button></div>
+        <label className="block text-xs font-medium text-slate-400">Required reviewer rationale<input required value={rationale} maxLength={500} onChange={(event) => setRationale(event.target.value)} placeholder="Human verification basis or rejection reason" className="mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-[#0b1721] px-3 text-sm text-slate-200"/></label>
+        <p className="text-xs text-slate-500">A non-empty human review rationale is required for both approval and rejection.</p>
+        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-800 pt-5"><button type="button" disabled={Boolean(pending) || !hasReviewRationale(rationale)} onClick={() => void runReview({ action: 'reject', rationale })} className="flex min-h-11 items-center gap-2 rounded-lg border border-red-400/30 px-4 text-sm text-red-200 disabled:opacity-40"><X size={16}/>Reject without publication</button><button type="button" disabled={Boolean(pending) || !categories.length || !hasReviewRationale(rationale)} onClick={() => void runReview({ action: 'approve', corrected_categories: categories, rationale })} className="flex min-h-11 items-center gap-2 rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023] disabled:opacity-40"><Check size={16}/>Approve & publish</button></div>
       </> : <div className="rounded-lg border border-slate-800 p-4 text-sm text-slate-400"><ShieldCheck className="mb-2 text-teal-300" size={18}/>{selected.decision === 'abstain' ? 'The model abstained. No categories can be approved from this result.' : `${selected.status} by ${selected.reviewer || 'reviewer'} · ${date(selected.reviewed_at)}`}<p className="mt-2 text-xs">{selected.rationale || 'No reviewer rationale recorded.'}</p></div>}
     </div></Drawer>}
   </div>
