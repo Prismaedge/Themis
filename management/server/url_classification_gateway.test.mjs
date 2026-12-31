@@ -40,6 +40,26 @@ test('valid constrained suggestion preserves evidence and skill identity', async
   assert.equal(requestBody.messages[1].content.includes('Business software'), true)
 })
 
+test('validated product identity is separate top-level category input', async () => {
+  const productIdentity = { product_type: 'developer_platform', ai_role: 'integrated_feature', evidence_summary: ['Validated identity'] }
+  let requestBody
+  await classifyURLEvidence({ ...evidence(), product_identity: productIdentity }, env(), {
+    fetchImpl: async (url, options) => { requestBody = JSON.parse(options.body); return fetchResult(result())(url, options) },
+  })
+  const user = JSON.parse(requestBody.messages[1].content)
+  assert.deepEqual(user.product_identity, productIdentity)
+  assert.equal(Object.hasOwn(user.evidence, 'product_identity'), false)
+})
+
+test('classification v2 accepts validated identity with its pinned skill version', async () => {
+  const v2SkillFile = fileURLToPath(new URL('../../skills/url.classification.v2/SKILL.md', import.meta.url))
+  const value = await classifyURLEvidence({ ...evidence(), product_identity: { product_type: 'ai_assistant', ai_role: 'core_product' } }, {
+    ...env(), THEMIS_URL_CLASSIFICATION_SKILL_FILE: v2SkillFile, THEMIS_URL_CLASSIFICATION_SKILL_VERSION: 'v2',
+    THEMIS_URL_CLASSIFICATION_SKILL_SHA256: 'c82a37c2792c1b76c33bfca1dc7321556e69fe15e67bfaa8f240909c8130ff8b',
+  }, { fetchImpl: fetchResult({ ...result(), skill_version: 'v2' }) })
+  assert.equal(value.skill_version, 'v2')
+})
+
 test('unknown categories and false evidence claims are rejected without publication', async () => {
   const unknown = { ...result(), categories: ['not-a-category'], primary_category: 'not-a-category' }
   await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: fetchResult(unknown) }), /invalid classification/)

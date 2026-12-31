@@ -17,6 +17,13 @@ const result = () => ({
   evidence_content_sha256: 'a'.repeat(64), extraction_version: 'static-html-v1', evidence_summary: ['Synthetic business fixture'],
   taxonomy_version: 'tax-v1', skill_id: 'url.classification', skill_version: 'v1', model_version: 'qwen-test', adapter_version: '',
 })
+const identity = (ai_role = 'core_product') => ({
+  schema_version: 'themis.url_product_identity.v1', product_name: 'Synthetic product', product_type: 'ai_assistant', ai_role,
+  confidence: 0.9, confidence_basis: 'model_reported_unvalidated', evidence_summary: ['Synthetic identity evidence'],
+  final_url: 'https://public.example/', content_language: 'en', content_truncated: false,
+  evidence_content_sha256: 'a'.repeat(64), extraction_version: 'static-html-v1',
+  skill_id: 'url.product_identity', skill_version: 'v1', model_version: 'qwen-test',
+})
 
 function fixture(options = {}) {
   const store = { url_classification_candidates: { revision: 0, entries: [candidate()], associations: {} } }
@@ -134,6 +141,67 @@ test('failed jobs retry through a linked job without rewriting terminal history'
   assert.equal(recovered.list().entries.length, 2)
   assert.equal(JSON.stringify(recovered.list().entries.find((entry) => entry.job_id === original.job_id)), originalJSON)
   assert.equal(recovered.list().entries.find((entry) => entry.job_id === retried.job_id).state, 'suggested')
+})
+
+test('identity and category calls are sequential and attach validated identity', async () => {
+  const calls = []
+  let categoryInput
+  const staged = fixture({
+    identifyProduct: async () => { calls.push('identity:start'); await Promise.resolve(); calls.push('identity:end'); return identity('core_product') },
+    classify: async (input) => { calls.push('category:start'); categoryInput = input; await Promise.resolve(); calls.push('category:end'); return { ...result(), categories: ['ai_tools'], primary_category: 'ai_tools' } },
+  })
+  await staged.broker.start()
+  await staged.broker.submit(staged.store.url_classification_candidates.entries[0])
+  await staged.broker.close()
+  assert.deepEqual(calls, ['identity:start', 'identity:end', 'category:start', 'category:end'])
+  assert.equal(categoryInput.product_identity.ai_role, 'core_product')
+  assert.equal(staged.broker.list().entries[0].identity_state, 'completed')
+  assert.equal(staged.broker.list().suggestions[0].product_identity.ai_role, 'core_product')
+  assert.deepEqual(staged.broker.list().suggestions[0].categories, ['ai_tools'])
+})
+
+test('integrated AI permits primary technology but unsupported ai_tools abstains', async () => {
+  const technology = fixture({ identifyProduct: async () => identity('integrated_feature'), classify: async () => ({ ...result(), categories: ['technology'], primary_category: 'technology' }) })
+  await technology.broker.start()
+  await technology.broker.submit(technology.store.url_classification_candidates.entries[0])
+  await technology.broker.close()
+  assert.deepEqual(technology.broker.list().suggestions[0].categories, ['technology'])
+  assert.equal(technology.broker.list().suggestions[0].product_identity.ai_role, 'integrated_feature')
+
+  const unsupported = fixture({ identifyProduct: async () => identity('integrated_feature'), classify: async () => ({ ...result(), categories: ['ai_tools'], primary_category: 'ai_tools' }) })
+  await unsupported.broker.start()
+  await unsupported.broker.submit(unsupported.store.url_classification_candidates.entries[0])
+  await unsupported.broker.close()
+  const suggestion = unsupported.broker.list().suggestions[0]
+  assert.equal(unsupported.broker.list().entries[0].state, 'abstained')
+  assert.equal(suggestion.decision, 'abstain')
+  assert.deepEqual(suggestion.categories, [])
+  assert.equal(suggestion.primary_category, '')
+  assert.equal(suggestion.confidence, 0)
+  assert.equal(suggestion.abstention_reason, 'ai_centrality_not_supported')
+  assert.equal(suggestion.publication_status, 'not_published')
+})
+
+test('unknown identity allows non-AI categories but invalid identity stops before category', async () => {
+  const unknownIdentity = fixture({ identifyProduct: async () => identity('unknown'), classify: async () => ({ ...result(), categories: ['finance'], primary_category: 'finance' }) })
+  await unknownIdentity.broker.start()
+  await unknownIdentity.broker.submit(unknownIdentity.store.url_classification_candidates.entries[0])
+  await unknownIdentity.broker.close()
+  assert.deepEqual(unknownIdentity.broker.list().suggestions[0].categories, ['finance'])
+  assert.equal(unknownIdentity.broker.list().entries[0].identity_state, 'unknown')
+
+  let categoryCalls = 0
+  const invalidIdentity = fixture({
+    identifyProduct: async () => { throw Object.assign(new Error('invalid product identity'), { code: 'invalid_identity_response' }) },
+    classify: async () => { categoryCalls++; return result() },
+  })
+  await invalidIdentity.broker.start()
+  await invalidIdentity.broker.submit(invalidIdentity.store.url_classification_candidates.entries[0])
+  await invalidIdentity.broker.close()
+  assert.equal(categoryCalls, 0)
+  assert.equal(invalidIdentity.broker.list().entries[0].state, 'failed')
+  assert.equal(invalidIdentity.broker.list().entries[0].error_class, 'invalid_identity_response')
+  assert.equal(invalidIdentity.broker.list().entries[0].identity_state, 'failed')
 })
 
 test('restart recovery requeues interrupted work without duplicating terminal suggestions', async () => {
