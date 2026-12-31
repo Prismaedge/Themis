@@ -20,7 +20,9 @@ test('standalone workspace owns four accessible panels exactly once', () => {
   assert.ok(workspace.includes('AI URL runtime status'))
   assert.ok(workspace.includes('urlClassificationStatus'))
   assert.ok(!workspace.includes('THEMIS_URL_CLASSIFICATION_MODEL_TOKEN'))
-  assert.ok(processing.includes('export function AIUrlProcessing()'))
+  assert.ok(processing.includes('export function AIUrlProcessing({ refreshRevision }: { refreshRevision: number })'))
+  assert.ok(workspace.includes('[loadStatus, refreshRevision]'))
+  assert.ok(processing.includes('[load, refreshRevision]'))
 })
 
 test('General no longer mounts URL-specific components', () => {
