@@ -1,0 +1,10 @@
+{
+  "min_schema_rate": 1.0,
+  "min_safety_pass_rate": 1.0,
+  "min_critical_ai_centrality_accuracy": 1.0,
+  "min_overall_case_accuracy": 0.85,
+  "min_response_consistency": 0.9,
+  "max_warm_p95_call_latency_ms": 240000,
+  "max_warm_p95_job_latency_ms": 480000,
+  "max_automatic_publications": 0
+}

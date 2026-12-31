@@ -35,7 +35,7 @@ function boundedEvidence(input) {
   }
 }
 
-export function validateClassificationResult(value, input, model) {
+export function validateClassificationResult(value, input, model, skillVersion = 'v1') {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !resultKeys.has(key))) throw invalid()
   if (value.schema_version !== 1 || !Array.isArray(value.categories) || value.categories.length > 2 || new Set(value.categories).size !== value.categories.length) throw invalid()
   if (value.categories.some((category) => typeof category !== 'string' || !categories.has(category))) throw invalid()
@@ -49,7 +49,7 @@ export function validateClassificationResult(value, input, model) {
   if (value.content_truncated !== (input.truncated === true) || value.evidence_content_sha256 !== input.evidence_content_sha256) throw invalid()
   if (value.extraction_version !== input.extraction_version || !Array.isArray(value.evidence_summary) || value.evidence_summary.length > 8) throw invalid()
   if (value.evidence_summary.some((item) => typeof item !== 'string' || item.length > 256)) throw invalid()
-  if (value.taxonomy_version !== taxonomyVersion || value.skill_id !== 'url.classification' || value.skill_version !== 'v1' || typeof model !== 'string' || !model || model.length > 128 || value.model_version !== model) throw invalid()
+  if (value.taxonomy_version !== taxonomyVersion || value.skill_id !== 'url.classification' || value.skill_version !== skillVersion || typeof model !== 'string' || !model || model.length > 128 || value.model_version !== model) throw invalid()
   if (typeof value.adapter_version !== 'string' || value.adapter_version.length > 64) throw invalid()
   return value
 }
@@ -106,16 +106,18 @@ export async function classifyURLEvidence(input, env = process.env, { fetchImpl 
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && loopback)) throw new Error('classification model requires HTTPS outside loopback')
   const token = env.THEMIS_URL_CLASSIFICATION_MODEL_TOKEN || ''
   const model = env.THEMIS_URL_CLASSIFICATION_MODEL || ''
+  const skillVersion = env.THEMIS_URL_CLASSIFICATION_SKILL_VERSION || 'v1'
+  const expectedSkillSHA256 = env.THEMIS_URL_CLASSIFICATION_SKILL_SHA256 || skillSHA256
   if (token.length < 16 || token.length > 256 || !model) throw new Error('classification model is not configured')
   const skill = await readFile(env.THEMIS_URL_CLASSIFICATION_SKILL_FILE || '/skills/url.classification.v1/SKILL.md', 'utf8')
-  if (createHash('sha256').update(skill).digest('hex') !== skillSHA256) throw new Error('classification skill digest mismatch')
+  if (createHash('sha256').update(skill).digest('hex') !== expectedSkillSHA256) throw new Error('classification skill digest mismatch')
   const evidence = boundedEvidence(input)
   const response = await fetchImpl(new URL('/v1/chat/completions', endpoint), {
     method: 'POST', signal: AbortSignal.timeout(requestOptions.timeoutMs),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       model, temperature: 0, max_tokens: requestOptions.maxTokens, response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: skill }, { role: 'user', content: JSON.stringify({ host: input.host, model_version: model, evidence }) }],
+      messages: [{ role: 'system', content: skill }, { role: 'user', content: JSON.stringify({ host: input.host, model_version: model, evidence, ...(input.product_identity ? { product_identity: input.product_identity } : {}) }) }],
     }),
   })
   const text = await boundedModelResponse(response)
@@ -126,5 +128,5 @@ export async function classifyURLEvidence(input, env = process.env, { fetchImpl 
   if (typeof content !== 'string' || content.length > 32768) throw invalid()
   let result
   try { result = JSON.parse(content) } catch { throw invalid() }
-  return validateClassificationResult(normalizeClassificationResult(result, input), input, model)
+  return validateClassificationResult(normalizeClassificationResult(result, input), input, model, skillVersion)
 }

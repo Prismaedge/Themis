@@ -43,6 +43,7 @@ import {
   urlClassificationEndpointAllowlistSize,
 } from './url_candidates.mjs'
 import { classifyURLEvidence } from './url_classification_gateway.mjs'
+import { identifyURLProduct } from './url_product_identity_gateway.mjs'
 import { URLClassificationBroker } from './url_classification.mjs'
 import { handleURLClassificationRequest } from './url_classification_routes.mjs'
 import { buildURLClassificationStatus } from './url_classification_status.mjs'
@@ -1190,6 +1191,7 @@ try {
       recheck: async (host) => lookupURLVerdict(cachedStore, { url: `https://${host}/` }),
       fetchEvidence: async (host) => fetchURLEvidence(host, process.env, fetch, getURLVerdictSettings(cachedStore).evidence_max_html_bytes),
       classify: async (input) => classifyURLEvidence(input),
+      identifyProduct: process.env.THEMIS_URL_PRODUCT_IDENTITY_ENABLED === '1' ? async (input) => identifyURLProduct(input) : undefined,
       concurrency: Number(process.env.THEMIS_URL_CLASSIFICATION_WORKERS || 2),
       maxPending: Number(process.env.THEMIS_URL_CLASSIFICATION_MAX_PENDING || 1000),
     })

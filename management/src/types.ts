@@ -111,10 +111,19 @@ export interface UrlCandidate {
   first_seen_at: string; last_seen_at: string; last_verified_unknown_at: string; occurrence_count: number; endpoint_count: number
   provider_version: string; attempts: number; analysis_revision: number; last_error_class: string
 }
+export interface UrlProductIdentity {
+  schema_version: 'themis.url_product_identity.v1'; product_name: string
+  product_type: 'ai_assistant' | 'ai_platform' | 'developer_platform' | 'search_portal' | 'finance_platform' | 'news_media' | 'web_infrastructure' | 'business_productivity' | 'other' | 'unknown'
+  ai_role: 'core_product' | 'integrated_feature' | 'mentioned_only' | 'none' | 'unknown'
+  confidence: number; confidence_basis: string; evidence_summary: string[]
+  final_url: string; content_language: string; content_truncated: boolean; evidence_content_sha256: string; extraction_version: string
+  skill_id: string; skill_version: string; model_version: string
+}
 export type UrlClassificationJobState = 'pending' | 'fetching' | 'analyzing' | 'suggested' | 'abstained' | 'failed' | 'cancelled' | 'approved' | 'rejected'
 export interface UrlClassificationJob {
   job_id: string; candidate_id: string; host: string; state: UrlClassificationJobState; fetch_state: string; model_state: string
   attempts: number; analysis_revision: number; error_class: string; cancellation_reason?: string; suggestion_id: string; created_at: string; updated_at: string
+  identity_state?: 'pending' | 'identifying' | 'completed' | 'unknown' | 'failed'; product_identity?: UrlProductIdentity
 }
 export interface UrlClassificationSuggestion {
   suggestion_id: string; job_id: string; candidate_id: string; host: string; categories: string[]; primary_category: string
@@ -123,6 +132,7 @@ export interface UrlClassificationSuggestion {
   taxonomy_version: string; skill_id: string; skill_version: string; model_version: string; adapter_version: string
   status: 'suggested' | 'abstained' | 'approved' | 'rejected'; reviewer: string; rationale: string; reviewed_entry_id: string; reviewed_at: string; created_at: string
   publication_status?: 'not_published' | 'pending' | 'published' | 'failed'
+  product_identity?: UrlProductIdentity; abstention_reason?: string
 }
 export interface UrlCandidateList { revision: number; entries: UrlCandidate[] }
 export interface UrlClassificationJobList { revision: number; entries: UrlClassificationJob[]; suggestions: UrlClassificationSuggestion[] }

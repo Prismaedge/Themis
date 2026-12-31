@@ -4,7 +4,7 @@ import { validateClassificationResult } from './url_classification_gateway.mjs'
 
 const activeStates = new Set(['pending', 'fetching', 'analyzing'])
 const retryableErrors = new Set(['timeout', 'unavailable', 'fetch_failed', 'model_unavailable'])
-const knownErrors = new Set(['timeout', 'unavailable', 'fetch_failed', 'fetch_forbidden', 'certificate_failed', 'model_unavailable', 'invalid_response', 'blocked_destination', 'too_large', 'unsupported_content', 'admin_disabled'])
+const knownErrors = new Set(['timeout', 'unavailable', 'fetch_failed', 'fetch_forbidden', 'certificate_failed', 'model_unavailable', 'invalid_response', 'invalid_identity_response', 'blocked_destination', 'too_large', 'unsupported_content', 'admin_disabled'])
 const isUnknown = (verdict) => Array.isArray(verdict?.categories) && verdict.categories.length === 1 && verdict.categories[0] === 'unknown'
 const clone = (value) => structuredClone(value)
 
@@ -32,13 +32,13 @@ function errorClass(error, fallback) {
 
 export class URLClassificationBroker {
   constructor({
-    store, persist, recheck, fetchEvidence, classify, concurrency = 2, maxPending = 1000,
+    store, persist, recheck, fetchEvidence, classify, identifyProduct, concurrency = 2, maxPending = 1000,
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now = () => new Date().toISOString(),
     schedule = (callback) => setImmediate(callback),
   }) {
     if (!store || !persist || !recheck || !fetchEvidence || !classify) throw new Error('URL classification broker dependencies are required')
-    Object.assign(this, { store, persist, recheck, fetchEvidence, classify, sleep, now, schedule })
+    Object.assign(this, { store, persist, recheck, fetchEvidence, classify, identifyProduct, sleep, now, schedule })
     this.concurrency = Math.max(1, Math.min(2, Number(concurrency) || 2))
     this.maxPending = Math.max(1, Math.min(1000, Number(maxPending) || 1000))
     this.queue = []
@@ -196,6 +196,10 @@ export class URLClassificationBroker {
       job.state = 'fetching'
       job.fetch_state = 'fetching'
       job.model_state = 'pending'
+      if (this.identifyProduct) {
+        job.identity_state = 'pending'
+        delete job.product_identity
+      }
       job.error_class = ''
       job.updated_at = this.now()
       candidate.state = 'fetching'
@@ -218,8 +222,26 @@ export class URLClassificationBroker {
       await this.changed(state)
       if (await this.resolveIfChanged(job, state)) return
 
+      let identity
+      if (this.identifyProduct) {
+        job.identity_state = 'identifying'
+        await this.changed(state)
+        try {
+          identity = await this.identifyProduct({ host: job.host, ...page })
+          if (!identity || typeof identity.ai_role !== 'string') throw Object.assign(new Error('invalid product identity'), { code: 'invalid_identity_response' })
+        } catch (error) {
+          const kind = errorClass(error, 'invalid_identity_response')
+          job.identity_state = retryableErrors.has(kind) && job.attempts < 3 ? 'pending' : 'failed'
+          if (await this.retryOrFail(job, candidate, state, kind, 'model')) return
+          continue
+        }
+        job.identity_state = identity.ai_role === 'unknown' ? 'unknown' : 'completed'
+        job.product_identity = identity
+        await this.changed(state)
+      }
+
       let classification
-      try { classification = await this.classify({ host: job.host, ...page }) }
+      try { classification = await this.classify({ host: job.host, ...page, product_identity: identity }) }
       catch (error) {
         const kind = errorClass(error, 'model_unavailable')
         if (await this.retryOrFail(job, candidate, state, kind, 'model')) return
@@ -230,10 +252,19 @@ export class URLClassificationBroker {
         await this.fail(job, candidate, state, 'invalid_response', 'model')
         return
       }
-      try { validateClassificationResult(classification, { host: job.host, ...page }, classification.model_version) }
+      if (!['v1', 'v2'].includes(classification.skill_version)) {
+        await this.fail(job, candidate, state, 'invalid_response', 'model')
+        return
+      }
+      try { validateClassificationResult(classification, { host: job.host, ...page }, classification.model_version, classification.skill_version) }
       catch {
         await this.fail(job, candidate, state, 'invalid_response', 'model')
         return
+      }
+      let abstentionReason = ''
+      if (identity && classification.categories.includes('ai_tools') && identity.ai_role !== 'core_product') {
+        classification = { ...classification, decision: 'abstain', categories: [], primary_category: '', confidence: 0 }
+        abstentionReason = 'ai_centrality_not_supported'
       }
 
       const status = classification.decision === 'suggest' ? 'suggested' : 'abstained'
@@ -248,6 +279,7 @@ export class URLClassificationBroker {
         extraction_version: classification.extraction_version, taxonomy_version: classification.taxonomy_version,
         skill_id: classification.skill_id, skill_version: classification.skill_version, model_version: classification.model_version,
         adapter_version: classification.adapter_version, status, publication_status: 'not_published', reviewer: '', rationale: '', reviewed_entry_id: '',
+        ...(identity ? { product_identity: identity } : {}), ...(abstentionReason ? { abstention_reason: abstentionReason } : {}),
         reviewed_at: '', created_at: this.now(),
       }
       state.suggestions.push(suggestion)
