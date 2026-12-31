@@ -15,6 +15,7 @@ test('AI URL review exposes candidate, evidence, model, error, and publication s
   assert.ok(component.includes('Approval is the only action that publishes'))
   assert.ok(component.includes('UrlCategorySelect'))
   for (const action of ["action: 'approve'", "action: 'reject'"]) assert.ok(component.includes(action), action)
+  for (const label of ['Product identity', 'AI role', 'Identity confidence', 'AI centrality not supported', 'Not recorded in this suggestion']) assert.ok(component.includes(label), label)
 })
 
 test('Policy navigation mounts AI URL Review with typed authenticated API calls', () => {
