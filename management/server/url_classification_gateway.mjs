@@ -70,7 +70,24 @@ async function boundedModelResponse(response) {
   } catch { throw new Error('classification model unavailable') }
 }
 
+function boundedInteger(env, name, fallback, minimum, maximum) {
+  const raw = env[name]
+  if (raw === undefined || raw === '') return fallback
+  if (typeof raw !== 'string' || !/^[0-9]+$/.test(raw)) throw new Error(`${name} must be an integer`)
+  const value = Number(raw)
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) throw new Error(`${name} is out of range`)
+  return value
+}
+
+export function classificationRequestOptions(env = process.env) {
+  return {
+    timeoutMs: boundedInteger(env, 'THEMIS_URL_CLASSIFICATION_MODEL_TIMEOUT_MS', 30000, 1000, 300000),
+    maxTokens: boundedInteger(env, 'THEMIS_URL_CLASSIFICATION_MODEL_MAX_TOKENS', 512, 64, 1024),
+  }
+}
+
 export async function classifyURLEvidence(input, env = process.env, { fetchImpl = fetch } = {}) {
+  const requestOptions = classificationRequestOptions(env)
   const endpoint = new URL(env.THEMIS_URL_CLASSIFICATION_MODEL_URL)
   const loopback = ['localhost', '127.0.0.1', '::1'].includes(endpoint.hostname)
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && loopback)) throw new Error('classification model requires HTTPS outside loopback')
@@ -81,10 +98,10 @@ export async function classifyURLEvidence(input, env = process.env, { fetchImpl 
   if (createHash('sha256').update(skill).digest('hex') !== skillSHA256) throw new Error('classification skill digest mismatch')
   const evidence = boundedEvidence(input)
   const response = await fetchImpl(new URL('/v1/chat/completions', endpoint), {
-    method: 'POST', signal: AbortSignal.timeout(30000),
+    method: 'POST', signal: AbortSignal.timeout(requestOptions.timeoutMs),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
-      model, temperature: 0, max_tokens: 512, response_format: { type: 'json_object' },
+      model, temperature: 0, max_tokens: requestOptions.maxTokens, response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: skill }, { role: 'user', content: JSON.stringify({ host: input.host, model_version: model, evidence }) }],
     }),
   })
