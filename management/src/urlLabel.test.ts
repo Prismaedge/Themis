@@ -25,6 +25,20 @@ test('original categories win over asynchronous enrichment', () => {
   assert.equal(selectEventURLLabel(value).source, 'destination categories')
 })
 
+test('provider-confirmed reviewed labels supersede only original unknown categories', () => {
+  const value = event(label('classified', ['ai_tools']), false)
+  value.decision.destination_categories = ['unknown']
+  value.url_label = { ...value.url_label!, source: 'management_reviewed_registry' }
+  const selected = selectEventURLLabel(value)
+  assert.deepEqual(selected.ids, ['ai_tools'])
+  assert.equal(selected.state, 'present')
+  assert.match(selected.source, /management_reviewed_registry/)
+  assert.deepEqual(value.decision.destination_categories, ['unknown'])
+  const withoutProjection = event(undefined, false)
+  withoutProjection.decision.destination_categories = ['unknown']
+  assert.equal(selectEventURLLabel(withoutProjection).state, 'unavailable')
+})
+
 test('pending, classified, unknown, unavailable, and not-applicable states are explicit', () => {
   assert.equal(selectEventURLLabel(event(label('pending'))).state, 'pending')
   assert.deepEqual(selectEventURLLabel(event(label('classified', ['business']))).ids, ['business'])

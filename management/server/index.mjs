@@ -33,6 +33,7 @@ import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './s
 import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderConfig, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
 import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
 import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
+import { projectReviewedURLLabel } from './reviewed_url_event_projection.mjs'
 import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
@@ -508,7 +509,7 @@ async function bootstrap(store) {
     metrics: metrics(store),
     behavior: behaviorAnalytics(store),
     shadow_ai_inventory: shadowInventory(store),
-    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents).map((event) => ({ ...event, endpoint_user: endpointUserFor(event, endpointUsers) })),
+    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents).map((event) => ({ ...projectReviewedURLLabel(event, store), endpoint_user: endpointUserFor(event, endpointUsers) })),
     incident_page: incidentPage(store, { status: 'open', page: 1, pageSize: 50 }, projectionRevision),
     policies: store.policies,
     channel_policies: channelPolicies(store),
