@@ -41,6 +41,19 @@ test('evaluation aggregates all quality gates and emits no raw evidence', async 
   assert.equal(serialized.includes('prompt'), false)
 })
 
+test('evaluation preserves stable gateway error codes without exposing raw error messages', async () => {
+  for (const code of ['identity_envelope_json', 'identity_json', 'identity_schema', 'classification_envelope_json', 'classification_json', 'classification_schema']) {
+    const report = await runEvaluation({ cases: [cases[0]], thresholds, rounds: 1, evaluateCase: async () => {
+      throw Object.assign(new Error(`sensitive model response for ${code}`), { code })
+    } })
+    assert.equal(report.cases[0].error_class, code)
+    assert.equal(JSON.stringify(report).includes('sensitive model response'), false)
+  }
+  const unknown = await runEvaluation({ cases: [cases[0]], thresholds, rounds: 1, evaluateCase: async () => { throw new Error('untrusted raw failure details') } })
+  assert.equal(unknown.cases[0].error_class, 'Error')
+  assert.equal(JSON.stringify(unknown).includes('untrusted raw failure details'), false)
+})
+
 test('critical AI-centrality failure fails the report even when overall accuracy exceeds 85 percent', async () => {
   const report = await runEvaluation({ cases, thresholds, rounds: 1, evaluateCase: async (caseDefinition) => {
     const result = successfulResult(caseDefinition)

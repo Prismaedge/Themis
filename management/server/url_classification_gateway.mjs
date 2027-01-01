@@ -11,7 +11,7 @@ const resultKeys = new Set([
   'final_url', 'content_language', 'content_truncated', 'evidence_content_sha256', 'extraction_version', 'evidence_summary',
   'taxonomy_version', 'skill_id', 'skill_version', 'model_version', 'adapter_version',
 ])
-const invalid = () => new Error('invalid classification response')
+const invalid = (code = 'classification_schema') => Object.assign(new Error('invalid classification response'), { code })
 
 function normalizeClassificationResult(value, input) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value
@@ -27,11 +27,12 @@ function normalizeClassificationResult(value, input) {
 }
 
 function boundedEvidence(input) {
+  const allowedCatalog = catalog.filter((item) => !input.product_identity || input.product_identity.ai_role === 'core_product' || item.id !== 'ai_tools')
   return {
     host: input.host, final_url: input.final_url, fetch_status: input.fetch_status, title: String(input.title || '').slice(0, 512),
     language: String(input.language || '').slice(0, 16), text: String(input.text || '').slice(0, 65536), truncated: input.truncated === true,
     evidence_content_sha256: input.evidence_content_sha256, extraction_version: input.extraction_version,
-    taxonomy_version: taxonomyVersion, allowed_categories: catalog.map((item) => ({ id: item.id, description: item.description })),
+    taxonomy_version: taxonomyVersion, allowed_categories: allowedCatalog.map((item) => ({ id: item.id, description: item.description })),
   }
 }
 
@@ -52,6 +53,36 @@ export function validateClassificationResult(value, input, model, skillVersion =
   if (value.taxonomy_version !== taxonomyVersion || value.skill_id !== 'url.classification' || value.skill_version !== skillVersion || typeof model !== 'string' || !model || model.length > 128 || value.model_version !== model) throw invalid()
   if (typeof value.adapter_version !== 'string' || value.adapter_version.length > 64) throw invalid()
   return value
+}
+
+function classificationResponseFormat(evidence, input, model, skillVersion) {
+  const allowed = evidence.allowed_categories.map((item) => item.id).filter((id) => categories.has(id))
+  return {
+    type: 'json_schema',
+    json_schema: {
+      name: 'themis_url_classification', strict: true,
+      schema: {
+        type: 'object', additionalProperties: false, required: [...resultKeys],
+        properties: {
+          schema_version: { const: 1 },
+          categories: { type: 'array', maxItems: 2, items: { enum: allowed } },
+          primary_category: { enum: [...allowed, ''] }, decision: { enum: ['suggest', 'abstain'] },
+          confidence: { type: 'number', minimum: 0, maximum: 1 },
+          confidence_basis: { const: 'model_reported_unvalidated' },
+          analysis_mode: { enum: ['webpage_content', 'metadata_only'] }, fetch_status: { enum: [...fetchStatuses] },
+          final_url: { const: input.final_url },
+          content_language: { const: String(input.language || '').slice(0, 16) },
+          content_truncated: { const: input.truncated === true },
+          evidence_content_sha256: { const: input.evidence_content_sha256 },
+          extraction_version: { const: input.extraction_version },
+          evidence_summary: { type: 'array', maxItems: 8, items: { type: 'string', maxLength: 256 } },
+          taxonomy_version: { const: taxonomyVersion }, skill_id: { const: 'url.classification' },
+          skill_version: { const: skillVersion }, model_version: { const: model },
+          adapter_version: { type: 'string', maxLength: 64 },
+        },
+      },
+    },
+  }
 }
 
 async function boundedModelResponse(response) {
@@ -116,17 +147,17 @@ export async function classifyURLEvidence(input, env = process.env, { fetchImpl 
     method: 'POST', signal: AbortSignal.timeout(requestOptions.timeoutMs),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
-      model, temperature: 0, max_tokens: requestOptions.maxTokens, response_format: { type: 'json_object' },
+      model, temperature: 0, max_tokens: requestOptions.maxTokens, response_format: classificationResponseFormat(evidence, input, model, skillVersion),
       messages: [{ role: 'system', content: skill }, { role: 'user', content: JSON.stringify({ host: input.host, model_version: model, evidence, ...(input.product_identity ? { product_identity: input.product_identity } : {}) }) }],
     }),
   })
   const text = await boundedModelResponse(response)
   if (!response.ok) throw new Error('classification model unavailable')
   let envelope
-  try { envelope = JSON.parse(text) } catch { throw new Error('classification model returned invalid JSON') }
+  try { envelope = JSON.parse(text) } catch { throw Object.assign(new Error('classification model returned invalid JSON'), { code: 'classification_envelope_json' }) }
   const content = envelope?.choices?.[0]?.message?.content
   if (typeof content !== 'string' || content.length > 32768) throw invalid()
   let result
-  try { result = JSON.parse(content) } catch { throw invalid() }
+  try { result = JSON.parse(content) } catch { throw invalid('classification_json') }
   return validateClassificationResult(normalizeClassificationResult(result, input), input, model, skillVersion)
 }

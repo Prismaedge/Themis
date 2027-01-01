@@ -37,6 +37,10 @@ test('valid constrained suggestion preserves evidence and skill identity', async
   assert.equal(value.decision, 'suggest')
   assert.deepEqual(value.categories, ['business'])
   assert.equal(requestBody.model, 'qwen-test')
+  assert.equal(requestBody.response_format.type, 'json_schema')
+  assert.equal(requestBody.response_format.json_schema.strict, true)
+  assert.equal(Object.hasOwn(requestBody.response_format.json_schema.schema.properties.categories, 'uniqueItems'), false)
+  assert.equal(requestBody.response_format.json_schema.schema.properties.categories.items.enum.includes('ai_tools'), true)
   assert.equal(requestBody.messages[1].content.includes('Business software'), true)
 })
 
@@ -49,15 +53,24 @@ test('validated product identity is separate top-level category input', async ()
   const user = JSON.parse(requestBody.messages[1].content)
   assert.deepEqual(user.product_identity, productIdentity)
   assert.equal(Object.hasOwn(user.evidence, 'product_identity'), false)
+  const allowedIds = user.evidence.allowed_categories.map((item) => item.id)
+  assert.equal(allowedIds.includes('ai_tools'), false)
+  assert.equal(requestBody.response_format.json_schema.schema.properties.categories.items.enum.includes('ai_tools'), false)
+  assert.equal(requestBody.response_format.json_schema.schema.properties.primary_category.enum.includes('ai_tools'), false)
+  assert.equal(user.evidence.allowed_categories.find((item) => item.id === 'web_hosting').description.includes('not source-code hosting'), true)
 })
 
 test('classification v2 accepts validated identity with its pinned skill version', async () => {
   const v2SkillFile = fileURLToPath(new URL('../../skills/url.classification.v2/SKILL.md', import.meta.url))
+  let requestBody
   const value = await classifyURLEvidence({ ...evidence(), product_identity: { product_type: 'ai_assistant', ai_role: 'core_product' } }, {
     ...env(), THEMIS_URL_CLASSIFICATION_SKILL_FILE: v2SkillFile, THEMIS_URL_CLASSIFICATION_SKILL_VERSION: 'v2',
     THEMIS_URL_CLASSIFICATION_SKILL_SHA256: 'c82a37c2792c1b76c33bfca1dc7321556e69fe15e67bfaa8f240909c8130ff8b',
-  }, { fetchImpl: fetchResult({ ...result(), skill_version: 'v2' }) })
+  }, { fetchImpl: async (url, options) => { requestBody = JSON.parse(options.body); return fetchResult({ ...result(), skill_version: 'v2' })(url, options) } })
   assert.equal(value.skill_version, 'v2')
+  const user = JSON.parse(requestBody.messages[1].content)
+  assert.equal(user.evidence.allowed_categories.some((item) => item.id === 'ai_tools'), true)
+  assert.equal(requestBody.response_format.json_schema.schema.properties.categories.items.enum.includes('ai_tools'), true)
 })
 
 test('unknown categories and false evidence claims are rejected without publication', async () => {
@@ -65,6 +78,25 @@ test('unknown categories and false evidence claims are rejected without publicat
   await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: fetchResult(unknown) }), /invalid classification/)
   const falseEvidence = { ...result(), analysis_mode: 'webpage_content', fetch_status: 'fetch_failed' }
   await assert.rejects(() => classifyURLEvidence({ ...evidence(), fetch_status: 'fetch_failed', evidence_content_sha256: '' }, env(), { fetchImpl: fetchResult(falseEvidence) }), /invalid classification/)
+})
+
+test('category failures expose stable JSON and schema codes without response content', async () => {
+  const malformedCategory = async () => new Response(JSON.stringify({ choices: [{ message: { content: '{"schema_version":' } }] }), { status: 200 })
+  await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: malformedCategory }), (error) => {
+    assert.equal(error.message, 'invalid classification response')
+    assert.equal(error.code, 'classification_json')
+    return true
+  })
+  await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: fetchResult({ ...result(), categories: ['not-a-category'] }) }), (error) => {
+    assert.equal(error.message, 'invalid classification response')
+    assert.equal(error.code, 'classification_schema')
+    return true
+  })
+  const malformedEnvelope = async () => new Response('{"choices":', { status: 200 })
+  await assert.rejects(() => classifyURLEvidence(evidence(), env(), { fetchImpl: malformedEnvelope }), (error) => {
+    assert.equal(error.code, 'classification_envelope_json')
+    return true
+  })
 })
 
 test('a modified skill file is refused before any model request', async (t) => {

@@ -213,7 +213,7 @@
     "id": "web_hosting",
     "label": "Web hosting",
     "group": "Web applications",
-    "description": "Website hosting and site-building platforms."
+    "description": "Website hosting and site-building platforms; not source-code hosting or software-development platforms."
   },
   {
     "id": "business",
