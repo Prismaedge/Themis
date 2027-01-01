@@ -327,9 +327,9 @@ const urlLabelBroker = new URLLabelEnrichmentBroker({
   },
 })
 
-async function reconcileURLLabelEvents(store) {
+async function reconcileURLLabelEvents(store, { refreshHosts = [] } = {}) {
   if (process.env.THEMIS_URL_LABEL_ENRICHMENT_ENABLED === '0' || !getURLVerdictSettings(store).relay_enabled) return
-  try { await urlLabelBroker.reconcile(store.events) } catch { /* enrichment never changes ingestion or the original decision */ }
+  try { await urlLabelBroker.reconcile(store.events, { refreshHosts }) } catch { /* enrichment never changes ingestion or the original decision */ }
 }
 
 function eventFindingKey(finding) {
@@ -1183,7 +1183,11 @@ try {
   await load()
   semanticBroker = new SemanticAnalysisBroker({ store: cachedStore, persist, dataDir })
   await semanticBroker.start()
-  reviewedPublisher = new ReviewedUrlPublisher()
+  reviewedPublisher = new ReviewedUrlPublisher({
+    onPublished: async (store, snapshot) => {
+      await reconcileURLLabelEvents(store, { refreshHosts: snapshot.entries.map((entry) => entry.host) })
+    },
+  })
   await reviewedPublisher.start(cachedStore, persist)
   if (process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' && process.env.THEMIS_URL_CLASSIFICATION_FETCH_ENABLED === '1') {
     urlClassificationBroker = new URLClassificationBroker({

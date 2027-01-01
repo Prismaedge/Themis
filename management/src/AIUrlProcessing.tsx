@@ -39,11 +39,12 @@ export function AIUrlProcessing({ refreshRevision }: { refreshRevision: number }
   const [notice, setNotice] = useState('')
   const [refreshedAt, setRefreshedAt] = useState('')
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ preserveError = false }: { preserveError?: boolean } = {}) => {
     setLoading(true)
     try {
       const [candidateList, jobList] = await Promise.all([api.urlCandidates(), api.urlClassificationJobs()])
-      setCandidates(candidateList); setJobs(jobList); setRefreshedAt(new Date().toISOString()); setError('')
+      setCandidates(candidateList); setJobs(jobList); setRefreshedAt(new Date().toISOString()); if (!preserveError) setError('')
+      setSelected((current) => current ? jobList.suggestions.find((entry) => entry.suggestion_id === current.suggestion_id) || current : current)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load AI URL processing') }
     finally { setLoading(false) }
   }, [])
@@ -60,7 +61,7 @@ export function AIUrlProcessing({ refreshRevision }: { refreshRevision: number }
       setNotice(input.action === 'approve' ? `${result.host} approved; reviewed publication ${result.publication_status || 'pending'}.` : `${result.host} suggestion rejected without publication.`)
       setSelected(undefined)
       await load()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'AI URL review failed'); await load() }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'AI URL review failed'); await load({ preserveError: true }) }
     finally { setPending('') }
   }
 
@@ -108,6 +109,7 @@ export function AIUrlProcessing({ refreshRevision }: { refreshRevision: number }
 
     {selected && <Drawer title={`AI suggestion · ${selected.host}`} onClose={() => !pending && setSelected(undefined)}><div className="space-y-5">
       <div className="flex flex-wrap gap-2"><StatePill value={selected.status}/><StatePill value={selected.analysis_mode}/><StatePill value={selected.publication_status || 'not_published'}/></div>
+      {error && <div role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</div>}
       <dl className="grid grid-cols-2 gap-4 text-xs"><div><dt className="text-slate-500">Model</dt><dd className="mt-1 break-words text-slate-300">{selected.model_version}</dd></div><div><dt className="text-slate-500">Skill</dt><dd className="mt-1 text-slate-300">{selected.skill_id} {selected.skill_version}</dd></div><div><dt className="text-slate-500">Evidence SHA-256</dt><dd className="mt-1 break-all font-mono text-slate-300">{selected.evidence_content_sha256}</dd></div><div><dt className="text-slate-500">Confidence basis</dt><dd className="mt-1 text-slate-300">{selected.confidence} · {selected.confidence_basis}</dd></div></dl>
       <p className="rounded-lg border border-amber-300/20 bg-amber-300/[0.04] p-3 text-xs leading-5 text-amber-100">Model output is untrusted and confidence is not a publication threshold. Verify the host and evidence independently. Approval is the only action that publishes.</p>
       <section aria-label="Product identity" className="rounded-lg border border-slate-800 p-4"><h3 className="text-xs font-semibold text-slate-200">Product identity</h3>{selected.product_identity ? <div className="mt-3 space-y-3 text-xs"><dl className="grid grid-cols-2 gap-4"><div><dt className="text-slate-500">Product</dt><dd className="mt-1 text-slate-300">{selected.product_identity.product_name || 'Unknown'} · {selected.product_identity.product_type}</dd></div><div><dt className="text-slate-500">AI role</dt><dd className="mt-1 text-slate-300">{selected.product_identity.ai_role.replaceAll('_', ' ')}</dd></div><div><dt className="text-slate-500">Identity confidence</dt><dd className="mt-1 text-slate-300">{selected.product_identity.confidence} · {selected.product_identity.confidence_basis}</dd></div></dl>{selected.product_identity.evidence_summary.length > 0 && <ul className="list-disc space-y-1 pl-4 text-slate-400">{selected.product_identity.evidence_summary.slice(0, 4).map((item, index) => <li key={`${index}-${item.slice(0, 24)}`}>{item}</li>)}</ul>}</div> : <p className="mt-2 text-xs text-slate-500">Not recorded in this suggestion.</p>}</section>
@@ -116,7 +118,7 @@ export function AIUrlProcessing({ refreshRevision }: { refreshRevision: number }
         <UrlCategorySelect selected={categories} onChange={setCategories} excludedIds={['unknown', 'uncategorized']}/>
         <label className="block text-xs font-medium text-slate-400">Required reviewer rationale<input required value={rationale} maxLength={500} onChange={(event) => setRationale(event.target.value)} placeholder="Human verification basis or rejection reason" className="mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-[#0b1721] px-3 text-sm text-slate-200"/></label>
         <p className="text-xs text-slate-500">A non-empty human review rationale is required for both approval and rejection.</p>
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-800 pt-5"><button type="button" disabled={Boolean(pending) || !hasReviewRationale(rationale)} onClick={() => void runReview({ action: 'reject', rationale })} className="flex min-h-11 items-center gap-2 rounded-lg border border-red-400/30 px-4 text-sm text-red-200 disabled:opacity-40"><X size={16}/>Reject without publication</button><button type="button" disabled={Boolean(pending) || !categories.length || !hasReviewRationale(rationale)} onClick={() => void runReview({ action: 'approve', corrected_categories: categories, rationale })} className="flex min-h-11 items-center gap-2 rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023] disabled:opacity-40"><Check size={16}/>Approve & publish</button></div>
+        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-800 pt-5"><button type="button" disabled={Boolean(pending) || !hasReviewRationale(rationale)} onClick={() => void runReview({ action: 'reject', rationale })} className="flex min-h-11 items-center gap-2 rounded-lg border border-red-400/30 px-4 text-sm text-red-200 disabled:opacity-40"><X size={16}/>{pending ? 'Submitting…' : 'Reject without publication'}</button><button type="button" disabled={Boolean(pending) || !categories.length || !hasReviewRationale(rationale)} onClick={() => void runReview({ action: 'approve', corrected_categories: categories, rationale })} className="flex min-h-11 items-center gap-2 rounded-lg bg-teal-300 px-4 text-sm font-semibold text-[#082023] disabled:opacity-40"><Check size={16}/>{pending ? 'Submitting…' : 'Approve & publish'}</button></div>
       </> : <div className="rounded-lg border border-slate-800 p-4 text-sm text-slate-400"><ShieldCheck className="mb-2 text-teal-300" size={18}/>{selected.decision === 'abstain' ? 'The model abstained. No categories can be approved from this result.' : `${selected.status} by ${selected.reviewer || 'reviewer'} · ${date(selected.reviewed_at)}`}<p className="mt-2 text-xs">{selected.rationale || 'No reviewer rationale recorded.'}</p></div>}
     </div></Drawer>}
   </div>

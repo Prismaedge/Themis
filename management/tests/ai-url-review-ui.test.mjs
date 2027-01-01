@@ -18,6 +18,14 @@ test('AI URL review exposes candidate, evidence, model, error, and publication s
   for (const label of ['Product identity', 'AI role', 'Identity confidence', 'AI centrality not supported', 'Not recorded in this suggestion']) assert.ok(component.includes(label), label)
 })
 
+test('review pending and publication failures remain visible inside the Drawer after reload', () => {
+  assert.ok(component.includes('preserveError: true'))
+  assert.ok(component.includes('setSelected((current)'))
+  const drawer = component.slice(component.indexOf('{selected && <Drawer'))
+  assert.ok(drawer.includes('role="alert"'))
+  assert.ok(drawer.includes("pending ? 'Submitting…' : 'Approve & publish'"))
+})
+
 test('Policy navigation mounts AI URL Review with typed authenticated API calls', () => {
   assert.ok(app.includes("label: 'AI URL Review'"))
   assert.ok(app.includes("activeView === 'ai-url-review'"))
