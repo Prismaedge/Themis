@@ -25,6 +25,8 @@ import (
 	"github.com/Prismaedge/Themis/agent/themis/urlfeed"
 )
 
+const urlVerdictWriteTimeout = 60 * time.Second
+
 func validListenAddress(listen string, tlsEnabled bool) error {
 	host, _, err := net.SplitHostPort(listen)
 	if err != nil {
@@ -126,7 +128,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go urlfeed.RunController(ctx, store, &urlfeed.FeedClient{}, *update)
-	server := &http.Server{Addr: *listen, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12}}
+	server := &http.Server{Addr: *listen, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: urlVerdictWriteTimeout, IdleTimeout: 60 * time.Second, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12}}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)

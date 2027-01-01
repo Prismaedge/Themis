@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Prismaedge/Themis/agent/themis/urlfeed"
 )
@@ -44,6 +45,12 @@ func TestOfflineSnapshotImportVerifiesSHA256(t *testing.T) {
 	mismatch := filepath.Join(directory, "mismatch.db")
 	if err := runImport([]string{"--db", mismatch, "--file", snapshot, "--name", "phishing-database-domains", "--kind", "domain", "--license", "MIT — Phishing.Database", "--sha256", strings.Repeat("0", 64)}); err == nil {
 		t.Fatal("checksum mismatch was accepted")
+	}
+}
+
+func TestReviewedPublicationWriteTimeout(t *testing.T) {
+	if urlVerdictWriteTimeout != 60*time.Second {
+		t.Fatalf("reviewed publication write timeout = %v, want 60s", urlVerdictWriteTimeout)
 	}
 }
 
