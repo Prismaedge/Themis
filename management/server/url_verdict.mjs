@@ -103,7 +103,7 @@ export async function lookupURLVerdict(store, input, env = process.env, fetcher 
 export async function publishReviewedVerdicts(store, snapshot, env = process.env, fetcher = fetch) {
   const settings = getURLVerdictSettings(store)
   if (!settings.relay_enabled) throw failure('URL verdict relay is disabled')
-  const result = await providerRequest(settings, { path: '/v1/reviewed', method: 'PUT', input: snapshot, maximum: 4096 }, env, fetcher)
+  const result = await providerRequest(settings, { path: '/v1/reviewed', method: 'PUT', input: snapshot, maximum: 4096, timeout: 30000 }, env, fetcher)
   if (!Number.isInteger(result.revision) || result.revision !== snapshot.revision || !Number.isInteger(result.entry_count) || typeof result.provider_version !== 'string') throw failure('provider returned an invalid reviewed publication result')
   return result
 }

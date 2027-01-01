@@ -1,4 +1,4 @@
-import { completeLabel, eligibleLabelHost, failedLabel, notApplicableLabel, pendingLabel } from './url_label_enrichment_state.mjs'
+import { completeLabel, eligibleLabelHost, failedLabel, notApplicableLabel, pendingLabel, normalizePublicLabelHost } from './url_label_enrichment_state.mjs'
 
 const terminalStates = new Set(['classified', 'unknown', 'unavailable', 'not_applicable'])
 const mediatedScope = (event) => event?.decision?.coverage?.mediated === true
@@ -16,10 +16,16 @@ export class URLLabelEnrichmentBroker {
     this.counts = { pending: 0, classified: 0, unknown: 0, unavailable: 0, not_applicable: 0 }
   }
 
-  async reconcile(events) {
+  async reconcile(events, { refreshHosts = [] } = {}) {
+    const refreshedHosts = new Set((Array.isArray(refreshHosts) ? refreshHosts : []).map((host) => normalizePublicLabelHost(host)).filter(Boolean))
     const recent = [...events].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 200)
-    for (const original of recent) {
-      if (this.closed || this.keys.has(original.event_id) || terminalStates.has(original.url_label?.status) || !mediatedScope(original)) continue
+    for (const item of recent) {
+      let original = item
+      if (this.closed || this.keys.has(original.event_id)) continue
+      if (original.url_label?.status === 'unknown' && refreshedHosts.has(normalizePublicLabelHost(original.decision?.host))) {
+        original = pendingLabel({ ...original, url_label: undefined }, this.now())
+      }
+      if (terminalStates.has(original.url_label?.status) || !mediatedScope(original)) continue
       const host = eligibleLabelHost(original)
       if (!host) {
         const event = notApplicableLabel(original, 'invalid_destination', this.now())

@@ -2,9 +2,10 @@ import { getReviewedPolicyMetadata, recordReviewedPublication, reviewedSnapshot 
 import { publishReviewedVerdicts } from './url_verdict.mjs'
 
 export class ReviewedUrlPublisher {
-  constructor({ env = process.env, fetcher = fetch } = {}) {
+  constructor({ env = process.env, fetcher = fetch, onPublished } = {}) {
     this.env = env
     this.fetcher = fetcher
+    this.onPublished = onPublished
     this.queue = Promise.resolve()
   }
 
@@ -16,6 +17,9 @@ export class ReviewedUrlPublisher {
         const result = await publishReviewedVerdicts(store, snapshot, this.env, this.fetcher)
         recordReviewedPublication(store, 'published', '', snapshot.revision)
         await persist(store)
+        if (this.onPublished) {
+          try { await this.onPublished(store, snapshot) } catch { /* enrichment recovery cannot roll back confirmed provider publication */ }
+        }
         return result
       } catch (error) {
         recordReviewedPublication(store, 'failed', Number.isInteger(error.statusCode) ? `http_${error.statusCode}` : 'unavailable')

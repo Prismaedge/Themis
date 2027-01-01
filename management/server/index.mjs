@@ -33,6 +33,7 @@ import { getSemanticAnalysisSettings, updateSemanticAnalysisSettings } from './s
 import { getURLVerdictSettings, lookupURLVerdict, providerStatus, getProviderConfig, updateProviderConfig, updateURLVerdictSettings } from './url_verdict.mjs'
 import { ReviewedUrlPublisher } from './reviewed_url_publisher.mjs'
 import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
+import { projectReviewedURLLabel } from './reviewed_url_event_projection.mjs'
 import { getReviewedPolicyMetadata } from './reviewed_url_classifications.mjs'
 import { handleAIFeedbackRequest } from './ai_training_feedback_routes.mjs'
 import { normalizeSecurityEvent } from './event_envelope.mjs'
@@ -327,9 +328,9 @@ const urlLabelBroker = new URLLabelEnrichmentBroker({
   },
 })
 
-async function reconcileURLLabelEvents(store) {
+async function reconcileURLLabelEvents(store, { refreshHosts = [] } = {}) {
   if (process.env.THEMIS_URL_LABEL_ENRICHMENT_ENABLED === '0' || !getURLVerdictSettings(store).relay_enabled) return
-  try { await urlLabelBroker.reconcile(store.events) } catch { /* enrichment never changes ingestion or the original decision */ }
+  try { await urlLabelBroker.reconcile(store.events, { refreshHosts }) } catch { /* enrichment never changes ingestion or the original decision */ }
 }
 
 function eventFindingKey(finding) {
@@ -508,7 +509,7 @@ async function bootstrap(store) {
     metrics: metrics(store),
     behavior: behaviorAnalytics(store),
     shadow_ai_inventory: shadowInventory(store),
-    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents).map((event) => ({ ...event, endpoint_user: endpointUserFor(event, endpointUsers) })),
+    events: [...store.events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, maxBootstrapEvents).map((event) => ({ ...projectReviewedURLLabel(event, store), endpoint_user: endpointUserFor(event, endpointUsers) })),
     incident_page: incidentPage(store, { status: 'open', page: 1, pageSize: 50 }, projectionRevision),
     policies: store.policies,
     channel_policies: channelPolicies(store),
@@ -1183,7 +1184,11 @@ try {
   await load()
   semanticBroker = new SemanticAnalysisBroker({ store: cachedStore, persist, dataDir })
   await semanticBroker.start()
-  reviewedPublisher = new ReviewedUrlPublisher()
+  reviewedPublisher = new ReviewedUrlPublisher({
+    onPublished: async (store, snapshot) => {
+      await reconcileURLLabelEvents(store, { refreshHosts: snapshot.entries.map((entry) => entry.host) })
+    },
+  })
   await reviewedPublisher.start(cachedStore, persist)
   if (process.env.THEMIS_URL_CLASSIFICATION_ENABLED === '1' && process.env.THEMIS_URL_CLASSIFICATION_FETCH_ENABLED === '1') {
     urlClassificationBroker = new URLClassificationBroker({

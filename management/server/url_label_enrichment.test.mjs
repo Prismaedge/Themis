@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { URLLabelEnrichmentBroker } from './url_label_enrichment.mjs'
-import { pendingLabel } from './url_label_enrichment_state.mjs'
+import { pendingLabel, completeLabel } from './url_label_enrichment_state.mjs'
 
 function mediated(id = 'evt-one') {
   return {
@@ -91,4 +91,29 @@ test('persistence failure leaves pending work retryable without a false terminal
   await broker.close()
   assert.equal(terminal, false)
   assert.equal(broker.status().unavailable, 0)
+})
+
+test('publication refresh requeues only unknown events for affected hosts and preserves decisions', async () => {
+  const unknown = (id, host) => {
+    const event = mediated(id)
+    event.decision.host = host
+    return completeLabel(pendingLabel(event, '2026-12-29T00:00:00Z'), { ...verdict(), categories: ['unknown'] }, '2026-12-29T00:01:00Z')
+  }
+  const affected = unknown('evt-workbuddy', 'www.workbuddy.ai')
+  const unrelated = unknown('evt-unrelated', 'unrelated.example')
+  const before = JSON.stringify(affected.decision)
+  const requested = []
+  const persisted = []
+  const broker = new URLLabelEnrichmentBroker({
+    lookup: async (url) => { requested.push(url); return { ...verdict(), categories: ['ai_tools'] } },
+    persist: async (event) => { persisted.push(structuredClone(event)) },
+  })
+  await broker.reconcile([affected, unrelated], { refreshHosts: ['www.workbuddy.ai'] })
+  await broker.close()
+  assert.deepEqual(requested, ['https://www.workbuddy.ai/'])
+  const refreshed = persisted.filter((event) => event.event_id === affected.event_id).at(-1)
+  assert.equal(refreshed.url_label.status, 'classified')
+  assert.deepEqual(refreshed.url_label.categories, ['ai_tools'])
+  assert.equal(JSON.stringify(refreshed.decision), before)
+  assert.equal(persisted.some((event) => event.event_id === unrelated.event_id), false)
 })

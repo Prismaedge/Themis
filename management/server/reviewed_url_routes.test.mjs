@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { handleReviewedURLRequest } from './reviewed_url_routes.mjs'
-import { reviewedList, reviewedSnapshot } from './reviewed_url_classifications.mjs'
+import { reviewedList, reviewedSnapshot, submitReviewed, changeReviewed } from './reviewed_url_classifications.mjs'
 
 function fixture(publish) {
   const store = {}, published = []
@@ -59,4 +59,30 @@ test('provider failure is surfaced after approved state is persisted', async () 
   assert.equal(response.status, 503)
   assert.equal(reviewedList(context.store).entries[0].status, 'approved')
   assert.ok(context.persists() >= 2)
+})
+
+test('reconcile synchronizes failed AI suggestion labels only after provider confirmation', async () => {
+  const context = fixture()
+  const workbuddy = submitReviewed(context.store, { url: 'https://www.workbuddy.ai/', categories: ['ai_tools'], suggestion_id: 'urs-11111111-1111-4111-8111-111111111111' }, 'management-admin', 'approved_ai')
+  changeReviewed(context.store, workbuddy.id, 'approve', {}, 'management-admin')
+  const google = submitReviewed(context.store, { url: 'https://www.google.com/', categories: ['search_engines'], suggestion_id: 'urs-22222222-2222-4222-8222-222222222222' }, 'management-admin', 'approved_ai')
+  changeReviewed(context.store, google.id, 'approve', {}, 'management-admin')
+  const revision = reviewedSnapshot(context.store).revision
+  context.store.url_classification_jobs = { suggestions: [
+    { suggestion_id: 'urs-11111111-1111-4111-8111-111111111111', status: 'approved', publication_status: 'failed', reviewed_entry_id: workbuddy.id },
+    { suggestion_id: 'urs-22222222-2222-4222-8222-222222222222', status: 'approved', publication_status: 'failed', reviewed_entry_id: google.id },
+    { suggestion_id: 'urs-unrelated', status: 'approved', publication_status: 'failed', reviewed_entry_id: 'rv-missing' },
+    { suggestion_id: 'urs-pending', status: 'suggested', publication_status: 'not_published', reviewed_entry_id: '' },
+  ] }
+  const response = await call(context, 'POST', '/api/reviewed-url-classifications/reconcile')
+  assert.equal(response.status, 200)
+  assert.equal(reviewedSnapshot(context.store).revision, revision)
+  assert.deepEqual(context.store.url_classification_jobs.suggestions.map((item) => item.publication_status), ['published', 'published', 'failed', 'not_published'])
+
+  const failed = fixture(async () => { throw Object.assign(new Error('provider unavailable'), { statusCode: 503 }) })
+  failed.store = structuredClone(context.store)
+  for (const item of failed.store.url_classification_jobs.suggestions.slice(0, 2)) item.publication_status = 'failed'
+  const failure = await call(failed, 'POST', '/api/reviewed-url-classifications/reconcile')
+  assert.equal(failure.status, 503)
+  assert.deepEqual(failed.store.url_classification_jobs.suggestions.slice(0, 2).map((item) => item.publication_status), ['failed', 'failed'])
 })

@@ -94,3 +94,13 @@ test('reviewed publication uses authenticated provider control and validates rev
   const mismatch = async () => ({ status: 200, text: async () => JSON.stringify({ revision: 2, entry_count: 1, provider_version: 'v2' }) })
   await assert.rejects(() => publishReviewedVerdicts(store, snapshot, env, mismatch), /invalid reviewed publication result/)
 })
+
+test('reviewed publication allows provider busy work beyond the lookup timeout', async (t) => {
+  const timeouts = []
+  t.mock.method(AbortSignal, 'timeout', (milliseconds) => { timeouts.push(milliseconds); return new AbortController().signal })
+  const store = { url_verdict_settings: { relay_enabled: true, provider_url: 'http://127.0.0.1:8790' } }
+  const snapshot = { revision: 11, entries: [{ host: 'www.workbuddy.ai', categories: ['ai_tools'] }] }
+  const fetcher = async () => ({ status: 200, text: async () => JSON.stringify({ revision: 11, entry_count: 1, provider_version: 'v1' }) })
+  await publishReviewedVerdicts(store, snapshot, env, fetcher)
+  assert.deepEqual(timeouts, [30000])
+})
